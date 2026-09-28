@@ -1,0 +1,227 @@
+"use client";
+
+import React, { useState } from "react";
+import { Question, OptionKey } from "@/types/question";
+import MathText from "@/utils/katexRenderer";
+import { ChevronLeft, ChevronRight, Flag, Check, BookOpen, ChevronDown, ChevronUp } from "lucide-react";
+
+interface ExamQuestionCardProps {
+  question: Question;
+  selectedAnswer?: string; // e.g. "A" or "ACD"
+  isMarked: boolean;
+  onSelectAnswer: (ans: string) => void;
+  onToggleMark: () => void;
+  onPrev: () => void;
+  onNext: () => void;
+  isFirst: boolean;
+  isLast: boolean;
+  allowPrev?: boolean;
+  allowMark?: boolean;
+}
+
+export const ExamQuestionCard: React.FC<ExamQuestionCardProps> = ({
+  question,
+  selectedAnswer = "",
+  isMarked,
+  onSelectAnswer,
+  onToggleMark,
+  onPrev,
+  onNext,
+  isFirst,
+  isLast,
+  allowPrev = true,
+  allowMark = true,
+}) => {
+  const ALL_OPTION_KEYS: OptionKey[] = ["A", "B", "C", "D", "E", "F", "G", "H"];
+  const optionKeys: OptionKey[] = ALL_OPTION_KEYS.filter((k) => {
+    const val = question.options[k];
+    return val !== undefined && val !== null && val.trim() !== "";
+  });
+  const isMulti = question.type === "multiple_choice";
+  const [expandPassage, setExpandPassage] = useState(true);
+
+  // Selected array for multi-choice: e.g. ["A", "C"]
+  const selectedArray = selectedAnswer ? selectedAnswer.split("") : [];
+
+  const handleOptionClick = (key: OptionKey) => {
+    if (!isMulti) {
+      // Single choice
+      onSelectAnswer(key);
+    } else {
+      // Multiple choice: toggle
+      let nextArray: string[];
+      if (selectedArray.includes(key)) {
+        nextArray = selectedArray.filter((k) => k !== key);
+      } else {
+        nextArray = [...selectedArray, key].sort();
+      }
+      onSelectAnswer(nextArray.join(""));
+    }
+  };
+
+  return (
+    <div className="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-sm flex flex-col justify-between min-h-[500px]">
+      <div>
+        {/* English Reading Passage section if present */}
+        {question.passageContent && (
+          <div className="mb-6 bg-slate-50 border border-slate-200 rounded-2xl p-5">
+            <div className="flex items-center justify-between mb-2">
+              <div className="flex items-center gap-2 text-sm font-bold text-slate-800">
+                <BookOpen className="w-4 h-4 text-blue-600" />
+                <span>{question.passageTitle || "Reading Comprehension Passage"}</span>
+              </div>
+              <button
+                type="button"
+                onClick={() => setExpandPassage(!expandPassage)}
+                className="text-xs text-blue-600 hover:text-blue-700 font-medium flex items-center gap-1"
+              >
+                <span>{expandPassage ? "收起文章" : "展开文章"}</span>
+                {expandPassage ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
+              </button>
+            </div>
+
+            {expandPassage && (
+              <div className="mt-3 pt-3 border-t border-slate-200 text-sm text-slate-800 font-serif leading-relaxed whitespace-pre-line max-h-72 overflow-y-auto pr-2 bg-white/70 p-4 rounded-xl border border-slate-100">
+                {question.passageContent}
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* Header with question number, type tag and mark button */}
+        <div className="flex items-center justify-between mb-6 pb-4 border-b border-slate-100">
+          <div className="flex items-center gap-3">
+            <span className="px-3 py-1 bg-blue-50 text-blue-700 font-bold rounded-lg text-sm">
+              第 {question.number} 题
+            </span>
+
+            {question.isCloze ? (
+              <span className="px-2.5 py-0.5 bg-amber-100 text-amber-800 border border-amber-300 rounded-full text-xs font-bold flex items-center gap-1">
+                <span>📝 完形填空 · 第 {question.clozeBlankNumber || question.number} 空</span>
+                <span className="text-[10px] font-normal text-amber-700">(1分)</span>
+              </span>
+            ) : isMulti ? (
+              <span className="px-2.5 py-0.5 bg-purple-100 text-purple-800 border border-purple-200 rounded-full text-xs font-bold flex items-center gap-1">
+                <span>多项选择题</span>
+                <span className="text-[10px] font-medium text-purple-700">(2分 · 可多选)</span>
+              </span>
+            ) : (
+              <span className="px-2.5 py-0.5 bg-slate-100 text-slate-700 border border-slate-200 rounded-full text-xs font-medium flex items-center gap-1">
+                <span>单项选择题</span>
+                <span className="text-[10px] text-slate-500">(1分 · 4选1)</span>
+              </span>
+            )}
+          </div>
+
+          {allowMark && (
+            <button
+              type="button"
+              onClick={onToggleMark}
+              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition ${
+                isMarked
+                  ? "bg-amber-100 text-amber-800 border border-amber-300"
+                  : "text-slate-500 hover:text-slate-800 hover:bg-slate-100"
+              }`}
+            >
+              <Flag className={`w-3.5 h-3.5 ${isMarked ? "fill-amber-500 text-amber-500" : ""}`} />
+              <span>{isMarked ? "已标记" : "标记本题"}</span>
+            </button>
+          )}
+        </div>
+
+        {/* Question Stem */}
+        <div className="text-lg text-slate-900 leading-relaxed mb-6 font-normal">
+          <MathText content={question.content} />
+        </div>
+
+        {/* Question Image if present */}
+        {question.image && (
+          <div className="my-5 p-3 bg-slate-50 border border-slate-200 rounded-xl inline-block max-w-full">
+            <img
+              src={question.image}
+              alt={`第 ${question.number} 题插图`}
+              className="max-h-64 max-w-full rounded object-contain"
+            />
+          </div>
+        )}
+
+        {/* Options */}
+        <div className="space-y-3 pt-2">
+          {optionKeys.map((key) => {
+            const optText = question.options[key];
+            if (!optText && key !== "A" && key !== "B") return null;
+
+            const isSelected = isMulti ? selectedArray.includes(key) : selectedAnswer === key;
+
+            return (
+              <button
+                key={key}
+                type="button"
+                onClick={() => handleOptionClick(key)}
+                className={`w-full text-left p-4 rounded-xl border flex items-start gap-4 transition group ${
+                  isSelected
+                    ? isMulti
+                      ? "border-purple-600 bg-purple-50/70 text-purple-900 shadow-sm"
+                      : "border-blue-600 bg-blue-50/70 text-blue-900 shadow-sm"
+                    : "border-slate-200 hover:border-blue-300 hover:bg-slate-50/70 text-slate-800"
+                }`}
+              >
+                <div
+                  className={`w-7 h-7 flex items-center justify-center font-bold text-sm flex-shrink-0 transition ${
+                    isMulti ? "rounded-lg" : "rounded-full"
+                  } ${
+                    isSelected
+                      ? isMulti
+                        ? "bg-purple-600 text-white shadow-sm"
+                        : "bg-blue-600 text-white shadow-sm"
+                      : "bg-white border border-slate-300 text-slate-600 group-hover:border-blue-400 group-hover:text-blue-600"
+                  }`}
+                >
+                  {isSelected && isMulti ? <Check className="w-4 h-4 stroke-[3]" /> : key}
+                </div>
+                <div className="flex-1 pt-0.5 text-base leading-relaxed">
+                  <MathText content={optText || "(无内容)"} />
+                </div>
+              </button>
+            );
+          })}
+        </div>
+
+        {isMulti && (
+          <div className="mt-3 text-xs text-purple-700 bg-purple-50/60 p-2.5 rounded-xl border border-purple-100 flex items-center justify-between">
+            <span>当前已选：<strong>{selectedAnswer || "暂未选择"}</strong></span>
+            <span className="text-[11px] text-purple-500">点击选项可自由勾选或取消</span>
+          </div>
+        )}
+      </div>
+
+      {/* Navigation Footer */}
+      <div className="flex items-center justify-between pt-8 mt-6 border-t border-slate-100">
+        <button
+          type="button"
+          onClick={onPrev}
+          disabled={!allowPrev || isFirst}
+          className={`flex items-center gap-1.5 px-4 py-2 rounded-xl text-sm font-medium transition ${
+            !allowPrev || isFirst
+              ? "text-slate-300 cursor-not-allowed"
+              : "text-slate-700 hover:bg-slate-100"
+          }`}
+        >
+          <ChevronLeft className="w-4 h-4" />
+          <span>上一题</span>
+        </button>
+
+        <button
+          type="button"
+          onClick={onNext}
+          className="flex items-center gap-1.5 px-5 py-2 rounded-xl text-sm font-medium bg-blue-600 text-white hover:bg-blue-700 shadow-sm transition"
+        >
+          <span>{isLast ? "下一题 / 准备交卷" : "下一题"}</span>
+          <ChevronRight className="w-4 h-4" />
+        </button>
+      </div>
+    </div>
+  );
+};
+
+export default ExamQuestionCard;

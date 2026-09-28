@@ -1,0 +1,524 @@
+"use client";
+
+import React, { useEffect, useState, Suspense } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
+import Header from "@/components/common/Header";
+import {
+  loadDraftExam,
+  loadExam,
+  saveActiveExam,
+  saveUserExamOptions,
+  loadUserExamOptions,
+  setRememberOptionsEnabled,
+  isRememberOptionsEnabled,
+  DEFAULT_USER_EXAM_OPTIONS,
+  UserExamOptions,
+} from "@/utils/storage";
+import { Exam, ExamSettings } from "@/types/exam";
+import { Question } from "@/types/question";
+import { Clock, Sliders, Play, Shuffle, Flag, Undo2, CheckSquare, BookmarkCheck, RotateCcw, Sparkles } from "lucide-react";
+
+function SettingsForm() {
+  const router = useRouter();
+  const searchParams = useSearchParams();
+  const examIdParam = searchParams.get("examId");
+
+  const [rawQuestions, setRawQuestions] = useState<Question[]>([]);
+  const [title, setTitle] = useState("在线选择题练习");
+  const [answerMode, setAnswerMode] = useState<"official" | "ai" | "practice">("official");
+
+  // "记忆我选项" (Remember my options) state
+  const [rememberOptions, setRememberOptions] = useState<boolean>(true);
+  const [hasLoadedSavedOptions, setHasLoadedSavedOptions] = useState<boolean>(false);
+  const [existingAnswers, setExistingAnswers] = useState<Record<string, string> | null>(null);
+  const [keepPastAnswers, setKeepPastAnswers] = useState<boolean>(false);
+
+  // Settings states
+  const [selectedCountOption, setSelectedCountOption] = useState<string>("all");
+  const [customCount, setCustomCount] = useState<number>(10);
+
+  const [selectedDurationOption, setSelectedDurationOption] = useState<number>(60);
+  const [customDuration, setCustomDuration] = useState<number>(45);
+
+  const [allowPrev, setAllowPrev] = useState(true);
+  const [allowMark, setAllowMark] = useState(true);
+  const [autoSubmit, setAutoSubmit] = useState(true);
+  const [shuffleQuestions, setShuffleQuestions] = useState(false);
+  const [shuffleOptions, setShuffleOptions] = useState(false);
+
+  useEffect(() => {
+    let questionsToUse: Question[] = [];
+    let titleToUse = "在线选择题练习";
+    let modeToUse: "official" | "ai" | "practice" = "official";
+
+    if (examIdParam) {
+      const existing = loadExam(examIdParam);
+      if (existing) {
+        questionsToUse = existing.questions;
+        titleToUse = existing.title;
+        modeToUse = existing.answerMode;
+        if (existing.answers && Object.keys(existing.answers).length > 0) {
+          setExistingAnswers(existing.answers);
+          setKeepPastAnswers(true); // Default to keeping past answers when retaking
+        }
+      }
+    }
+
+    if (questionsToUse.length === 0) {
+      const draft = loadDraftExam();
+      if (draft && draft.questions && draft.questions.length > 0) {
+        questionsToUse = draft.questions;
+        titleToUse = draft.title || "在线选择题练习";
+        modeToUse = (draft.answerMode as any) || "official";
+      }
+    }
+
+    if (questionsToUse.length === 0) {
+      router.replace("/upload");
+      return;
+    }
+
+    setRawQuestions(questionsToUse);
+    setTitle(titleToUse);
+    setAnswerMode(modeToUse);
+    setCustomCount(Math.min(10, questionsToUse.length));
+
+    // Load remembered options
+    const shouldRemember = isRememberOptionsEnabled();
+    setRememberOptions(shouldRemember);
+    if (shouldRemember) {
+      const saved = loadUserExamOptions();
+      if (saved) {
+        if (saved.selectedCountOption) setSelectedCountOption(saved.selectedCountOption);
+        if (typeof saved.customCount === "number") setCustomCount(Math.min(saved.customCount, questionsToUse.length));
+        if (typeof saved.selectedDurationOption === "number") setSelectedDurationOption(saved.selectedDurationOption);
+        if (typeof saved.customDuration === "number") setCustomDuration(saved.customDuration);
+        if (typeof saved.allowPrev === "boolean") setAllowPrev(saved.allowPrev);
+        if (typeof saved.allowMark === "boolean") setAllowMark(saved.allowMark);
+        if (typeof saved.autoSubmit === "boolean") setAutoSubmit(saved.autoSubmit);
+        if (typeof saved.shuffleQuestions === "boolean") setShuffleQuestions(saved.shuffleQuestions);
+        if (typeof saved.shuffleOptions === "boolean") setShuffleOptions(saved.shuffleOptions);
+        setHasLoadedSavedOptions(true);
+      }
+    }
+  }, [examIdParam, router]);
+
+  const handleResetToDefaults = () => {
+    setSelectedCountOption(DEFAULT_USER_EXAM_OPTIONS.selectedCountOption);
+    setCustomCount(10);
+    setSelectedDurationOption(DEFAULT_USER_EXAM_OPTIONS.selectedDurationOption);
+    setCustomDuration(DEFAULT_USER_EXAM_OPTIONS.customDuration);
+    setAllowPrev(DEFAULT_USER_EXAM_OPTIONS.allowPrev);
+    setAllowMark(DEFAULT_USER_EXAM_OPTIONS.allowMark);
+    setAutoSubmit(DEFAULT_USER_EXAM_OPTIONS.autoSubmit);
+    setShuffleQuestions(DEFAULT_USER_EXAM_OPTIONS.shuffleQuestions);
+    setShuffleOptions(DEFAULT_USER_EXAM_OPTIONS.shuffleOptions);
+    setHasLoadedSavedOptions(false);
+  };
+
+  const handleToggleRememberOptions = (enabled: boolean) => {
+    setRememberOptions(enabled);
+    setRememberOptionsEnabled(enabled);
+    if (enabled) {
+      saveUserExamOptions({
+        selectedCountOption,
+        customCount,
+        selectedDurationOption,
+        customDuration,
+        allowPrev,
+        allowMark,
+        autoSubmit,
+        shuffleQuestions,
+        shuffleOptions,
+        answerMode,
+      });
+    }
+  };
+
+  const handleStartExam = () => {
+    let pool = [...rawQuestions];
+
+    let targetCount = pool.length;
+    if (selectedCountOption === "custom") {
+      targetCount = Math.max(1, Math.min(customCount, pool.length));
+    } else if (selectedCountOption !== "all") {
+      targetCount = Math.min(parseInt(selectedCountOption, 10), pool.length);
+    }
+
+    if (shuffleQuestions || selectedCountOption !== "all") {
+      pool = pool.sort(() => Math.random() - 0.5);
+    }
+
+    pool = pool.slice(0, targetCount);
+
+    const finalQuestions: Question[] = pool.map((q, idx) => {
+      let options = { ...q.options };
+      if (shuffleOptions) {
+        const entries = Object.entries(options);
+        const shuffledValues = entries.map(([, v]) => v).sort(() => Math.random() - 0.5);
+        options = {
+          A: shuffledValues[0] || "",
+          B: shuffledValues[1] || "",
+          C: shuffledValues[2] || "",
+          D: shuffledValues[3] || "",
+        };
+      }
+      return {
+        ...q,
+        number: idx + 1,
+        options,
+      };
+    });
+
+    const durationMinutes =
+      selectedDurationOption === -1 ? Math.max(1, customDuration) : selectedDurationOption;
+
+    const examId = `exam-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`;
+
+    // Save user exam options if remember options is enabled
+    if (rememberOptions) {
+      saveUserExamOptions({
+        selectedCountOption,
+        customCount,
+        selectedDurationOption,
+        customDuration,
+        allowPrev,
+        allowMark,
+        autoSubmit,
+        shuffleQuestions,
+        shuffleOptions,
+        answerMode,
+      });
+      setRememberOptionsEnabled(true);
+    } else {
+      setRememberOptionsEnabled(false);
+    }
+
+    const exam: Exam = {
+      id: examId,
+      title,
+      questions: finalQuestions,
+      duration: durationMinutes * 60,
+      startTime: Date.now(),
+      answers: keepPastAnswers && existingAnswers ? existingAnswers : {},
+      markedQuestions: [],
+      currentQuestion: 0,
+      status: "in_progress",
+      answerMode,
+      settings: {
+        title,
+        questionCount: finalQuestions.length,
+        durationMinutes,
+        allowPrev,
+        allowMark,
+        autoSubmit,
+        shuffleQuestions,
+        shuffleOptions,
+        answerMode,
+      },
+    };
+
+    saveActiveExam(exam);
+    router.push(`/exam/${examId}`);
+  };
+
+  return (
+    <div className="bg-white rounded-3xl border border-slate-200 p-8 shadow-sm space-y-8">
+      {/* Remember My Options Card */}
+      <div className="bg-gradient-to-r from-blue-50 via-indigo-50 to-blue-50/60 border border-blue-200/80 rounded-2xl p-4 sm:p-5 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="flex items-start sm:items-center gap-3">
+          <div className="w-10 h-10 rounded-xl bg-blue-600 text-white flex items-center justify-center flex-shrink-0 shadow-sm">
+            <BookmarkCheck className="w-5 h-5" />
+          </div>
+          <div>
+            <div className="flex items-center gap-2">
+              <h4 className="text-sm font-bold text-slate-900">记忆我选项功能</h4>
+              {rememberOptions && (
+                <span className="px-2 py-0.5 bg-blue-600/10 text-blue-700 text-[10px] font-bold rounded-full border border-blue-200 flex items-center gap-1">
+                  <span className="w-1.5 h-1.5 rounded-full bg-blue-600 animate-pulse" />
+                  <span>已开启自动记忆</span>
+                </span>
+              )}
+            </div>
+            <p className="text-xs text-slate-600 mt-0.5">
+              开启后系统将自动保存您的题量、时长、做题规则等偏好选项，下次上传试卷直接套用。
+            </p>
+          </div>
+        </div>
+
+        <div className="flex items-center gap-3 self-end sm:self-auto">
+          {hasLoadedSavedOptions && (
+            <button
+              type="button"
+              onClick={handleResetToDefaults}
+              className="text-[11px] text-slate-500 hover:text-slate-800 flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 transition cursor-pointer"
+              title="恢复系统默认设置"
+            >
+              <RotateCcw className="w-3 h-3" />
+              <span>恢复默认</span>
+            </button>
+          )}
+
+          <label className="relative inline-flex items-center cursor-pointer">
+            <input
+              type="checkbox"
+              checked={rememberOptions}
+              onChange={(e) => handleToggleRememberOptions(e.target.checked)}
+              className="sr-only peer"
+            />
+            <div className="w-11 h-6 bg-slate-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-blue-600"></div>
+          </label>
+        </div>
+      </div>
+
+      {/* Section 1: Title */}
+      <div>
+        <label className="block text-sm font-bold text-slate-800 mb-2">试卷名称</label>
+        <input
+          type="text"
+          value={title}
+          onChange={(e) => setTitle(e.target.value)}
+          className="w-full px-4 py-3 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-blue-500 font-medium text-slate-900"
+        />
+      </div>
+
+      {/* Section 2: Question Count */}
+      <div>
+        <label className="block text-sm font-bold text-slate-800 mb-3">
+          题目数量 <span className="text-xs font-normal text-slate-400">（题库总计 {rawQuestions.length} 题）</span>
+        </label>
+        <div className="grid grid-cols-3 sm:grid-cols-6 gap-2.5 mb-3">
+          {[
+            { label: "全部", val: "all" },
+            { label: "随机10题", val: "10" },
+            { label: "随机20题", val: "20" },
+            { label: "随机30题", val: "30" },
+            { label: "随机50题", val: "50" },
+            { label: "自定义", val: "custom" },
+          ].map((item) => {
+            const isSelected = selectedCountOption === item.val;
+            return (
+              <button
+                key={item.val}
+                type="button"
+                onClick={() => setSelectedCountOption(item.val)}
+                className={`py-2.5 px-2 rounded-xl text-xs font-semibold border transition ${
+                  isSelected
+                    ? "bg-blue-600 text-white border-blue-600 shadow-sm"
+                    : "border-slate-200 bg-slate-50 text-slate-700 hover:border-slate-300"
+                }`}
+              >
+                {item.label}
+              </button>
+            );
+          })}
+        </div>
+
+        {selectedCountOption === "custom" && (
+          <div className="flex items-center gap-2 mt-2">
+            <span className="text-xs text-slate-600">抽取题数：</span>
+            <input
+              type="number"
+              min={1}
+              max={rawQuestions.length}
+              value={customCount}
+              onChange={(e) => setCustomCount(Number(e.target.value))}
+              className="w-24 px-3 py-1.5 border border-slate-300 rounded-lg text-sm"
+            />
+            <span className="text-xs text-slate-400">（不超过 {rawQuestions.length} 题）</span>
+          </div>
+        )}
+      </div>
+
+      {/* Section 3: Duration */}
+      <div>
+        <label className="block text-sm font-bold text-slate-800 mb-3 flex items-center gap-2">
+          <Clock className="w-4 h-4 text-blue-600" />
+          <span>考试时间</span>
+        </label>
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 mb-3">
+          {[
+            { label: "10分钟", val: 10 },
+            { label: "20分钟", val: 20 },
+            { label: "30分钟", val: 30 },
+            { label: "60分钟", val: 60 },
+            { label: "90分钟", val: 90 },
+            { label: "120分钟", val: 120 },
+            { label: "180分钟", val: 180 },
+            { label: "自定义", val: -1 },
+          ].map((item) => {
+            const isSelected = selectedDurationOption === item.val;
+            return (
+              <button
+                key={item.val}
+                type="button"
+                onClick={() => setSelectedDurationOption(item.val)}
+                className={`py-2.5 px-3 rounded-xl text-xs font-semibold border transition ${
+                  isSelected
+                    ? "bg-blue-600 text-white border-blue-600 shadow-sm"
+                    : "border-slate-200 bg-slate-50 text-slate-700 hover:border-slate-300"
+                }`}
+              >
+                {item.label}
+              </button>
+            );
+          })}
+        </div>
+
+        {selectedDurationOption === -1 && (
+          <div className="flex items-center gap-2 mt-2">
+            <span className="text-xs text-slate-600">输入考试分钟：</span>
+            <input
+              type="number"
+              min={1}
+              max={600}
+              value={customDuration}
+              onChange={(e) => setCustomDuration(Number(e.target.value))}
+              className="w-24 px-3 py-1.5 border border-slate-300 rounded-lg text-sm"
+            />
+            <span className="text-xs text-slate-400">分钟</span>
+          </div>
+        )}
+      </div>
+
+      {/* Section 4: Rules & Options */}
+      <div>
+        <label className="block text-sm font-bold text-slate-800 mb-3 flex items-center gap-2">
+          <Sliders className="w-4 h-4 text-blue-600" />
+          <span>答题选项</span>
+        </label>
+
+        <div className="space-y-3">
+          {/* Past Answers Retention Option */}
+          {existingAnswers && Object.keys(existingAnswers).length > 0 && (
+            <label className="flex items-center justify-between p-3.5 rounded-xl border border-indigo-200 bg-indigo-50/60 hover:bg-indigo-50 cursor-pointer transition shadow-xs">
+              <div className="flex items-center gap-3">
+                <BookmarkCheck className="w-5 h-5 text-indigo-600 flex-shrink-0" />
+                <div>
+                  <div className="text-sm font-bold text-indigo-950 flex items-center gap-2">
+                    <span>记忆并保留上次作答选项</span>
+                    <span className="px-2 py-0.5 bg-indigo-100 text-indigo-800 rounded-full text-[10px] font-bold font-mono">
+                      含 {Object.keys(existingAnswers).length} 题答案
+                    </span>
+                  </div>
+                  <div className="text-xs text-indigo-700/80 mt-0.5">勾选后将自动预填您上次选中的答案选项，方便快速复查或订正</div>
+                </div>
+              </div>
+              <input
+                type="checkbox"
+                checked={keepPastAnswers}
+                onChange={(e) => setKeepPastAnswers(e.target.checked)}
+                className="w-4 h-4 text-indigo-600 rounded cursor-pointer"
+              />
+            </label>
+          )}
+
+          <label className="flex items-center justify-between p-3.5 rounded-xl border border-slate-200 hover:bg-slate-50 cursor-pointer">
+            <div className="flex items-center gap-3">
+              <Undo2 className="w-4 h-4 text-slate-500" />
+              <div>
+                <div className="text-sm font-medium text-slate-800">允许返回上一题</div>
+                <div className="text-xs text-slate-400">关闭后考生不可回退查看或修改先前作答</div>
+              </div>
+            </div>
+            <input
+              type="checkbox"
+              checked={allowPrev}
+              onChange={(e) => setAllowPrev(e.target.checked)}
+              className="w-4 h-4 text-blue-600 rounded"
+            />
+          </label>
+
+          <label className="flex items-center justify-between p-3.5 rounded-xl border border-slate-200 hover:bg-slate-50 cursor-pointer">
+            <div className="flex items-center gap-3">
+              <Flag className="w-4 h-4 text-slate-500" />
+              <div>
+                <div className="text-sm font-medium text-slate-800">允许标记题目</div>
+                <div className="text-xs text-slate-400">考生可对不确定的题目做小旗子标记</div>
+              </div>
+            </div>
+            <input
+              type="checkbox"
+              checked={allowMark}
+              onChange={(e) => setAllowMark(e.target.checked)}
+              className="w-4 h-4 text-blue-600 rounded"
+            />
+          </label>
+
+          <label className="flex items-center justify-between p-3.5 rounded-xl border border-slate-200 hover:bg-slate-50 cursor-pointer">
+            <div className="flex items-center gap-3">
+              <Clock className="w-4 h-4 text-slate-500" />
+              <div>
+                <div className="text-sm font-medium text-slate-800">倒计时归零自动交卷</div>
+                <div className="text-xs text-slate-400">时间到强制自动提交，防止超时</div>
+              </div>
+            </div>
+            <input
+              type="checkbox"
+              checked={autoSubmit}
+              onChange={(e) => setAutoSubmit(e.target.checked)}
+              className="w-4 h-4 text-blue-600 rounded"
+            />
+          </label>
+
+          <label className="flex items-center justify-between p-3.5 rounded-xl border border-slate-200 hover:bg-slate-50 cursor-pointer">
+            <div className="flex items-center gap-3">
+              <Shuffle className="w-4 h-4 text-slate-500" />
+              <div>
+                <div className="text-sm font-medium text-slate-800">打乱题目顺序</div>
+                <div className="text-xs text-slate-400">题库题目乱序排列，防止顺序背题</div>
+              </div>
+            </div>
+            <input
+              type="checkbox"
+              checked={shuffleQuestions}
+              onChange={(e) => setShuffleQuestions(e.target.checked)}
+              className="w-4 h-4 text-blue-600 rounded"
+            />
+          </label>
+
+          <label className="flex items-center justify-between p-3.5 rounded-xl border border-slate-200 hover:bg-slate-50 cursor-pointer">
+            <div className="flex items-center gap-3">
+              <Shuffle className="w-4 h-4 text-slate-500" />
+              <div>
+                <div className="text-sm font-medium text-slate-800">打乱选项顺序</div>
+                <div className="text-xs text-slate-400">A/B/C/D 选项随机排列</div>
+              </div>
+            </div>
+            <input
+              type="checkbox"
+              checked={shuffleOptions}
+              onChange={(e) => setShuffleOptions(e.target.checked)}
+              className="w-4 h-4 text-blue-600 rounded"
+            />
+          </label>
+        </div>
+      </div>
+
+      {/* Action CTA */}
+      <div className="pt-4 border-t border-slate-100 flex justify-end">
+        <button
+          type="button"
+          onClick={handleStartExam}
+          className="flex items-center gap-2.5 px-8 py-3.5 bg-blue-600 hover:bg-blue-700 text-white rounded-2xl font-bold text-base shadow-lg shadow-blue-500/25 transition transform hover:-translate-y-0.5"
+        >
+          <Play className="w-5 h-5 fill-white" />
+          <span>开始考试</span>
+        </button>
+      </div>
+    </div>
+  );
+}
+
+export default function SettingsPage() {
+  return (
+    <div className="flex-1 flex flex-col bg-slate-50">
+      <Header title="考试设置" subtitle="配置题量、考试时长与答题规则" />
+      <main className="flex-1 max-w-3xl mx-auto w-full px-4 sm:px-6 py-8">
+        <Suspense fallback={<div className="p-8 text-center text-slate-500">正在准备考试设置...</div>}>
+          <SettingsForm />
+        </Suspense>
+      </main>
+    </div>
+  );
+}

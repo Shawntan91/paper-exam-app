@@ -1,0 +1,88 @@
+import { IeltsHighlight, IeltsPassageGroup, IeltsTheme, IeltsFontSize } from "@/types/ielts";
+import { Question } from "@/types/question";
+
+export function loadIeltsHighlights(examId: string): IeltsHighlight[] {
+  if (typeof window === "undefined") return [];
+  try {
+    const raw = localStorage.getItem(`ielts_highlights_${examId}`);
+    return raw ? JSON.parse(raw) : [];
+  } catch (e) {
+    console.error("Failed to load IELTS highlights", e);
+    return [];
+  }
+}
+
+export function saveIeltsHighlights(examId: string, highlights: IeltsHighlight[]): void {
+  if (typeof window === "undefined") return;
+  try {
+    localStorage.setItem(`ielts_highlights_${examId}`, JSON.stringify(highlights));
+  } catch (e) {
+    console.error("Failed to save IELTS highlights", e);
+  }
+}
+
+export function loadIeltsTheme(): IeltsTheme {
+  if (typeof window === "undefined") return "standard";
+  try {
+    const raw = localStorage.getItem("ielts_pref_theme");
+    return (raw as IeltsTheme) || "standard";
+  } catch {
+    return "standard";
+  }
+}
+
+export function saveIeltsTheme(theme: IeltsTheme): void {
+  if (typeof window === "undefined") return;
+  localStorage.setItem("ielts_pref_theme", theme);
+}
+
+export function loadIeltsFontSize(): IeltsFontSize {
+  if (typeof window === "undefined") return "standard";
+  try {
+    const raw = localStorage.getItem("ielts_pref_fontsize");
+    return (raw as IeltsFontSize) || "standard";
+  } catch {
+    return "standard";
+  }
+}
+
+export function saveIeltsFontSize(size: IeltsFontSize): void {
+  if (typeof window === "undefined") return;
+  localStorage.setItem("ielts_pref_fontsize", size);
+}
+
+/**
+ * Groups exam questions into IELTS passage groups.
+ * Questions with no passage are grouped into a "General Questions" virtual section.
+ */
+export function groupQuestionsByPassage(questions: Question[]): IeltsPassageGroup[] {
+  const groups: IeltsPassageGroup[] = [];
+  const map: Record<string, IeltsPassageGroup> = {};
+
+  questions.forEach((q, idx) => {
+    const passageKey = q.passageId || (q.passageContent ? `p-${q.passageTitle || "Passage"}` : "no-passage");
+    const title = q.passageTitle || (q.passageContent ? "Reading Passage" : "Questions");
+
+    if (!map[passageKey]) {
+      const group: IeltsPassageGroup = {
+        passageId: passageKey,
+        passageTitle: title,
+        passageContent: q.passageContent || "",
+        questionIndices: [],
+        questionNumbers: [],
+      };
+      map[passageKey] = group;
+      groups.push(group);
+    }
+
+    // Update passage content if earlier question didn't have it but this one does
+    if (!map[passageKey].passageContent && q.passageContent) {
+      map[passageKey].passageContent = q.passageContent;
+    }
+
+    map[passageKey].questionIndices.push(idx);
+    map[passageKey].questionNumbers.push(q.number);
+  });
+
+  return groups;
+}

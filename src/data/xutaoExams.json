@@ -1,0 +1,5722 @@
+[
+  {
+    "id": "xutao-set-1",
+    "setNum": 1,
+    "title": "2026 考研政治徐涛核心模拟卷（第一套）选择题及答案",
+    "questionCount": 33,
+    "singleChoiceCount": 16,
+    "multiChoiceCount": 17,
+    "totalPoints": 50,
+    "questions": [
+      {
+        "id": "xutao-set1-q1",
+        "number": 1,
+        "type": "single_choice",
+        "points": 1,
+        "content": "《诗经》有云：“君子如届，俾民心阙。君子如夷，恶怒是违。”《尚书》亦言：“民惟邦本，本固邦宁。”新时代以来，习近平总书记创造性地提出并强调“民心是最大的政治”。“民心是最大的政治”体现了(",
+        "options": {
+          "A": "马克思主义创新发展的基本路径",
+          "B": "马克思主义的内在品质",
+          "C": "马克思主义首要的和基本的观点",
+          "D": "马克思主义哲学的根本价值指向"
+        },
+        "officialAnswer": "D",
+        "explanation": null,
+        "sourcePage": 1,
+        "ocrConfidence": 1
+      },
+      {
+        "id": "xutao-set1-q2",
+        "number": 2,
+        "type": "single_choice",
+        "points": 1,
+        "content": "价值评价要以真理为根据，要有利于人类主体的生存和发展，与社会历史发展的客观规律相一致，推动社会历史进步。价值评价的最高标准是(",
+        "options": {
+          "A": "是否从客观规律的制约下解放出来",
+          "B": "是否维护和满足最广大人民的需要和根本利益",
+          "C": "是否由多数人的意志决定",
+          "D": "是否对主体情感、兴趣和爱好程度有影响"
+        },
+        "officialAnswer": "B",
+        "explanation": null,
+        "sourcePage": 1,
+        "ocrConfidence": 1
+      },
+      {
+        "id": "xutao-set1-q3",
+        "number": 3,
+        "type": "single_choice",
+        "points": 1,
+        "content": "资本主义再生产的特点是扩大再生产。资本家将获得的剩余价值的一部分转化为资本，使生产在扩大的规模上重复进行，这就是资本主义扩大再生产。资本主义扩大再生产的源泉是(",
+        "options": {
+          "A": "剩余价值",
+          "B": "资本积累",
+          "C": "抽象劳动",
+          "D": "剩余劳动"
+        },
+        "officialAnswer": "B",
+        "explanation": null,
+        "sourcePage": 1,
+        "ocrConfidence": 1
+      },
+      {
+        "id": "xutao-set1-q4",
+        "number": 4,
+        "type": "single_choice",
+        "points": 1,
+        "content": "“劳动是财富之父，土地是财富之母”是马克思在《资本论》中引用过的古典政治经济学的创始人威廉·配第的一句话。在资本主义的商品生产过程中，土地、设备和原材料等生产资料的价值是借助生产者的（）",
+        "options": {
+          "A": "具体劳动转移到新产品中",
+          "B": "抽象劳动而实现了价值增殖",
+          "C": "抽象劳动转移到新产品中",
+          "D": "具体劳动而实现了价值增殖"
+        },
+        "officialAnswer": "A",
+        "explanation": null,
+        "sourcePage": 1,
+        "ocrConfidence": 1
+      },
+      {
+        "id": "xutao-set1-q5",
+        "number": 5,
+        "type": "single_choice",
+        "points": 1,
+        "content": "习近平总书记指出，“邓小平同志留给我们最重要的思想财富，就是以他为主创立的邓小平理论。邓小平理论是马克思主义中国化时代化的重要里程碑。”邓小平理论的精髓是（）",
+        "options": {
+          "A": "解放思想、实事求是",
+          "B": "解放和发展生产力",
+          "C": "以经济建设为中心",
+          "D": "建设有中国特色的社会主义"
+        },
+        "officialAnswer": "A",
+        "explanation": null,
+        "sourcePage": 1,
+        "ocrConfidence": 1
+      },
+      {
+        "id": "xutao-set1-q6",
+        "number": 6,
+        "type": "single_choice",
+        "points": 1,
+        "content": "邓小平理论使改革开放后的中国发生天翻地覆的变化，迎来了思想的解放、经济的发展、政治的昌明、教育的勃兴、文艺的繁荣、科学的春天。邓小平理论形成的历史依据是（）",
+        "options": {
+          "A": "新民主主义革命与社会主义改造的经验教训",
+          "B": "中国革命、建设与改革的实段",
+          "C": "改革开放利现代化建设的实践",
+          "D": "社会主义建设的经验教训"
+        },
+        "officialAnswer": "D",
+        "explanation": null,
+        "sourcePage": 1,
+        "ocrConfidence": 1
+      },
+      {
+        "id": "xutao-set1-q7",
+        "number": 7,
+        "type": "single_choice",
+        "points": 1,
+        "content": "党的二十大作出教育优先发展的战略部署，要求2035年建成教育强国，充分体现了教有在社会主义现代化强国建设中的基础性、先导性和全局性战略地位。发展教育的根本尺度是(",
+        "options": {
+          "A": "教育公平",
+          "B": "人民满意",
+          "C": "深化教育改革创新",
+          "D": "服务高质量发展"
+        },
+        "officialAnswer": "B",
+        "explanation": null,
+        "sourcePage": 1,
+        "ocrConfidence": 1
+      },
+      {
+        "id": "xutao-set1-q8",
+        "number": 8,
+        "type": "single_choice",
+        "points": 1,
+        "content": "党的二十大报告把统一战线由过去的“重要法宝”表述为“强大法宝”，凸显了新时代统一战线的地位和作用。新时代爱国统一战线的历史责任是(",
+        "options": {
+          "A": "发扬“团结一批评一团结”的优良传统",
+          "B": "坚持求同存异",
+          "C": "党的领导",
+          "D": "促进中华儿女大团结"
+        },
+        "officialAnswer": "D",
+        "explanation": null,
+        "sourcePage": 1,
+        "ocrConfidence": 1
+      },
+      {
+        "id": "xutao-set1-q9",
+        "number": 9,
+        "type": "single_choice",
+        "points": 1,
+        "content": "发展是解决民生问题的“总钥匙”，民生是发展的“指南针”。要在发展过程中始终注重民生、保障民生、改善民生，根据经济发展和财力状况，逐步提高人民生活水平，让群众得到更多看得见、摸得着的实惠，不断厚植民生福祉。保障和改善民生的重中之重是（）",
+        "options": {
+          "A": "打赢脱贫攻坚战，消除绝对贫困",
+          "B": "坚持人人尽责、人人享有",
+          "C": "让所有劳动者在推动发展中分享发展成果",
+          "D": "解决人民群众最关心最直接最现实的利益问题"
+        },
+        "officialAnswer": "D",
+        "explanation": null,
+        "sourcePage": 1,
+        "ocrConfidence": 1
+      },
+      {
+        "id": "xutao-set1-q10",
+        "number": 10,
+        "type": "single_choice",
+        "points": 1,
+        "content": "1905年8月20日，孙中山和黄兴、宋教仁等人以兴中会和华兴会为基础，在日本东京成立中国同盟会。同盟会的成立，标志着",
+        "options": {
+          "A": "资产阶级革命与改良从此划清了界限",
+          "B": "一个比较完整而明确的资产阶级民主革命纲领的提出",
+          "C": "中国资产阶级民主革命进人了一个新的阶段",
+          "D": "“振兴中华”口号的提出"
+        },
+        "officialAnswer": "C",
+        "explanation": null,
+        "sourcePage": 1,
+        "ocrConfidence": 1
+      },
+      {
+        "id": "xutao-set1-q11",
+        "number": 11,
+        "type": "single_choice",
+        "points": 1,
+        "content": "1941年5月，毛泽东作了《改造我们的学习》的报告，深刻揭露了当时党内存在的一种风气：“在学校的教育中，在在职干部的教育中，教哲学的不引导学生研究中国革命的逻辑，教经济学的不引导学生研究中国经济的特点，教政治学的不引导学生研究中国革命的策略，教军事学的不引导学生研究适合中国特点的战略和战术。”这实际上是在批评（）",
+        "options": {
+          "A": "宗派主义的党风",
+          "B": "形式主义的文风",
+          "C": "脱离群众的作风",
+          "D": "主观主义的学风"
+        },
+        "officialAnswer": "D",
+        "explanation": null,
+        "sourcePage": 1,
+        "ocrConfidence": 1
+      },
+      {
+        "id": "xutao-set1-q12",
+        "number": 12,
+        "type": "single_choice",
+        "points": 1,
+        "content": "1941年1月，震惊中外的皖南事变爆发后，《新华日报》刊出周恩来的题词手迹：“为江南死国难者志哀!”“千古奇冤，江南一叶，同室操戈，相煎何急？!”大敌当前，中国共产党以民族利益为重，为避免抗日民族统一战线的破裂，提出的策略总方针是(",
+        "options": {
+          "A": "坚持抗战、团结、进步，反对妥协、分裂、倒退",
+          "B": "有理、有利、有节",
+          "C": "又联合又斗争",
+          "D": "发展进步势力、争取中间势力、孤立顽固势力"
+        },
+        "officialAnswer": "D",
+        "explanation": null,
+        "sourcePage": 1,
+        "ocrConfidence": 1
+      },
+      {
+        "id": "xutao-set1-q13",
+        "number": 13,
+        "type": "single_choice",
+        "points": 1,
+        "content": "1956年9月15日至27日，中国共产党第八次全国代表大会在北京举行。中共八大正确分析了国内形势和主要矛盾的变化，宣布国内主要矛盾已经是人民对于经济文化迅速发展的需要同当前经济文化不能满足人民需要的状况之间的矛盾。中共八大明确提出，新形势下党和人民的根本任务已经是（）",
+        "options": {
+          "A": "调动一切积极因素为社会主义事业服务",
+          "B": "关于正确处理人民内部矛盾的问题",
+          "C": "“向现代科学进军”",
+          "D": "在新的生产关系下保护和发展生产力"
+        },
+        "officialAnswer": "D",
+        "explanation": null,
+        "sourcePage": 1,
+        "ocrConfidence": 1
+      },
+      {
+        "id": "xutao-set1-q14",
+        "number": 14,
+        "type": "single_choice",
+        "points": 1,
+        "content": "习近平总书记在党的二十大报告中深刻指出：“全面依法治国是国家治理的一场深刻革命，关系党执政兴国，关系人民幸福安康，关系党和国家长治久安。必须更好发挥法治固根本、稳预期、利长远的保障作用，在法治轨道上全面建设社会主义现代化国家。”推进全面依法治国的重点任务和主体工程是(",
+        "options": {
+          "A": "坚持依法行政",
+          "B": "法治政府建设",
+          "C": "法治社会建设",
+          "D": "法治国家建设"
+        },
+        "officialAnswer": "B",
+        "explanation": null,
+        "sourcePage": 1,
+        "ocrConfidence": 1
+      },
+      {
+        "id": "xutao-set1-q15",
+        "number": 15,
+        "type": "single_choice",
+        "points": 1,
+        "content": "2025年5月29日，我国在西昌卫星发射中心用长征三号乙运载火箭，成功将“天问二号”探测器发射升空。本次探测任务(",
+        "options": {
+          "A": "开启了小行星探测与采样返回之旅",
+          "B": "开启了人类月球探测新篇章",
+          "C": "开启了我国太空站建设的序幕",
+          "D": "开启了我国卫星导航系统的建设之路"
+        },
+        "officialAnswer": "A",
+        "explanation": null,
+        "sourcePage": 1,
+        "ocrConfidence": 1
+      },
+      {
+        "id": "xutao-set1-q16",
+        "number": 16,
+        "type": "single_choice",
+        "points": 1,
+        "content": "2025年4月9日，国务院新闻办公室发布《关于中美经贸关系若千问题的中方立场》白皮书，澄清中美经贸关系事实，阐明中方对相关问题的政策立场。白皮书表示，中美经贸关系的本质是（）",
+        "options": {
+          "A": "相互尊重",
+          "B": "和平共处",
+          "C": "互利共赢",
+          "D": "多边主义"
+        },
+        "officialAnswer": "C",
+        "explanation": null,
+        "sourcePage": 1,
+        "ocrConfidence": 1
+      },
+      {
+        "id": "xutao-set1-q17",
+        "number": 17,
+        "type": "multiple_choice",
+        "points": 2,
+        "content": "近日，由英国和加拿大组成的国际团队利用詹姆斯·韦布空间望远镜发现，与我们自己的银河系相似的“碟形”星系是宇宙中最常见的星系类型。这意味着大多数恒星在这些星系里形成并存在，这完全改变了我们对星系形成过程的理解。在过去30多年里，人们认为在早期宇宙中，由于星系经常发生激烈的碰撞，这些“碟形”星系十分罕见。根据观测结果，天文学家必须重新思考对首批星系形成的理解，以及过去100亿年里星系是如何演化的。人类对于宇宙星系形成和演化的研究表明",
+        "options": {
+          "A": "空间的观念随着人的认识的发展而拓展",
+          "B": "空间是标示物质运动的观念形式",
+          "C": "整个物质世界的时空是有限的",
+          "D": "世界上只有尚未被认识之物，没有不可认识之物"
+        },
+        "officialAnswer": "AD",
+        "explanation": null,
+        "sourcePage": 1,
+        "ocrConfidence": 1
+      },
+      {
+        "id": "xutao-set1-q18",
+        "number": 18,
+        "type": "multiple_choice",
+        "points": 2,
+        "content": "用虚拟技术进行拍摄是近年来逐渐流行起来的电影拍摄方法，指的是在电影拍摄中，根据导演的要求，全部镜头都在电脑里的虚拟场景中进行，导演可根据自己的意图，在计算机上“指挥”角色的表演和动作。该技术，在物理意义上打通了“虚拟”与“真实”的界限，使影视内容得以更加精彩地呈现在大众眼前。虚拟技术的应用表明（）",
+        "options": {
+          "A": "人们可以通过实践创造出自然界原本不存在的现实状态",
+          "B": "实践的主体和客体正是依靠中介系统才能够相互作用",
+          "C": "科学技术可以任意改变物质的性质和结构",
+          "D": "物质世界的存在形式具有多样性"
+        },
+        "officialAnswer": "ABD",
+        "explanation": null,
+        "sourcePage": 1,
+        "ocrConfidence": 1
+      },
+      {
+        "id": "xutao-set1-q19",
+        "number": 19,
+        "type": "multiple_choice",
+        "points": 2,
+        "content": "资本是在运动中增殖的，资本周而复始、不断反复的循环，就叫资本的周转。如果每次资本周转带来的剩余价值一定，则资本周转越快，在一定时期内带来的剩余价值就越多。影响资本周转快慢的因素有（）",
+        "options": {
+          "A": "所用资本和所费资本之间的差额",
+          "B": "劳动生产率的高低",
+          "C": "资本周转时间",
+          "D": "生产资本中固定资本和流动资本的构成"
+        },
+        "officialAnswer": "CD",
+        "explanation": null,
+        "sourcePage": 1,
+        "ocrConfidence": 1
+      },
+      {
+        "id": "xutao-set1-q20",
+        "number": 20,
+        "type": "multiple_choice",
+        "points": 2,
+        "content": "垄断资本在国内建立了垄断统治后，将部分非要害技术转移到国外，以取得在别国的垄断优势，取高额垄断利润，建立国际垄断统治。垄断资本向世界范围扩展的基本形式有（）",
+        "options": {
+          "A": "货币资本输出",
+          "B": "借贷资本输出",
+          "C": "生产资本输出",
+          "D": "商品资本输出"
+        },
+        "officialAnswer": "BCD",
+        "explanation": null,
+        "sourcePage": 1,
+        "ocrConfidence": 1
+      },
+      {
+        "id": "xutao-set1-q21",
+        "number": 21,
+        "type": "multiple_choice",
+        "points": 2,
+        "content": "1921年3月，俄共（布）召开十大，毅然决定从战时共产主义政策过渡到实行以发展商品经济为主要特征的新经济政策。其主要内容有（）",
+        "options": {
+          "A": "允许私人自由贸易",
+          "B": "用粮食税制取代余粮收集制",
+          "C": "恢复商品货币关系",
+          "D": "允许私人小工业企业发展"
+        },
+        "officialAnswer": "ABCD",
+        "explanation": null,
+        "sourcePage": 1,
+        "ocrConfidence": 1
+      },
+      {
+        "id": "xutao-set1-q22",
+        "number": 22,
+        "type": "multiple_choice",
+        "points": 2,
+        "content": "习近平总书记在纪念毛泽东同志诞辰130周年座谈会上，深情回顾了毛泽东同志领导中国革命、建设的伟大实践，高度评价毛泽东同志为中华民族、中国人民建立的丰功伟绩。毛泽东同志的伟大表现在，他带领人民（）",
+        "options": {
+          "A": "开创了马克思主义中国化的历史进程",
+          "B": "锻造了伟大光荣正确的中国共产党",
+          "C": "建立了人民当家作主的新中国",
+          "D": "巩固和发展了中国特色社会主义"
+        },
+        "officialAnswer": "ABC",
+        "explanation": null,
+        "sourcePage": 1,
+        "ocrConfidence": 1
+      },
+      {
+        "id": "xutao-set1-q23",
+        "number": 23,
+        "type": "multiple_choice",
+        "points": 2,
+        "content": "服务贸易是国际贸易的重要组成部分和国际经贸合作的重要领域，在构建新发展格局中具有重要作用。商务部发布的数据显示，2025年上半年，我国服务贸易稳步增长，服务进出口总额38872.6亿元，同比增长8.0%。其中，出口16883亿元，增长15.0%；进口21989.6亿元，增长3.2%。服务贸易逆差5106.6亿元，比上年同期减少1522.1亿元。服务贸易的快速发展充分表明（）",
+        "options": {
+          "A": "加快发展服务贸易是扩大高水平对外开放的必然要求",
+          "B": "服务贸易已经成为中国经济转型的关键因素",
+          "C": "服务贸易已成为控制国民经济命脉的主导力量",
+          "D": "服务贸易是中国推动自主性开放的重点所在"
+        },
+        "officialAnswer": "ABD",
+        "explanation": null,
+        "sourcePage": 1,
+        "ocrConfidence": 1
+      },
+      {
+        "id": "xutao-set1-q24",
+        "number": 24,
+        "type": "multiple_choice",
+        "points": 2,
+        "content": "西藏自治区成立60年来，在中国共产党的坚强领导下，我国的宗教工作取得了举世瞩目的成就，宗教政策得到了充分贯彻。我国宗教政策主要有（）",
+        "options": {
+          "A": "尊重和保护公民的宗教信仰自由",
+          "B": "依法管理宗教事务",
+          "C": "坚持独立自主自办原则",
+          "D": "积极引导宗教与社会主义社会相适应"
+        },
+        "officialAnswer": "ABCD",
+        "explanation": null,
+        "sourcePage": 1,
+        "ocrConfidence": 1
+      },
+      {
+        "id": "xutao-set1-q25",
+        "number": 25,
+        "type": "multiple_choice",
+        "points": 2,
+        "content": "就业是最基本的民生，事关人民群众切身利益，事关经济社会健康发展，事关国家长治久安。党的十八大以来，党中央坚持把就业工作摆在治国理政的突出位置，强化就业优先政策，健全就业促进机制，有效应对各种压力挑战，城镇新增就业年均1300万人，为民生改善和经济发展提供了重要支撑。在实践中，我们党不断深化对新时代就业工作规律的认识，积累了许多经验。主要包括（）",
+        "options": {
+          "A": "坚持把就业作为民生之源",
+          "B": "坚持创业带动就业",
+          "C": "坚持营造公平就业环境",
+          "D": "坚持扩大就业容量和提升就业质量相结合"
+        },
+        "officialAnswer": "BCD",
+        "explanation": null,
+        "sourcePage": 1,
+        "ocrConfidence": 1
+      },
+      {
+        "id": "xutao-set1-q26",
+        "number": 26,
+        "type": "multiple_choice",
+        "points": 2,
+        "content": "2025年是联合国成立80周年。80年来，我们始终坚持独立自主的和平外交政策，始终不渝走和平发展道路、奉行互利共赢的开放战略，坚定维护国际关系基本准则，维护国际公平正义。中国坚定不移地奉行独立自主的和平外交政策，走和平发展道路，源于（）",
+        "options": {
+          "A": "中国共产党性质宗旨和我国社会主义制度",
+          "B": "对历史、现实、未来的客观判断",
+          "C": "思想自信和实践自觉的有机统一",
+          "D": "对中国目前国家实力的现实考量"
+        },
+        "officialAnswer": "ABC",
+        "explanation": null,
+        "sourcePage": 1,
+        "ocrConfidence": 1
+      },
+      {
+        "id": "xutao-set1-q27",
+        "number": 27,
+        "type": "multiple_choice",
+        "points": 2,
+        "content": "1894年，日本以突然袭击清朝陆海军的方式挑起了第一次大规模的侵华战争，史称甲午战争。甲午战争是日本对外侵略扩张，“开拓万里波涛，布国威于四方”的必然产物，清朝在战争中惨败。甲午战争的惨败(）",
+        "options": {
+          "A": "造成了新的民族危机，激发了新的民族觉醒",
+          "B": "使中国陷人“边疆危机”",
+          "C": "掀起了列强瓜分中国的狂潮",
+          "D": "标志着以“自强”“求富”为目标的洋务运动的失败"
+        },
+        "officialAnswer": "ACD",
+        "explanation": null,
+        "sourcePage": 1,
+        "ocrConfidence": 1
+      },
+      {
+        "id": "xutao-set1-q28",
+        "number": 28,
+        "type": "multiple_choice",
+        "points": 2,
+        "content": "土地革命战争时期，毛泽东提出并深人阐述的农村包围城市、武装夺取政权的思想，对红军和农村革命根据地的建立、巩固和发展发挥着根本指导作用，标志着毛泽东思想的初步形成。下列毛泽东的科学著作中，写于这个时期的有(",
+        "options": {
+          "A": "《中国革命和中国共产党》",
+          "B": "《反对本本主义》",
+          "C": "《中国社会各阶级的分析》",
+          "D": "《星星之火，可以燎原》"
+        },
+        "officialAnswer": "BD",
+        "explanation": null,
+        "sourcePage": 1,
+        "ocrConfidence": 1
+      },
+      {
+        "id": "xutao-set1-q29",
+        "number": 29,
+        "type": "multiple_choice",
+        "points": 2,
+        "content": "1978年5月11日，《光明日报》发表了《实践是检验真理的唯一标准》一文，引起了全国范围内的广泛注意和讨论。真理标准问题的讨论(",
+        "options": {
+          "A": "重新确立了实事求是的思想路线",
+          "B": "成为开创建设有中国特色社会主义新理论的宣言书",
+          "C": "成为拨乱反正和改革开放的思想先导",
+          "D": "是继延安整风运动之后又一场马克思主义思想解放运动"
+        },
+        "officialAnswer": "CD",
+        "explanation": null,
+        "sourcePage": 1,
+        "ocrConfidence": 1
+      },
+      {
+        "id": "xutao-set1-q30",
+        "number": 30,
+        "type": "multiple_choice",
+        "points": 2,
+        "content": "2025年4月28日，为表彰全国劳动模范和先进工作者的突出贡献，进一步凝聚起团结奋进的强大力量，党中央、国务院决定，授予徐树永等1670人全国劳动模范称号，授予李萌等756人全国先进工作者称号。劳动模范和先进工作者是坚持中国道路、弘扬中国精神、凝聚中国力量的楷模。劳动模范的行为表明(",
+        "options": {
+          "A": "社会价值的实现总是以个人价值的牺牲为代价",
+          "B": "个人价值和社会价值密切联系，不可分割",
+          "C": "人的价值的大小取决于对社会的贡献",
+          "D": "人的价值不仅表现在物质方面，更表现在精神方面"
+        },
+        "officialAnswer": "BCD",
+        "explanation": null,
+        "sourcePage": 1,
+        "ocrConfidence": 1
+      },
+      {
+        "id": "xutao-set1-q31",
+        "number": 31,
+        "type": "multiple_choice",
+        "points": 2,
+        "content": "中国特色社会主义法治道路本质上是中国特色社会主义道路在法治领域的具体体现。既要立足当前，运用法治思维和法治方式解决经济社会发展面临的深层次问题；又要着眼长远，筑法治之基、行法治之力、积法治之势，促进各方面制度更加成熟更加定型，为党和国家事业发展提供长期性的制度保障。走中国特色社会主义法治道路是",
+        "options": {
+          "A": "由我国社会主义国家性质决定的",
+          "B": "社会主义法律的基本属性",
+          "C": "立足我国基本国情的必然选择",
+          "D": "历史的必然结论"
+        },
+        "officialAnswer": "ACD",
+        "explanation": null,
+        "sourcePage": 1,
+        "ocrConfidence": 1
+      },
+      {
+        "id": "xutao-set1-q32",
+        "number": 32,
+        "type": "multiple_choice",
+        "points": 2,
+        "content": "城市是现代化建设的重要载体、人民幸福生活的重要空间。我国城镇化正从快速增长期转向稳定发展期，城市发展正从大规模增量扩张阶段转向存量提质增效为主的阶段。为加快城市发展方式转型，推动城市高质量发展，2025年8月，中央发布了《中共中央国务院关于推动城市高质量发展的意见》（简称《意见》）。《意见》指出，到2030年，城市工作要达到的主要目标是",
+        "options": {
+          "A": "现代化人民城市建设取得重要进展",
+          "B": "适应城市高质量发展的政策制度不断完善",
+          "C": "城市治理水平大幅提高",
+          "D": "现代化人民城市基本建成"
+        },
+        "officialAnswer": "ABC",
+        "explanation": null,
+        "sourcePage": 1,
+        "ocrConfidence": 1
+      },
+      {
+        "id": "xutao-set1-q33",
+        "number": 33,
+        "type": "multiple_choice",
+        "points": 2,
+        "content": "2025年9月8日，国家主席习近平出席金砖国家领导人线上峰会，并发表题为《团结合作砥砺前行》的重要讲话。习近平指出，金砖国家作为全球南方第一方阵，要坚持弘扬开放包容、合作共赢的金砖精神，共同捍卫多边主义，维护多边贸易体制，推进“大金砖合作”。为此，习近平提出的倡议有(",
+        "options": {
+          "A": "坚持多边主义，捍卫国际公平正义",
+          "B": "坚持盟友关系，打造新型多边组织",
+          "C": "坚持团结合作，凝聚共同发展合力",
+          "D": "坚持开放共赢，维护国际经贸秩序解析册的P1可获取本套题目的文字版及视频版解析。"
+        },
+        "officialAnswer": "ACD",
+        "explanation": null,
+        "sourcePage": 1,
+        "ocrConfidence": 1
+      }
+    ]
+  },
+  {
+    "id": "xutao-set-2",
+    "setNum": 2,
+    "title": "2026 考研政治徐涛核心模拟卷（第二套）选择题及答案",
+    "questionCount": 33,
+    "singleChoiceCount": 16,
+    "multiChoiceCount": 17,
+    "totalPoints": 50,
+    "questions": [
+      {
+        "id": "xutao-set2-q1",
+        "number": 1,
+        "type": "single_choice",
+        "points": 1,
+        "content": "实践的观点是马克思主义哲学首要的和基本的观点。马克思科学阐明人类实践的本质和作用，首次提出科学实践观的著作是",
+        "options": {
+          "A": "《哥达纲领批判》",
+          "B": "《关于费尔巴哈的提纲》",
+          "C": "《反杜林论》",
+          "D": "《神圣家族》"
+        },
+        "officialAnswer": "B",
+        "explanation": null,
+        "sourcePage": 1,
+        "ocrConfidence": 1
+      },
+      {
+        "id": "xutao-set2-q2",
+        "number": 2,
+        "type": "single_choice",
+        "points": 1,
+        "content": "人的发展是一个社会历史过程，既包括人类整体的发展，也包括人类个体的发展。人的发展指人的体力、智力、个性和交往能力等的发展，其中，最根本的是(",
+        "options": {
+          "A": "认识必然和争取自由",
+          "B": "人际关系的改善",
+          "C": "人的自由程度的提高",
+          "D": "人的劳动效率的提高"
+        },
+        "officialAnswer": "C",
+        "explanation": null,
+        "sourcePage": 1,
+        "ocrConfidence": 1
+      },
+      {
+        "id": "xutao-set2-q3",
+        "number": 3,
+        "type": "single_choice",
+        "points": 1,
+        "content": "某资本家投资100万元，每次投资所实现的剩余价值率为120%，假定其预付资本的有机构成是4：1，那么该资本家每次投资所得的利润为(",
+        "options": {
+          "A": "12万元",
+          "B": "16万元",
+          "C": "20万元",
+          "D": "24万元"
+        },
+        "officialAnswer": "D",
+        "explanation": null,
+        "sourcePage": 1,
+        "ocrConfidence": 1
+      },
+      {
+        "id": "xutao-set2-q4",
+        "number": 4,
+        "type": "single_choice",
+        "points": 1,
+        "content": "在资本主义商品生产条件下，每个资本家总是力图不断改进技术，改善经营管理，提高劳动生产率，使其生产的商品的个别劳动时间少于社会必要劳动时间，个别价值低于社会价值，从而获得超额剩余价值。资本家追逐超额剩余价值的结果是(",
+        "options": {
+          "A": "全社会劳动生产率的提高",
+          "B": "资本主义制度的必然灭亡和社会主义制度的必然胜利",
+          "C": "造成大批工人失业，形成相对过剩人口",
+          "D": "资本从利润率低的部门转向利润率高的部门"
+        },
+        "officialAnswer": "A",
+        "explanation": null,
+        "sourcePage": 1,
+        "ocrConfidence": 1
+      },
+      {
+        "id": "xutao-set2-q5",
+        "number": 5,
+        "type": "single_choice",
+        "points": 1,
+        "content": "毛泽东思想是马克思主义中国化的第一大理论成果，是在中国革命和建设的实践中逐步形成和发展起来的。在土地革命战争时期，毛泽东思想初步形成，其标志是(",
+        "options": {
+          "A": "农村包围城市、武装夺取政权理论的科学概括",
+          "B": "新民主主义革命理论的系统阐明",
+          "C": "人民民主专政理论的完整论述",
+          "D": "思想政治工作和文化工作理论的系统提出"
+        },
+        "officialAnswer": "A",
+        "explanation": null,
+        "sourcePage": 1,
+        "ocrConfidence": 1
+      },
+      {
+        "id": "xutao-set2-q6",
+        "number": 6,
+        "type": "single_choice",
+        "points": 1,
+        "content": "中国共产党是中国式现代化的强有力的领导者和组织者，能够有效协调党和国家事业各领域力量办大事，集中力量解决人民群众最关心最直接最现实的利益问题，保证全党全国名族人民思想统一的坚实基础是(",
+        "options": {
+          "A": "政治领导力",
+          "B": "思想引领力",
+          "C": "群众组织力",
+          "D": "社会号召力"
+        },
+        "officialAnswer": "B",
+        "explanation": null,
+        "sourcePage": 1,
+        "ocrConfidence": 1
+      },
+      {
+        "id": "xutao-set2-q7",
+        "number": 7,
+        "type": "single_choice",
+        "points": 1,
+        "content": "发展新质生产力是推动高质量发展的内在要求和重要着力点。概括地说，新质生产力是创新起主导作用，摆脱传统经济增长方式、生产力发展路径，具有高科技、高效能、高质量特征，符合新发展理念的先进生产力质态。新质生产力的核心要素是(）",
+        "options": {
+          "A": "科技创新",
+          "B": "高科技、高效能、高质量",
+          "C": "全要素生产率大幅提升",
+          "D": "质优"
+        },
+        "officialAnswer": "A",
+        "explanation": null,
+        "sourcePage": 1,
+        "ocrConfidence": 1
+      },
+      {
+        "id": "xutao-set2-q8",
+        "number": 8,
+        "type": "single_choice",
+        "points": 1,
+        "content": "习近平总书记在文化传承发展座谈会上鲜明指出，中华优秀传统文化有很多重要元素，共同塑造出中华文明的突出特性。中华文明具有突出的连续性、创新性、统一性、包容性、和平性“五大突出特性”。其中，中华文明的连续性决定了(",
+        "options": {
+          "A": "中华民族各民族文化融为一体",
+          "B": "中华民族必然走自己的路",
+          "C": "国土不可分、国家不可乱、民族不可散、文明不可断的共同信念",
+          "D": "国家统一永远是中国核心利益的核心"
+        },
+        "officialAnswer": "B",
+        "explanation": null,
+        "sourcePage": 1,
+        "ocrConfidence": 1
+      },
+      {
+        "id": "xutao-set2-q9",
+        "number": 9,
+        "type": "single_choice",
+        "points": 1,
+        "content": "2025年是国家安全法颁布施行10周年，4月15日是第十个全民国家安全教育日。实践证明，国家安全法是一部打造高水平安全、护航中国式现代化行稳致远和中华民族复兴伟业的良法。国家安全的根本是(",
+        "options": {
+          "A": "政治安全",
+          "B": "经济安全",
+          "C": "人民安全",
+          "D": "社会安全"
+        },
+        "officialAnswer": "A",
+        "explanation": null,
+        "sourcePage": 1,
+        "ocrConfidence": 1
+      },
+      {
+        "id": "xutao-set2-q10",
+        "number": 10,
+        "type": "single_choice",
+        "points": 1,
+        "content": "辛亥革命失败后，以孙中山为代表的革命派继续反对封建军阀的专制统治，努力挽救共和制度。在段祺瑞变本加厉地推行独裁卖国的反动统治后，孙中山举起了“护法”的旗帜，但护法运动最终还是失败了。护法运动的失败，标志着(）",
+        "options": {
+          "A": "中国旧民主主义革命向新民主主义革命的转变",
+          "B": "中国资产阶级民主革命进人一个新的阶段",
+          "C": "中国完全论为半殖民地半封建性质的社会",
+          "D": "中国民族资产阶级领导的旧民主主义革命的终结"
+        },
+        "officialAnswer": "D",
+        "explanation": null,
+        "sourcePage": 1,
+        "ocrConfidence": 1
+      },
+      {
+        "id": "xutao-set2-q11",
+        "number": 11,
+        "type": "single_choice",
+        "points": 1,
+        "content": "1926年9月1日，毛泽东发表《国民革命与农民运动》一文，指出国民革命的中心问题是(",
+        "options": {
+          "A": "土地革命",
+          "B": "分清敌友",
+          "C": "无产阶级的领导权",
+          "D": "农民问题"
+        },
+        "officialAnswer": "D",
+        "explanation": null,
+        "sourcePage": 1,
+        "ocrConfidence": 1
+      },
+      {
+        "id": "xutao-set2-q12",
+        "number": 12,
+        "type": "single_choice",
+        "points": 1,
+        "content": "中国人民抗日战争是近代以来中国人民反抗外敌入侵持续时间最长、规模最大、牺牲最多的民族解放斗争．也是第一次取得完全胜利的民族解放斗争。中国人民抗日战争胜利的决定因素是(",
+        "options": {
+          "A": "全民族抗战",
+          "B": "以爱国主义为核心的民族精神",
+          "C": "中国共产党的中流砥柱作用",
+          "D": "世界反法西斯力量的同情和支持"
+        },
+        "officialAnswer": "B",
+        "explanation": null,
+        "sourcePage": 1,
+        "ocrConfidence": 1
+      },
+      {
+        "id": "xutao-set2-q13",
+        "number": 13,
+        "type": "single_choice",
+        "points": 1,
+        "content": "陈旭麓认为，辛亥革命、国民革命、解放战争分别推翻了清政府、北洋政府、国民党政府，构成了近代中国民主革命的三次高潮。这三次高潮的相同点是(）",
+        "options": {
+          "A": "领导阶级和革命前途相同",
+          "B": "革命结果与指导思想相同",
+          "C": "革命性质和革命任务相同",
+          "D": "革命对象与领导阶级相同"
+        },
+        "officialAnswer": "C",
+        "explanation": null,
+        "sourcePage": 1,
+        "ocrConfidence": 1
+      },
+      {
+        "id": "xutao-set2-q14",
+        "number": 14,
+        "type": "single_choice",
+        "points": 1,
+        "content": "法治是治国理政的基本方式，是国家治理体系和治理能力的重要依托。我国法治与西方资本主义国家法治最大的区别是(",
+        "options": {
+          "A": "坚持法律面前人人平等",
+          "B": "坚持中国共产党的领导",
+          "C": "坚持依法治国和以德治国相结合",
+          "D": "坚持从中国实际出发"
+        },
+        "officialAnswer": "B",
+        "explanation": null,
+        "sourcePage": 1,
+        "ocrConfidence": 1
+      },
+      {
+        "id": "xutao-set2-q15",
+        "number": 15,
+        "type": "single_choice",
+        "points": 1,
+        "content": "人工智能作为引领新一轮科技革命和产业变革的战略性技术，正在深刻改变人类生产生活方式。2025年4月25日，中共中央政治局就加强人工智能发展和监管进行第二十次集体学习。中共中央总书记习近平在主持学习时强调，面对新一代人工智能技术快速演进的新形势，要充分发挥（）",
+        "options": {
+          "A": "地区经济优势",
+          "B": "双拥优势",
+          "C": "新型举国体制优势",
+          "D": "统一战线的优势"
+        },
+        "officialAnswer": "C",
+        "explanation": null,
+        "sourcePage": 1,
+        "ocrConfidence": 1
+      },
+      {
+        "id": "xutao-set2-q16",
+        "number": 16,
+        "type": "single_choice",
+        "points": 1,
+        "content": "2025年5月13日，中国一拉美和加勒比国家共同体论坛第四届部长级会议在北京举行。习近平主席指出中方愿同拉方携手启动团结、发展、文明、和平、民心五大工程，共谋发展振兴，共建中拉命运共同体。事实证明，中拉已经成为携手共进的命运共同体，其鲜明底色是（）",
+        "options": {
+          "A": "平等相待",
+          "B": "互利共赢",
+          "C": "开放包容",
+          "D": "造福人民"
+        },
+        "officialAnswer": "A",
+        "explanation": null,
+        "sourcePage": 1,
+        "ocrConfidence": 1
+      },
+      {
+        "id": "xutao-set2-q17",
+        "number": 17,
+        "type": "multiple_choice",
+        "points": 2,
+        "content": "鲁迅说过：“描神画鬼，毫无对证，本可以专神息，所谓‘天马行空’地挥写了然而他们写出来的却是三只眼、长颈子，也就是在正常的人体身上增加了眼晴一只，拉长了颈子二三尺而已。”这段话说明，人们头脑中的鬼神观念",
+        "options": {
+          "A": "从其本质上来说是人脑的机能和属性",
+          "B": "是人脑对鬼神的虚幻反映",
+          "C": "是人按照自己的形象能动塑造出来的",
+          "D": "是人脑对客观世界的歪曲反映"
+        },
+        "officialAnswer": "ACD",
+        "explanation": null,
+        "sourcePage": 1,
+        "ocrConfidence": 1
+      },
+      {
+        "id": "xutao-set2-q18",
+        "number": 18,
+        "type": "multiple_choice",
+        "points": 2,
+        "content": "习近平在纪念毛泽东同志诞辰120周年座谈会上的讲话中，对运用历史唯物主义方法评价历史人物作了精辟论述。他指出：“不能把历史顺境中的成功简单归功于个人，也不能把历史逆境中的挫折简单归咎于个人。不能用今天的时代条件、发展水平、认识水平去衡量和要求前人，不能苛求前人干出只有后人才能干出的业绩来。”下列关于对历史人物的评价正确的是（）",
+        "options": {
+          "A": "历史人物在特定时期可以改变历史的总进程和总方向",
+          "B": "历史人物总是能在推动社会历史发展进程中起积极作用",
+          "C": "历史人物甚至有时能够决定个别历史事件的结局",
+          "D": "历史人物的作用性质取决于他们的思想、行为是否符合社会发展规律"
+        },
+        "officialAnswer": "CD",
+        "explanation": null,
+        "sourcePage": 1,
+        "ocrConfidence": 1
+      },
+      {
+        "id": "xutao-set2-q19",
+        "number": 19,
+        "type": "multiple_choice",
+        "points": 2,
+        "content": "剩余价值是雇佣工人所创造的并被资本家无偿占有的超过劳动力价值的那部分价值，它是雇佣工人剩余劳动的凝结，体现了资本家与雇佣工人之间剥削与被剥削的关系。资本家提高对工人剥削程度的方法是多种多样的，最基本的方法有两种，即绝对剩余价值的生产和相对剩余价值的生产。下列属于相对剩余价值生产方法的有（）",
+        "options": {
+          "A": "延长劳动时间",
+          "B": "缩短必要劳动时间",
+          "C": "提高劳动强度",
+          "D": "相对延长剩余劳动时间"
+        },
+        "officialAnswer": "BD",
+        "explanation": null,
+        "sourcePage": 1,
+        "ocrConfidence": 1
+      },
+      {
+        "id": "xutao-set2-q20",
+        "number": 20,
+        "type": "multiple_choice",
+        "points": 2,
+        "content": "垄断资本向世界范围的扩展，反映了资本主义发展的必然逻辑，也反映了资本主义发展的本质。垄断资本向世界范围扩展的主要经济动因有(",
+        "options": {
+          "A": "确保原材料和能源的可靠来源",
+          "B": "争夺商品销售市场",
+          "C": "将国内过剩的资本输出，以便在国外谋求高额利润",
+          "D": "将先进技术转移到国外，推动全球技术进步"
+        },
+        "officialAnswer": "ABC",
+        "explanation": null,
+        "sourcePage": 1,
+        "ocrConfidence": 1
+      },
+      {
+        "id": "xutao-set2-q21",
+        "number": 21,
+        "type": "multiple_choice",
+        "points": 2,
+        "content": "马克思、恩格斯曾预测社会主义将首先在发达的资本主义国家实现。然而，由于历史的复杂性，社会主义革命却首先在经济文化相对落后国家取得了胜利。社会主义是一项崭新（事业，其建设必然是-一个不断探索的长期过程。在经济文化相对落后的国家建设社会主又更具有历史长期性。社会主义建设过程具有长期性，是因为(",
+        "options": {
+          "A": "国际环境的严峻挑战",
+          "B": "经济基础和上层建筑发展状况的制约",
+          "C": "马克思主义执政党对社会主义发展道路的探索和对社会主义建设规律的认识需要一个长期的过程",
+          "D": "生产力发展状况的制约"
+        },
+        "officialAnswer": "ABCD",
+        "explanation": null,
+        "sourcePage": 1,
+        "ocrConfidence": 1
+      },
+      {
+        "id": "xutao-set2-q22",
+        "number": 22,
+        "type": "multiple_choice",
+        "points": 2,
+        "content": "邓小平同志是全党全军全国各族人民公认的享有崇高威望的卓越领导人，伟大的马克思主义者，党的第二代中央领导集体的核心，中国社会主义改革开放和现代化建设的总设计师，中国特色社会主义道路的开创者。邓小平同志的伟大表现在（）",
+        "options": {
+          "A": "完成了马克思主义与中国实际的第二次结合",
+          "B": "领导了伟大历史转折",
+          "C": "确立了实现祖国完全统一的正确路径",
+          "D": "带领党和人民开辟了社会主义现代化建设新局面"
+        },
+        "officialAnswer": "BCD",
+        "explanation": null,
+        "sourcePage": 1,
+        "ocrConfidence": 1
+      },
+      {
+        "id": "xutao-set2-q23",
+        "number": 23,
+        "type": "multiple_choice",
+        "points": 2,
+        "content": "近年来，中国混合所有制改革已取得积极进展。2013年以来，央企累计实施混改4000多项，引人社会资本超过1.5万亿元。央企混合所有制企业的户数占比超过70%，比2012年年底提高近20个百分点。地方国有企业混合所有制户数占比达到54%，引人社会资本超过7000亿元。实践证明，发展混合所有制经济（）",
+        "options": {
+          "A": "有利于国有资本放大功能、保值增值、提高竞争力",
+          "B": "有利于推动企业建立适应市场经济发展的现代企业制度",
+          "C": "有利于公有制经济控制各行业各领域",
+          "D": "有利于依托多元产权架构和市场化的运营机制提高国有经济效益"
+        },
+        "officialAnswer": "ABD",
+        "explanation": null,
+        "sourcePage": 1,
+        "ocrConfidence": 1
+      },
+      {
+        "id": "xutao-set2-q24",
+        "number": 24,
+        "type": "multiple_choice",
+        "points": 2,
+        "content": "政府和市场的关系问题，是一个世界性的问题，既是经济理论研究的焦点，也是各国经济发展实践中的难点。回望改革开放的多年历程，我们坚持以发展为第一要务，不断理顺政府和市场的关系，取得了令世人瞩目的巨大成就。前进道路上，我们必须继续充分发挥市场在资源配置中的决定性作用，更好发挥政府作用，激发各类市场主体活力。更好发挥政府作用就要做到(",
+        "options": {
+          "A": "保持宏观经济稳定，加强和优化公共服务",
+          "B": "扩大政府配置资源的范围和力度，实现资源最优配置",
+          "C": "保障公平竞争，加强市场监管，维护市场秩序",
+          "D": "推动可持续发展，促进共同富裕，弥补市场失灵"
+        },
+        "officialAnswer": "ACD",
+        "explanation": null,
+        "sourcePage": 1,
+        "ocrConfidence": 1
+      },
+      {
+        "id": "xutao-set2-q25",
+        "number": 25,
+        "type": "multiple_choice",
+        "points": 2,
+        "content": "世界已经进入大科学时代应对国际科技竞争，实现高水平科技白立自强，推动构建新发展格局、实现高质量发展，迫切需要我们加强基础研究，从源头和底层解决关键技术问隧之所以要加强基础研究，是因为",
+        "options": {
+          "A": "加强基础研究是推动党和国家各项事业发展的重要先手棋",
+          "B": "基础研究是整个科学体系的源头，是科技创新的根基和底座",
+          "C": "基础研究是培育发展新质生产力、推动高质量发展的引擎",
+          "D": "加强基础研究是实现高水平科技自立自强的迫切要求"
+        },
+        "officialAnswer": "BCD",
+        "explanation": null,
+        "sourcePage": 1,
+        "ocrConfidence": 1
+      },
+      {
+        "id": "xutao-set2-q26",
+        "number": 26,
+        "type": "multiple_choice",
+        "points": 2,
+        "content": "从2013年在莫斯科国际关系学院首次提出，到2015年在联合国大会一般性辩论上明确人类命运共同体重大理念的科学内涵日益丰富拓展。构建人类命运共同体理念直面当今世界最重要的问题，展现出强大影响力、生命力和感召力。下列属于构建人类命运共同体的世界意义的有（）",
+        "options": {
+          "A": "为国际关系确立新思路",
+          "B": "为全球治理提供新智慧",
+          "C": "为民族统战展现新活力",
+          "D": "为国际交往开创新格局"
+        },
+        "officialAnswer": "ABD",
+        "explanation": null,
+        "sourcePage": 1,
+        "ocrConfidence": 1
+      },
+      {
+        "id": "xutao-set2-q27",
+        "number": 27,
+        "type": "multiple_choice",
+        "points": 2,
+        "content": "红军和根据地的存在和发展，使国民党反动派感到恐慌。从1930年10月起，蒋介石集重兵向南方各革命根据地的红军发动了大规模“围剿”。在毛泽东同志的直接指挥下，红军接连取得了三次反“围剿”的胜利，其主要原因有（）",
+        "options": {
+          "A": "在根据地实行“三三制”原则",
+          "B": "土地革命在各根据地的开展",
+          "C": "贯彻了积极防御的作战方针",
+          "D": "实行了“诱敌深人”“避敌主力、打其虚弱”等战术"
+        },
+        "officialAnswer": "BCD",
+        "explanation": null,
+        "sourcePage": 1,
+        "ocrConfidence": 1
+      },
+      {
+        "id": "xutao-set2-q28",
+        "number": 28,
+        "type": "multiple_choice",
+        "points": 2,
+        "content": "1925年1月，中国共产党第四次全国代表大会在上海举行。其重大历史功绩有（）",
+        "options": {
+          "A": "提出了无产阶级在民主革命中的领导权问题",
+          "B": "提出了组成“民主主义的联合战线”",
+          "C": "提出了工农联盟问题",
+          "D": "第一次提出了反帝反封建的民主革命纲领"
+        },
+        "officialAnswer": "AC",
+        "explanation": null,
+        "sourcePage": 1,
+        "ocrConfidence": 1
+      },
+      {
+        "id": "xutao-set2-q29",
+        "number": 29,
+        "type": "multiple_choice",
+        "points": 2,
+        "content": "1945年4月23日，在党的历史上具有重要里程碑意义的中国共产党第七次全国代表大会在延安杨家岭中央大礼堂开幕。党的七大是党在新民主主义革命时期召开的一次极其重要的全国代表大会，为党后来不断从胜利走向胜利指明了正确方向、开辟了正确道路。这次会议（）",
+        "options": {
+          "A": "制定了新民主主义国家在政治、经济、文化方面的纲领",
+          "B": "使实事求是的思想路线在全党范围确立起来",
+          "C": "标志着党在政治上思想上组织上走向成熟",
+          "D": "把党在长期奋斗中形成的优良作风概括为三大作风"
+        },
+        "officialAnswer": "ACD",
+        "explanation": null,
+        "sourcePage": 1,
+        "ocrConfidence": 1
+      },
+      {
+        "id": "xutao-set2-q30",
+        "number": 30,
+        "type": "multiple_choice",
+        "points": 2,
+        "content": "当代中国，爱国主义的本质就是坚持爱国和爱党、爱社会主义高度统一。在现阶段，爱主义主要表现为在中国共产党领导下",
+        "options": {
+          "A": "献身于促进祖国统一大业",
+          "B": "献身于推翻帝国主义、封建主义和官僚资本主义的反动统治",
+          "C": "献身于建设新时代中国特色社会主义伟大事业",
+          "D": "献身于实现中华民族伟大复兴的中国梦的实践"
+        },
+        "officialAnswer": "ACD",
+        "explanation": null,
+        "sourcePage": 1,
+        "ocrConfidence": 1
+      },
+      {
+        "id": "xutao-set2-q31",
+        "number": 31,
+        "type": "multiple_choice",
+        "points": 2,
+        "content": "宪法是治国安邦的总章程，是党和人民意志的集中体现，是中国特色社会主义法律体系的核心，在全面依法治国中具有突出地位和重要作用。我国宪法C",
+        "options": {
+          "A": "确认了党领导人民长期奋斗取得的辉煌成果",
+          "B": "规定了人民民主专政国家政权的性质和根本制度",
+          "C": "明确了国家未来建设发展的根本任务和总目标",
+          "D": "是党的指导思想、中心工作、基本原则等在国家法制上的最高体现"
+        },
+        "officialAnswer": "ABCD",
+        "explanation": null,
+        "sourcePage": 1,
+        "ocrConfidence": 1
+      },
+      {
+        "id": "xutao-set2-q32",
+        "number": 32,
+        "type": "multiple_choice",
+        "points": 2,
+        "content": "2025年3月14日，《反分裂国家法》实施20周年座谈会在北京召开。20年前，在“台独”分裂活动日益猖獗、严重威胁国家主权和领土完整的形势下，为反对和遏制“台独”分裂、促进祖国统一，党中央顺应海内外中华儿女的强烈呼声，作出制定《反分裂国家法》的重大决策。20年来《反分裂国家法》的实践启示我们",
+        "options": {
+          "A": "必须坚持运用法治方式、法律手段推进反“独”促统",
+          "B": "必须坚持在国家发展进步基础上解决台湾问题的战略思路",
+          "C": "必须坚持党中央对对台工作的集中统一领导，把党和人民的意志转化为国家法律",
+          "D": "必须坚持一个中国原则和“九二共识”，牢牢把握两岸关系发展的正确方向"
+        },
+        "officialAnswer": "ABCD",
+        "explanation": null,
+        "sourcePage": 1,
+        "ocrConfidence": 1
+      },
+      {
+        "id": "xutao-set2-q33",
+        "number": 33,
+        "type": "multiple_choice",
+        "points": 2,
+        "content": "2025年是中国和欧盟建交50周年。中欧建交50年来，在广泛领域开展合作，规模和深度不断拓展，成为彼此重要合作和贸易伙伴，助力了各自经济繁荣和人民福祉提升。中欧建交的重要经验和启示有",
+        "options": {
+          "A": "相互尊重",
+          "B": "求同存异",
+          "C": "开放合作",
+          "D": "攻守同盟解析册的P10可获取本套题目的文字版及视频版解析。"
+        },
+        "officialAnswer": "ABC",
+        "explanation": null,
+        "sourcePage": 1,
+        "ocrConfidence": 1
+      }
+    ]
+  },
+  {
+    "id": "xutao-set-3",
+    "setNum": 3,
+    "title": "2026 考研政治徐涛核心模拟卷（第三套）选择题及答案",
+    "questionCount": 33,
+    "singleChoiceCount": 16,
+    "multiChoiceCount": 17,
+    "totalPoints": 50,
+    "questions": [
+      {
+        "id": "xutao-set3-q1",
+        "number": 1,
+        "type": "single_choice",
+        "points": 1,
+        "content": "在中学的时候，列宁第一-次看到了在彼得堡上大学的哥哥亚历山大带回家的《资本论）．开始接触马克思主义。列宁深刻地论述了资本主义发展到帝国主义阶段的本质和特征，揭示了帝国主义时代经济和政治发展不平衡的规律，指出帝国主义是无产阶级社会革命的前夜的著作是",
+        "options": {
+          "A": "《国家与革命》",
+          "B": "《唯物主义和经验批判主义》",
+          "C": "《帝国主义是资本主义的最高阶段》",
+          "D": "《路德维希·费尔巴哈和德国古典哲学的终结》"
+        },
+        "officialAnswer": "C",
+        "explanation": null,
+        "sourcePage": 1,
+        "ocrConfidence": 1
+      },
+      {
+        "id": "xutao-set3-q2",
+        "number": 2,
+        "type": "single_choice",
+        "points": 1,
+        "content": "中国古代典籍把可能性称作“几”“微”“渐”“几渐”“微渐”，把现实性称作“实”“著”。现实与可能是反映事物的过去、现在和将来关系的一对范畴。可能是事物潜在的趋势，标志着(）",
+        "options": {
+          "A": "事物的当前状况",
+          "B": "事物的发展方向",
+          "C": "事物存在的基础",
+          "D": "事物的根本性质"
+        },
+        "officialAnswer": "B",
+        "explanation": null,
+        "sourcePage": 1,
+        "ocrConfidence": 1
+      },
+      {
+        "id": "xutao-set3-q3",
+        "number": 3,
+        "type": "single_choice",
+        "points": 1,
+        "content": "恩格斯指出，历史发展“总是从许多单个的意志的相互冲突中产生出来的”，“这样就有无数互相交错的力量，有无数个力的平行四边形，由此就产生出一个合力，即历史结果，而这个结果又可以看作一个作为整体的、不自觉地和不自主地起着作用的力量的产物·...所以到目前为止的历史总是像一种自然过程一样地进行”。这说明（）",
+        "options": {
+          "A": "社会发展是由多种力量综合决定的",
+          "B": "社会发展规律是自发实现的",
+          "C": "社会规律总是比自然规律更易于认识",
+          "D": "社会发展像自然界一样有自己的客观规律"
+        },
+        "officialAnswer": "D",
+        "explanation": null,
+        "sourcePage": 1,
+        "ocrConfidence": 1
+      },
+      {
+        "id": "xutao-set3-q4",
+        "number": 4,
+        "type": "single_choice",
+        "points": 1,
+        "content": "某钢铁厂因铁矿石价格上涨，增加了该厂的预付资本数量，这使得该厂的资本构成发生了变化。该厂发生变化的资本构成是(",
+        "options": {
+          "A": "资本技术构成",
+          "B": "资本积累构成",
+          "C": "资本价值构成",
+          "D": "资本有机构成"
+        },
+        "officialAnswer": "C",
+        "explanation": null,
+        "sourcePage": 1,
+        "ocrConfidence": 1
+      },
+      {
+        "id": "xutao-set3-q5",
+        "number": 5,
+        "type": "single_choice",
+        "points": 1,
+        "content": "党的十三大从我国社会主义初级阶段的基本国情出发，在科学认识我国社会主要矛盾的基础上，提出了党在社会主义初级阶段的基本路线，简明概括为“以经济建设为中心，坚持四项基本原则，坚持改革开放\"。其中，以经济建设为中心是(",
+        "options": {
+          "A": "我们党明确阶段性中心任务、制定路线方针政策的根本依据",
+          "B": "我们党和国家生存发展的政治基石",
+          "C": "我们党和国家发展进步的活力源泉",
+          "D": "我们党在改革开放和社会主义现代化建设新时期实现的最根本的拨乱反正"
+        },
+        "officialAnswer": "D",
+        "explanation": null,
+        "sourcePage": 1,
+        "ocrConfidence": 1
+      },
+      {
+        "id": "xutao-set3-q6",
+        "number": 6,
+        "type": "single_choice",
+        "points": 1,
+        "content": "摇鼓励、支持、引导非公有制经济发展的方针政策没有变，我们致力于为非公有制经济发展营造良好环境和提供更多机会的方针政策没有变。”这是因为，非公有制经济是（）",
+        "options": {
+          "A": "社会主义经济的重要组成部分",
+          "B": "社会主义经济制度的基础",
+          "C": "中国特色社会主义的重要物质基础和政治基础",
+          "D": "经济持续健康发展的重要力量"
+        },
+        "officialAnswer": "D",
+        "explanation": null,
+        "sourcePage": 1,
+        "ocrConfidence": 1
+      },
+      {
+        "id": "xutao-set3-q7",
+        "number": 7,
+        "type": "single_choice",
+        "points": 1,
+        "content": "全面建成社会主义现代化强国，一个民族也不能少。党的二十大以后，全国各族人民迈上了以中国式现代化全面推进强国建设、民族复兴伟业的新征程，党的民族工作面临新的形势和任务。新时代党的民族工作的主线是(",
+        "options": {
+          "A": "大团结大联合，解决的就是人心和力量问题",
+          "B": "坚持求同存异",
+          "C": "铸牢中华民族共同体意识",
+          "D": "促进中华儿女大团结"
+        },
+        "officialAnswer": "C",
+        "explanation": null,
+        "sourcePage": 1,
+        "ocrConfidence": 1
+      },
+      {
+        "id": "xutao-set3-q8",
+        "number": 8,
+        "type": "single_choice",
+        "points": 1,
+        "content": "民生是老百姓最关心的问题，涉及分配、就业、教育、医疗、住房、社会保障等方面。随着经济社会的发展进步，人民生活品质的不断提高，民生内涵也在不断丰富。解决民生问题的“总钥匙”是",
+        "options": {
+          "A": "就业",
+          "B": "发展",
+          "C": "收人分配",
+          "D": "社会保障"
+        },
+        "officialAnswer": "B",
+        "explanation": null,
+        "sourcePage": 1,
+        "ocrConfidence": 1
+      },
+      {
+        "id": "xutao-set3-q9",
+        "number": 9,
+        "type": "single_choice",
+        "points": 1,
+        "content": "治国必先治党，党兴才能国强。把党的建设作为一项伟大工程来推进，是我们党的一大创举，是我们党领导人民进行伟大社会革命的重要法宝。党的基础性建设是（）",
+        "options": {
+          "A": "制度建设",
+          "B": "作风建设",
+          "C": "政治建设",
+          "D": "思想建设"
+        },
+        "officialAnswer": "D",
+        "explanation": null,
+        "sourcePage": 1,
+        "ocrConfidence": 1
+      },
+      {
+        "id": "xutao-set3-q10",
+        "number": 10,
+        "type": "single_choice",
+        "points": 1,
+        "content": "李大钊是从爱国的立场出发，从民主主义者转变为共产主义者的。1919年9月、11月，李大钊发表《我的马克思主义观》一文，比较系统地介绍了马克思主义理论，在当时思想界产生重大影响，标志着（）",
+        "options": {
+          "A": "马克思主义在中国进入比较系统的传播阶段",
+          "B": "中国资产阶级民主革命进人了一个新的阶段",
+          "C": "中国青年成为推动中国社会变革的急先锋",
+          "D": "旧民主主义革命走向终结"
+        },
+        "officialAnswer": "A",
+        "explanation": null,
+        "sourcePage": 1,
+        "ocrConfidence": 1
+      },
+      {
+        "id": "xutao-set3-q11",
+        "number": 11,
+        "type": "single_choice",
+        "points": 1,
+        "content": "1924年至1927年，国共合作掀起大革命的高潮，帝国主义、封建主义的统治受到沉亚打击。然而，由于国民党蒋介石集团和汪精卫集团相继叛变，大革命惨遭失败。大革命失败后，集中体现中国革命正确方向的是(",
+        "options": {
+          "A": "联合资产阶级民主派，组成“民主主义的联合战线”",
+          "B": "毛泽东、朱德领导的井冈山革命根据地的斗争",
+          "C": "争取无产阶级在革命中的领导权",
+          "D": "要始终保持自身的独立性，实行“又团结又斗争”的方针"
+        },
+        "officialAnswer": "B",
+        "explanation": null,
+        "sourcePage": 1,
+        "ocrConfidence": 1
+      },
+      {
+        "id": "xutao-set3-q12",
+        "number": 12,
+        "type": "single_choice",
+        "points": 1,
+        "content": "1938年5月至6月间，毛泽东发表《论持久战》的讲演，总结全民族抗战10个月来的经验，批驳了“亡国论”“速胜论”等错误观点，系统地阐明了持久战方针。毛泽东在这篇著作中提出的重要思想是(",
+        "options": {
+          "A": "“马克思主义的中国化”",
+          "B": "“须知政权是由枪杆子中取得的”",
+          "C": "“兵民是胜利之本”",
+          "D": "“没有调查，没有发言权”"
+        },
+        "officialAnswer": "C",
+        "explanation": null,
+        "sourcePage": 1,
+        "ocrConfidence": 1
+      },
+      {
+        "id": "xutao-set3-q13",
+        "number": 13,
+        "type": "single_choice",
+        "points": 1,
+        "content": "1950年6月召开的中共七届三中全会，是新中国成立后中国共产党举行的第一次中央全会，也是新中国成立初期召开的最重要的会议，为三年经济恢复时期党的工作规定了策略路线和行动纲领。毛泽东指出当前阶段的中心任务是(",
+        "options": {
+          "A": "开始向社会主义过渡",
+          "B": "争取国家财政经济状况的基本好转",
+          "C": "调动一切积极因素为社会主义事业服务",
+          "D": "不要四面出击"
+        },
+        "officialAnswer": "B",
+        "explanation": null,
+        "sourcePage": 1,
+        "ocrConfidence": 1
+      },
+      {
+        "id": "xutao-set3-q14",
+        "number": 14,
+        "type": "single_choice",
+        "points": 1,
+        "content": "权利保障主要是指对公民权利的法律保障，具体包括公民权利的宪法保障、立法保障、行政保障和司法保障。其中，权利保障的关键环节是(）",
+        "options": {
+          "A": "宪法保障",
+          "B": "立法保障",
+          "C": "行政保障",
+          "D": "司法保障"
+        },
+        "officialAnswer": "C",
+        "explanation": null,
+        "sourcePage": 1,
+        "ocrConfidence": 1
+      },
+      {
+        "id": "xutao-set3-q15",
+        "number": 15,
+        "type": "single_choice",
+        "points": 1,
+        "content": "2025年《政府工作报告》提出，加快建立健全基础制度规则，破除地方保护和市场分割，打通市场准人退出、要素配置等方面制约经济循环的卡点堵点，综合整治(",
+        "options": {
+          "A": "“寡头式”竞争",
+          "B": "“开放式”竞争",
+          "C": "“垄断式”竞争",
+          "D": "“内卷式”竞争"
+        },
+        "officialAnswer": "D",
+        "explanation": null,
+        "sourcePage": 1,
+        "ocrConfidence": 1
+      },
+      {
+        "id": "xutao-set3-q16",
+        "number": 16,
+        "type": "single_choice",
+        "points": 1,
+        "content": "2025年中国国际服务贸易交易会（简称服贸会）于9月10日至14日在北京举办。自2012年以来，服贸会累计吸引198个国家和地区的近119万名展客商和800余家境外商协会和机（）构参展参会、洽商合作。本届服贸会的主题是",
+        "options": {
+          "A": "数智领航，服贸焕新",
+          "B": "文化融合，创新发展",
+          "C": "全域覆盖，多点开花",
+          "D": "全球开放，互惠共享"
+        },
+        "officialAnswer": "A",
+        "explanation": null,
+        "sourcePage": 1,
+        "ocrConfidence": 1
+      },
+      {
+        "id": "xutao-set3-q17",
+        "number": 17,
+        "type": "multiple_choice",
+        "points": 2,
+        "content": "在黑龙江伊春，天然林商业性采伐全面停止，良好的生态使这里成为旅游“打卡地”；在内蒙古鄂尔多斯，当地群众将库布其沙漠的漫漫黄沙变为高产良田，依靠种植、畜牧、光伏等产业增收致富；在江苏连云港，随着海域生态持续改善，渔获又丰富起来·.·新时代这十年，各地坚持在发展中保护、在保护中发展，实现百姓富、生态美的有机统一，绿水青山就是金山银山的理念在祖国大地上更加充分地展现出来。这一变化表明（）",
+        "options": {
+          "A": "实践是自然存在和社会存在区分与统一的基础",
+          "B": "人们可以改变规律作用的条件和形式",
+          "C": "生态环境已日益成为人类生存发展的决定性因素",
+          "D": "已被认识的客观规律对人的实践活动起着更大的作用"
+        },
+        "officialAnswer": "AB",
+        "explanation": null,
+        "sourcePage": 1,
+        "ocrConfidence": 1
+      },
+      {
+        "id": "xutao-set3-q18",
+        "number": 18,
+        "type": "multiple_choice",
+        "points": 2,
+        "content": "必然的、不以他们的意志为转移的关系，即同他们的物质生产力的一定发展阶段相适合的生产关系。这些生产关系的总和构成社会的经济结构，即有法律的和政治的上层建筑竖立其上并有一定的社会意识形式与之相适应的现实基础。”这段话表明（）",
+        "options": {
+          "A": "人类社会的社会形态由生产力和生产关系构成",
+          "B": "人类社会的基本矛盾是生产力和生产关系、经济基础和上层建筑的矛盾",
+          "C": "物质生产力是人类社会发展的最终决定力量",
+          "D": "社会的存在和发展与人的意志无关"
+        },
+        "officialAnswer": "BC",
+        "explanation": null,
+        "sourcePage": 1,
+        "ocrConfidence": 1
+      },
+      {
+        "id": "xutao-set3-q19",
+        "number": 19,
+        "type": "multiple_choice",
+        "points": 2,
+        "content": "劳动生产率指的是劳动者生产使用价值的效率。劳动生产率水平越高，单位时间内生产的商品数量越多，生产每件商品所需要的社会必要劳动时间就越少，单位商品的价值量就越小，反之就越大。商品的价值量与生产商品所耗费的社会必要劳动时间成正比，与劳动生产率成反比。影响劳动生产率的因素很多，主要有（）",
+        "options": {
+          "A": "劳动者的平均劳动熟练程度",
+          "B": "生产过程的社会结合",
+          "C": "生产资料的规模和效能以及自然条件",
+          "D": "科学技术的发展水平及其在生产中的应用程度"
+        },
+        "officialAnswer": "ABCD",
+        "explanation": null,
+        "sourcePage": 1,
+        "ocrConfidence": 1
+      },
+      {
+        "id": "xutao-set3-q20",
+        "number": 20,
+        "type": "multiple_choice",
+        "points": 2,
+        "content": "时，大量商品积压，大批生产企业减产或停工，许多金融机构倒闭，整个社会经济生活一片混乱。资本主义经济危机爆发的根本原因是资本主义的基本矛盾，这一基本矛盾具体表现在(",
+        "options": {
+          "A": "人民日益增长的物质文化需要同落后的社会生产之间的矛盾",
+          "B": "资本输出国与发展中国家和其他发达国家之间的矛盾",
+          "C": "生产无限扩大的趋势与劳动人民有支付能力的需求相对缩小的矛盾",
+          "D": "单个企业内部生产的有组织性和整个社会生产的无政府状态之间的矛盾"
+        },
+        "officialAnswer": "CD",
+        "explanation": null,
+        "sourcePage": 1,
+        "ocrConfidence": 1
+      },
+      {
+        "id": "xutao-set3-q21",
+        "number": 21,
+        "type": "multiple_choice",
+        "points": 2,
+        "content": "马克思、恩格斯在《共产党宣言》中明确提出：“资产阶级的灭亡和无产阶级的胜利是同样不可避免的。”“资本主义必然灭亡，社会主义必然胜利”是科学社会主义的核心命题。这“两个必然”是马克思、恩格斯研究人类历史发展，特别是资本主义历史发展所得出的基本结论。这一科学论断（）",
+        "options": {
+          "A": "在科学社会主义理论与实践中具有首要和基础的地位",
+          "B": "是共产主义理想信念的核心要义",
+          "C": "是马克思主义追求的根本价值目标",
+          "D": "揭示了人类社会从资本主义向社会主义转变的历史必然性"
+        },
+        "officialAnswer": "ABD",
+        "explanation": null,
+        "sourcePage": 1,
+        "ocrConfidence": 1
+      },
+      {
+        "id": "xutao-set3-q22",
+        "number": 22,
+        "type": "multiple_choice",
+        "points": 2,
+        "content": "1956年4月，毛泽东在召集中央其他领导同志开会时就提出：“最重要的是要独立思考，扩大会议和最高国务会议上，作了《论十大关系》的报告。该报告（）",
+        "options": {
+          "A": "初步总结了我国社会主义建设的经验",
+          "B": "系统论述了社会主义社会矛盾的理论",
+          "C": "提出要走一条有别于苏联的中国工业化道路",
+          "D": "明确提出要独立自主地探索适合中国情况的社会主义建设道路"
+        },
+        "officialAnswer": "AD",
+        "explanation": null,
+        "sourcePage": 1,
+        "ocrConfidence": 1
+      },
+      {
+        "id": "xutao-set3-q23",
+        "number": 23,
+        "type": "multiple_choice",
+        "points": 2,
+        "content": "习近平总书记在党的十八届三中全会上首次提出“国家治理体系和治理能力现代化”这一重大理论命题。党的十九届四中全会专门就坚持和完善中国特色社会主义制度、推进国家治理体系和治理能力现代化作出部署。党的二十届三中全会以经济体制改革为牵引对中国特色社会主义各领域改革作出重要安排，进一步深化了对推进国家治理体系和治理能力现代化的规律性认识。推进国家治理体系和治理能力现代化，必须（）",
+        "options": {
+          "A": "以全体人民共同富裕的基本实现为前提",
+          "B": "坚定中国特色社会主义制度自信",
+          "C": "更好发挥中国特色社会主义制度优势",
+          "D": "把中国特色社会主义制度优势转化为国家治理效能"
+        },
+        "officialAnswer": "BCD",
+        "explanation": null,
+        "sourcePage": 1,
+        "ocrConfidence": 1
+      },
+      {
+        "id": "xutao-set3-q24",
+        "number": 24,
+        "type": "multiple_choice",
+        "points": 2,
+        "content": "人才是实现民族振兴、赢得国际竞争主动的战略资源。全面建设社会主义现代化国家，必须坚持党管人才原则，尊重劳动、尊重知识、尊重人才、尊重创造，聚天下英才而用之，推动我国由人才大国迈向人才强国。加快建设人才强国的主要举措有(）",
+        "options": {
+          "A": "培养造就大批德才兼备的高素质人才",
+          "B": "深化人才发展体制机制改革",
+          "C": "营造识才爱才敬才用才的环境",
+          "D": "坚持党对人才工作的全面领导"
+        },
+        "officialAnswer": "ABCD",
+        "explanation": null,
+        "sourcePage": 1,
+        "ocrConfidence": 1
+      },
+      {
+        "id": "xutao-set3-q25",
+        "number": 25,
+        "type": "multiple_choice",
+        "points": 2,
+        "content": "生态兴则文明兴，生态衰则文明衰。党的十八大以来，以习近平同志为核心的党中央以前所未有的力度抓生态文明建设，中国在实现世所罕见的经济快速发展奇迹和社会长期稳定奇迹的同时，取得了举世瞩目的绿色发展奇迹，为全面建成小康社会增添了绿色底色和质量成色。我们之所以高度重视生态环境，是因为（）",
+        "options": {
+          "A": "生态文明建设是关系党的使命宗旨的重大政治问题",
+          "B": "良好的生态环境是最普惠的民生福祉",
+          "C": "生态环境建设是新时代我国经济社会发展的鲜明主题",
+          "D": "生态环境变化直接影响文明的兴衰演替"
+        },
+        "officialAnswer": "ABD",
+        "explanation": null,
+        "sourcePage": 1,
+        "ocrConfidence": 1
+      },
+      {
+        "id": "xutao-set3-q26",
+        "number": 26,
+        "type": "multiple_choice",
+        "points": 2,
+        "content": "“一国两制”是香港、澳门回归后保持长期繁荣稳定的最佳制度安排。中国特色社会主义进人了新时代，意味着“一国两制”事业也进人了新时代。必须准确把握“一国两制”的科学内涵，坚持和完善“一国两制”制度体系，确保“一国两制”行稳致远。下列关于“一国”与“两制”的关系表述正确的有(）",
+        "options": {
+          "A": "“两制”从属和派生于“一国”",
+          "B": "“一国”底线越牢，“两制”空间就越大",
+          "C": "“一国”之内的“两制”是等量齐观、比肩并列的",
+          "D": "“一国”是实行“两制”的前提和基础"
+        },
+        "officialAnswer": "ABD",
+        "explanation": null,
+        "sourcePage": 1,
+        "ocrConfidence": 1
+      },
+      {
+        "id": "xutao-set3-q27",
+        "number": 27,
+        "type": "multiple_choice",
+        "points": 2,
+        "content": "孙中山先生是伟大的民族英雄、伟大的爱国主义者、中国民主革命的伟大先驱，一生以革命为己任，立志救国救民，为中华民族作出了彪炳史册的贡献。孙中山先生的伟大表现在(）",
+        "options": {
+          "A": "领导了辛亥革命，废除了两千多年的封建君主专制制度",
+          "B": "完成了反帝反封建的民主革命任务",
+          "C": "提出了联俄、联共、扶助农工三大政策",
+          "D": "发动武装反袁的“二次革命”"
+        },
+        "officialAnswer": "ACD",
+        "explanation": null,
+        "sourcePage": 1,
+        "ocrConfidence": 1
+      },
+      {
+        "id": "xutao-set3-q28",
+        "number": 28,
+        "type": "multiple_choice",
+        "points": 2,
+        "content": "1940年8月至翌年1月，八路军总部发起了百团大战。百团大战由八路军总部统一调集、指挥105个团20余万人，另有大量地方游击队和民兵、群众参加。这次大战（）",
+        "options": {
+          "A": "沉重打击了日军的“囚笼政策”",
+          "B": "打破了日军不可战胜的神话",
+          "C": "巩固了华北抗日根据地",
+          "D": "是以破袭敌人交通线为重要目标的进攻战役"
+        },
+        "officialAnswer": "ACD",
+        "explanation": null,
+        "sourcePage": 1,
+        "ocrConfidence": 1
+      },
+      {
+        "id": "xutao-set3-q29",
+        "number": 29,
+        "type": "multiple_choice",
+        "points": 2,
+        "content": "从开始全面建设社会主义到1976年，中国尽管经历过严重的曲折，但从总体上说，社会主义建设取得的成就是巨大的。其中，建立起独立的、比较完整的工业体系和国民经济体系是中国经济发展的重要里程碑。其重要意义有（）",
+        "options": {
+          "A": "使中国在赢得政治上的独立后赢得了经济上的独立",
+          "B": "从根本上解决了工业化中“从无到有”的问题",
+          "C": "为中国以后的发展奠定了牢固的物质技术基础",
+          "D": "为中国在平等互利的原则下发展对外贸易和经济往来创建了前提"
+        },
+        "officialAnswer": "ABCD",
+        "explanation": null,
+        "sourcePage": 1,
+        "ocrConfidence": 1
+      },
+      {
+        "id": "xutao-set3-q30",
+        "number": 30,
+        "type": "multiple_choice",
+        "points": 2,
+        "content": "传统道德是一个矛盾体，具有鲜明的两重性。属于精华的部分，表现出积极、革新、进步的一面；属于糟粕的部分，则表现出消极、保守、落后的一面。中华传统美德作为中国传统道德的精华部分，为今天的道德建设提供了丰富的资源。弘扬中华传统美德要（）",
+        "options": {
+          "A": "努力推动中华传统美德的创造性转化和创新性发展",
+          "B": "把其中带有阶级和时代局限性的成分剔除出去",
+          "C": "对中华传统美德的德目、观点进行新的诠释和激活",
+          "D": "把其中具有当代价值的道德精神挖掘出来"
+        },
+        "officialAnswer": "ABCD",
+        "explanation": null,
+        "sourcePage": 1,
+        "ocrConfidence": 1
+      },
+      {
+        "id": "xutao-set3-q31",
+        "number": 31,
+        "type": "multiple_choice",
+        "points": 2,
+        "content": "依法行使法律权利要求公民行使权利时应严格依据法律进行，以法律的相关规定为界限，超出这个界限就可能侵犯到他人的权利或者损害到国家、社会的利益。权利行使的方式有（）",
+        "options": {
+          "A": "思想方式",
+          "B": "行为方式",
+          "C": "书面方式",
+          "D": "口头方式"
+        },
+        "officialAnswer": "BCD",
+        "explanation": null,
+        "sourcePage": 1,
+        "ocrConfidence": 1
+      },
+      {
+        "id": "xutao-set3-q32",
+        "number": 32,
+        "type": "multiple_choice",
+        "points": 2,
+        "content": "2025年3月28日，国务院新闻办公室发布《新时代西藏人权事业的发展与进步》白皮书。该白皮书指出，中国共产党和中国政府把马克思主义人权观同中国具体实际相结合、同中华优秀传统文化相结合，总结团结带领西藏各族人民尊重和保障人权的成功实践，积累了推动西藏人权事业发展的基本经验，主要有",
+        "options": {
+          "A": "坚持以安全守护人权",
+          "B": "坚持尊重人民主体地位",
+          "C": "坚持依法保障人权",
+          "D": "坚持以生存权、发展权为首要的基本人权"
+        },
+        "officialAnswer": "ABCD",
+        "explanation": null,
+        "sourcePage": 1,
+        "ocrConfidence": 1
+      },
+      {
+        "id": "xutao-set3-q33",
+        "number": 33,
+        "type": "multiple_choice",
+        "points": 2,
+        "content": "2025年4月8日至9日，中央周边工作会议在北京举行。会议指出，当前我国同周边关系处于近代以来最好的时期，同时也进人周边格局和世界变局深度联动的重要阶段。构建周边命运共同体，要与周边国家",
+        "options": {
+          "A": "扩大交往交流，破解南北对话的僵局",
+          "B": "支持地区国家走稳自身发展道路，妥善管控矛盾分歧",
+          "C": "共同维护地区稳定，开展安全和执法合作",
+          "D": "深化发展融合，构建高水平互联互通网络解析册的P19可获取本套题目的文字版及视频版解析。"
+        },
+        "officialAnswer": "BCD",
+        "explanation": null,
+        "sourcePage": 1,
+        "ocrConfidence": 1
+      }
+    ]
+  },
+  {
+    "id": "xutao-set-4",
+    "setNum": 4,
+    "title": "2026 考研政治徐涛核心模拟卷（第四套）选择题及答案",
+    "questionCount": 33,
+    "singleChoiceCount": 16,
+    "multiChoiceCount": 17,
+    "totalPoints": 50,
+    "questions": [
+      {
+        "id": "xutao-set4-q1",
+        "number": 1,
+        "type": "single_choice",
+        "points": 1,
+        "content": "发展没有止境，党的理论创新也没有止境。党的创新理论是“改造主观世界的‘营养\"”。新时代我们继续推进理论创新必须始终坚持的基本点是(）",
+        "options": {
+          "A": "中华优秀传统文化",
+          "B": "习近平新时代中国特色社会主义思想的世界观和方法论",
+          "C": "马克思主义经典文本所提供的现成方案",
+          "D": "世界各国社会主义建设的基本经验"
+        },
+        "officialAnswer": "B",
+        "explanation": null,
+        "sourcePage": 1,
+        "ocrConfidence": 1
+      },
+      {
+        "id": "xutao-set4-q2",
+        "number": 2,
+        "type": "single_choice",
+        "points": 1,
+        "content": "马克思在批判费尔巴哈的唯物主义时说道：“这种活动、这种连续不断的感性劳动和创造、这种生产，正是整个现存的感性世界的基础，它哪怕只中断一年，费尔巴哈就会看到，不仅在自然界将发生巨大的变化，而且整个人类世界以及他自己的直观能力，甚至他本身的存在也会很快就没有了。”这就是说（）",
+        "options": {
+          "A": "个体的人进行的劳动创造了历史",
+          "B": "人类的第一个历史活动就是生产物质生活本身",
+          "C": "唯物史观是唯物主义者的基本观点",
+          "D": "感性劳动能够彻底改变物质世界的客观实在性"
+        },
+        "officialAnswer": "B",
+        "explanation": null,
+        "sourcePage": 1,
+        "ocrConfidence": 1
+      },
+      {
+        "id": "xutao-set4-q3",
+        "number": 3,
+        "type": "single_choice",
+        "points": 1,
+        "content": "商品经济出现于原始社会末期，在奴隶社会和封建社会有所发展，但不占主导地位。这一阶段的商品经济以生产资料私有制和个体劳动为基础，是一种简单商品经济。在资本主义社会，商品经济才成为普遍的经济形式。简单商品经济时期，生产的目的是（）",
+        "options": {
+          "A": "换取自己所需要的使用价值",
+          "B": "榨取剩余价值",
+          "C": "直接满足生产者个人的需要",
+          "D": "进行资本积累，使生产在扩大的规模上重复进行"
+        },
+        "officialAnswer": "A",
+        "explanation": null,
+        "sourcePage": 1,
+        "ocrConfidence": 1
+      },
+      {
+        "id": "xutao-set4-q4",
+        "number": 4,
+        "type": "single_choice",
+        "points": 1,
+        "content": "在具有虚拟性、寄生性、食利性特征的国际金融垄断资本的支配下，在追求彻底私有化、绝对自由化和完全市场化的新自由主义主导下，生产资料更加集中于少数大资产阶级及其代言人手中，世界主要资本主义国家中贫富差距悬殊、社会阶层固化等现象日益严重。资产阶级内部层级结构日趋复杂。其中，资产阶级内部的最高层是（）",
+        "options": {
+          "A": "以能源、军工、高科技利益集团为主体的国际金融一产业垄断寡头阶层",
+          "B": "占据各产业垄断地位的产业垄断资本家阶层",
+          "C": "极少数国际金融垄断寡头阶层",
+          "D": "由经理资本家、食利者阶层、中小企业资本家等构成的一般资产阶级阶层"
+        },
+        "officialAnswer": "C",
+        "explanation": null,
+        "sourcePage": 1,
+        "ocrConfidence": 1
+      },
+      {
+        "id": "xutao-set4-q5",
+        "number": 5,
+        "type": "single_choice",
+        "points": 1,
+        "content": "马克思、恩格斯揭示了人类社会发展的一般规律和资本主义发展的特殊规律，把科学社会主义建立在现实的可靠基础上。他们深刻指出，资本主义生产方式的基本矛盾，是资本主义不可克服的内在矛盾。这表明科学社会主义的核心命题是",
+        "options": {
+          "A": "经济政治发展的不平衡已成为资本主义发展的绝对规律",
+          "B": "资本主义的社会制度具有绝对稳定性",
+          "C": "资本主义必然灭亡，社会主义必然胜利",
+          "D": "人们已经穷尽社会历史的绝对真理"
+        },
+        "officialAnswer": "C",
+        "explanation": null,
+        "sourcePage": 1,
+        "ocrConfidence": 1
+      },
+      {
+        "id": "xutao-set4-q6",
+        "number": 6,
+        "type": "single_choice",
+        "points": 1,
+        "content": "抗日战争时期，毛泽东在一篇文章中谈道：“十八年的经验，已使我们懂得：统一战线，武装斗争，党的建设，是中国共产党在中国革命中战胜敌人的三个法宝，三个主要的法宝。这是中国共产党的伟大成绩，也是中国革命的伟大成绩。”这篇文章是（）",
+        "options": {
+          "A": "《反对本本主义》",
+          "B": "《论联合政府》",
+          "C": "《论十大关系》",
+          "D": "《《共产党人》发刊词》"
+        },
+        "officialAnswer": "D",
+        "explanation": null,
+        "sourcePage": 1,
+        "ocrConfidence": 1
+      },
+      {
+        "id": "xutao-set4-q7",
+        "number": 7,
+        "type": "single_choice",
+        "points": 1,
+        "content": "我国农业在生产效率、科技创新、高水平人才支撑等关键领域仍需持续发力，如前沿性农业科技发展缺乏具有重大影响力的原创性突破；农业科技进步贡献率尚存差距。要实现农业强国战略目标，单纯依靠传统、常规生产力水平的提升还远远不够。对此，2025年2月23日，《中共中央 国务院关于进一步深化农村改革扎实推进乡村全面振兴的意见》（中央一号文件)正式对外公布，首次提出了（）",
+        "options": {
+          "A": "因地制宜发展农业新质生产力",
+          "B": "巩固拓展脱贫攻坚成果",
+          "C": "守牢不发生规模性返贫致贫底线",
+          "D": "构建城乡二元对立的发展格局"
+        },
+        "officialAnswer": "A",
+        "explanation": null,
+        "sourcePage": 1,
+        "ocrConfidence": 1
+      },
+      {
+        "id": "xutao-set4-q8",
+        "number": 8,
+        "type": "single_choice",
+        "points": 1,
+        "content": "中国特色社会主义制度是一个严密完整的科学制度体系，起四梁八柱作用的是根本制度、基本制度、重要制度。其中，居于统领地位的是（）",
+        "options": {
+          "A": "民族区域自治制度",
+          "B": "基本经济制度",
+          "C": "党的领导制度",
+          "D": "基层群众自治制度"
+        },
+        "officialAnswer": "C",
+        "explanation": null,
+        "sourcePage": 1,
+        "ocrConfidence": 1
+      },
+      {
+        "id": "xutao-set4-q9",
+        "number": 9,
+        "type": "single_choice",
+        "points": 1,
+        "content": "文脉千秋在，江河万古流。习近平总书记指出：“中华文明是世界上唯一绵延不断且以国家形态发展至今的伟大文明。”一系列考古发现表明，中华先民接续生活在古老的长江流域，繁衍生息、接力前行。浙江余杭良诸遗址、浙江余姚河姆渡文化遗址群、湖北天门石家河遗址、四川广汉三星堆遗址、四川成都金沙遗址、四川阿坝金川刘家寨遗址、四川甘孜稻城皮洛遗址等考古发现，证实了长江流域埋藏着从青铜器时代上溯到石器时代的文化链。这说明，中华文明具有突出的",
+        "options": {
+          "A": "连续性",
+          "B": "统一性",
+          "C": "和平性",
+          "D": "创新性"
+        },
+        "officialAnswer": "A",
+        "explanation": null,
+        "sourcePage": 1,
+        "ocrConfidence": 1
+      },
+      {
+        "id": "xutao-set4-q10",
+        "number": 10,
+        "type": "single_choice",
+        "points": 1,
+        "content": "1840年鸦片战争以后，由于资本－帝国主义列强的人侵和清朝封建统治的腐朽，有着5000多年历史的文明古国逐步沦为半殖民地半封建社会，山河破碎，民族危亡。之所以被称为半封建社会，是因为当时的中国（）",
+        "options": {
+          "A": "已经丧失了完全独立的地位，在相当程度上被殖民地化了",
+          "B": "成了由殖民主义宗主国直接统治的殖民地",
+          "C": "出现了资本主义生产关系，但列强不容许中国成为独立的资本主义国家",
+          "D": "与新兴的西方资本主义国家拉开了很大的差距"
+        },
+        "officialAnswer": "C",
+        "explanation": null,
+        "sourcePage": 1,
+        "ocrConfidence": 1
+      },
+      {
+        "id": "xutao-set4-q11",
+        "number": 11,
+        "type": "single_choice",
+        "points": 1,
+        "content": "苏兆征是中国工人运动的先驱和著名领袖，是中华全国总工会的主要创建人和领导人。1925年6月19日，为支援上海人民的“五卅”反帝爱国运动，苏兆征等人领导建立了一支拥有3000人的罢工工人武装纠察队，担负封锁香港、截留粮食等任务。由苏兆征等人领导，同时也是世界工人运动史上持续时间最长的一次政治大罢工是（）",
+        "options": {
+          "A": "香港海员罢工",
+          "B": "京汉铁路工人罢工",
+          "C": "省港大罢工",
+          "D": "安源路矿工人罢工"
+        },
+        "officialAnswer": "C",
+        "explanation": null,
+        "sourcePage": 1,
+        "ocrConfidence": 1
+      },
+      {
+        "id": "xutao-set4-q12",
+        "number": 12,
+        "type": "single_choice",
+        "points": 1,
+        "content": "大革命失败后，在一片白色恐怖中、血雨腥风下，党员数量从近六万名锐减至一万余名。在南昌起义、秋收起义和广州起义均遭到失败，秋收起义军余部不足千人的情况下，井冈山斗争毅然展开。在大革命失败、白色恐怖极其严重的条件下，中国革命之所以能够得到坚持和发展，根本原因就在于中国共产党（）",
+        "options": {
+          "A": "将准备城市工人的总同盟罢工作为党最主要的任务",
+          "B": "提出了坚决打击富农和“地主不分田，富农分坏田”的主张",
+          "C": "将民族资产阶级视为中国革命最危险的敌人",
+          "D": "紧紧地依靠农民，领导农民进行了土地制度的革命"
+        },
+        "officialAnswer": "D",
+        "explanation": null,
+        "sourcePage": 1,
+        "ocrConfidence": 1
+      },
+      {
+        "id": "xutao-set4-q13",
+        "number": 13,
+        "type": "single_choice",
+        "points": 1,
+        "content": "抗日战争胜利后，某些民主党派的领导人曾经鼓吹“中间路线”：在政治上，“必须实现英美式的民主政治”，但不准地主官僚资本家操纵；在经济上，“应当实行改良的资本主义”，但不容官僚买办资本横行。他们所主张的，实质上是（）",
+        "options": {
+          "A": "社会主义道路",
+          "B": "新民主主义道路",
+          "C": "旧民主主义道路",
+          "D": "军阀独裁道路"
+        },
+        "officialAnswer": "C",
+        "explanation": null,
+        "sourcePage": 1,
+        "ocrConfidence": 1
+      },
+      {
+        "id": "xutao-set4-q14",
+        "number": 14,
+        "type": "single_choice",
+        "points": 1,
+        "content": "2025年的《政府工作报告》提出“加强灵活就业和新就业形态劳动者权益保障”。近年来，我国数字经济不断发展壮大，以平台用工等为代表的新就业形态也快速发展，从业人员规模持续扩大。新就业形态在稳就业、保民生方面发挥了重要作用，但在劳动者权益保障上也面临新问题新挑战。根据宪法规定，劳动权存在和发展的基础是",
+        "options": {
+          "A": "监督权",
+          "B": "继承权",
+          "C": "人格尊严权",
+          "D": "休息权"
+        },
+        "officialAnswer": "D",
+        "explanation": null,
+        "sourcePage": 1,
+        "ocrConfidence": 1
+      },
+      {
+        "id": "xutao-set4-q15",
+        "number": 15,
+        "type": "single_choice",
+        "points": 1,
+        "content": "“中国环流三号”是我国自主研制的可控核聚变大科学装置，其能量产生原理与太阳发光发热相似，因此被称为新一代人造太阳。“中国环流三号”的意义在于(）",
+        "options": {
+          "A": "标志着我国已经进入创新型国家前列",
+          "B": "首次实现原子核和电子温度均突破1亿摄氏度",
+          "C": "首次应用验证大模型“悟空AI\"",
+          "D": "彻底解决了我国的能源供给问题"
+        },
+        "officialAnswer": "B",
+        "explanation": null,
+        "sourcePage": 1,
+        "ocrConfidence": 1
+      },
+      {
+        "id": "xutao-set4-q16",
+        "number": 16,
+        "type": "single_choice",
+        "points": 1,
+        "content": "2025欧亚经济论坛于9月23日至25日在陕西西安举办。该论坛承载新使命、聚焦新合作、谋划新成果。本届论坛的主题为（）",
+        "options": {
+          "A": "聚合欧亚新动能共筑可持续发展新格局",
+          "B": "创新欧亚合作，共享转型机遇",
+          "C": "共建“一带一路”：发展战略的对接",
+          "D": "深化务实合作，促进共同繁荣"
+        },
+        "officialAnswer": "A",
+        "explanation": null,
+        "sourcePage": 1,
+        "ocrConfidence": 1
+      },
+      {
+        "id": "xutao-set4-q17",
+        "number": 17,
+        "type": "multiple_choice",
+        "points": 2,
+        "content": "想象一下，一种物质既不是固体，也不是气体，而是以液态存在，但没有任何容器能盛放它。这听起来像是科幻小说，但现在，美国普渡大学的科学家们已经将它变成了现实。他们成功在实验室中首次创造出液态碳，并对其独特的物理性质进行了深人探索。这项突破，不仅为我们理解宇宙中最基本的元素碳提供了全新视角，更预示着未来在材料科学、能源和天体物理学等领域，将迎来革命性的发展。这表明（）",
+        "options": {
+          "A": "世界的物质统一性是多样性的统一",
+          "B": "人类无法改变自然事物的形态和面貌",
+          "C": "世界的物质性是由哲学和自然科学的长期的和持续的发展所证明的",
+          "D": "形式决定内容，是事物存在的基础"
+        },
+        "officialAnswer": "AC",
+        "explanation": null,
+        "sourcePage": 1,
+        "ocrConfidence": 1
+      },
+      {
+        "id": "xutao-set4-q18",
+        "number": 18,
+        "type": "multiple_choice",
+        "points": 2,
+        "content": "2025年是中国人民抗日战争暨世界反法西斯战争胜利80周年。战后日本因未彻底清算军国主义，以致所谓“皇国史观”“自虐史观”“自由主义史观”等错误史观横行，出现了形形色色歪曲侵略历史、否认日军暴行、美化侵略战争和殖民统治的奇谈怪论。习近平总书记强调：“要坚持用唯物史观来认识和记述历史，把历史结论建立在翔实准确的史料支撑和深人细致的研究分析的基础之上。”坚持用唯物史观来认识和记述历史，就是要（）",
+        "options": {
+          "A": "看到人民群众是抗战胜利最深厚的伟力",
+          "B": "自觉抵制与批驳历史虚无主义，坚定历史自信",
+          "C": "坚持正确方向，把握正确导向，实事求是地研究与评判历史",
+          "D": "充分肯定英雄个人对历史发展总进程的决定性作用"
+        },
+        "officialAnswer": "ABC",
+        "explanation": null,
+        "sourcePage": 1,
+        "ocrConfidence": 1
+      },
+      {
+        "id": "xutao-set4-q19",
+        "number": 19,
+        "type": "multiple_choice",
+        "points": 2,
+        "content": "用嘉陵江水制冷需要几步？重庆的答案是三步：第一步用水泵把江水抽取到楼宇下层的能源站，第二步通过热泵技术利用夏季江水与空气的温差为楼宇空间降温，第三步将江水排回大江。这就是重庆市江北嘴CBD区域江水源热泵集中供冷供热项目的“奇功”。该项目是目前国内已建成规模最大的江水源热泵区域能源系统，与传统空调相比不仅避免了噪音、热排放、空气污染，还可节能30%以上。冬季该系统则利用江水高于空气温度的温差来供暖，不再需要安装传统的集中制冷制热系统。“嘉陵江水制冷”事例说明（）",
+        "options": {
+          "A": "主体对客体的认识和改造，说到底是为了满足自己的需要",
+          "B": "人们可以改变自然规律起作用的方式和条件",
+          "C": "任何成功的实践都是科学尺度和人本尺度的统一",
+          "D": "科学技术已经成为人类社会历史发展的决定性因素"
+        },
+        "officialAnswer": "ABC",
+        "explanation": null,
+        "sourcePage": 1,
+        "ocrConfidence": 1
+      },
+      {
+        "id": "xutao-set4-q20",
+        "number": 20,
+        "type": "multiple_choice",
+        "points": 2,
+        "content": "资本主义生产方式占统治地位的社会的财富，表现为“庞大的商品堆积”，单个商品表现为这种财富的元素形式。下列属于商品的是(）",
+        "options": {
+          "A": "中世纪农民为神父生产纳什一税的粮食",
+          "B": "自然界中的空气、阳光和水分",
+          "C": "被资本家雇佣的劳动力",
+          "D": "奴隶社会中用于交换铜制三脚架的公牛"
+        },
+        "officialAnswer": "CD",
+        "explanation": null,
+        "sourcePage": 1,
+        "ocrConfidence": 1
+      },
+      {
+        "id": "xutao-set4-q21",
+        "number": 21,
+        "type": "multiple_choice",
+        "points": 2,
+        "content": "在资本主义发展的初期，生产技术以手工劳动为基础，资本家增加生产主要靠增加劳动量来实现。在这一阶段，资本家提高剥削程度的基本方法是（）",
+        "options": {
+          "A": "缩短必要劳动时间",
+          "B": "提高工人劳动强度",
+          "C": "不断引进新技术以提高生产率",
+          "D": "延长工作日的长度"
+        },
+        "officialAnswer": "BD",
+        "explanation": null,
+        "sourcePage": 1,
+        "ocrConfidence": 1
+      },
+      {
+        "id": "xutao-set4-q22",
+        "number": 22,
+        "type": "multiple_choice",
+        "points": 2,
+        "content": "1956年9月15日，具有深远历史意义的中国共产党第八次全国代表大会在北京全国政协礼堂隆重开幕。这是中国共产党执政后召开的第一次全国代表大会。50多个国家的共产党、工人党代表团，以及国内各民主党派和无党派民主人士的代表应邀参加了大会。党的八大(）",
+        "options": {
+          "A": "提出了既反保守又反冒进、坚持在综合平衡中稳步前进的方针",
+          "B": "正确分析了国内形势和国内主要矛盾的变化",
+          "C": "指出应该集中力量向国民党残余势力、封建地主阶级和帝国主义进攻",
+          "D": "明确提出了党和全国人民在新形势下的根本任务是保护和发展生产力"
+        },
+        "officialAnswer": "ABD",
+        "explanation": null,
+        "sourcePage": 1,
+        "ocrConfidence": 1
+      },
+      {
+        "id": "xutao-set4-q23",
+        "number": 23,
+        "type": "multiple_choice",
+        "points": 2,
+        "content": "中央宣传部（国务院新闻办公室）会同中央党史和文献研究院、中国外文局编辑的《习近平谈治国理政》第五卷，由外文出版社以中英文版出版，面向海内外发行。该书深刻闸释“两个结合”的丰富内涵和实践要求，全方位呈现习近平新时代中国特色社会主义思想是坚持把马克思主义基本原理同中国具体实际相结合、同中华优秀传统文化相结合取得的重大理论创新成果这一历史性结论。“两个结合”(",
+        "options": {
+          "A": "是我们在探索中国特色社会主义道路中得出的规律性认识",
+          "B": "是我们取得成功的最大法宝",
+          "C": "是推进马克思主义中国化时代化的根本途径",
+          "D": "使马克思主义和中华优秀传统文化具有高度契合性"
+        },
+        "officialAnswer": "ABC",
+        "explanation": null,
+        "sourcePage": 1,
+        "ocrConfidence": 1
+      },
+      {
+        "id": "xutao-set4-q24",
+        "number": 24,
+        "type": "multiple_choice",
+        "points": 2,
+        "content": "2025年是习近平总书记提出“构建以国内大循环为主体、国内国际双循环相互促进的新发展格局”战略构想5周年。5年多来，习近平总书记亲自谋划、亲自指挥、亲自推动构建新发展格局的崭新实践。加快推动构建新发展格局，就是要(",
+        "options": {
+          "A": "把握好深化供给侧结构性改革和加强需求侧管理的关系",
+          "B": "把握好“全国一盘棋”与发挥地方比较优势的关系",
+          "C": "优先搞好各地的区域小市场和自我小循环",
+          "D": "更加注重统筹发展和安全，通盘考虑内外部风险挑战"
+        },
+        "officialAnswer": "ABD",
+        "explanation": null,
+        "sourcePage": 1,
+        "ocrConfidence": 1
+      },
+      {
+        "id": "xutao-set4-q25",
+        "number": 25,
+        "type": "multiple_choice",
+        "points": 2,
+        "content": "2025年4月3日，习近平总书记在参加首都义务植树活动时强调，绿化祖国必须坚持扩绿兴绿护绿“三绿”并举，推动森林水库、钱库、粮库、碳库“四库”联动；要更加注重“提质”，优化林分结构，搞好森林经营，同步提升草原生态质量；更加注重“兴业”，多用改革的办法用活林草资源，壮大林草产业；更加注重“利民”，为群众增添身边的绿、眼前的美，拓展林草就业增收空间。“三绿”并举和“四库”联动说明(）",
+        "options": {
+          "A": "绿色发展的要义是将大自然恢复到原始状态",
+          "B": "生态文明建设是重大经济问题，也是重大政治问题和社会问题",
+          "C": "保护生态环境就是保护生产力",
+          "D": "绿色发展是高质量发展的底色"
+        },
+        "officialAnswer": "BCD",
+        "explanation": null,
+        "sourcePage": 1,
+        "ocrConfidence": 1
+      },
+      {
+        "id": "xutao-set4-q26",
+        "number": 26,
+        "type": "multiple_choice",
+        "points": 2,
+        "content": "六十载奋斗栉风沐雨，六十年雪域沧桑巨变。2025年8月21日上午，西藏各族各界干部群众约2万人欢聚拉萨市布达拉宫广场，热烈庆祝西藏自治区成立60周年。60年来，西藏经济社会全面发展，民族区域自治制度成功实践，民族团结日益巩固，各族人民生活蒸蒸日上，充分展现了中国共产党领导的坚强力量，充分展现了我国社会主义制度的显著政治优势。历史充分证明，民族区域自治制度是中国特色解决民族问题的正确道路的重要内容和制度保障。坚持和完善民族区域自治制度，就是要(",
+        "options": {
+          "A": "坚持统一和自治相结合、民族因素和区域因素相结合",
+          "B": "充分利用好依法选举这个独有的民主形式",
+          "C": "牢牢把握铸牢中华民族共同体意识工作主线",
+          "D": "贯彻落实新时代党的治藏方略"
+        },
+        "officialAnswer": "ACD",
+        "explanation": null,
+        "sourcePage": 1,
+        "ocrConfidence": 1
+      },
+      {
+        "id": "xutao-set4-q27",
+        "number": 27,
+        "type": "multiple_choice",
+        "points": 2,
+        "content": "1903年，章士钊在译著《孙逸仙》中称：“孙逸仙者，近今谈革命者之初祖，实行革命者之北辰，此有耳目者所同认。”2025年3月12日上午，首都各界人士会聚北京中山公园中山堂，举行简短而庄严的仪式，纪念孙中山先生逝世100周年，深切缅怀这位伟大的民主革命先行者。孙中山先生对中国革命的历史贡献有（）",
+        "options": {
+          "A": "喊出了“振兴中华”这个时代的最强音",
+          "B": "开创了比较完全意义上的资产阶级民主革命",
+          "C": "在领导人民推翻帝制、建立共和国的斗争中建立了历史功勋",
+          "D": "建立了坚强的革命政党，作为团结一切革命力量的强有力的核心"
+        },
+        "officialAnswer": "ABC",
+        "explanation": null,
+        "sourcePage": 1,
+        "ocrConfidence": 1
+      },
+      {
+        "id": "xutao-set4-q28",
+        "number": 28,
+        "type": "multiple_choice",
+        "points": 2,
+        "content": "位置距浙江嘉兴南湖只有十几分钟车程。对中国共产党早期组织成员的研究，恰好是红船精神研究中心在党史研究领域填补的空白之一。20世纪20年代初，中国共产党早期组织的活动有（）",
+        "options": {
+          "A": "研究和宣传马克思主义，研究中国实际问题",
+          "B": "第一次提出反帝反封建的民主革命纲领",
+          "C": "起草《中国共产党宣言》",
+          "D": "成立上海机器工会"
+        },
+        "officialAnswer": "ACD",
+        "explanation": null,
+        "sourcePage": 1,
+        "ocrConfidence": 1
+      },
+      {
+        "id": "xutao-set4-q29",
+        "number": 29,
+        "type": "multiple_choice",
+        "points": 2,
+        "content": "中国的持久抗战，对日本侵略者的彻底覆灭起到了决定性作用，有力配合、支援了欧洲战场和太平洋战场作战。在抗战烽火的洗礼下，中国共产党迅速走向成熟壮大，一次次挽狂澜于既倒，对抗战的最终胜利起到了中流砥柱、不可替代的作用，成为引领民族复兴的核心力量。下列关于抗日战争的表述正确的有（）",
+        "options": {
+          "A": "在战略相持阶段，敌后游击战争成为主要的抗日作战方式",
+          "B": "文化建设与干部教育成为抗日根据地建设的首要的、根本的任务",
+          "C": "抗日民族统一战线的巩固、发展和壮大，是夺取抗日战争最后胜利的根本保证",
+          "D": "在抗战情况下，民族斗争高于阶级斗争"
+        },
+        "officialAnswer": "ACD",
+        "explanation": null,
+        "sourcePage": 1,
+        "ocrConfidence": 1
+      },
+      {
+        "id": "xutao-set4-q30",
+        "number": 30,
+        "type": "multiple_choice",
+        "points": 2,
+        "content": "习近平总书记在主持中共中央政治局第二十一次集体学习时强调，“推进自我革命，必须固本培元、增强党性”，并鲜明指出，“增强党性，重在坚定理想信念，铸牢对党忠诚，厚植为民情怀，纯正道德品质，保持清正廉洁”。其中打头的要求，就是坚定理想信念。关于理想信念，下列说法正确的有（）",
+        "options": {
+          "A": "理想信念是立党兴党之基，也是党员干部安身立命之本",
+          "B": "理想指引方向，信念决定成败",
+          "C": "理想信念没有正确和错误之分",
+          "D": "理想信念是衡量一个人精神境界高下的重要标尺"
+        },
+        "officialAnswer": "ABD",
+        "explanation": null,
+        "sourcePage": 1,
+        "ocrConfidence": 1
+      },
+      {
+        "id": "xutao-set4-q31",
+        "number": 31,
+        "type": "multiple_choice",
+        "points": 2,
+        "content": "据相关统计，当前我国运营机场中，接近三分之一是军民合用机场。它们大多位于沿海、沿边等地区，战略地位突出，军事价值重要。为保障国家军事安全，防止旅客“无意”中获取、泄露国家军事机密，当民航飞机在军民合用机场起降、滑行时，旅客应当根据空乘的要求关闭遮光板，不得擅自拍照、摄像甚至将有关内容上传上网，这也是世界各国针对军用设施保密的通用做法。这表明",
+        "options": {
+          "A": "法律义务是指由一定的社会物质生活条件所制约的行为自由",
+          "B": "我国公民应当依法履行保守国家秘密的义务",
+          "C": "每个人既是享受法律权利的主体，又是承担法律义务的主体",
+          "D": "对“无意”的拍照行为进行处罚，缺乏相应的法律依据"
+        },
+        "officialAnswer": "BC",
+        "explanation": null,
+        "sourcePage": 1,
+        "ocrConfidence": 1
+      },
+      {
+        "id": "xutao-set4-q32",
+        "number": 32,
+        "type": "multiple_choice",
+        "points": 2,
+        "content": "中华全国总工会成立以来的100年，是马克思主义工运理论同中国工人运动具体实际相结合的100年，是我国工人阶级和工会组织矢志不渝跟党走、为实现中华民族伟大复兴团结奋斗的100年。100年来，党的工运事业理论创新和实践发展的最重要成果，就是形成了中国特色社会主义工会发展道路。这条道路积累的宝贵经验有(",
+        "options": {
+          "A": "坚持党对工运事业的全面领导，确保工人运动始终沿着正确方向前进",
+          "B": "坚持全心全意依靠工人阶级的根本方针，充分发挥工人阶级主力军作用",
+          "C": "坚持服从和服务于党的中心任务，使工人运动和工会工作自觉在大局下行动",
+          "D": "坚持以服务职工群众为生命线，切实维护职工合法权益、促进职工全面发展"
+        },
+        "officialAnswer": "ABCD",
+        "explanation": null,
+        "sourcePage": 1,
+        "ocrConfidence": 1
+      },
+      {
+        "id": "xutao-set4-q33",
+        "number": 33,
+        "type": "multiple_choice",
+        "points": 2,
+        "content": "2025年上海合作组织峰会于8月31日至9月1日在天津举行。这是中国第五次主办上合组织峰会，也是上合组织成立以来规模最大的一次峰会。上海合作组织成立24年来，始终秉持“上海精神”，不断成熟壮大，焕发出强大生命力，成功走出一条顺应时代潮流、契合各方需求的区域合作道路，树立起新型国际关系的典范。历史经验表明，上合组织（）",
+        "options": {
+          "A": "让世界多极化更加平等有序",
+          "B": "让经济全球化更加普惠包容",
+          "C": "让全球治理体系更加公正合理",
+          "D": "始终践行真正的多边主义解析册的P28可获取本套题目的文字版及视频版解析。"
+        },
+        "officialAnswer": "ABCD",
+        "explanation": null,
+        "sourcePage": 1,
+        "ocrConfidence": 1
+      }
+    ]
+  },
+  {
+    "id": "xutao-set-5",
+    "setNum": 5,
+    "title": "2026 考研政治徐涛核心模拟卷（第五套）选择题及答案",
+    "questionCount": 33,
+    "singleChoiceCount": 16,
+    "multiChoiceCount": 17,
+    "totalPoints": 50,
+    "questions": [
+      {
+        "id": "xutao-set5-q1",
+        "number": 1,
+        "type": "single_choice",
+        "points": 1,
+        "content": "习近平总书记指出，要树立大食物观，从更好满足人民美好生活需要出发，掌握人民群众食物结构变化趋势，让人民吃得更好、吃得更健康。不能再紧紧巴巴地只叮着有限的耕地，而是要把目光放得更开阔一些。要向森林要食物，向江河湖海要食物，向设施农业要食物，同时要从传统农作物和畜禽资源向更丰富的生物资源拓展，向植物动物微生物要热量、要蛋白。这一关于“大食物观”的深刻阐述所立足的核心思维方式是（）",
+        "options": {
+          "A": "历史思维",
+          "B": "逆向思维",
+          "C": "底线思维",
+          "D": "创新思维"
+        },
+        "officialAnswer": "D",
+        "explanation": null,
+        "sourcePage": 1,
+        "ocrConfidence": 1
+      },
+      {
+        "id": "xutao-set5-q2",
+        "number": 2,
+        "type": "single_choice",
+        "points": 1,
+        "content": "无产阶级领袖，并非自封的称号，也不是源于任何特权或世袭。他们的地位，是在波澜壮阔的阶级斗争和生产实践中，由历史和人民所选择和锻造的。无产阶级领袖与以往历史上的杰出人物的不同之处表现在（）",
+        "options": {
+          "A": "他们会因其智慧、性格因素影响历史发展进程",
+          "B": "他们所代表的是历史上最革命、最先进的阶级",
+          "C": "他们在认识和行动上不存在历更局限性",
+          "D": "他们的出现体现了必然与偶然的统一"
+        },
+        "officialAnswer": "B",
+        "explanation": null,
+        "sourcePage": 1,
+        "ocrConfidence": 1
+      },
+      {
+        "id": "xutao-set5-q3",
+        "number": 3,
+        "type": "single_choice",
+        "points": 1,
+        "content": "马克思在《资本论》中指出：“商品流通的直接形式是W一G一W，商品转化为货币，货币再转化为商品，为买而卖。但除这一形式外，我们还看到具有不同特点的另一形式C一W一G，货币转化为商品，商品再转化为货币，为卖而买。在运动中通过后一种流通的货币转化为资本，成为资本，而且按它的使命来说，已经是资本.…这个过程的完整形式是C一W一G。”据此，马克思革命性地揭示了资本主义的生产目的，提出资本主义生产过程的主要方面是（）",
+        "options": {
+          "A": "剩余价值的生产过程",
+          "B": "商品转化为货币的过程",
+          "C": "物质资料的生产过程",
+          "D": "劳动力价值的补偿过程"
+        },
+        "officialAnswer": "A",
+        "explanation": null,
+        "sourcePage": 1,
+        "ocrConfidence": 1
+      },
+      {
+        "id": "xutao-set5-q4",
+        "number": 4,
+        "type": "single_choice",
+        "points": 1,
+        "content": "马克思、恩格斯曾经从自由竞争的资本主义时代条件出发，认为无产阶级革命至少将在几个主要的资本主义国家同时发生。1915年，列宁总结当时变化了的新情况，指出经济和政治发展的不平衡是资本主义的绝对规律，深刻论述了社会主义革命可以首先在一个或者几个国家获得胜利。该论断的提出是在）",
+        "options": {
+          "A": "《国家与革命》",
+          "B": "《论欧洲联邦口号》",
+          "C": "《德意志意识形态》",
+          "D": "《帝国主义是资本主义的最高阶段》"
+        },
+        "officialAnswer": "B",
+        "explanation": null,
+        "sourcePage": 1,
+        "ocrConfidence": 1
+      },
+      {
+        "id": "xutao-set5-q5",
+        "number": 5,
+        "type": "single_choice",
+        "points": 1,
+        "content": "毛泽东在《关于正确处理人民内部矛盾的问题》中指出：“在社会主义社会中，基本的矛盾“它们之间又相适应又相矛盾”。这一论断的深层含义在于（）",
+        "options": {
+          "A": "社会主义社会的矛盾可以通过阶级斗争彻底解决",
+          "B": "社会主义社会不存在敌我之间的对抗性矛盾",
+          "C": "社会主义制度本身能够通过自我调整和完善解决矛盾",
+          "D": "社会主义社会的矛盾需要通过群众运动的方式加以解决"
+        },
+        "officialAnswer": "C",
+        "explanation": null,
+        "sourcePage": 1,
+        "ocrConfidence": 1
+      },
+      {
+        "id": "xutao-set5-q6",
+        "number": 6,
+        "type": "single_choice",
+        "points": 1,
+        "content": "1925年12月，毛泽东写下了著名的《中国社会各阶级的分析》一文，“将中国社会各阶级的经济地位及其对于革命的态度，作一个大概的分析”。这主要是为了强调（）",
+        "options": {
+          "A": "要分辨真正的敌友",
+          "B": "无产阶级必须掌握革命武装",
+          "C": "坚持独立自主地解决中国问题",
+          "D": "与资产阶级建立统一战线的必要性"
+        },
+        "officialAnswer": "A",
+        "explanation": null,
+        "sourcePage": 1,
+        "ocrConfidence": 1
+      },
+      {
+        "id": "xutao-set5-q7",
+        "number": 7,
+        "type": "single_choice",
+        "points": 1,
+        "content": "建设教育强国是全面建成社会主义现代化强国的战略先导，是实现高水平自立自强的重要支撑，是促进全体人民共同富裕的有效途径。建设教育强国最重要的基础工作是（）",
+        "options": {
+          "A": "促进教育公平",
+          "B": "深化教育改革创新",
+          "C": "加强教师队伍建设",
+          "D": "立德树人"
+        },
+        "officialAnswer": "C",
+        "explanation": null,
+        "sourcePage": 1,
+        "ocrConfidence": 1
+      },
+      {
+        "id": "xutao-set5-q8",
+        "number": 8,
+        "type": "single_choice",
+        "points": 1,
+        "content": "高质量发展是全面建设社会主义现代化国家的首要任务，也是中国式现代化的本质要求。推动高质量发展的战略基点是（）",
+        "options": {
+          "A": "深化供给侧结构性改革",
+          "B": "坚持和完善社会主义基本经济制度",
+          "C": "大力推进高水平对外开放，完善高水平对外开放体制机制",
+          "D": "构建以国内大循环为主体、国内国际双循环相互促进的新发展格局"
+        },
+        "officialAnswer": "D",
+        "explanation": null,
+        "sourcePage": 1,
+        "ocrConfidence": 1
+      },
+      {
+        "id": "xutao-set5-q9",
+        "number": 9,
+        "type": "single_choice",
+        "points": 1,
+        "content": "习近平指出：“坚持党指挥枪、建设自己的人民军队，是党在血与火的斗争中得出的颠扑不破的真理。”“坚持党对人民军队绝对领导”的根本制度和根本实现形式是（）",
+        "options": {
+          "A": "政治建军",
+          "B": "军委主席负责制",
+          "C": "国防和军队现代化",
+          "D": "听党指挥、能打胜仗、作风优良"
+        },
+        "officialAnswer": "B",
+        "explanation": null,
+        "sourcePage": 1,
+        "ocrConfidence": 1
+      },
+      {
+        "id": "xutao-set5-q10",
+        "number": 10,
+        "type": "single_choice",
+        "points": 1,
+        "content": "毛泽东在《中国革命和中国共产党》一文中指出：帝国主义列强侵人中国的目的，决不是要把中国变成资本主义的中国，而是与之相反的。帝国主义列强为了这个目的，曾经对中国采用了多种军事的、政治的、经济的和文化的压迫手段·…由此可以明白，帝国主义列强侵略中国，在一方面促使中国封建社会解体，促使中国发生了资本主义因素，把一个封建社会变成了一个半封建的社会；但是在另一方面，它们又（）",
+        "options": {
+          "A": "破坏了自然经济，为资本主义提供了劳动力的市场",
+          "B": "完全控制了中国，加剧了中国的政治、经济和文化发展的不平衡",
+          "C": "维护封建统治阶级利益，支持地主阶级继续占有大量的土地",
+          "D": "残酷地统治了中国，把一个独立的中国变成了一个半殖民地和殖民地的中国"
+        },
+        "officialAnswer": "D",
+        "explanation": null,
+        "sourcePage": 1,
+        "ocrConfidence": 1
+      },
+      {
+        "id": "xutao-set5-q11",
+        "number": 11,
+        "type": "single_choice",
+        "points": 1,
+        "content": "1895年，清政府被迫与日本签订丧权辱国的《马关条约》。该条约的签订极大地加深了中国社会的半殖民地化程度。条约明确规定，允许外国资本在中国通商口岸投资设厂，该条款所产生的最深远影响是(",
+        "options": {
+          "A": "标志着帝国主义掀起了瓜分中国的狂潮",
+          "B": "使列强对华经济侵略由以商品倾销为主转变为以资本输出为主",
+          "C": "极大地破坏了中国的领土和主权完整",
+          "D": "刺激了中华民族意识的普遍觉醒和戊戌维新运动的兴起"
+        },
+        "officialAnswer": "B",
+        "explanation": null,
+        "sourcePage": 1,
+        "ocrConfidence": 1
+      },
+      {
+        "id": "xutao-set5-q12",
+        "number": 12,
+        "type": "single_choice",
+        "points": 1,
+        "content": "1935年1月，红军攻克黔北重镇遵义，中共中央在此召开了政治局扩大会议，即遵义会议。会议集中解决了当时具有决定意义的军事和组织问题。遵义会议是中国共产党历史上一个生死攸关的转折点。这次会议的重大意义在于(",
+        "options": {
+          "A": "宣告了国民党反动派消灭中国共产党和红军的图谋彻底失败",
+          "B": "确立了“农村包围城市、武装夺取政权”的革命道路",
+          "C": "开始确立以毛泽东为主要代表的马克思主义正确路线在党中央的领导地位",
+          "D": "制定了抗日民族统一战线的策略方针"
+        },
+        "officialAnswer": "C",
+        "explanation": null,
+        "sourcePage": 1,
+        "ocrConfidence": 1
+      },
+      {
+        "id": "xutao-set5-q13",
+        "number": 13,
+        "type": "single_choice",
+        "points": 1,
+        "content": "1945年，中国人民终于取得了抗日战争的伟大胜利，国际上，以德国、意大利和日本三国为核心的轴心国集团走向覆灭，·第二次世界大战结束。中国的抗日战争取得完全胜利的重要标志是()",
+        "options": {
+          "A": "日本代表签署投降书，侵华日军向中国投降",
+          "B": "中国与多国代表发表了《联合国家宣言》",
+          "C": "日本天皇裕仁发布《终战诏书》",
+          "D": "中国政府在台湾举行受降仪式，台湾重归中国主权管辖"
+        },
+        "officialAnswer": "D",
+        "explanation": null,
+        "sourcePage": 1,
+        "ocrConfidence": 1
+      },
+      {
+        "id": "xutao-set5-q14",
+        "number": 14,
+        "type": "single_choice",
+        "points": 1,
+        "content": "随着社会主义市场经济的发展，我国的经济生活和道德生活必须适应实际变化，不断补充、丰富和完善集体主义原则。根据我国现阶段经济社会生活和人们思想道德的实际，集体主义可分为三个层次的道德要求。其中，最高层次是（）",
+        "options": {
+          "A": "热爱祖国、诚实劳动",
+          "B": "无私奉献、一心为公",
+          "C": "担当使命、改革创新",
+          "D": "先公后私、先人后己"
+        },
+        "officialAnswer": "B",
+        "explanation": null,
+        "sourcePage": 1,
+        "ocrConfidence": 1
+      },
+      {
+        "id": "xutao-set5-q15",
+        "number": 15,
+        "type": "single_choice",
+        "points": 1,
+        "content": "2025年9月23日，国家主席习近平率中央代表团乘专机抵达乌鲁木齐，出席新疆维吾尔自治区成立70周年庆祝活动。9月24日，习近平主席参观新疆维吾尔自治区成立70周年主题成就展。并听取新组吾尔自治区党委和政府工作汇报、他强调、实践证明．我们党确立的民族区域自治制度是完全正确的，新时代党的治方略是科学有效的，必须长期持。不断结合新的实际抓好贯彻落实。完准确全面贯彻新时代党的治亚方略，必须牢牢扭住的工作总目标是",
+        "options": {
+          "A": "坚持稳中求进",
+          "B": "社会稳定和长治久安",
+          "C": "铸牢中华民族共同体意识",
+          "D": "加强党的领导和党的建设"
+        },
+        "officialAnswer": "B",
+        "explanation": null,
+        "sourcePage": 1,
+        "ocrConfidence": 1
+      },
+      {
+        "id": "xutao-set5-q16",
+        "number": 16,
+        "type": "single_choice",
+        "points": 1,
+        "content": "当地时间2025年6月17日，第二届中国一中亚峰会在阿斯塔纳独立宫举行。国家主席(",
+        "options": {
+          "A": "互尊、互信、互利、互助，以高质量发展推进共同现代化",
+          "B": "和平合作、开放包容、互学互鉴、互利共赢",
+          "C": "守望相助、同舟共济",
+          "D": "互信、互利、平等、协商、尊重多样文明、谋求共同发展"
+        },
+        "officialAnswer": "A",
+        "explanation": null,
+        "sourcePage": 1,
+        "ocrConfidence": 1
+      },
+      {
+        "id": "xutao-set5-q17",
+        "number": 17,
+        "type": "multiple_choice",
+        "points": 2,
+        "content": "“悬瓮之山，晋水出焉。”曾作为“晋祠三绝”之一的晋祠难老泉，自20世纪60年代起，由于附近大量凿井提取岩溶地下水，致泉水流量逐年减少，最终于1994年彻底断流。2023年5月14日，难老泉首次实现自然出流。而到了2025年1月，难老泉水位更是显著地超出了泉口1.12米，这标志着难老泉的复流进人高峰期。这一历史性转变，并非自然的馈赠，而是生态文明建设的成果。当地通过“关井压采”、水源置换、岩溶保护等一套“组合拳”，系统性修复地下水生态，让泉域水位持续回升，最终使古老的智慧渠系再次焕发生机。晋祠泉的复流，成为“绿水青山就是金山银山”理念的生动注脚。这深刻证明（)",
+        "options": {
+          "A": "人类的实践活动必须尊重自然、顺应自然、保护自然",
+          "B": "在实践中要坚持合规律性与合目的性的统一",
+          "C": "人类可以通过改变自然规律来修复受损的生态系统",
+          "D": "发挥主观能动性是实现人与自然和谐共生的根本前提"
+        },
+        "officialAnswer": "AB",
+        "explanation": null,
+        "sourcePage": 1,
+        "ocrConfidence": 1
+      },
+      {
+        "id": "xutao-set5-q18",
+        "number": 18,
+        "type": "multiple_choice",
+        "points": 2,
+        "content": "毛泽东指出：“认识的过程，第一步，是开始接触外界事情，属于感觉的阶段。第二步，是综合感觉的材料加以整理和改造，属于概念、判断和推理的阶段。”“说到这里，认识运动就算完成了吗？我们的答复是完成了，又没有完成。”说它“没有完成”是因为（）",
+        "options": {
+          "A": "许多理论的真理性是不完全的，需要经过实践的检验而纠正",
+          "B": "人们对于某一发展阶段内的某一客观过程的认识运动已完成",
+          "C": "认识是一个反复循环和无限发展的过程",
+          "D": "认识和实践要实现具体的、历史的统一"
+        },
+        "officialAnswer": "ACD",
+        "explanation": null,
+        "sourcePage": 1,
+        "ocrConfidence": 1
+      },
+      {
+        "id": "xutao-set5-q19",
+        "number": 19,
+        "type": "multiple_choice",
+        "points": 2,
+        "content": "495.50亿元，同比增长29.37%。无论影视、游戏改编，还是线下IP联名，唯有内容品质上乘的网络文学，才具备价值赋能的基础。只有那些真正扎根人民生活、展现时代变革的作品，才能引发读者真实的情感共鸣。例如，《奔涌》聚焦浦东临港新片区变革，《敦煌：千年飞天舞》推动地方文旅发展，《柳叶刀与野玫瑰》展现人工智能医疗业态。这表明(）",
+        "options": {
+          "A": "主体的存在和需要是客观的，而不是抽象的",
+          "B": "价值的主体性依赖于价值的客观性",
+          "C": "人们可以将客体潜在的价值转化为现实的价值",
+          "D": "价值不能脱离主体而存在，只是经验外化于对象而形成"
+        },
+        "officialAnswer": "ABC",
+        "explanation": null,
+        "sourcePage": 1,
+        "ocrConfidence": 1
+      },
+      {
+        "id": "xutao-set5-q20",
+        "number": 20,
+        "type": "multiple_choice",
+        "points": 2,
+        "content": "马克思指出，即使一件事物有使用价值并且是人类劳动产品，它也未必有价值。如果这个产品没有用来满足社会需要，即通过交换进人社会消费，那么其中耗费的劳动就没有意义，不形成价值。下列表述中符合“一件事物”的是(）",
+        "options": {
+          "A": "裁缝为自己量身定做的服装",
+          "B": "空气、未曾开垦的土地、天然草地、野生林",
+          "C": "中世纪的农民为向神父纳什一税而生产的粮食",
+          "D": "资本主义制度下工人自由出卖的劳动力"
+        },
+        "officialAnswer": "AC",
+        "explanation": null,
+        "sourcePage": 1,
+        "ocrConfidence": 1
+      },
+      {
+        "id": "xutao-set5-q21",
+        "number": 21,
+        "type": "multiple_choice",
+        "points": 2,
+        "content": "在《共产党宣言》中，马克思和恩格斯科学预言资本主义终究要被共产主义所取代，他们指出“随着大工业的发展，资产阶级赖以生产和占有产品的基础本身也就从它的脚下被挖掉了。它首先生产的是它自身的掘墓人。资产阶级的灭亡和无产阶级的胜利是同样不可避免的”。从历史发展的规律来看，这是因为（）",
+        "options": {
+          "A": "资本主义基本矛盾“包含着现代的一切冲突的萌芽”",
+          "B": "国家垄断资本主义是资本社会化的更高形式，将成为社会主义的前奏",
+          "C": "资本积累推动资本主义基本矛盾不断激化并最终否定资本主义自身",
+          "D": "资本主义社会存在着资产阶级和无产阶级两大阶级之间的矛盾和斗争"
+        },
+        "officialAnswer": "ABCD",
+        "explanation": null,
+        "sourcePage": 1,
+        "ocrConfidence": 1
+      },
+      {
+        "id": "xutao-set5-q22",
+        "number": 22,
+        "type": "multiple_choice",
+        "points": 2,
+        "content": "中国共产党在领导革命、建设、改革的实践中，形成了一系列独具特色的宝贵经验。这些宝贵经验是中国共产党不断发展壮大，从一个胜利走向另一个胜利的重要经验。下列属于党一以贯之持续发展的宝贵经验的有(）",
+        "options": {
+          "A": "坚持实事求是，一切从实际出发，理论联系实际",
+          "B": "坚持统一战线，团结一切可以团结的力量",
+          "C": "坚持独立自主，把国家和民族发展放在自己力量的基点上",
+          "D": "坚持以经济建设为中心，通过改革不断完善社会主义制度"
+        },
+        "officialAnswer": "ABC",
+        "explanation": null,
+        "sourcePage": 1,
+        "ocrConfidence": 1
+      },
+      {
+        "id": "xutao-set5-q23",
+        "number": 23,
+        "type": "multiple_choice",
+        "points": 2,
+        "content": "“十四五”时期，我国构建起全球最大、发展最快的可再生能源体系。我国强化煤炭兜底保障基础、深挖油气增储上产潜力、加快可再生能源替代，可再生能源发电装机占比由40%提升至60%左右，风光发电年度新增装机进人“亿千瓦级”规模，能源消费“逐绿前行”，全社会用电量中，每3度电就有1度绿电。近10年来，我国助力全球风电和光伏发电项目平均度电成本分别下降60%和80%。出口的风电光伏产品，“十四五”期间累计为其他国家减少碳排放约41亿吨。这证明（）",
+        "options": {
+          "A": "我国为全球低碳转型作出了重大贡献",
+          "B": "我国成为世界能源转型的重要推动者",
+          "C": "我国能源事业取得了突破性进展和历史性成就",
+          "D": "我国的传统能源已经完全被新能源取代"
+        },
+        "officialAnswer": "ABC",
+        "explanation": null,
+        "sourcePage": 1,
+        "ocrConfidence": 1
+      },
+      {
+        "id": "xutao-set5-q24",
+        "number": 24,
+        "type": "multiple_choice",
+        "points": 2,
+        "content": "在中国社会主义制度下，有事好商量、众人的事情由众人商量，找到全社会意愿和要求的最大公约数，是人民民主的真谛。习近平总书记指出，社会主义协商民主，是中国社会主义民主政治的特有形式和独特优势。在我国，社会主义协商民主源自（）",
+        "options": {
+          "A": "中华民族长期形成的优秀政治文化",
+          "B": "近代以后中国政治发展的现实进程",
+          "C": "中国共产党领导人民进行革命、建设、改革的长期实践",
+          "D": "在西方竞争式民主基础上的改良"
+        },
+        "officialAnswer": "ABC",
+        "explanation": null,
+        "sourcePage": 1,
+        "ocrConfidence": 1
+      },
+      {
+        "id": "xutao-set5-q25",
+        "number": 25,
+        "type": "multiple_choice",
+        "points": 2,
+        "content": "“绿水青山就是金山银山”理念是习近平生态文明思想的原创性观点和标识性论断，是对马克思主义人与自然关系思想和生产力理论的丰富发展，是对中华优秀传统生态文化的继承发展，是对西方传统发展范式的超越革新。它科学阐述了生态和经济发展的关系，主要包括（）",
+        "options": {
+          "A": "生态环境问题归根到底是经济发展方式和生活方式问题",
+          "B": "经济活动要以停止对自然资源的开发和利用、恢复生态环境为导向",
+          "C": "生态环境投人是关系经济社会高质量发展和可持续发展的基础性、战略性投人",
+          "D": "必须促进生态系统和经济系统协同适应，推进生态产业化和产业生态化"
+        },
+        "officialAnswer": "ACD",
+        "explanation": null,
+        "sourcePage": 1,
+        "ocrConfidence": 1
+      },
+      {
+        "id": "xutao-set5-q26",
+        "number": 26,
+        "type": "multiple_choice",
+        "points": 2,
+        "content": "近年来，我国多地深人挖掘地方历史文化特色，通过创意设计将文物、非遗等元素转化为深受年轻人喜爱的文创IP，并成功应用于文旅消费场景。积极培育和打造具有影响力的文创IP有利于（）",
+        "options": {
+          "A": "推动中华优秀传统文化创造性转化、创新性发展，增强文化认同和文化自信",
+          "B": "形成新的消费增长点，发挥消费对经济发展的基础性作用",
+          "C": "替代传统制造业，成为国民经济的新支柱产业和主导产业",
+          "D": "提升文化资源利用效率，推动文化产业高质量发展"
+        },
+        "officialAnswer": "ABD",
+        "explanation": null,
+        "sourcePage": 1,
+        "ocrConfidence": 1
+      },
+      {
+        "id": "xutao-set5-q27",
+        "number": 27,
+        "type": "multiple_choice",
+        "points": 2,
+        "content": "1915年兴起的新文化运动，在中国社会掀起了一股思想解放的潮流。但五四运动以前的新文化运动存在一定的弱点，正如毛泽东后来指出的：“那时的许多领导人物，还没有马克思主义的批判精神，他们使用的方法，一般地还是资产阶级的方法，即形式主义的方法。”五四运动以前的新文化运动的局限主要有（）",
+        "options": {
+          "A": "割裂了封建思想与产生封建思想的社会制度",
+          "B": "脱离工农大众，仅仅依靠少数人的呐喊",
+          "C": "对孔学和中国的传统文化采取了否定一切的态度",
+          "D": "未能认识到西方资产阶级文化的历史局限性和阶级局限性"
+        },
+        "officialAnswer": "ABD",
+        "explanation": null,
+        "sourcePage": 1,
+        "ocrConfidence": 1
+      },
+      {
+        "id": "xutao-set5-q28",
+        "number": 28,
+        "type": "multiple_choice",
+        "points": 2,
+        "content": "在中国共产党的领导下，中国人民浴血奋战，付出了巨大牺牲，为世界反法西斯战争胜利作出了不可磨灭的历史贡献。中国人民抗日战争与世界反法西斯战争的关系，表现在（）",
+        "options": {
+          "A": "中国人民抗日战争牵制和削弱了日本的力量，使之不敢贸然北进，使苏联避免了东西两面作战",
+          "B": "中国人民抗日战争推迟了日本发动太平洋战争的时间，使之不能全力南进，减轻了美、英军队的压力",
+          "C": "中国人民抗日战争为同盟国军队实施战略反攻创造了有利条件",
+          "D": "中国人民抗日战争得到了世界上所有爱好和平与正义的反法西斯力量的同情和支持"
+        },
+        "officialAnswer": "ABCD",
+        "explanation": null,
+        "sourcePage": 1,
+        "ocrConfidence": 1
+      },
+      {
+        "id": "xutao-set5-q29",
+        "number": 29,
+        "type": "multiple_choice",
+        "points": 2,
+        "content": "1944年5月至1945年4月，中共扩大的六届七中全会在延安召开。会议原则通过了《关于若干历史问题的决议》（简称《决议》），对建党以后特别是党的六届四中全会至遵义会议前这一段党的历史及其经验教训进行了总结。该《决议》（）",
+        "options": {
+          "A": "为党的七大胜利召开创造了充分条件",
+          "B": "使实事求是的思想路线在全党范围内重新确立",
+          "C": "高度评价了毛泽东运用马克思列宁主义基本原理解决中国革命问题的杰出贡献",
+          "D": "使全党特别是党的高级干部对中国革命基本问题的认识达到了一致"
+        },
+        "officialAnswer": "ACD",
+        "explanation": null,
+        "sourcePage": 1,
+        "ocrConfidence": 1
+      },
+      {
+        "id": "xutao-set5-q30",
+        "number": 30,
+        "type": "multiple_choice",
+        "points": 2,
+        "content": "法治思维是基于对法律的尊崇和对法治的信念判断是非、权衡利、解决问题的思维方式。公平正义是法治思维的丰富内涵之一，主要包括权利公平、机会公平、规则公平和救济公平。其中，机会公平的含义包括（）",
+        "options": {
+          "A": "国家和社会要积极为社会成员的发展创造条件，并努力创造平等的起点",
+          "B": "社会成员的发展进步权要受到同等尊重，不断拓展社会成员的发展领域",
+          "C": "生活在同一社会中的成员拥有相同的发展机会和发展前景",
+          "D": "不仅要关注当代人的机会平等，还要考虑后代人的机会平等"
+        },
+        "officialAnswer": "ABCD",
+        "explanation": null,
+        "sourcePage": 1,
+        "ocrConfidence": 1
+      },
+      {
+        "id": "xutao-set5-q31",
+        "number": 31,
+        "type": "multiple_choice",
+        "points": 2,
+        "content": "社会经济权利是指公民要求国家根据社会经济的发展状况，积极采取措施干预社会经济！活，加强社会建设，提供社会服务，以促进公民的自由和幸福，保障公民过上健康而有严的生活的权利。社会经济权利主要包括(",
+        "options": {
+          "A": "私有财产权",
+          "B": "社会保障权",
+          "C": "休息权",
+          "D": "物质帮助权"
+        },
+        "officialAnswer": "BCD",
+        "explanation": null,
+        "sourcePage": 1,
+        "ocrConfidence": 1
+      },
+      {
+        "id": "xutao-set5-q32",
+        "number": 32,
+        "type": "multiple_choice",
+        "points": 2,
+        "content": "2025年8月，国务院印发《关于深人实施“人工智能+”行动的意见》，在“人工智能+”学技术领域作出重要部署。下列在“人工智能+”科学技术方面的措施正确的有（",
+        "options": {
+          "A": "加快探索人工智能驱动的新型科研范式，加速“从0到1”重大科学发现进程",
+          "B": "推动人工智能驱动的技术研发、工程实现、产品落地一体化协同发展",
+          "C": "加强人工智能与生物制造、量子科技、第六代移动通信（6G）等领域技术协同创新",
+          "D": "推动哲学社会科学研究方法向人机协同模式转变，深人研究人工智能对伦理规范的影响"
+        },
+        "officialAnswer": "ABCD",
+        "explanation": null,
+        "sourcePage": 1,
+        "ocrConfidence": 1
+      },
+      {
+        "id": "xutao-set5-q33",
+        "number": 33,
+        "type": "multiple_choice",
+        "points": 2,
+        "content": "1945年9月2日，日本政府正式签署投降书，标志着中国人民抗日战争暨世界反法西斯占争的最后胜利。2025年9月3日，纪念中国人民抗日战争暨世界反法西斯战争胜利80月年大会在北京隆重举行，其重大意义在于(",
+        "options": {
+          "A": "缅怀为抗日战争作出牺牲的先烈、续伟大的抗战精神",
+          "B": "维护以联合国为核心的国际体系、以国际法为基础的国际秩序",
+          "C": "重申“二战的惨痛教训昭示世人，穷兵武、强权霸凌绝非和平之道”",
+          "D": "宣示中国人民坚定不移走和平发展道路、维护世界和平的立场和决心解析册的P38可获取本套题目的文字版及视频版解析。"
+        },
+        "officialAnswer": "ABCD",
+        "explanation": null,
+        "sourcePage": 1,
+        "ocrConfidence": 1
+      }
+    ]
+  },
+  {
+    "id": "xutao-set-6",
+    "setNum": 6,
+    "title": "2026 考研政治徐涛核心模拟卷（第六套）选择题及答案",
+    "questionCount": 33,
+    "singleChoiceCount": 16,
+    "multiChoiceCount": 17,
+    "totalPoints": 50,
+    "questions": [
+      {
+        "id": "xutao-set6-q1",
+        "number": 1,
+        "type": "single_choice",
+        "points": 1,
+        "content": "“曾经减肥不吃肉，如今奶茶不离手。”“问君能有几多愁，恰似一条秋裤人人有。”网络流行用语为我们的生活增添了无穷的乐趣。事实上，流行语背后都是一个个饱受关注的社会事件。这说明（）",
+        "options": {
+          "A": "意识具有相对独立性",
+          "B": "物质决定意识，意识是对物质的直观反映",
+          "C": "意识是主体对客观世界机械的反映",
+          "D": "有什么样的物质就有什么样的意识，意识依赖于物质"
+        },
+        "officialAnswer": "D",
+        "explanation": null,
+        "sourcePage": 1,
+        "ocrConfidence": 1
+      },
+      {
+        "id": "xutao-set6-q2",
+        "number": 2,
+        "type": "single_choice",
+        "points": 1,
+        "content": "为深人贯彻党的二十大和二十届二中、三中全会精神，落实《数字中国建设整体布局规划》相关部署，推进移动物联网全面发展，工业和信息化部近日印发《关于推进移动物联网“万物智联”发展的通知》，旨在提升移动物联网行业供给水平、创新赋能能力和产业整体价值，加快推动移动物联网从“万物互联”向“万物智联”发展。这说明（）",
+        "options": {
+          "A": "普遍联系是事物永恒发展的动力，因此任何两个事物的联系都能直接促进彼此的发展",
+          "B": "发展是事物的前进和上升，其根本动力是事物内部的矛盾运动",
+          "C": "联系具有客观性和多样性，联系一旦形成便永恒不变，不受矛盾运动的影响",
+          "D": "唯物辩证法的实质和核心是普遍联系和永恒发展"
+        },
+        "officialAnswer": "B",
+        "explanation": null,
+        "sourcePage": 1,
+        "ocrConfidence": 1
+      },
+      {
+        "id": "xutao-set6-q3",
+        "number": 3,
+        "type": "single_choice",
+        "points": 1,
+        "content": "人民日报评论员在题为《有效防范金融风险》的一文中指出，既防“黑天鹅”，也防“灰犀牛”，对各类风险苗头既不能掉以轻心，也不能置若罔闻。“黑天鹅”事件是极其罕见的、难以预测、出乎人们意料的风险，“灰犀牛”事件则是太过于常见以至于人们习以为常的风险。这说明（）",
+        "options": {
+          "A": "“黑天鹅”事件和“灰犀牛”事件均无规律可循",
+          "B": "“灰犀牛”事件比“黑天鹅”事件有更大的必然性",
+          "C": "“黑天鹅”事件和“灰犀牛”事件既是必然的又是偶然的",
+          "D": "“黑天鹅”事件是客观的，“灰犀牛”事件是主观的"
+        },
+        "officialAnswer": "C",
+        "explanation": null,
+        "sourcePage": 1,
+        "ocrConfidence": 1
+      },
+      {
+        "id": "xutao-set6-q4",
+        "number": 4,
+        "type": "single_choice",
+        "points": 1,
+        "content": "国家垄断资本主义是国家政权和私人垄断资本融合在一起的垄断资本主义。国家垄断资本主义是科技进步和生产社会化程度进一步提高的产物，是资本主义基本矛盾进一步尖锐化的必然结果。国家垄断资本主义产生的根本原因是（）然结果。国家垄断资本主义产生的根本原因是（）",
+        "options": {
+          "A": "社会生产力的发展，要求资本主义生产资料在更大范围内被支配",
+          "B": "经济波动和经济危机的深化",
+          "C": "缓和社会矛盾、协调利益关系的需求",
+          "D": "私人垄断资本利用国家机器来为其发展服务"
+        },
+        "officialAnswer": "A",
+        "explanation": null,
+        "sourcePage": 1,
+        "ocrConfidence": 1
+      },
+      {
+        "id": "xutao-set6-q5",
+        "number": 5,
+        "type": "single_choice",
+        "points": 1,
+        "content": "中国共产党要领导中国革命与建设并取得胜利，必须首先从中国的实际出发，依靠本国革命力量和人民群众的努力，把马克思主义的普遍真理与中国革命和建设的具体实践相结合，走出一条适合中国特点的正确道路，把中国的革命和建设事业做好。这说明，中国共产党坚定不移地维护民族独立、捍卫国家主权的根本立足点是（）",
+        "options": {
+          "A": "实事求是",
+          "B": "群众路线",
+          "C": "独立自主",
+          "D": "统一战线"
+        },
+        "officialAnswer": "C",
+        "explanation": null,
+        "sourcePage": 1,
+        "ocrConfidence": 1
+      },
+      {
+        "id": "xutao-set6-q6",
+        "number": 6,
+        "type": "single_choice",
+        "points": 1,
+        "content": "新时代坚持和发展中国特色社会主义，必须坚定道路自信、理论自信、制度自信、文化自信。我们坚定“四个自信”的理论支撑和根本依据是（）",
+        "options": {
+          "A": "深厚的实践基础和人民的广泛参与、深切认同",
+          "B": "中国共产党的坚强领导",
+          "C": "连绵不绝的中华5000多年文明",
+          "D": "马克思主义深刻揭示了社会主义必然代替资本主义的客观规律"
+        },
+        "officialAnswer": "D",
+        "explanation": null,
+        "sourcePage": 1,
+        "ocrConfidence": 1
+      },
+      {
+        "id": "xutao-set6-q7",
+        "number": 7,
+        "type": "single_choice",
+        "points": 1,
+        "content": "实现现代化是近代以来中国人民孜孜以求的目标。中华人民共和国成立后，中国共产党带领人民搞建设、实行改革开放，朝着现代化目标不断探索实践。特别是党的十八大以来在理论和实践上的创新突破，成功推进和拓展了中国式现代化，实现中华民族伟大复兴进人了不可逆转的历史进程。以下关于中国式现代化的说法正确的是）",
+        "options": {
+          "A": "人口规模巨大的现代化是中国式现代化区别于西方现代化的显著标志",
+          "B": "中国式现代化的发展为人类实现现代化提供了全新选择",
+          "C": "中国式现代化为已经成为发展中国家走向现代化的统一标准",
+          "D": "实现现代化是当前做好各项工作的根本宗旨"
+        },
+        "officialAnswer": "B",
+        "explanation": null,
+        "sourcePage": 1,
+        "ocrConfidence": 1
+      },
+      {
+        "id": "xutao-set6-q8",
+        "number": 8,
+        "type": "single_choice",
+        "points": 1,
+        "content": "我国经济由高速增长阶段转向高质量发展阶段，发展要求和发展条件都呈现新特征，特别是人民对美好生活的向往总体上已经从“有没有”转向“好不好”，呈现多样化、多层次、多方面的特点。解决人民日益增长的美好生活需要和不平衡不充分的发展之间的矛盾，必须增加高质量产品和服务供给，满足人民群众需要，推动供需在更高水平上实现良性循环。这段话说明（）",
+        "options": {
+          "A": "要坚持把协调发展摆在我国现代化建设全局中的核心地位",
+          "B": "要适应经济发展进人高速增长的发展阶段",
+          "C": "要坚持扩大内需的战略基点，促进经济良性循环",
+          "D": "要把改革开放作为引领发展的第一动力"
+        },
+        "officialAnswer": "C",
+        "explanation": null,
+        "sourcePage": 1,
+        "ocrConfidence": 1
+      },
+      {
+        "id": "xutao-set6-q9",
+        "number": 9,
+        "type": "single_choice",
+        "points": 1,
+        "content": "2025年5月17日，人社部、财政部、国资委联合印发《关于加大国有企业技能人才薪酬分配激励的通知》（简称《通知》)。《通知》强调，要建立健全国有企业技能导向的薪酬分配制度，推动建设与产业发展相适应的新时代高素质技能人才队伍。《通知》发布的举措（）",
+        "options": {
+          "A": "符合经济转型升级要求，确保国有企业直接配置资源",
+          "B": "进一步提升了国有企业在经济发展中的比重",
+          "C": "通过改变按劳分配的主体地位，调动劳动者的积极性和创造性",
+          "D": "通过利益分配机制的创新，引导技能人才自我提升"
+        },
+        "officialAnswer": "D",
+        "explanation": null,
+        "sourcePage": 1,
+        "ocrConfidence": 1
+      },
+      {
+        "id": "xutao-set6-q10",
+        "number": 10,
+        "type": "single_choice",
+        "points": 1,
+        "content": "全面建设社会主义现代化国家、全面推进中华民族伟大复兴，关键在党，关键在全面从严治党。党要管党、从严治党，是党的建设的一贯要求和根本方针。全面从严治党是党永葆生机活力、走好新的赶考之路的必由之路，是新时代党的建设的鲜明主题。在全面从严治党中，发挥统领性作用的是党的（）",
+        "options": {
+          "A": "制度建设",
+          "B": "政治建设",
+          "C": "思想建设",
+          "D": "纪律建设"
+        },
+        "officialAnswer": "B",
+        "explanation": null,
+        "sourcePage": 1,
+        "ocrConfidence": 1
+      },
+      {
+        "id": "xutao-set6-q11",
+        "number": 11,
+        "type": "single_choice",
+        "points": 1,
+        "content": "毛泽东在《论人民民主专政》中指出，“自从1840年鸦片战争失败那时起，先进的中国人经过千辛万苦，向西方国家寻找真理”。鸦片战争之所以成为中国近代史的起点，是因为(",
+        "options": {
+          "A": "中国社会的阶级关系发生了深刻的变动",
+          "B": "清政府就此开始了挽救统治危机的各项改革",
+          "C": "各个阶级对中国的出路进行探索，提出了不同的主张和方案",
+          "D": "中国社会性质发生质的变化引起社会主要矛盾和历史任务的变化"
+        },
+        "officialAnswer": "D",
+        "explanation": null,
+        "sourcePage": 1,
+        "ocrConfidence": 1
+      },
+      {
+        "id": "xutao-set6-q12",
+        "number": 12,
+        "type": "single_choice",
+        "points": 1,
+        "content": "1927年8月7日，中共中央在汉口召开会议，批判并纠正了右倾机会主义错误，确定了土地革命和武装反抗国民党反动派的总方针。这一决策旨在（）",
+        "options": {
+          "A": "顺应国际共产主义运动最新潮流",
+          "B": "联合各阶层共同对抗国民党统治",
+          "C": "实现党的重心由城市转移到农村",
+          "D": "探寻新的革命策略挽救党和革命"
+        },
+        "officialAnswer": "D",
+        "explanation": null,
+        "sourcePage": 1,
+        "ocrConfidence": 1
+      },
+      {
+        "id": "xutao-set6-q13",
+        "number": 13,
+        "type": "single_choice",
+        "points": 1,
+        "content": "1949年1月22日，李济深、沈钧儒等民主党派的领导人和著名的无党派民主人士55人联合发表《对时局的意见》，一致认定中国共产党提出的关于召开政治协商会议、成立联合政府的主张“符合于全国人民大众的要求”，恳切表示“愿在中共领导下，献其绵薄，共策进行，以期中国人民民主革命之迅速成功，独立、自由、和平、幸福的新中国之早日实现”。这个政治声明（）",
+        "options": {
+          "A": "标志着民主党派将同中国共产党共同执政",
+          "B": "揭开了中国共产党同各党派、各团体、各族各界人士协商建国的序幕",
+          "C": "表明中国各民主党派和无党派民主人士公开自愿接受中国共产党的领导",
+          "D": "奠定了中国共产党领导的多党合作和政治协商制度的基础"
+        },
+        "officialAnswer": "C",
+        "explanation": null,
+        "sourcePage": 1,
+        "ocrConfidence": 1
+      },
+      {
+        "id": "xutao-set6-q14",
+        "number": 14,
+        "type": "single_choice",
+        "points": 1,
+        "content": "罗曼·罗兰说过：“暂时的是现实，永生的是理想。”理想与现实是一对矛盾，它们是对立统一的关系，表现在(",
+        "options": {
+          "A": "理想属于“实然”，现实属于“应然”",
+          "B": "现实受到理想的规定和制约",
+          "C": "理想是完美的，现实是有缺陷的",
+          "D": "现实中包含着理想的因素，理想中也包含着现实"
+        },
+        "officialAnswer": "D",
+        "explanation": null,
+        "sourcePage": 1,
+        "ocrConfidence": 1
+      },
+      {
+        "id": "xutao-set6-q15",
+        "number": 15,
+        "type": "single_choice",
+        "points": 1,
+        "content": "并对进一步深化农村改革、扎实推进乡村全面振兴作出重要部署。习近平总书记指出，解决农业农村发展面临的各种矛盾和问题，根本要靠(）",
+        "options": {
+          "A": "基本经营制度",
+          "B": "绿色科技转型",
+          "C": "特色农业",
+          "D": "深化改革"
+        },
+        "officialAnswer": "D",
+        "explanation": null,
+        "sourcePage": 1,
+        "ocrConfidence": 1
+      },
+      {
+        "id": "xutao-set6-q16",
+        "number": 16,
+        "type": "single_choice",
+        "points": 1,
+        "content": "美国以芬太尼问题为借口，对中国输美产品加征关税，这一做法破坏了中美两国经贸合作基础。根据《中华人民共和国关税法》《中华人民共和国海关法》《中华人民共和国对外贸易法》等法律法规和国际法基本原则，自2025年4月12日起，我国对原产于美国的所有进口商品，在现行适用关税税率基础上加征125%关税。下列对此理解正确的是（）",
+        "options": {
+          "A": "我们应该推翻现有的国际经济旧秩序，建立新的国际秩序",
+          "B": "我们要有防范经济风险的意识和能力，掌握应对风险的本领",
+          "C": "美国的做法损害多边贸易体制，但有利于美国企业和消费者",
+          "D": "中美两国均奉行平等互利、合作共赢的经贸政策"
+        },
+        "officialAnswer": "B",
+        "explanation": null,
+        "sourcePage": 1,
+        "ocrConfidence": 1
+      },
+      {
+        "id": "xutao-set6-q17",
+        "number": 17,
+        "type": "multiple_choice",
+        "points": 2,
+        "content": "观的重要文献中，阐明了）",
+        "options": {
+          "A": "实践是感性的、对象性的物质活动",
+          "B": "实践就是人类理性先天的道德活动",
+          "C": "实践是主体自我实现的精神活动",
+          "D": "以往的哲学家们只是用不同的方式解释世界，而问题在于改变世界"
+        },
+        "officialAnswer": "AD",
+        "explanation": null,
+        "sourcePage": 1,
+        "ocrConfidence": 1
+      },
+      {
+        "id": "xutao-set6-q18",
+        "number": 18,
+        "type": "multiple_choice",
+        "points": 2,
+        "content": "17世纪英国唯物主义哲学家洛克指出：“人出生时心灵像白纸或白板一样，只是通过经验的途径，心灵中才有了观念，因此，经验是观念的唯一来源。”下列属于洛克关于“认识”的观点有",
+        "options": {
+          "A": "坚持认识过程是“从思想和感觉到物”",
+          "B": "在认识路线上坚持反映论的立场",
+          "C": "认为人的认识是主观自生的，是生而知之的",
+          "D": "人的一切知识都是从后天接触实际中得来的"
+        },
+        "officialAnswer": "BD",
+        "explanation": null,
+        "sourcePage": 1,
+        "ocrConfidence": 1
+      },
+      {
+        "id": "xutao-set6-q19",
+        "number": 19,
+        "type": "multiple_choice",
+        "points": 2,
+        "content": "随着农村经济社会发展和农民生活水平提高，婚丧嫁娶等仪式档次也不断升级。加上乡村是熟人社会，乡亲邻里之间容易互相攀比。在有些人看来，谁家办得排场大，谁就“有面子”；谁家随礼随得高，谁就重人情。这一思维逻辑下，人们操办红白事时经常不顾实际需求，追求奢华和排场。有人还将大操大办视为身份和地位的象征，认为仪式越铺张，越显示自己的经济实力和家庭地位，可以获得他人的羡慕和尊重，从而进一步助推了铺张之风。社会心理是社会意识的重要组成部分，下列关于社会心理的说法正确的是（）",
+        "options": {
+          "A": "社会心理是自发的、不系统的、不定型的社会意识",
+          "B": "社会心理是低层次的社会意识",
+          "C": "社会心理以感性认识为主",
+          "D": "社会心理往往表现为政治法律思想、道德、艺术、宗教、哲学、科学等"
+        },
+        "officialAnswer": "ABC",
+        "explanation": null,
+        "sourcePage": 1,
+        "ocrConfidence": 1
+      },
+      {
+        "id": "xutao-set6-q20",
+        "number": 20,
+        "type": "multiple_choice",
+        "points": 2,
+        "content": "资本主义生产的目的是获得利润。为了得到尽可能高的利润率和尽可能多的利润，不同生产部门的资本家之间必然展开激烈的竞争，大量资本必然从利润率低的部门转投到利润率高的部门，从而导致利润率平均化。随着利润转化为平均利润，商品价值就转化为生产价格。此时（）",
+        "options": {
+          "A": "商品按照生产价格而不是价值进行出售并不违背价值规律",
+          "B": "生产价格是生产成本与超额利润之和",
+          "C": "商品不再以价值而是以生产价格为基础进行交换",
+          "D": "市场价格的变动不再以价值为中心，而是以生产价格为中心"
+        },
+        "officialAnswer": "ACD",
+        "explanation": null,
+        "sourcePage": 1,
+        "ocrConfidence": 1
+      },
+      {
+        "id": "xutao-set6-q21",
+        "number": 21,
+        "type": "multiple_choice",
+        "points": 2,
+        "content": "社会主义发展既有前进性也有曲折性。社会主义的发展具有曲折性，只是问题的一个方面。另一个方面是，社会主义在曲折中持续前进，是任何力量都不能扭转的历史趋势。这是因为（）",
+        "options": {
+          "A": "社会主义制度能够从根本上克服生产资料的资本主义私有制对生产力发展的束缚",
+          "B": "社会主义符合广大人民的利益和愿望，能够得到人民的拥护和支持",
+          "C": "社会主义作为新生事物，其成长必然是一帆风顺、线性上升的趋势",
+          "D": "社会主义能够在改革中不断实现自我发展和自我完善"
+        },
+        "officialAnswer": "ABD",
+        "explanation": null,
+        "sourcePage": 1,
+        "ocrConfidence": 1
+      },
+      {
+        "id": "xutao-set6-q22",
+        "number": 22,
+        "type": "multiple_choice",
+        "points": 2,
+        "content": "在推进农业合作化运动的同时，党和政府有计划、有步骤地开展了对资本主义工商业的社会主义改造，通过和平赎买的方法改造资本主义工商业。对资本主义工商业实行和平赎买的必要性在于",
+        "options": {
+          "A": "有利于发挥私营工商业在我国经济中的领导作用，促进国民经济发展",
+          "B": "有利于争取和团结民族资产阶级",
+          "C": "有利于团结各民主党派和各界爱国民主人士，巩固和发展统一战线",
+          "D": "有利于发挥民族资产阶级中大多数人的知识、才能、技术专长和管理经验"
+        },
+        "officialAnswer": "BCD",
+        "explanation": null,
+        "sourcePage": 1,
+        "ocrConfidence": 1
+      },
+      {
+        "id": "xutao-set6-q23",
+        "number": 23,
+        "type": "multiple_choice",
+        "points": 2,
+        "content": "2024年7月，党的二十届三中全会审议通过了《中共中央关于进一步全面深化改革推进中国式现代化的决定》，紧紧围绕推进中国式现代化这个主题摩画进一步全面深化改革战略举措，彰显了以习近平同志为核心的党中央将改革进行到底的坚强决心和强烈使命担当。会议提出，到2035年）",
+        "options": {
+          "A": "基本建成高水平社会主义市场经济体制",
+          "B": "中国特色社会主义制度更加完善",
+          "C": "基本实现国家治理体系和治理能力现代化",
+          "D": "基本实现社会主义现代化"
+        },
+        "officialAnswer": "BCD",
+        "explanation": null,
+        "sourcePage": 1,
+        "ocrConfidence": 1
+      },
+      {
+        "id": "xutao-set6-q24",
+        "number": 24,
+        "type": "multiple_choice",
+        "points": 2,
+        "content": "国有企业是中国特色社会主义的重要物质基础和政治基础，是我们党执政兴国的重要支柱和依靠力量。党的二十届三中全会指出，深化国资国企改革，推进国有经济布局优化和结构调整，推动国有资本和国有企业做强做优做大，增强核心功能，提升核心竞争力，明确国有资本重点投资领域和方向。要加快推动国有资本(）",
+        "options": {
+          "A": "向关系国家安全、国民经济命脉的重要行业和关键领域集中",
+          "B": "向关系国计民生的公共服务、应急能力、公益性领域等集中",
+          "C": "向我国金融行业集中",
+          "D": "向前瞻性战略性新兴产业集中"
+        },
+        "officialAnswer": "ABD",
+        "explanation": null,
+        "sourcePage": 1,
+        "ocrConfidence": 1
+      },
+      {
+        "id": "xutao-set6-q25",
+        "number": 25,
+        "type": "multiple_choice",
+        "points": 2,
+        "content": "中国共产党领导的多党合作和政治协商制度是中国共产党、中国人民和各民主党派、无党派人士的伟大政治创造。在人民民主的共同旗帜下，中国共产党与各民主党派长期共存、互相监督、肝胆相照、荣辱与共，形成“共产党领导、多党派合作，共产党执政、多党派参政”这一具有鲜明中国特色的新型政党制度。这一制度（）",
+        "options": {
+          "A": "具有深厚的文化基础、理论基础、实践基础",
+          "B": "具有鲜明中国特色和显著政治优势",
+          "C": "是科学、有效、管用的制度安排",
+          "D": "是社会主义民主政治建设的基础"
+        },
+        "officialAnswer": "ABC",
+        "explanation": null,
+        "sourcePage": 1,
+        "ocrConfidence": 1
+      },
+      {
+        "id": "xutao-set6-q26",
+        "number": 26,
+        "type": "multiple_choice",
+        "points": 2,
+        "content": "习近平强调：“没有先进文化的积极引领，没有人民精神世界的极大丰富，没有民族精神力量的不断增强，一个国家、一个民族不可能屹立于世界民族之林。”文化繁荣兴盛的重要性在于（）",
+        "options": {
+          "A": "文化繁荣兴盛是实现中华民族伟大复兴的精神支撑",
+          "B": "文化繁荣兴盛是社会主义现代化强国的根基",
+          "C": "文化繁荣兴盛是满足人民日益增长的美好生活需要的内在要求",
+          "D": "文化繁荣兴盛是在世界文化激荡中站稳脚跟的前提基础"
+        },
+        "officialAnswer": "ACD",
+        "explanation": null,
+        "sourcePage": 1,
+        "ocrConfidence": 1
+      },
+      {
+        "id": "xutao-set6-q27",
+        "number": 27,
+        "type": "multiple_choice",
+        "points": 2,
+        "content": "“民生是最大的政治”，民生是人民幸福之基、政府为政之要、社会和谐之本。习近平总书记强调：“让老百姓过上好日子是我们一切工作的出发点和落脚点。”要在发展过程中始终注重民生、保障民生、改善民生，根据经济发展和财力状况，逐步提高人民生活水平，让群众得到更多看得见、摸得着的实惠，不断厚植民生福祉。这是因为（）",
+        "options": {
+          "A": "发展是改善民生的物质基础",
+          "B": "民生连着内需、连着发展",
+          "C": "抓民生也是抓发展",
+          "D": "民生和发展是相互牵动、互为条件的关系"
+        },
+        "officialAnswer": "ABCD",
+        "explanation": null,
+        "sourcePage": 1,
+        "ocrConfidence": 1
+      },
+      {
+        "id": "xutao-set6-q28",
+        "number": 28,
+        "type": "multiple_choice",
+        "points": 2,
+        "content": "中国共产党的成立，是近现代中国历史发展的必然产物，是中国人民在救亡图存斗争中顽强求索的必然产物，是实现中华民族伟大复兴的必然产物。建党初期，中国共产党要胜利地担负起自己的历史使命，必须不断地加强自身的建设，这是因为（）",
+        "options": {
+          "A": "在党内，出身于小资产阶级的党员占有相当大的数量",
+          "B": "新生的中国共产党迫切需要把大量的农民阶级和城市小资产阶级改造成为无产阶级",
+          "C": "中国共产党是在一个经济文化落后的半殖民地半封建社会开始自己的活动的",
+          "D": "中国共产党要把马克思列宁主义同中国实际结合起来，不能不经历一个曲折的探索过程"
+        },
+        "officialAnswer": "ACD",
+        "explanation": null,
+        "sourcePage": 1,
+        "ocrConfidence": 1
+      },
+      {
+        "id": "xutao-set6-q29",
+        "number": 29,
+        "type": "multiple_choice",
+        "points": 2,
+        "content": "在中国共产党地下党组织的领导下，1935年12月9日，北平（今北京）学生举行声势浩大的抗日游行，这就是一二·九运动。它促进了中华民族的觉醒，标志着中国人民抗日救亡运动新高潮的到来。一二·九运动喊出的口号有（）",
+        "options": {
+          "A": "“反对华北自治”",
+          "B": "“外争主权、内除国贼”",
+          "C": "“打倒日本帝国主义”",
+          "D": "“停止内战，一致对外”"
+        },
+        "officialAnswer": "ACD",
+        "explanation": null,
+        "sourcePage": 1,
+        "ocrConfidence": 1
+      },
+      {
+        "id": "xutao-set6-q30",
+        "number": 30,
+        "type": "multiple_choice",
+        "points": 2,
+        "content": "十四载烽烟，为了可爱的中国，千千万万的抗战英雄挺身而出、共赴国难，用热血换来了山河再造，用生命为爱国刻下悲壮注脚。正如习近平总书记所指出的：“在抗战英雄身上，充分展现了天下兴亡、匹夫有责的爱国情怀。以身许国、精忠报国是抗战英雄最鲜明的品质。”弘扬爱国主义是因为（）",
+        "options": {
+          "A": "爱国主义体现了人们对自己祖国的深厚感情",
+          "B": "爱国主义揭示了个人对祖国的依存关系",
+          "C": "爱国是最深沉、最持久的情感，是每个公民应当遵循的最基本的价值准则",
+          "D": "爱国主义是调节个人与祖国之间关系的道德要求、政治原则和法律规范"
+        },
+        "officialAnswer": "ABCD",
+        "explanation": null,
+        "sourcePage": 1,
+        "ocrConfidence": 1
+      },
+      {
+        "id": "xutao-set6-q31",
+        "number": 31,
+        "type": "multiple_choice",
+        "points": 2,
+        "content": "法律权利是指由一定的社会物质生活条件所制约的行为自由，是法律所允许的权利人为了满足自己的利益而采取的、由其他人的法律义务所保障的法律手段。下列关于法律权利的理解正确的是(",
+        "options": {
+          "A": "法律权利的内容、种类和实现程度同一个国家的经济社会发展阶段和水平无关",
+          "B": "法律权利的内容、分配和实现方式因社会制度和国家法律的不同而存在差异",
+          "C": "法律权利不仅由法律规定或认可，而且受法律维护或保障，具有不可侵犯性",
+          "D": "法律权利必须依法行使，不能不择手段地行使法律权利"
+        },
+        "officialAnswer": "BCD",
+        "explanation": null,
+        "sourcePage": 1,
+        "ocrConfidence": 1
+      },
+      {
+        "id": "xutao-set6-q32",
+        "number": 32,
+        "type": "multiple_choice",
+        "points": 2,
+        "content": "2025年4月30日，经历183天太空翱翔的神舟十九号载人飞船安全返回。航天员蔡旭哲、宋令东、王浩泽在太空中进行了3次出舱活动和6次载荷货物气闸舱进出舱任务，完成90余项空间站建设升级维护维修任务，开展80余项空间科学实验与技术试验。神舟十九号载人飞行任务",
+        "options": {
+          "A": "开启了我国首次地外天体采样返回之旅",
+          "B": "创造航天员单次出舱活动9小时时长的世界纪录",
+          "C": "标志着中国航天事业高水平科技自立自强迈出新步伐",
+          "D": "是我国载人航天工程进人空间站应用与发展阶段的第四次载人飞行任务"
+        },
+        "officialAnswer": "BCD",
+        "explanation": null,
+        "sourcePage": 1,
+        "ocrConfidence": 1
+      },
+      {
+        "id": "xutao-set6-q33",
+        "number": 33,
+        "type": "multiple_choice",
+        "points": 2,
+        "content": "当地时间2025年6月17日，第二届中国一中亚峰会在阿斯塔纳独立宫举行，国家主席习近平出席并发表题为《弘扬“中国一中亚精神”推动地区合作高质量发展》的主旨发言。习近平指出，构建中国一中亚命运共同体，必须做到",
+        "options": {
+          "A": "坚守彼此信赖、相互支持的团结初心",
+          "B": "优化务实高效、深度融合的合作布局",
+          "C": "打造和平安宁、休戚与共的安全格局",
+          "D": "倡导彼此认可、各国适用的普世价值解析册的P48可获取本套题目的文字版及视频版解析。"
+        },
+        "officialAnswer": "ABC",
+        "explanation": null,
+        "sourcePage": 1,
+        "ocrConfidence": 1
+      }
+    ]
+  },
+  {
+    "id": "xutao-set-7",
+    "setNum": 7,
+    "title": "2026 考研政治徐涛核心模拟卷（第七套）选择题及答案",
+    "questionCount": 33,
+    "singleChoiceCount": 16,
+    "multiChoiceCount": 17,
+    "totalPoints": 50,
+    "questions": [
+      {
+        "id": "xutao-set7-q1",
+        "number": 1,
+        "type": "single_choice",
+        "points": 1,
+        "content": "以1516年英国人托马斯·莫尔的《乌托邦》出版为标志，世界社会主义已走过500多年的历程。社会主义500多年，经过了从空想到科学、从理论到实践、从一国实践到多国发展、从遭遇曲折到奋起振兴的波澜壮阔伟大历程。历史和现实都表明，科学社会主义的科学性，在于其(",
+        "options": {
+          "A": "始终从人类社会发展实际出发",
+          "B": "始终随着时代和实践发展而发展",
+          "C": "始终在新的实践基础上实现开拓和创新",
+          "D": "始终坚持无产阶级政党的领导"
+        },
+        "officialAnswer": "A",
+        "explanation": null,
+        "sourcePage": 1,
+        "ocrConfidence": 1
+      },
+      {
+        "id": "xutao-set7-q2",
+        "number": 2,
+        "type": "single_choice",
+        "points": 1,
+        "content": "习近平同志在《摆脱贫困》一书中说：“青年干部不能只热衷于做‘质变’的突破工作，而要注重做‘量变’的积累工作。我赞赏‘滴水穿石’的精神，赞赏默默奉献的精神，提倡干部埋头苦干，着眼于长期的、为人铺垫的工作。”这给我们的哲学启示是(",
+        "options": {
+          "A": "内因规定着事物发展的方向，是事物发展的根本原因",
+          "B": "持续的量变一定会引起事物发生质的变化",
+          "C": "要注重量的积累，没有量变的积累，质变就不会发生",
+          "D": "量变质变规律揭示了事物发展的方向和道路"
+        },
+        "officialAnswer": "C",
+        "explanation": null,
+        "sourcePage": 1,
+        "ocrConfidence": 1
+      },
+      {
+        "id": "xutao-set7-q3",
+        "number": 3,
+        "type": "single_choice",
+        "points": 1,
+        "content": "在当今社会，现代科技进步和社会经济发展对信息的依赖程度越来越大。人们的生活甚至人与人之间的关系，也被信息技术的代表一网络，所逐步改变。微博、微信、App的普及，让人们随时随地都可以获得文字、声音、图像等信息。这说明(",
+        "options": {
+          "A": "科技革命对社会历史的发展起决定性作用",
+          "B": "网络串联形成的信息社会是一种全新的社会形态",
+          "C": "科学技术日益成为当今生产发展的决定性因素",
+          "D": "信息是事物普遍联系的基础"
+        },
+        "officialAnswer": "C",
+        "explanation": null,
+        "sourcePage": 1,
+        "ocrConfidence": 1
+      },
+      {
+        "id": "xutao-set7-q4",
+        "number": 4,
+        "type": "single_choice",
+        "points": 1,
+        "content": "货币是在长期交换过程中形成的固定充当一般等价物的商品，是商品经济内在矛盾发展的产物，货币的本质体现一种社会关系。下列属于货币最基本职能的是",
+        "options": {
+          "A": "价值尺度",
+          "B": "贮藏手段",
+          "C": "世界货币",
+          "D": "支付手段"
+        },
+        "officialAnswer": "A",
+        "explanation": null,
+        "sourcePage": 1,
+        "ocrConfidence": 1
+      },
+      {
+        "id": "xutao-set7-q5",
+        "number": 5,
+        "type": "single_choice",
+        "points": 1,
+        "content": "1981年6月27日，党的十一届六中全会通过的《关于建国以来党的若干历史问题的决议》，科学评价了毛泽东和毛泽东思想的历史地位。毛泽东思想的基本点是(",
+        "options": {
+          "A": "武装斗争",
+          "B": "实事求是",
+          "C": "群众路线",
+          "D": "独立自主"
+        },
+        "officialAnswer": "B",
+        "explanation": null,
+        "sourcePage": 1,
+        "ocrConfidence": 1
+      },
+      {
+        "id": "xutao-set7-q6",
+        "number": 6,
+        "type": "single_choice",
+        "points": 1,
+        "content": "国摆脱贫穷落后的状态。从这个意义上说，改革也可以叫革命性的变革。”改革不是原有经济体制的细枝末节的修补，它的实质和目标是",
+        "options": {
+          "A": "解放思想、实事求是、与时俱进、求真务实",
+          "B": "要从根本上改变束缚我国生产力发展的经济体制",
+          "C": "正确认识和处理计划与市场的关系",
+          "D": "坚持社会主义基本制度"
+        },
+        "officialAnswer": "B",
+        "explanation": null,
+        "sourcePage": 1,
+        "ocrConfidence": 1
+      },
+      {
+        "id": "xutao-set7-q7",
+        "number": 7,
+        "type": "single_choice",
+        "points": 1,
+        "content": "强国必先强农，农强方能国强。没有农业强国就没有整个现代化强国；没有农业农村现代化，社会主义现代化就是不全面的。我们必须深刻领会党中央这一战略部署，把加快建设农业强国摆上建设社会主义现代化强国的重要位置。新时代建设农业强国的重要任务是（）",
+        "options": {
+          "A": "建设宜居宜业和美乡村",
+          "B": "巩固拓展脱贫攻坚成果",
+          "C": "解决好吃饭问题",
+          "D": "全面推进乡村振兴"
+        },
+        "officialAnswer": "D",
+        "explanation": null,
+        "sourcePage": 1,
+        "ocrConfidence": 1
+      },
+      {
+        "id": "xutao-set7-q8",
+        "number": 8,
+        "type": "single_choice",
+        "points": 1,
+        "content": "习近平强调：“没有先进文化的积极引领，没有人民精神世界的极大丰富，没有民族精神力量的不断增强，一个国家、一个民族不可能屹立于世界民族之林。”中国特色社会主义文化发展道路，是推动社会主义文化繁荣兴盛的唯一正确道路。决定社会主义文化事业前途命运的关键是（）",
+        "options": {
+          "A": "坚定中国特色社会主义文化自信",
+          "B": "推动中华优秀传统文化创造性转化、创新性发展",
+          "C": "激发全民族文化创新创造活力",
+          "D": "坚持为人民服务、为社会主义服务的根本方向"
+        },
+        "officialAnswer": "D",
+        "explanation": null,
+        "sourcePage": 1,
+        "ocrConfidence": 1
+      },
+      {
+        "id": "xutao-set7-q9",
+        "number": 9,
+        "type": "single_choice",
+        "points": 1,
+        "content": "当代中国与外部世界的关系正在发生历史性变化，我国同国际社会的互联互动变得空前紧密。进人新时代，我国面临的国际环境和外交工作担负的使命任务发生新的变化，我国对外工作需要展现新气象、实现新作为。我国对外工作的出发点和落脚点是(",
+        "options": {
+          "A": "积极开展民间外交",
+          "B": "坚持走和平发展道路",
+          "C": "推动构建人类命运共同体",
+          "D": "维护国家主权、安全、发展利益"
+        },
+        "officialAnswer": "D",
+        "explanation": null,
+        "sourcePage": 1,
+        "ocrConfidence": 1
+      },
+      {
+        "id": "xutao-set7-q10",
+        "number": 10,
+        "type": "single_choice",
+        "points": 1,
+        "content": "鸦片战争以来，资本－帝国主义列强发动了一次又一次的侵华战争，如中日甲午战争、八国联军侵华战争。每一次战争之后，资本－帝国主义列强都强迫清政府签订不平等条约.侵占中国领土、划分势力范围、勒索巨额赔款，极大地破坏中国的主权和领土完：帝国主义侵略中国的最终目的是）",
+        "options": {
+          "A": "把中国卷人资本主义的世界市场",
+          "B": "瓜分中国、灭亡中国",
+          "C": "宣扬殖民主义奴化思想",
+          "D": "把中国当权者变成自已的代理人和驯服工具"
+        },
+        "officialAnswer": "B",
+        "explanation": null,
+        "sourcePage": 1,
+        "ocrConfidence": 1
+      },
+      {
+        "id": "xutao-set7-q11",
+        "number": 11,
+        "type": "single_choice",
+        "points": 1,
+        "content": "1905年11月，在同盟会机关报《民报》发刊词中，孙中山将同盟会的纲领概括为三大主义，即民族主义、民权主义、民生主义，后被称为三民主义。孙中山的三民主义学说(）",
+        "options": {
+          "A": "是一个比较完整而明确的资产阶级民主革命纲领",
+          "B": "划清了革命与改良的界限",
+          "C": "同中国共产党在民主革命阶段的纲领基本一致",
+          "D": "是中国历史上第一部具有资产阶级共和国宪法性质的法典"
+        },
+        "officialAnswer": "A",
+        "explanation": null,
+        "sourcePage": 1,
+        "ocrConfidence": 1
+      },
+      {
+        "id": "xutao-set7-q12",
+        "number": 12,
+        "type": "single_choice",
+        "points": 1,
+        "content": "1936年10月9日，红四方面军指挥部到达甘肃会宁，同红一方面军会合。22日，红二方面军指挥部到达甘肃隆德将台堡（今属宁夏），同红一方面军会合。至此，三大主力红军的长征胜利结束。长征的胜利(）",
+        "options": {
+          "A": "开启了中国共产党独立自主解决中国革命实际问题的新阶段",
+          "B": "给正处在思想混乱和组织涣散中的中国共产党指明了新的出路",
+          "C": "实现了中国共产党和中国革命事业从挫折走向胜利的伟大转折",
+          "D": "是由大革命失败到土地革命战争兴起的历史性转变"
+        },
+        "officialAnswer": "C",
+        "explanation": null,
+        "sourcePage": 1,
+        "ocrConfidence": 1
+      },
+      {
+        "id": "xutao-set7-q13",
+        "number": 13,
+        "type": "single_choice",
+        "points": 1,
+        "content": "1950年至1953年春，我国在新解放区进行废除封建土地制度的改革。土地改革中对待富农的政策，由解放战争时期征收富农多余土地财产的政策改变为(",
+        "options": {
+          "A": "“耕者有其田”的政策",
+          "B": "限制富农的政策",
+          "C": "保存富农经济的政策",
+          "D": "适当照顾富农利益的政策"
+        },
+        "officialAnswer": "C",
+        "explanation": null,
+        "sourcePage": 1,
+        "ocrConfidence": 1
+      },
+      {
+        "id": "xutao-set7-q14",
+        "number": 14,
+        "type": "single_choice",
+        "points": 1,
+        "content": "现代社会不仅是物质丰裕的社会，也应是诚信有序的社会；市场经济不仅是法治经济，更应是信用经济。“人而无信，不知其可也。”失去诚信，个人就会失去立身之本，社会就会失去运行之轨。这是因为，诚信是（）",
+        "options": {
+          "A": "社会存续发展的重要价值基石",
+          "B": "社会主义制度的本质要求",
+          "C": "中华文明的核心价值理念",
+          "D": "每个公民应当遵循的最基本的价值观念和道德准则"
+        },
+        "officialAnswer": "A",
+        "explanation": null,
+        "sourcePage": 1,
+        "ocrConfidence": 1
+      },
+      {
+        "id": "xutao-set7-q15",
+        "number": 15,
+        "type": "single_choice",
+        "points": 1,
+        "content": "当前，我国城镇化正从快速增长期转向稳定发展期。推动城市发展百花齐放，既是增强城市活力的现实需要，也是高质量发展的大势所趋。2025年8月，中央发布的《中共中央国务院关于推动城市高质量发展的意见》指出，因城施策增强城市发展动力，培育壮大城市发展新动能。加快城市发展方式转型，推动城市高质量发展的主线是(",
+        "options": {
+          "A": "推进城市更新",
+          "B": "提高中小城市和县城承载能力",
+          "C": "丰富城市精神文化生活",
+          "D": "坚持城市内涵式发展"
+        },
+        "officialAnswer": "D",
+        "explanation": null,
+        "sourcePage": 1,
+        "ocrConfidence": 1
+      },
+      {
+        "id": "xutao-set7-q16",
+        "number": 16,
+        "type": "single_choice",
+        "points": 1,
+        "content": "2025年5月27日，东盟一中国一海合会峰会在马来西亚首都吉隆坡召开。中国、东盟、海合会国家的友好交往源远流长。在国际形势变乱交织、世界经济增长乏力的背景下，我们建立起三方峰会这样的交流平台和合作机制，开启了三方合作的新篇章。这表明（）",
+        "options": {
+          "A": "全球南北对话的僵局已经破解",
+          "B": "欧美主导国际金融机构的局面已然改变",
+          "C": "区域经济一体化进人新阶段",
+          "D": "“全球南方”在国际治理中占据主导地位"
+        },
+        "officialAnswer": "C",
+        "explanation": null,
+        "sourcePage": 1,
+        "ocrConfidence": 1
+      },
+      {
+        "id": "xutao-set7-q17",
+        "number": 17,
+        "type": "multiple_choice",
+        "points": 2,
+        "content": "蛋白质如同生命体内的“能工巧匠”，以其独特的化学能力，编织出生命的多样性与复杂性。2003年，贝克利用氨基酸“积木”，成功创造出一种前所未有的新蛋白质，开启了构建蛋白质的大门。为预测蛋白质结构，贝克团队开发出“Rosetta 折叠”模型。2023年，基的设计组合，并从头开始产生蛋白质。该模型还能执行不同的任务，设计氨基酸、寡聚体（多亚基聚体）有治疗或工业应用前景的复杂结构等。人工智能“破译了蛋白质的密码\"表明(",
+        "options": {
+          "A": "人类一切实践活动的结果都是主体客体化的结果",
+          "B": "人们可以通过制造和使用工具日益深化对客观世界的认识",
+          "C": "人工智能有可能取代人类智能对物质世界进行认识",
+          "D": "任何事物都具有无限多样的属性"
+        },
+        "officialAnswer": "ABD",
+        "explanation": null,
+        "sourcePage": 1,
+        "ocrConfidence": 1
+      },
+      {
+        "id": "xutao-set7-q18",
+        "number": 18,
+        "type": "multiple_choice",
+        "points": 2,
+        "content": "1978年，《实践是检验真理的唯一标准》一文的发表和真理标准问题讨论的蓬勃开展，冲破了“两个凡是”的严重束缚，将许多涉及大是大非的思想分歧暴露在活跃的理论空气中，很快在全国范围内推动形成了马克思主义思想解放运动的洪流。实践之所以成为检验真理的唯一标准，是因为",
+        "options": {
+          "A": "真理的绝对性决定了真理的一元性",
+          "B": "真理的本性在于主观和客观相符合",
+          "C": "实践具有直接现实性的特点",
+          "D": "实践水平的提高有赖于认识水平的提高"
+        },
+        "officialAnswer": "BC",
+        "explanation": null,
+        "sourcePage": 1,
+        "ocrConfidence": 1
+      },
+      {
+        "id": "xutao-set7-q19",
+        "number": 19,
+        "type": "multiple_choice",
+        "points": 2,
+        "content": "马克思指出：“作为劳动过程和价值形成过程的统一，生产过程是商品生产过程；作为劳动过程和价值增殖过程的统一，生产过程是资本主义生产过程，是商品生产的资本主义形式。”其中，资本主义劳动过程的特点有（）",
+        "options": {
+          "A": "无偿地为资本家生产剩余价值",
+          "B": "工人的劳动隶属于资本家",
+          "C": "再生产劳动力的价值",
+          "D": "劳动的成果或者产品全部归资本家所有"
+        },
+        "officialAnswer": "BD",
+        "explanation": null,
+        "sourcePage": 1,
+        "ocrConfidence": 1
+      },
+      {
+        "id": "xutao-set7-q20",
+        "number": 20,
+        "type": "multiple_choice",
+        "points": 2,
+        "content": "进人21世纪以来，随着经济全球化的深人发展，新一轮科技革命和产业变革进人空前密集活跃期，社会化大生产在世界范围内更大规模、更广范围、更深层次展开，世界格局深度调整，资本主义又呈现出一些新变化新特征。其中，国际金融垄断资本主义影响日益显现，主要表现在（）",
+        "options": {
+          "A": "金融垄断寡头化",
+          "B": "金融垄断国际化",
+          "C": "新经济形态的出现",
+          "D": "经济虚拟化、产业空心化"
+        },
+        "officialAnswer": "ABD",
+        "explanation": null,
+        "sourcePage": 1,
+        "ocrConfidence": 1
+      },
+      {
+        "id": "xutao-set7-q21",
+        "number": 21,
+        "type": "multiple_choice",
+        "points": 2,
+        "content": "马克思、恩格斯适应社会的需要，在新的历史条件下创立和发展了唯物史观和剩余价值学说，为实现社会主义从空想到科学的飞跃奠定了坚实的理论基础。这两大理论（）",
+        "options": {
+          "A": "揭示了人类社会发展的一般规律",
+          "B": "揭示了资本主义运行的特殊规律",
+          "C": "为人民指明了实现自由和解放的道路",
+          "D": "为人类指明了从必然王国向自由王国飞跃的途径"
+        },
+        "officialAnswer": "ABCD",
+        "explanation": null,
+        "sourcePage": 1,
+        "ocrConfidence": 1
+      },
+      {
+        "id": "xutao-set7-q22",
+        "number": 22,
+        "type": "multiple_choice",
+        "points": 2,
+        "content": "1945年，毛泽东在《论联合政府》中，进一步把新民主主义的政治、经济和文化与党的基本纲领联系起来，进行了具体阐述，形成了新民主主义的基本纲领。新民主主义文化，就是无产阶级领导的人民大众的反帝反封建的文化，即民族的科学的大众的文化。其中，“民族的”是（）",
+        "options": {
+          "A": "反对一切封建思想和迷信思想",
+          "B": "反对帝国主义压迫，主张中华民族的尊严和独立",
+          "C": "在形式和内容上有中国作风和中国气派",
+          "D": "为占全人口百分之九十以上的工农大众服务"
+        },
+        "officialAnswer": "BC",
+        "explanation": null,
+        "sourcePage": 1,
+        "ocrConfidence": 1
+      },
+      {
+        "id": "xutao-set7-q23",
+        "number": 23,
+        "type": "multiple_choice",
+        "points": 2,
+        "content": "国家创新指数是反映国家综合创新能力的重要指标。2025年3月公布的《国家创新指数报告2024》显示，2024年，中国国家创新指数综合排名世界第十位，相比2012年的第二十位提升了10个位次，是10余年来进步最快的国家，也是唯一进人世界前十行列的中等收人国家。我国创新能力持续提升，主要得益于）",
+        "options": {
+          "A": "坚持科技创新和体制机制创新双轮驱动",
+          "B": "现代化经济体系已经形成",
+          "C": "基础研究和原始创新不断加强",
+          "D": "把创新驱动落实到现代化建设整个进程和各个方面"
+        },
+        "officialAnswer": "ACD",
+        "explanation": null,
+        "sourcePage": 1,
+        "ocrConfidence": 1
+      },
+      {
+        "id": "xutao-set7-q24",
+        "number": 24,
+        "type": "multiple_choice",
+        "points": 2,
+        "content": "建设教育强国是全面建成社会主义现代化强国的战略先导。2025年1月，中共中央、国务院印发《教育强国建设规划纲要（2024一2035年）》，深人贯彻全国教育大会精神，将深化改革贯穿全文，突出教育科技人才一体统筹部署，推出一系列创新举措，推动从教育大国向教育强国的系统跃升。我国建设教育强国的主要举措有（）",
+        "options": {
+          "A": "建设产教融合的职业教育体系",
+          "B": "搭建素质精良的教师队伍体系",
+          "C": "培育公平优质的基础教育体系",
+          "D": "构建固本铸魂的思想政治教育体系"
+        },
+        "officialAnswer": "ABCD",
+        "explanation": null,
+        "sourcePage": 1,
+        "ocrConfidence": 1
+      },
+      {
+        "id": "xutao-set7-q25",
+        "number": 25,
+        "type": "multiple_choice",
+        "points": 2,
+        "content": "我国已建成世界上规模最大的社会保障体系，接下来还要在推动社会保障事业高质量发展上持续用力，发展多层次、多支柱养老保险体系，把更多人纳人社会保障体系。我国之所以强调完善社会保障体系的建设，是因为（）",
+        "options": {
+          "A": "增进民生福社是新时代中国特色社会主义建设的总任务",
+          "B": "增进民生福社是我们坚持立党为公、执政为民的本质要求",
+          "C": "人民对美好生活的向往就是我们的奋斗目标",
+          "D": "让老百姓过上好日子是我们一切工作的出发点和落脚点"
+        },
+        "officialAnswer": "BCD",
+        "explanation": null,
+        "sourcePage": 1,
+        "ocrConfidence": 1
+      },
+      {
+        "id": "xutao-set7-q26",
+        "number": 26,
+        "type": "multiple_choice",
+        "points": 2,
+        "content": "《2024年度中国对外直接投资统计公报》显示，截至2024年年底，我国境内投资者共在全球190个国家和地区设立境外企业5.2万家，其中在共建“一带一路”国家设立境外企业1.9万家。2024年我国对外直接投资流量达1922亿美元，同比增长8.4%。对共建“一带一路”国家的直接投资占当年对外直接投资流量的26.5%，对全球经济的带动作用愈加突出。共建“一带一路”的历程和成果，充分证明(",
+        "options": {
+          "A": "只有合作共赢才能办成事、办好事、办大事",
+          "B": "共建“一带一路”成为深受受欢迎的国际公共产品和国际合作平台",
+          "C": "人类是相互依存的命运共同体",
+          "D": "共建“一带一路”仅仅是发展中国家实现开放共赢路径的顶层设计"
+        },
+        "officialAnswer": "ABC",
+        "explanation": null,
+        "sourcePage": 1,
+        "ocrConfidence": 1
+      },
+      {
+        "id": "xutao-set7-q27",
+        "number": 27,
+        "type": "multiple_choice",
+        "points": 2,
+        "content": "洋务派提出“自强”“求富”的主张，通过所掌握的国家权力集中力量优先发展军事工业，同时也试图“稍分洋商之利”，发展若干民用企业，在客观上对中国的早期工业和民族资本主义的发展起了某些促进作用。洋务派兴办民用企业是为了（）",
+        "options": {
+          "A": "缓解原材料和燃料供给不足的压力",
+          "B": "解决资金奇缺的问题",
+          "C": "加强巩固边防和海防",
+          "D": "解决交通运输落后的问题"
+        },
+        "officialAnswer": "ABD",
+        "explanation": null,
+        "sourcePage": 1,
+        "ocrConfidence": 1
+      },
+      {
+        "id": "xutao-set7-q28",
+        "number": 28,
+        "type": "multiple_choice",
+        "points": 2,
+        "content": "1935年，中国整个时局发生了巨大的变动。日本帝国主义加快了企图独占中国、不断扩大对中国侵略的步伐，使中华民族同日本侵略者之间的民族矛盾急剧上升，全国各地开始掀起抗日救亡运动的新高潮。面对这一严峻局势，1935年12月17日至25日，中共中央在瓦窑堡召开政治局扩大会议。这次会议（）",
+        "options": {
+          "A": "提出党的基本策略任务是建立广泛的抗日民族统一战线",
+          "B": "批评了党内长期存在的“左”倾冒险主义、关门主义错误倾向",
+          "C": "决定用“人民共和国”称号代替“工农共和国”",
+          "D": "制定了抗日救国十大纲领"
+        },
+        "officialAnswer": "ABC",
+        "explanation": null,
+        "sourcePage": 1,
+        "ocrConfidence": 1
+      },
+      {
+        "id": "xutao-set7-q29",
+        "number": 29,
+        "type": "multiple_choice",
+        "points": 2,
+        "content": "2025年是中国人民抗日战争暨世界反法西斯战争胜利80周年，也是台湾光复80周年。台湾回归中国是第二次世界大战胜利成果和战后国际秩序的重要组成部分。台湾属于中国的历史和法理事实不容置疑。第二次世界大战期间，一系列具有国际法效力的文件都确认了中国对台湾的主权，这些文件包括（）",
+        "options": {
+          "A": "《开罗宣言》",
+          "B": "《波茨坦公告》",
+          "C": "《德黑兰宣言》",
+          "D": "《日本投降书》"
+        },
+        "officialAnswer": "ABD",
+        "explanation": null,
+        "sourcePage": 1,
+        "ocrConfidence": 1
+      },
+      {
+        "id": "xutao-set7-q30",
+        "number": 30,
+        "type": "multiple_choice",
+        "points": 2,
+        "content": "人生目的是对人为什么活着这一人生根本问题的认识和回答。张桂梅曾经深情地说：“如果说我有追求，那就是我的事业；如果说我有期盼，那就是我的学生；如果说我有动力，那就是党和人民。”这充分说明，人生目的决定（）",
+        "options": {
+          "A": "人生道路",
+          "B": "人生价值选择",
+          "C": "人生的世界观",
+          "D": "人生态度"
+        },
+        "officialAnswer": "ABD",
+        "explanation": null,
+        "sourcePage": 1,
+        "ocrConfidence": 1
+      },
+      {
+        "id": "xutao-set7-q31",
+        "number": 31,
+        "type": "multiple_choice",
+        "points": 2,
+        "content": "法律和道德是现代国家治理不可缺少的两种重要手段。习近平总书记在中央全面依法治国工作会议上指出：“要坚持依法治国和以德治国相结合，实现法治和德治相辅相成、相得益彰。”法律和道德虽然在调节领域、调节方式、调节目标等方面存在很大不同，但是二者都具有",
+        "options": {
+          "A": "维护社会秩序的作用",
+          "B": "调节社会关系的作用",
+          "C": "规范社会行为的作用",
+          "D": "构建和平发展的作用"
+        },
+        "officialAnswer": "ABC",
+        "explanation": null,
+        "sourcePage": 1,
+        "ocrConfidence": 1
+      },
+      {
+        "id": "xutao-set7-q32",
+        "number": 32,
+        "type": "multiple_choice",
+        "points": 2,
+        "content": "2025年是深圳经济特区建立45周年，也是习近平总书记亲自部署实施深圳综合改革试点5周年。中共中央办公厅、国务院办公厅公开发布了《关于深人推进深圳综合改革试点深化改革创新扩大开放的意见》。这是支持深圳建设中国特色社会主义先行示范区的重大举措，是2020年印发的深圳综合改革试点实施方案的升级版，也是我国坚定不移深化改革开放的重要宣示。支持深圳实施综合改革试点有利于",
+        "options": {
+          "A": "构建沿海与中西部相互支撑、良性互动的新棋局",
+          "B": "更好发挥深圳在粤港澳大湾区建设中的重要引擎作用",
+          "C": "主动谋划实施更多创造型、引领型改革",
+          "D": "在更高起点、更高层次、更高目标上深化改革、扩大开放"
+        },
+        "officialAnswer": "BCD",
+        "explanation": null,
+        "sourcePage": 1,
+        "ocrConfidence": 1
+      },
+      {
+        "id": "xutao-set7-q33",
+        "number": 33,
+        "type": "multiple_choice",
+        "points": 2,
+        "content": "2025年9月1日，上海合作组织成员国元首理事会第二十五次会议在中国天津举行。国家主席习近平在“上海合作组织+”会议上发表题为《凝聚上合力量完善全球治理》的重要讲话，提出全球治理倡议。全球治理倡议主要包括",
+        "options": {
+          "A": "奉行主权平等.",
+          "B": "践行多边主义",
+          "C": "倡导以人为本",
+          "D": "遵守国际法治解析册的P59可获取本套题目的文字版及视频版解析。"
+        },
+        "officialAnswer": "ABCD",
+        "explanation": null,
+        "sourcePage": 1,
+        "ocrConfidence": 1
+      }
+    ]
+  },
+  {
+    "id": "xutao-set-8",
+    "setNum": 8,
+    "title": "2026 考研政治徐涛核心模拟卷（第八套）选择题及答案",
+    "questionCount": 33,
+    "singleChoiceCount": 16,
+    "multiChoiceCount": 17,
+    "totalPoints": 50,
+    "questions": [
+      {
+        "id": "xutao-set8-q1",
+        "number": 1,
+        "type": "single_choice",
+        "points": 1,
+        "content": "科学制定和接续实施五年规划，是我们党治国理政的一条重要经验。从“一五”计划奠定工业化基础，到改革开放后一系列规划推动经济腾飞，再到新时代“十三五”“十四五”规划引领高质量发展。每一个五年规划都承前启后、相互衔接，推动党和国家事业取得历史性成就、发生历史性变革。上述材料蕴含的哲学道理是（）",
+        "options": {
+          "A": "认识和处理问题时要掌握适度原则",
+          "B": "事物的发展是渐进性和飞跃性的统一",
+          "C": "主要矛盾的主要方面决定事物的性质",
+          "D": "辩证否定是事物彼此间的相互否定"
+        },
+        "officialAnswer": "B",
+        "explanation": null,
+        "sourcePage": 1,
+        "ocrConfidence": 1
+      },
+      {
+        "id": "xutao-set8-q2",
+        "number": 2,
+        "type": "single_choice",
+        "points": 1,
+        "content": "在《论语·颜渊》中，卫国的大夫棘子成对子贡说：“君子质而已矣，何以文为？”对此，子贡驳斥道：“文犹质也，质犹文也。虎豹之，犹犬羊之。”后人注解称：“皮去毛曰。虎豹与犬羊别者，正以毛文异耳。今使文质同者，何以别虎豹与犬羊邪？”这说明（）",
+        "options": {
+          "A": "形式对内容的发展起着积极的推动作用",
+          "B": "内容和形式是一一对应、不可分割的",
+          "C": "要根据内容的需要决定形式的取舍",
+          "D": "当内容相近时，形式是区别事物的主要方面"
+        },
+        "officialAnswer": "D",
+        "explanation": null,
+        "sourcePage": 1,
+        "ocrConfidence": 1
+      },
+      {
+        "id": "xutao-set8-q3",
+        "number": 3,
+        "type": "single_choice",
+        "points": 1,
+        "content": "关于认识的本质，费尔巴哈认为，“感觉的对象不只是外在的事物，而且有内在的事物，不只是肉体，而且还有精神，不只是事物，而且还有‘自我’一因此一切对象都可以通过感觉而认识，即使不能直接认识，也能间接认识”。康德则认为，“作为我们的感官对象而存在于我们之外的物是已有的，只是这些物本身可能是什么样子，我们一点也不知道，我们只知道它们的现象，也就是当它们作用于我们的感官时在我们之内所产生的表象”，但是“在我们称之为自然的那些现象上的秩序和合规则性是我们自己带进去的，假如我们不是本源地把它们、或者我们内心的自然放进去了的话，我们也就会不可能在其中找到它们了”。由此可知，费尔巴哈和康德都(",
+        "options": {
+          "A": "坚持从思想和感觉到物的认识路线",
+          "B": "坚持可知论的观点",
+          "C": "没有坚持唯物主义反映论的观点",
+          "D": "没有坚持实践的观点"
+        },
+        "officialAnswer": "D",
+        "explanation": null,
+        "sourcePage": 1,
+        "ocrConfidence": 1
+      },
+      {
+        "id": "xutao-set8-q4",
+        "number": 4,
+        "type": "single_choice",
+        "points": 1,
+        "content": "劳动生产率指的是劳动者生产使用价值的效率，它的高低可以用单位劳动时间内生产的商品数量来测量，也可以用单位商品中所耗费的劳动时间来测量。劳动生产率包括社会劳动生产率和个别劳动生产率。下列关于商品价值量和劳动生产率关系的表述正确的是：（）",
+        "options": {
+          "A": "商品价值量由个别劳动生产率决定",
+          "B": "商品价值量与社会劳动生产率无关",
+          "C": "商品价值量与个别劳动生产率成正比",
+          "D": "商品价值量与社会劳动生产率成反比"
+        },
+        "officialAnswer": "D",
+        "explanation": null,
+        "sourcePage": 1,
+        "ocrConfidence": 1
+      },
+      {
+        "id": "xutao-set8-q5",
+        "number": 5,
+        "type": "single_choice",
+        "points": 1,
+        "content": "中国共产党成立初期，工作重心在于领导城市工人运动。随着第一次国共合作的深人和大革命高潮的到来，以毛泽东同志为代表的中国共产党人深刻认识到了农民阶级的革命潜力。通过深人农村开展调查研究，毛泽东先后撰写了《中国社会各阶级的分析》《湖南农民运动考察报告》等著作，强调无产阶级必须同农民阶级结成巩固的联盟，才能凝聚起强大的革命力量，最终完成反帝反封建的革命任务。这表明（）",
+        "options": {
+          "A": "中国革命是传统意义的农民战争",
+          "B": "农民问题是中国革命的基本问题",
+          "C": "农民阶级是中国革命的领导力量",
+          "D": "工农联盟是革命胜利的根本保证"
+        },
+        "officialAnswer": "D",
+        "explanation": null,
+        "sourcePage": 1,
+        "ocrConfidence": 1
+      },
+      {
+        "id": "xutao-set8-q6",
+        "number": 6,
+        "type": "single_choice",
+        "points": 1,
+        "content": "在领导改革开放的伟大实践中，邓小平同志立足于社会主义初级阶段的基本国情，创造性地提出了社会主义市场经济理论。他曾引用“不管黑猫白猫，捉到老鼠就是好猫”的民间谚语，形象而深刻地阐述了这一理论的核心思想，为中国特色社会主义经济建设提供了指南。（)",
+        "options": {
+          "A": "计划经济",
+          "B": "市场经济",
+          "C": "发展生产力",
+          "D": "完善生产关系"
+        },
+        "officialAnswer": "C",
+        "explanation": null,
+        "sourcePage": 1,
+        "ocrConfidence": 1
+      },
+      {
+        "id": "xutao-set8-q7",
+        "number": 7,
+        "type": "single_choice",
+        "points": 1,
+        "content": "党的二十届三中全会科学画了以进一步全面深化改革推进中国式现代化的宏伟蓝图，为新征程上进一步全面深化改革、推进中国式现代化提供了根本遵循。进一步全面深化改革的总目标是继续完善和发展中国特色社会主义制度，推进国家治理体系和治理能力现代化。其中，国家治理体系的核心是（）",
+        "options": {
+          "A": "中国共产党的领导",
+          "B": "人民当家作主",
+          "C": "全面依法治国",
+          "D": "正确处理政府和市场的关系"
+        },
+        "officialAnswer": "A",
+        "explanation": null,
+        "sourcePage": 1,
+        "ocrConfidence": 1
+      },
+      {
+        "id": "xutao-set8-q8",
+        "number": 8,
+        "type": "single_choice",
+        "points": 1,
+        "content": "党的二十届三中全会提出，深化国资国企改革，完善管理监督体制机制，增强各有关管理部门战略协同，推进国有经济布局优化和结构调整，推动国有资本和国有企业做强做优做大，增强核心功能，提升核心竞争力。国有经济之所以能够发挥战略支撑作用，从根本上说，是因为国有经济（）",
+        "options": {
+          "A": "对经济发展起主导作用，关系国家安全和国民经济命脉",
+          "B": "通过混合所有制改革，增强了市场竞争力和抗风险能力",
+          "C": "数量众多，贡献了巨大的国内生产总值和税收收人",
+          "D": "种类丰富，几乎覆盖了国民经济中的所有行业领域"
+        },
+        "officialAnswer": "A",
+        "explanation": null,
+        "sourcePage": 1,
+        "ocrConfidence": 1
+      },
+      {
+        "id": "xutao-set8-q9",
+        "number": 9,
+        "type": "single_choice",
+        "points": 1,
+        "content": "推动更多资金资源“投资于人”、服务于民生，是“坚持以人民为中心”和“发展为了人民”的生动体现。2025年，我国不断强化宏观政策的民生导向，财政对民生领域的投人力度进一步加大。中央财政安排困难群众救助补助资金1566.8亿元，用于支持各地及时发放救助金，落实对特困人员、低保对象等困难群体的兜底保障政策；基本公共卫生服务经费人均财政补助标准进一步提高，达到每人每年99元；城乡居民医保人均财政补助标准再增加30元，达到每人每年700元，基本医保参保率稳定在95%以上。这些举措体现了（）",
+        "options": {
+          "A": "初次分配的基础性作用进一步巩固",
+          "B": "再分配调节作用的精准性显著提高",
+          "C": "社会充分发挥了第三次分配的作用",
+          "D": "我国基本实现了共同富裕"
+        },
+        "officialAnswer": "B",
+        "explanation": null,
+        "sourcePage": 1,
+        "ocrConfidence": 1
+      },
+      {
+        "id": "xutao-set8-q10",
+        "number": 10,
+        "type": "single_choice",
+        "points": 1,
+        "content": "外国资本-帝国主义的侵略给中华民族带来了巨大的灾难，但列强发动的侵华战争以及中国反侵略战争的失败，从反面教育了中国人民，促进了中国人的思考、探索和奋起。鸦片战争后，提出“师夷长技以制夷”的有识之士是（）",
+        "options": {
+          "A": "孙中山",
+          "B": "魏源",
+          "C": "郑观应",
+          "D": "严复"
+        },
+        "officialAnswer": "B",
+        "explanation": null,
+        "sourcePage": 1,
+        "ocrConfidence": 1
+      },
+      {
+        "id": "xutao-set8-q11",
+        "number": 11,
+        "type": "single_choice",
+        "points": 1,
+        "content": "古语云：“六十年一甲子。”1851年的金田起义与1911年的武昌起义，虽然同属辛亥年，但历史境遇迥异。面对太平天国，汉族官僚自募乡勇，奋起抵抗；而面对辛亥革命，各地官绅却无人救难，作壁上观。如果让当时的有识之士执择，在大清帝国与太平天国之间，他们或许仍会选择前者；而在大清帝国与中华民国之间，他们则更倾向后者。造成这种历史差异的主要原因在于，辛亥革命（）",
+        "options": {
+          "A": "提出了推翻清政府统治的目标",
+          "B": "制定了彻底的反帝反封建纲领",
+          "C": "描绘了资产阶级共和国的方案",
+          "D": "否定了封建地主的土地所有制"
+        },
+        "officialAnswer": "C",
+        "explanation": null,
+        "sourcePage": 1,
+        "ocrConfidence": 1
+      },
+      {
+        "id": "xutao-set8-q12",
+        "number": 12,
+        "type": "single_choice",
+        "points": 1,
+        "content": "2025年是中国人民抗日战争暨世界反法西斯战争胜利80周年。2025年9月3日，我国在北京天安门广场隆重举行纪念活动，铭记历史、缅怀先烈，弘扬伟大爱国主义精神、伟大抗战精神，意义重大而深远。中国人民抗日战争的胜利是（）",
+        "options": {
+          "A": "中国半殖民地半封建社会历史结束的标志",
+          "B": "中国人民站起来后屹立于世界东方的宣言书",
+          "C": "近代以来中华民族反抗外敌入侵的第一次完全胜利",
+          "D": "100多年来帝国主义在中国的统治由发展到消灭的转折点"
+        },
+        "officialAnswer": "C",
+        "explanation": null,
+        "sourcePage": 1,
+        "ocrConfidence": 1
+      },
+      {
+        "id": "xutao-set8-q13",
+        "number": 13,
+        "type": "single_choice",
+        "points": 1,
+        "content": "1950年6月召开的中共七届三中全会，确定了当时全党和全国人民的中心任务是要在三年左右的时间内，争取国家财政经济状况的基本好转。为此，会议制定了党在新中国成立初期的战略策略方针，即(",
+        "options": {
+          "A": "统筹兼顾、适当安排",
+          "B": "不要四面出击",
+          "C": "调动一切积极因素为社会主义事业服务",
+          "D": "既反保守又反冒进、在综合平衡中稳步前进"
+        },
+        "officialAnswer": "B",
+        "explanation": null,
+        "sourcePage": 1,
+        "ocrConfidence": 1
+      },
+      {
+        "id": "xutao-set8-q14",
+        "number": 14,
+        "type": "single_choice",
+        "points": 1,
+        "content": "思想道德和法律都是调节人们思想行为、协调人际关系、维护社会秩序的重要手段。但是，思想道德和法律在调节领域、调节方式、调节目标等方面存在很大不同。法律区别于思想道德的显著特征是（）",
+        "options": {
+          "A": "他律性",
+          "B": "规范性",
+          "C": "阶级性",
+          "D": "强制性"
+        },
+        "officialAnswer": "D",
+        "explanation": null,
+        "sourcePage": 1,
+        "ocrConfidence": 1
+      },
+      {
+        "id": "xutao-set8-q15",
+        "number": 15,
+        "type": "single_choice",
+        "points": 1,
+        "content": "2025年9月23日，2025北京文化论坛在北京开幕。该论坛由中宣部、北京市委、北京市人民政府共同主办，来自58个国家和地区的800多位嘉宾出席。与会中外嘉宾认为，当前，新一轮科技革命和产业变革深人发展，要让科技始终服务于文化传承创新、服务于人的精神文化生活。要运用新技术新手段，提高文化遗产保护传承能力和水平，更好助力历史文脉续传承。要全面赋能文化创作生产传播，加强文化数字化基础设施建设，不断扩大文化产品数字化生产。2025北京文化论坛的主题为（）",
+        "options": {
+          "A": "推动文化创新赋能美好生活",
+          "B": "深化文化交流实现共同进步",
+          "C": "文化和科技融合发展",
+          "D": "传承优秀文化促进交流合作"
+        },
+        "officialAnswer": "C",
+        "explanation": null,
+        "sourcePage": 1,
+        "ocrConfidence": 1
+      },
+      {
+        "id": "xutao-set8-q16",
+        "number": 16,
+        "type": "single_choice",
+        "points": 1,
+        "content": "2025年9月1日，国家主席习近平主持“上海合作组织+”会议并发表重要讲话。习近平主席指出，2025年是世界反法西斯战争胜利和联合国成立80周年，是铭记历史、共创未来的重要时刻。80年前，两次世界大战的浩劫让国际社会痛定思痛，联合国应运而生，全球治理掀开新的一页。80年后，世界进人新的动荡变革期，全球治理走到新的十字路口。中方愿同各国一道，推动构建更加公正合理的全球治理体系，携手迈向人类命运共同体。为此，习近平主席首次提出（）",
+        "options": {
+          "A": "全球发展倡议",
+          "B": "全球安全倡议",
+          "C": "全球文明倡议",
+          "D": "全球治理倡议"
+        },
+        "officialAnswer": "D",
+        "explanation": null,
+        "sourcePage": 1,
+        "ocrConfidence": 1
+      },
+      {
+        "id": "xutao-set8-q17",
+        "number": 17,
+        "type": "multiple_choice",
+        "points": 2,
+        "content": "习近平总书记指出：“实践发展永无止境，解放思想永无止境，改革开放也水无止，顿和倒退没有出路，改革开放只有进行时、没有完成时。”决胜“十四五”，阔步新征程，以高质量发展全面推进中国式现代化，必须把进一步全面深化改革作为根本动力，写改革开放新篇章。“改革开放只有进行时、没有完成时”蕴含的哲学道理有",
+        "options": {
+          "A": "把握绝对运动，理解物质的存在方式",
+          "B": "承认相对静止，重视运动的特殊状态",
+          "C": "遵循历史趋势，看到世界的永恒发展",
+          "D": "避免思维僵化，坚持认识的永无止境"
+        },
+        "officialAnswer": "ACD",
+        "explanation": null,
+        "sourcePage": 1,
+        "ocrConfidence": 1
+      },
+      {
+        "id": "xutao-set8-q18",
+        "number": 18,
+        "type": "multiple_choice",
+        "points": 2,
+        "content": "唐代诗人李约在《观祈雨》中写道：“桑条无叶土生烟，箫管迎龙水庙前。朱门几处看歌舞，犹恐春阴咽管弦。”大旱之下，百姓因庄稼绝收而渴望天降甘霖以恢复农业生产，权贵却害怕阴雨使乐器受潮而妨碍歌舞享乐。百姓和奴隶对下雨一事的不同态度启示我们(",
+        "options": {
+          "A": "价值评价以客体本身的状态为反映内容",
+          "B": "价值评价的结果与评价主体直接相关",
+          "C": "价值评价有科学与非科学之别",
+          "D": "价值评价要以维护人民的根本利益为最高标准"
+        },
+        "officialAnswer": "BCD",
+        "explanation": null,
+        "sourcePage": 1,
+        "ocrConfidence": 1
+      },
+      {
+        "id": "xutao-set8-q19",
+        "number": 19,
+        "type": "multiple_choice",
+        "points": 2,
+        "content": "青铜时代是人类社会继石器时代、金石并用时代之后的又一个重要历史发展阶段。在这一时期，人们掌握了青铜的冶炼和锻造技术，广泛制造并使用青铜工具、兵器与装饰品，显著提高了社会生产力水平。随着生产力的发展，私有制逐渐确立，阶级分化加剧，原始公社制度趋于瓦解，奴隶制社会形态得以形成与发展。这说明（）",
+        "options": {
+          "A": "生产工具是判定社会经济结构性质的客观依据",
+          "B": "生产力的发展变化必然引起生产关系的变革",
+          "C": "生产力和生产关系的有机统一构成了社会形态",
+          "D": "生产力和生产关系的矛盾运动推动社会形态从低级走向高级"
+        },
+        "officialAnswer": "BD",
+        "explanation": null,
+        "sourcePage": 1,
+        "ocrConfidence": 1
+      },
+      {
+        "id": "xutao-set8-q20",
+        "number": 20,
+        "type": "multiple_choice",
+        "points": 2,
+        "content": "古往今来，借贷一般都是要付出代价的。借款人在归还欠款时，需要多支付一定数额的货币，这部分货币就是利息。在资本主义社会，职能资本家从借贷资本家手里借人货币，从事经营活动，取得的利润一部分归自己所有，另一部分以利息的形式付给借贷资本家。下列关于自由竞争时期资本主义利息的表述正确的有（）",
+        "options": {
+          "A": "作为资本主义利息的货币发挥了支付手段的职能",
+          "B": "资本主义利息的来源是职能资本家从借贷资本家手里借人的货币",
+          "C": "借贷资本家获得的利息通常低于职能资本家利用借贷资本所获得的平均利润",
+          "D": "资本主义利息体现了借贷资本家和职能资本家共同瓜分剩余价值的生产关系"
+        },
+        "officialAnswer": "ACD",
+        "explanation": null,
+        "sourcePage": 1,
+        "ocrConfidence": 1
+      },
+      {
+        "id": "xutao-set8-q21",
+        "number": 21,
+        "type": "multiple_choice",
+        "points": 2,
+        "content": "在俄国社会主义革命取得胜利的初期，特别是实行新经济政策期间，列宁对苏维埃俄国如何建设社会主义进行了深刻的理论思考，提出了许多精辟的论述。这些论述包括（）",
+        "options": {
+          "A": "把建设社会主义作为一个长期探索、不断实践的过程",
+          "B": "以重工业为发展重点，实现从农业国到工业国的转变",
+          "C": "在多种经济成分并存的条件下，利用商品、货币和市场发展经济",
+          "D": "利用资本主义建设社会主义"
+        },
+        "officialAnswer": "ACD",
+        "explanation": null,
+        "sourcePage": 1,
+        "ocrConfidence": 1
+      },
+      {
+        "id": "xutao-set8-q22",
+        "number": 22,
+        "type": "multiple_choice",
+        "points": 2,
+        "content": "作为马克思主义中国化时代化的重大理论成果，毛泽东思想和习近平新时代中国特色社会主义思想都是中国共产党集体智慧的结晶，都是党和国家必须长期坚持的指导思想，都是全国各族人民团结奋斗的共同思想基础。就其内在联系而言，二者都（）",
+        "options": {
+          "A": "体现了马克思列宁主义的基本原理",
+          "B": "揭示了中国革命的特殊规律",
+          "C": "反映了近代中国的时代要求",
+          "D": "包含了中华民族的优秀思想"
+        },
+        "officialAnswer": "AD",
+        "explanation": null,
+        "sourcePage": 1,
+        "ocrConfidence": 1
+      },
+      {
+        "id": "xutao-set8-q23",
+        "number": 23,
+        "type": "multiple_choice",
+        "points": 2,
+        "content": "习近平总书记强调：“对外开放是中国的基本国策，中国正在推进高水平对外开放，稳步扩大规则、规制、管理、标准等制度型开放。”2025年，中国外贸承压不小，但交出的成绩单令全球瞩目。上半年，我国出口规模历史同期首次突破13万亿元，同比增长7.2%。同时，我国有进出口实绩的外贸企业数量增至62.8万家，历史同期首次突破60万家，较去年同期增加4.3万家。中国经济稳健前行，表明我国(）",
+        "options": {
+          "A": "外贸韧性和抗冲击能力跃升",
+          "B": "国际贸易合作水平显著提高",
+          "C": "对世界市场的需求逐步减弱",
+          "D": "为世界经济注人更多稳定性"
+        },
+        "officialAnswer": "ABD",
+        "explanation": null,
+        "sourcePage": 1,
+        "ocrConfidence": 1
+      },
+      {
+        "id": "xutao-set8-q24",
+        "number": 24,
+        "type": "multiple_choice",
+        "points": 2,
+        "content": "2025年5月，习近平总书记对精神文明建设工作作出重要指示，强调通过推动精神文明建设高质量发展，为强国建设、民族复兴提供强大精神力量。“我们将不断提高人民物质生活和精神生活水平，做到家家仓实衣食足，又让人人知礼节明荣辱。”这是人民向往的美好生活，也是新时代中国共产党人的庄严承诺。推动精神文明建设高质量发展，这是基于（）",
+        "options": {
+          "A": "中国式现代化是物质文明和精神文明相协调的现代化",
+          "B": "不断增强人民精神力量是社会主义现代化强国的根基",
+          "C": "精神文明建设为全面建设现代化国家提供更为主动的精神力量",
+          "D": "文化繁荣兴盛是满足人民日益增长的美好生活需要的内在要求"
+        },
+        "officialAnswer": "ACD",
+        "explanation": null,
+        "sourcePage": 1,
+        "ocrConfidence": 1
+      },
+      {
+        "id": "xutao-set8-q25",
+        "number": 25,
+        "type": "multiple_choice",
+        "points": 2,
+        "content": "截至2025年4月底，我国可再生能源发电装机已突破20亿千瓦，达到20.17亿千瓦，这约等于90个三峡电站的总装机，同比增长58%。其中，风电、光伏合计装机达到15.3亿千瓦，超过火电装机。2024年，我国可再生能源新增装机3.73亿千瓦，已连续两年突破3亿千瓦，在全球新增装机的占比超过50%。我国可再生能源保持高速发展态势，主要益于（）",
+        "options": {
+          "A": "有序推进大型清洁能源基地建设",
+          "B": "统筹跨省区电力调节和资源互济",
+          "C": "提升电网智能化水平和运行效率",
+          "D": "加强对外来入侵物种的防治力度"
+        },
+        "officialAnswer": "ABC",
+        "explanation": null,
+        "sourcePage": 1,
+        "ocrConfidence": 1
+      },
+      {
+        "id": "xutao-set8-q26",
+        "number": 26,
+        "type": "multiple_choice",
+        "points": 2,
+        "content": "解决台湾问题、实现祖国完全统一，是中国共产党矢志不渝的历史任务，是全体中华儿女的共同愿望，是实现中华民族伟大复兴的必然要求。党的十八大以来，以习近平同志为核心的党中央把握历史大势和时代变化，丰富和发展国家统一理论和对台方针政策，就对台工作提出一系列重要理念、重大政策主张，形成新时代党解决台湾问题的总体方略，为新时代解决台湾问题、实现祖国完全统一指明了方向。下列关于新时代党解决台湾问题的总体方略的表述正确的有(）.",
+        "options": {
+          "A": "统一的根本保证是坚持党中央对对台工作的集中统一领导",
+          "B": "统一的历史方位是坚持在中华民族伟大复兴进程中推进祖国统一",
+          "C": "统一的政治基础是坚持一个中国原则和“九二共识”",
+          "D": "统一的战略支撑是坚持决不承诺放弃使用武力"
+        },
+        "officialAnswer": "ABCD",
+        "explanation": null,
+        "sourcePage": 1,
+        "ocrConfidence": 1
+      },
+      {
+        "id": "xutao-set8-q27",
+        "number": 27,
+        "type": "multiple_choice",
+        "points": 2,
+        "content": "在“中学为体，西学为用”思想的指导下，洋务运动历时30多年，企图以吸取西方近代生产技术为手段，来达到维护和巩固中国封建统治的目的。洋务运动虽然兴办了一批近代企业，建立了海军，但最终没有使中国富强起来。洋务运动的失败表明）",
+        "options": {
+          "A": "不改变落后的封建生产关系，就无法真正发展先进的近代生产力",
+          "B": "要实现国家富强，必须首先完成民族独立和人民解放的历史任务",
+          "C": "企图通过统治者走自上而下的改良道路来发展资本主义，在旧中国是根本行不通的",
+          "D": "近代中国贫困落后的根本原因，并不是经济技术的落后，而在于社会制度的腐败"
+        },
+        "officialAnswer": "ABD",
+        "explanation": null,
+        "sourcePage": 1,
+        "ocrConfidence": 1
+      },
+      {
+        "id": "xutao-set8-q28",
+        "number": 28,
+        "type": "multiple_choice",
+        "points": 2,
+        "content": "1925年深秋，青年毛泽东独立寒秋，面对滚滚北去的湘江，发出了“问苍茫大地，谁主沉浮？”的历史之问，当时中国革命洪流汹涌，前途未卜。十一年后的1936年，毛泽东已率领红军历经千难万险，完成了伟大的战略转移，于陕北高原眺望北国风雪，挥毫写下“数风流人物，还看今朝”的时代强音，其间豪情，从容自信。两首《沁园春》，一问一答，背后不仅是毛泽东个人心境的转变，更是中国共产党从幼年逐渐走向成熟的历史见证。这十一年间，中国共产党",
+        "options": {
+          "A": "完成了从大革命失败到土地革命战争兴起的转折",
+          "B": "找到了农村包围城市、武装夺取政权的革命道路",
+          "C": "开启了党独立自主解决中国革命实际问题的新阶段",
+          "D": "实现了马克思主义和中国实际相结合的第一次飞跃"
+        },
+        "officialAnswer": "ABC",
+        "explanation": null,
+        "sourcePage": 1,
+        "ocrConfidence": 1
+      },
+      {
+        "id": "xutao-set8-q29",
+        "number": 29,
+        "type": "multiple_choice",
+        "points": 2,
+        "content": "1981年6月，党的十一届六中全会通过的《关于建国以来党的若干历史问题的决议》，回顾了新中国成立以来党的历史，总结了社会主义革命和建设的历史经验，为开辟中国特色社会主义道路奠定了重要的思想基础。下列关于党的十一届六中全会的表述正确的有",
+        "options": {
+          "A": "提出了毛泽东思想的活的灵魂",
+          "B": "科学评价了毛泽东和毛泽东思想",
+          "C": "对我国社会的主要矛盾作出了新的科学表述",
+          "D": "标志着党在指导思想上的拨乱反正胜利完成"
+        },
+        "officialAnswer": "ABCD",
+        "explanation": null,
+        "sourcePage": 1,
+        "ocrConfidence": 1
+      },
+      {
+        "id": "xutao-set8-q30",
+        "number": 30,
+        "type": "multiple_choice",
+        "points": 2,
+        "content": "青年肩负着实现中华民族伟大复兴的中国梦的历史重任。习近平总书记指出，“一个人可以有很多志向，但人生最重要的志向应该同祖国和人民联系在一起，这是人们各种具体志向的底盘，也是人生的脊梁”。只有将个人理想融入国家和民族的事业中，青春才能焕发出最耀眼的光芒，只有胸怀家国、心系人民，奋斗之路才能越走越宽广。这说明（）",
+        "options": {
+          "A": "个人理想要以社会理想为指引",
+          "B": "社会理想与个人理想密不可分",
+          "C": "个人理想的实现是社会理想实现的前提",
+          "D": "社会理想的实现是个人理想实现的保障"
+        },
+        "officialAnswer": "ABD",
+        "explanation": null,
+        "sourcePage": 1,
+        "ocrConfidence": 1
+      },
+      {
+        "id": "xutao-set8-q31",
+        "number": 31,
+        "type": "multiple_choice",
+        "points": 2,
+        "content": "宪法在全面依法治国中具有突出地位和重要作用。我国宪法确认了党领导人民长期奋斗取得的辉煌成果，规定了人民民主专政国家政权的性质和根本制度，明确了国家未来建设发展的根本任务和总目标，是党的指导思想、中心工作、基本原则、重大方针、重要政策在国家法制上的最高体现。我国宪法是(）",
+        "options": {
+          "A": "全面推进依法治国的总抓手",
+          "B": "党和人民意志的集中体现",
+          "C": "国家各项制度和法律法规的总依据",
+          "D": "维系一个国家、一个民族凝聚力的根本纽带"
+        },
+        "officialAnswer": "BCD",
+        "explanation": null,
+        "sourcePage": 1,
+        "ocrConfidence": 1
+      },
+      {
+        "id": "xutao-set8-q32",
+        "number": 32,
+        "type": "multiple_choice",
+        "points": 2,
+        "content": "西藏自治区成立60周年。习近平总书记出席庆祝大会，并向西藏自治区赠送题词贺匾。党的十八大以来，以习近平同志为核心的党中央高度重视、全面加强西藏工作，确立新时代党的治藏方略，西藏经济社会发展取得历史性成就，民族团结进步事业发生历史性步化，人民生活水平实现历史性跃升，社会主义现代化新西藏建设展现勃勃生机。站在新的历史起点上，我们要",
+        "options": {
+          "A": "贯彻落实新时代党的治藏方略",
+          "B": "牢牢把握铸牢中华民族共同体意识主线",
+          "C": "抓好稳定、发展、生态、强边四件大事",
+          "D": "努力建设团结富裕文明和谐美丽的社会主义现代化新西藏"
+        },
+        "officialAnswer": "ABCD",
+        "explanation": null,
+        "sourcePage": 1,
+        "ocrConfidence": 1
+      },
+      {
+        "id": "xutao-set8-q33",
+        "number": 33,
+        "type": "multiple_choice",
+        "points": 2,
+        "content": "2025年5月8日，俄罗斯总统普京同中国国家主席习近平在莫斯科克里姆林宫举行会谈。两国元首就中俄关系与重大国际和地区问题深人交换意见，一致同意坚定不移深化战略协作，推动中俄关系稳定、健康、高水平发展；共同弘扬正确二战史观，维护联合国权威和地位，维护国际公平正义。会谈后，两国元首共同签署《中华人民共和国和俄罗斯联邦在纪念中国人民抗日战争、苏联伟大卫国战争胜利和联合国成立80周年之际关于进一步深化中俄新时代全面战略协作伙伴关系的联合声明》。中俄两国务实合作，有利于推动（）",
+        "options": {
+          "A": "平等有序的世界多极化",
+          "B": "普惠包容的经济全球化",
+          "C": "睦邻友好的中俄盟友关系",
+          "D": "欧亚大陆及全球安全稳定解析册的P68可获取本套题目的文字版及视频版解。"
+        },
+        "officialAnswer": "ABD",
+        "explanation": null,
+        "sourcePage": 1,
+        "ocrConfidence": 1
+      }
+    ]
+  },
+  {
+    "id": "xutao-set-9",
+    "setNum": 9,
+    "title": "2026 考研政治徐涛核心模拟卷（第九套）选择题及答案",
+    "questionCount": 33,
+    "singleChoiceCount": 16,
+    "multiChoiceCount": 17,
+    "totalPoints": 50,
+    "questions": [
+      {
+        "id": "xutao-set9-q1",
+        "number": 1,
+        "type": "single_choice",
+        "points": 1,
+        "content": "坚持底线思维，就是在战略和策略上重视风险预测和评估。习近平总书记强调：“我们必须把防风险摆在突出位置，‘图之于未萌，虑之于未有”，力争不出现重大风险或在出现重大风险时扛得住、过得去。”这表明，坚持底线思维的基本要求是(",
+        "options": {
+          "A": "增强策略安排",
+          "B": "防范化解风险",
+          "C": "重视事物的耦合性",
+          "D": "打破传统思维的束缚"
+        },
+        "officialAnswer": "B",
+        "explanation": null,
+        "sourcePage": 1,
+        "ocrConfidence": 1
+      },
+      {
+        "id": "xutao-set9-q2",
+        "number": 2,
+        "type": "single_choice",
+        "points": 1,
+        "content": "传说李白年少时看到一位老妇人在溪边磨铁，出于好奇便上前询问。老妇人说：“只要功夫深，铁磨成针。”李白深受启发，从此发奋读书。“只要功夫深，铁磨成针”所蕴含的哲理是（）",
+        "options": {
+          "A": "必然为偶然开辟道路",
+          "B": "可能包含着发展成为现实的因素",
+          "C": "肯定中包含着否定的因素",
+          "D": "量变达到一定程度必然引起质变"
+        },
+        "officialAnswer": "D",
+        "explanation": null,
+        "sourcePage": 1,
+        "ocrConfidence": 1
+      },
+      {
+        "id": "xutao-set9-q3",
+        "number": 3,
+        "type": "single_choice",
+        "points": 1,
+        "content": "李时珍为完成《本草纲目》的编纂，不畏艰险，远行采集药材，并与经验丰富的药农交流。他踏遍崇山峻岭，深人研究每一种药材，从药材的生长环境到药性功效，无不精细考察。经过27年的辛勤努力，他完成了这部药物学巨著，对后世影响深远。这启示我们（）",
+        "options": {
+          "A": "实践是认识的来源",
+          "B": "直接经验比间接经验更重要",
+          "C": "实践水平的提高有赖于认识水平的提高",
+          "D": "间接经验因其可能在传递中被误读所以不可靠"
+        },
+        "officialAnswer": "A",
+        "explanation": null,
+        "sourcePage": 1,
+        "ocrConfidence": 1
+      },
+      {
+        "id": "xutao-set9-q4",
+        "number": 4,
+        "type": "single_choice",
+        "points": 1,
+        "content": "正如马克思所指出的：“一切现实的危机的最终原因始终是：群众贫穷和群众的消费受到限制，而与此相对立，资本主义生产却竭力发展生产力，好像只有社会的绝对的消费能力才是生产力发展的界限。”这说明资本主义经济危机的本质特征是（）",
+        "options": {
+          "A": "相对于劳动人民有支付能力的需求来说社会生产的商品的过剩",
+          "B": "相对于劳动人民的实际需要来说社会生产的商品的过剩",
+          "C": "资本主义的基本矛盾",
+          "D": "社会资本再生产的周期性"
+        },
+        "officialAnswer": "A",
+        "explanation": null,
+        "sourcePage": 1,
+        "ocrConfidence": 1
+      },
+      {
+        "id": "xutao-set9-q5",
+        "number": 5,
+        "type": "single_choice",
+        "points": 1,
+        "content": "1938年11月，毛泽东在党的六届六中全会上明确指出：“共产党的任务，基本地不是经过长期合法斗争以进人起义和战争，也不是先占城市后取乡村，而是走相反的道路。”中国革命必须走农村包围城市、武装夺取政权的道路，是由中国",
+        "options": {
+          "A": "革命的长期性、残酷性及其发展的不平衡性所决定的",
+          "B": "半殖民地半封建社会的阶级状况所决定的",
+          "C": "所处的时代特点和具体国情决定的",
+          "D": "落后的生产力和新民主主义革命的性质所决定的"
+        },
+        "officialAnswer": "C",
+        "explanation": null,
+        "sourcePage": 1,
+        "ocrConfidence": 1
+      },
+      {
+        "id": "xutao-set9-q6",
+        "number": 6,
+        "type": "single_choice",
+        "points": 1,
+        "content": "在拨乱反正和改革开放中，以邓小平同志为主要代表的中国共产党人始终坚持解放思想和实事求是相统一。党在改革开放和社会主义现代化建设新时期实现的最根本的拨乱反正是(",
+        "options": {
+          "A": "坚持自力更生",
+          "B": "坚持四项基本原则",
+          "C": "坚持改革开放",
+          "D": "以经济建设为中心"
+        },
+        "officialAnswer": "D",
+        "explanation": null,
+        "sourcePage": 1,
+        "ocrConfidence": 1
+      },
+      {
+        "id": "xutao-set9-q7",
+        "number": 7,
+        "type": "single_choice",
+        "points": 1,
+        "content": "习近平指出：“群众路线是我们党的生命线和根本工作路线，是我们党永葆青春活力和战斗力的重要传家宝。”贯彻群众路线的有效途径是(",
+        "options": {
+          "A": "解决党同人民群众的关系问题",
+          "B": "统一战线",
+          "C": "调查研究",
+          "D": "发展基层民主"
+        },
+        "officialAnswer": "C",
+        "explanation": null,
+        "sourcePage": 1,
+        "ocrConfidence": 1
+      },
+      {
+        "id": "xutao-set9-q8",
+        "number": 8,
+        "type": "single_choice",
+        "points": 1,
+        "content": "习近平曾这样比喻“卡脖子”风险：“一个互联网企业即便规模再大、市值再高，如果核心元器件严重依赖外国，供应链的‘命门’掌握在别人手里，那就好比在别人的墙基上砌房子，再大再漂亮也可能经不起风雨，甚至会不堪一击。”我国面临的很多“卡脖子”技术问题的根子是（）",
+        "options": {
+          "A": "原始创新能力较差",
+          "B": "国家战略科技力量不足",
+          "C": "基础理论研究跟不上",
+          "D": "体制机制障碍较多"
+        },
+        "officialAnswer": "C",
+        "explanation": null,
+        "sourcePage": 1,
+        "ocrConfidence": 1
+      },
+      {
+        "id": "xutao-set9-q9",
+        "number": 9,
+        "type": "single_choice",
+        "points": 1,
+        "content": "新时代党解决台湾问题的总体方略内涵丰富、逻辑严密、系统完备，深刻回答了推进祖国统一的一系列重大理论和实践问题，是我们党对台大政方针的继承发展和集大成。其中，统一的根本动力是（）",
+        "options": {
+          "A": "坚持团结台湾同胞、争取台湾民心",
+          "B": "坚持在祖国大陆发展进步基础上解决台湾问题",
+          "C": "坚持在中华民族伟大复兴进程中推进祖国统一",
+          "D": "坚持推动两岸关系和平发展、融合发展"
+        },
+        "officialAnswer": "A",
+        "explanation": null,
+        "sourcePage": 1,
+        "ocrConfidence": 1
+      },
+      {
+        "id": "xutao-set9-q10",
+        "number": 10,
+        "type": "single_choice",
+        "points": 1,
+        "content": "甲午战争的惨败，造成了新的民族危机，激发了新的民族觉醒。以康有为、梁启超、谭嗣同、严复等为主要代表人物的资产阶级维新派，开展了一系列宣传维新主张的活动。当时，封建守旧派和反对改变封建政治制度的洋务派对维新思想发动攻击，于是维新派与守旧派之间展开了一场激烈论战。维新派与守旧派的论战，实质上是（）",
+        "options": {
+          "A": "选择了以武装起义推翻清王朝统治的斗争方式",
+          "B": "划清了革命与改良的界限",
+          "C": "资产阶级思想与封建主义思想在中国的第一次正面交锋",
+          "D": "近代中国第一个领导资产阶级革命的全国性政党的创立"
+        },
+        "officialAnswer": "C",
+        "explanation": null,
+        "sourcePage": 1,
+        "ocrConfidence": 1
+      },
+      {
+        "id": "xutao-set9-q11",
+        "number": 11,
+        "type": "single_choice",
+        "points": 1,
+        "content": "在20世纪30年代前期、中期，中国共产党内屡次出现严重的“左”倾错误，其原因是多方面的，主要在于（）",
+        "options": {
+          "A": "共产国际对中国革命的错误指导",
+          "B": "中华苏维埃共和国实行工农兵代表大会制度",
+          "C": "党内一直存在着浓厚的“左”倾情绪始终没有得到认真清理",
+          "D": "党还不善于把马克思列宁主义与中国实际全面地、正确地结合起来"
+        },
+        "officialAnswer": "D",
+        "explanation": null,
+        "sourcePage": 1,
+        "ocrConfidence": 1
+      },
+      {
+        "id": "xutao-set9-q12",
+        "number": 12,
+        "type": "single_choice",
+        "points": 1,
+        "content": "在抗日战争战略防御阶段，国民党军队组织了淞沪、忻口、徐州、武汉会战等一系列大战役。尽管国民党政府在抗战初期对日作战比较积极，但是国民党正面战场除台儿庄战役取得大捷外，其他战役几乎都以退却、失败而结束。造成这种状况的主观原因是（）",
+        "options": {
+          "A": "日本对国民党进行政治诱降",
+          "B": "蒋介石集团实行的是片面抗战路线",
+          "C": "在敌我力量对比上，日军占很大的优势",
+          "D": "蒋介石集团推行消极抗日、积极反共的政策"
+        },
+        "officialAnswer": "B",
+        "explanation": null,
+        "sourcePage": 1,
+        "ocrConfidence": 1
+      },
+      {
+        "id": "xutao-set9-q13",
+        "number": 13,
+        "type": "single_choice",
+        "points": 1,
+        "content": "1981年6月27日至29日召开的中共十一届六中全会上，《关于建国以来党的若干历史问题的决议》（简称《决议》）获得一致通过。《决议》的通过标志着（）",
+        "options": {
+          "A": "全党首次对中国革命基本问题的认识达到在马克思列宁主义基础上的一致",
+          "B": "马克思主义中国化的任务基本完成",
+          "C": "邓小平理论轮廓的初步形成",
+          "D": "党在指导思想上的拨乱反正胜利完成"
+        },
+        "officialAnswer": "D",
+        "explanation": null,
+        "sourcePage": 1,
+        "ocrConfidence": 1
+      },
+      {
+        "id": "xutao-set9-q14",
+        "number": 14,
+        "type": "single_choice",
+        "points": 1,
+        "content": "如果把科技创新比作我国发展的新引擎，那么改革就是点燃这个新引擎必不可少的点火系。实施创新驱动发展战略，必须把创新摆在国家发展全局的核心位置，最根本的是（）",
+        "options": {
+          "A": "要树立敢于突破陈规的意识",
+          "B": "要增强改革创新的责任感",
+          "C": "要增强自主创新能力",
+          "D": "要破除体制机制障碍"
+        },
+        "officialAnswer": "C",
+        "explanation": null,
+        "sourcePage": 1,
+        "ocrConfidence": 1
+      },
+      {
+        "id": "xutao-set9-q15",
+        "number": 15,
+        "type": "single_choice",
+        "points": 1,
+        "content": "2025年4月29日，中共中央总书记、国家主席、中央军委主席习近平在上海考察时强调，上海承担着建设国际科技创新中心的历史使命，要抢抓机遇，以服务国家战略为牵引，不断增强科技创新策源功能和高端产业引领功能，加快建成（）",
+        "options": {
+          "A": "具有全球影响力的法治文化高地",
+          "B": "具有全球影响力的改革开放高地",
+          "C": "具有全球影响力的生态文明高地",
+          "D": "具有全球影响力的科技创新高地"
+        },
+        "officialAnswer": "D",
+        "explanation": null,
+        "sourcePage": 1,
+        "ocrConfidence": 1
+      },
+      {
+        "id": "xutao-set9-q16",
+        "number": 16,
+        "type": "single_choice",
+        "points": 1,
+        "content": "联合国总部举行。来自125个国家和地区高级别代表出席会议，进一步凝聚了国际社会在巴勒斯坦问题上的共识、发出了呼吁推动“两国方案”政治解决的强烈声音。中东问题的核心是(）",
+        "options": {
+          "A": "恐怖主义问题",
+          "B": "教派冲突问题",
+          "C": "种族主义问题",
+          "D": "巴勒斯坦问题"
+        },
+        "officialAnswer": "D",
+        "explanation": null,
+        "sourcePage": 1,
+        "ocrConfidence": 1
+      },
+      {
+        "id": "xutao-set9-q17",
+        "number": 17,
+        "type": "multiple_choice",
+        "points": 2,
+        "content": "2025年5月27日，SpaceX星舰第九次试飞虽以失败告终，却暴露了可重复使用火箭的技术边界。此次任务首次复用2025年1月第七次试飞的B14-2助推器，仅更换4台猛禽发动机，验证了硬件翻修流程的可行性。尽管助推器因13台发动机重启故障导致推力失衡解体，但黑匣子数据显示，隔热瓦边缘打磨工艺使局部温度降低了18%，主动冷却金属瓦在MAX-Q阶段表现稳定。马斯克在发射后强调，“每次失败都在缩小可能的错误范围”。这种“快速试错”哲学正在改写航天产业逻辑。SpaceX星舰虽然发射失败，但它仍然能够说明(",
+        "options": {
+          "A": "理性认识的产生和深化离不开感性材料的积累",
+          "B": "任何科学理论都必须在实践中验证自己的真理性",
+          "C": "逻辑证明是检验认识真理性的一个重要标准",
+          "D": "感性认识若无法上升到理性认识，那它必定是错误的"
+        },
+        "officialAnswer": "AB",
+        "explanation": null,
+        "sourcePage": 1,
+        "ocrConfidence": 1
+      },
+      {
+        "id": "xutao-set9-q18",
+        "number": 18,
+        "type": "multiple_choice",
+        "points": 2,
+        "content": "“十四五”时期，我国生态文明建设进人了以降碳为重点战略方向、推动减污降碳协同增效、促进经济社会发展全面绿色转型、实现生态环境质量改善由量变到质变的关键时期。我们要深人贯彻习近平生态文明思想，坚持系统观念，处理好发展和减排、整体和局部、短期和中长期的关系，将碳达峰、碳中和目标要求全面融人生态文明体系。我国将碳达峰、碳中和目标融入生态文明体系说明(",
+        "options": {
+          "A": "自然地理环境是人类社会生存和发展永恒的条件",
+          "B": "自然地理环境日益成为社会历史发展的决定力量",
+          "C": "作为社会生活的精神方面，自然地理环境是社会存在的反映",
+          "D": "当代人们越来越认识到正确处理人与自然关系的重要性"
+        },
+        "officialAnswer": "AD",
+        "explanation": null,
+        "sourcePage": 1,
+        "ocrConfidence": 1
+      },
+      {
+        "id": "xutao-set9-q19",
+        "number": 19,
+        "type": "multiple_choice",
+        "points": 2,
+        "content": "马克思曾这样说道，“商品爱货币，但是‘真爱情的道路绝不是平坦的””。这是因为货币的诞生虽然有利于解决商品交换的困难，促进了商品经济的发展，但是货币的出现（）",
+        "options": {
+          "A": "使得资本得以产生",
+          "B": "有可能扩大和加深商品经济的基本矛盾",
+          "C": "并未消除商品经济的基本矛盾",
+          "D": "消除了资本主义经济危机"
+        },
+        "officialAnswer": "BC",
+        "explanation": null,
+        "sourcePage": 1,
+        "ocrConfidence": 1
+      },
+      {
+        "id": "xutao-set9-q20",
+        "number": 20,
+        "type": "multiple_choice",
+        "points": 2,
+        "content": "第二次世界大战结束以来，随着国家垄断资本主义的形成和发展，资本主义国家对经济进行的干预明显加强，从而使得资本主义社会的经济调节机制发生了显著变化。与这种变化相适应，资本主义政治制度也发生了很大变化，其主要表现有（）",
+        "options": {
+          "A": "政治制度出现多元化的趋势",
+          "B": "法治建设得到重视和加强",
+          "C": "社会阶层和阶级结构的变化",
+          "D": "改良主义政党的影响日益扩大"
+        },
+        "officialAnswer": "ABD",
+        "explanation": null,
+        "sourcePage": 1,
+        "ocrConfidence": 1
+      },
+      {
+        "id": "xutao-set9-q21",
+        "number": 21,
+        "type": "multiple_choice",
+        "points": 2,
+        "content": "资本主义必然为社会主义所取代，并不意味着资本主义将在短期内自行消亡。资本主义向社会主义的过渡必然是一个复杂的、长期的历史过程。这一历史过程具有“复杂性、长期性”的原因是（）",
+        "options": {
+          "A": "资本主义社会在它所能容纳的全部生产力发挥出来以前，绝不会自动消亡",
+          "B": "资本主义社会不断自我调节，可以消除其历史局限性",
+          "C": "资本主义社会具有一定的自我调节能力",
+          "D": "资本主义社会在所有社会形态中是最具有稳定性的"
+        },
+        "officialAnswer": "AC",
+        "explanation": null,
+        "sourcePage": 1,
+        "ocrConfidence": 1
+      },
+      {
+        "id": "xutao-set9-q22",
+        "number": 22,
+        "type": "multiple_choice",
+        "points": 2,
+        "content": "毛泽东同志毕生最突出最伟大的贡献，就是领导我们党和人民找到了新民主主义革命的正确道路，完成了反帝反封建的任务，建立了中华人民共和国，确立了社会主义基本制度，取得了社会主义建设的基础性成就。社会主义基本制度的确立（）",
+        "options": {
+          "A": "是中国历史上最深刻最伟大的社会变革",
+          "B": "揭示了近代中国革命发展的客观规律",
+          "C": "为当代中国一切发展进步奠定了制度基础",
+          "D": "极大地提高了工人阶级和广大劳动人民的积极性、创造性"
+        },
+        "officialAnswer": "ACD",
+        "explanation": null,
+        "sourcePage": 1,
+        "ocrConfidence": 1
+      },
+      {
+        "id": "xutao-set9-q23",
+        "number": 23,
+        "type": "multiple_choice",
+        "points": 2,
+        "content": "习近平明确指出：“在当今中国，没有大于中国共产党的政治力量或其他什么力量。党政军民学，东西南北中，党是领导一切的，是最高的政治领导力量。”这一论断深刻阐明了中国共产党在国家政治生活中的领导核心地位。坚持党作为最高政治领导力量（）",
+        "options": {
+          "A": "是新时代坚持和发展中国特色社会主义的根本动力",
+          "B": "对于实现中华民族伟大复兴具有根本性意义",
+          "C": "是国家和民族兴旺发达的根本所在",
+          "D": "是全国各族人民幸福安康的根本所在"
+        },
+        "officialAnswer": "BCD",
+        "explanation": null,
+        "sourcePage": 1,
+        "ocrConfidence": 1
+      },
+      {
+        "id": "xutao-set9-q24",
+        "number": 24,
+        "type": "multiple_choice",
+        "points": 2,
+        "content": "自2013年上海自贸试验区设立以来，已走过波澜壮阔的12年。12年间，我国自贸区从上海的“一枝独秀”发展为全国范围的“百花齐放”。截至2025年7月，我国自贸区已形成涵盖22个自贸区的“陆海空一体化”开放网络，形成“1+3+7+N”的梯度布局。我国设立自贸试验区旨在（）",
+        "options": {
+          "A": "对标国际高标准经贸规则，打造制度型开放高地",
+          "B": "以制度机制规范创新，提升创新举措“含金量”",
+          "C": "促进自主创新，推动在“卡脖子”领域实现突破",
+          "D": "胸怀“国之大者”，服务国家区域重大战略"
+        },
+        "officialAnswer": "ABCD",
+        "explanation": null,
+        "sourcePage": 1,
+        "ocrConfidence": 1
+      },
+      {
+        "id": "xutao-set9-q25",
+        "number": 25,
+        "type": "multiple_choice",
+        "points": 2,
+        "content": "习近平总书记在庆祝全国人民代表大会成立70周年大会上指出：“人民代表大会制度是中国共产党领导中国人民艰辛探索长期奋斗的成果，是从中国土壤中生长起来的全新政治制度，是人类政治制度史上的伟大创造。”人民代表大会制度是我国的根本政治制度，这是因为（）",
+        "options": {
+          "A": "它直接体现我国人民民主专政的国家性质",
+          "B": "它能从根本上保证人民当家作主的权利",
+          "C": "它在制定国家其他各种制度中起着决定性的作用",
+          "D": "它能使广大人民在国家政治生活中直接行使民主权利"
+        },
+        "officialAnswer": "ABC",
+        "explanation": null,
+        "sourcePage": 1,
+        "ocrConfidence": 1
+      },
+      {
+        "id": "xutao-set9-q26",
+        "number": 26,
+        "type": "multiple_choice",
+        "points": 2,
+        "content": "为深人实施国家“江河战略”，全面推进江河保护治理，进一步提升水安全保障能力，2025年6月，中共中央办公厅、国务院办公厅印发《关于全面推进江河保护治理的意见》（简称《意见》）。《意见》从战略和全局高度，对我国江河保护治理进行顶层设计，明确了全面推进江河保护治理的总体要求、主要目标等。全面推进江河保护治理有利于（）",
+        "options": {
+          "A": "更好适应以高质量发展全面推进中国式现代化的需要",
+          "B": "加快推进江河保护治理体系和治理能力现代化",
+          "C": "把生态环境这个最大的民生抓实抓牢",
+          "D": "形成人水和谐共生的江河保护治理格局"
+        },
+        "officialAnswer": "ABD",
+        "explanation": null,
+        "sourcePage": 1,
+        "ocrConfidence": 1
+      },
+      {
+        "id": "xutao-set9-q27",
+        "number": 27,
+        "type": "multiple_choice",
+        "points": 2,
+        "content": "1928年9月，中共中央给红四军前委的指示信中指出：先有农村红军，后有城市政权，这是中国革命的特征，这是中国经济基础的产物。毛泽东深刻论证红色政权能够长期存在并发展的主客观条件，提出工农武装割据思想的著作是（）",
+        "options": {
+          "A": "《中国社会各阶级的分析》",
+          "B": "《井冈山的斗争》",
+          "C": "《反对本本主义》",
+          "D": "《中国的红色政权为什么能够存在？》"
+        },
+        "officialAnswer": "BD",
+        "explanation": null,
+        "sourcePage": 1,
+        "ocrConfidence": 1
+      },
+      {
+        "id": "xutao-set9-q28",
+        "number": 28,
+        "type": "multiple_choice",
+        "points": 2,
+        "content": "1942年1月，中共中央发布的《关于抗日根据地土地政策的决定》，进一步提出“地主减租减息，农民交租交息”政策。在抗日根据地实行“地主减租减息，农民交租交息”的土地政策，有利于(）",
+        "options": {
+          "A": "巩固和完善工农兵代表大会制度",
+          "B": "提高农民抗日和生产的积极性",
+          "C": "联合地主阶级抗日",
+          "D": "巩固抗日民族统一战线"
+        },
+        "officialAnswer": "BCD",
+        "explanation": null,
+        "sourcePage": 1,
+        "ocrConfidence": 1
+      },
+      {
+        "id": "xutao-set9-q29",
+        "number": 29,
+        "type": "multiple_choice",
+        "points": 2,
+        "content": "2025年是陈云同志诞辰120周年。20世纪50年代，在探索社会主义建设道路的过程中，陈云在党的八大上提出了著名的“三个主体，三个补充”的思想。“三个主体，三个补充”的主要内容包括（）",
+        "options": {
+          "A": "国家经营和集体经营是工商业的主体，一定数量的个体经营是国家经营和集体经营的补充",
+          "B": "按劳分配是主体，一定程度上的按生产要素分配是按劳分配的补充",
+          "C": "国家市场是主体，一定范围内国家领导的自由市场是国家市场的补充",
+          "D": "计划生产是工农业生产的主体，按照市场变化在国家计划许可范围内的自由生产是计划"
+        },
+        "officialAnswer": "ACD",
+        "explanation": null,
+        "sourcePage": 1,
+        "ocrConfidence": 1
+      },
+      {
+        "id": "xutao-set9-q30",
+        "number": 30,
+        "type": "multiple_choice",
+        "points": 2,
+        "content": "生产的补充30.职业生活中的道德规范即职业道德，是指从事一定职业的人在职业生活中应当遵循的具有职业特征的道德要求和行为准则，涵盖了从业人员与服务对象、职业与职工、职业与职业之间的关系。职业生活中的基本道德规范主要包括(）",
+        "options": {
+          "A": "爱岗敬业",
+          "B": "办事公道",
+          "C": "助人为乐",
+          "D": "热情服务"
+        },
+        "officialAnswer": "ABD",
+        "explanation": null,
+        "sourcePage": 1,
+        "ocrConfidence": 1
+      },
+      {
+        "id": "xutao-set9-q31",
+        "number": 31,
+        "type": "multiple_choice",
+        "points": 2,
+        "content": "建设中国特色社会主义法治体系，就是要形成完备的法律规范体系、高效的法治实施体系、严密的法治监督体系、有力的法治保障体系，形成完善的党内法规体系。其中，严密的法治监督体系的主要任务有(）",
+        "options": {
+          "A": "有权必有责",
+          "B": "用权受监督",
+          "C": "违法必追究",
+          "D": "司法须公信"
+        },
+        "officialAnswer": "ABC",
+        "explanation": null,
+        "sourcePage": 1,
+        "ocrConfidence": 1
+      },
+      {
+        "id": "xutao-set9-q32",
+        "number": 32,
+        "type": "multiple_choice",
+        "points": 2,
+        "content": "大会在北京人民大会堂隆重举行。习近平指出，中华全国总工会成立100年来，在中国共产党领导下，中国工会紧紧围绕党在各个历史时期的中心任务，团结动员我国工人阶级紧跟党的步伐、走在时代前列，谱写了我国工人运动的壮丽篇章。实践充分证明，我国工人阶级是(）",
+        "options": {
+          "A": "我们社会主义国家的领导阶级",
+          "B": "党联系职工群众的桥梁和纽带",
+          "C": "先进生产力和生产关系的代表",
+          "D": "中国共产党最坚实最可靠的阶级基础"
+        },
+        "officialAnswer": "ACD",
+        "explanation": null,
+        "sourcePage": 1,
+        "ocrConfidence": 1
+      },
+      {
+        "id": "xutao-set9-q33",
+        "number": 33,
+        "type": "multiple_choice",
+        "points": 2,
+        "content": "2025年5月7日至10日，应俄罗斯总统普京邀请，习近平主席对俄罗斯进行国事访问并出席纪念苏联伟大卫国战争胜利80周年庆典。习近平指出，80年前，中俄两国人民在世界反法西斯战争中并肩作战、相互支援。如今，中俄双方已经成功探索出一条相邻大国的正确相处之道，打造了新时代中俄战略协作精神。新时代中俄战略协作精神的内核是C",
+        "options": {
+          "A": "永久睦邻友好",
+          "B": "全面战略协作",
+          "C": "互利合作共赢",
+          "D": "忠实盟友关系解析册的P79可获取本套题目的文字版及视频版解析。"
+        },
+        "officialAnswer": "ABC",
+        "explanation": null,
+        "sourcePage": 1,
+        "ocrConfidence": 1
+      }
+    ]
+  },
+  {
+    "id": "xutao-set-10",
+    "setNum": 10,
+    "title": "2026 考研政治徐涛核心模拟卷（第十套）选择题及答案",
+    "questionCount": 33,
+    "singleChoiceCount": 16,
+    "multiChoiceCount": 17,
+    "totalPoints": 50,
+    "questions": [
+      {
+        "id": "xutao-set10-q1",
+        "number": 1,
+        "type": "single_choice",
+        "points": 1,
+        "content": "1844年8月底，马克思和恩格斯在巴黎会面。这次会面使他们发现彼此的基本观点完全--致，于是开始了在科学理论研究和革命活动中的长期合作。马克思和恩格斯第一次合写的批判青年黑格尔派主观唯心主义和论述历史唯物主义的著作是",
+        "options": {
+          "A": "《德意志意识形态》",
+          "B": "《德法年鉴》",
+          "C": "《神圣家族》",
+          "D": "《法兰西内战》"
+        },
+        "officialAnswer": "C",
+        "explanation": null,
+        "sourcePage": 1,
+        "ocrConfidence": 1
+      },
+      {
+        "id": "xutao-set10-q2",
+        "number": 2,
+        "type": "single_choice",
+        "points": 1,
+        "content": "20世纪初，列宁对物质概念作了全面科学的规定：“物质是标志客观实在的哲学范畴，这种客观实在是人通过感觉感知的，它不依赖于我们的感觉而存在，为我们的感觉所复写、摄影、反映。”这给我们的启示是（）",
+        "options": {
+          "A": "意识是主观自生的",
+          "B": "意识具有相对独立性",
+          "C": "意识是主观对客观的反映",
+          "D": "意识建构客观世界"
+        },
+        "officialAnswer": "C",
+        "explanation": null,
+        "sourcePage": 1,
+        "ocrConfidence": 1
+      },
+      {
+        "id": "xutao-set10-q3",
+        "number": 3,
+        "type": "single_choice",
+        "points": 1,
+        "content": "唯物史观视域中的“世界历史”是指各民族、国家通过普遍交往，打破孤立隔绝的状态，进人相互依存、相互联系的世界整体化的历史。在马克思看来，世界历史形成和发展的基础是((",
+        "options": {
+          "A": "生产方式的发展变革",
+          "B": "人类社会的普遍交往",
+          "C": "社会形态的依次更替",
+          "D": "知识文化的创新创造"
+        },
+        "officialAnswer": "A",
+        "explanation": null,
+        "sourcePage": 1,
+        "ocrConfidence": 1
+      },
+      {
+        "id": "xutao-set10-q4",
+        "number": 4,
+        "type": "single_choice",
+        "points": 1,
+        "content": "第二次世界大战以后，资本主义生产中的自动化程度提高。资本主义条件下的生产自动化只是意味着剩余价值生产所使用的生产工具更加先进了，不论是机器人、自动化生产线还是“无人工厂”，它们在本质上依然是",
+        "options": {
+          "A": "资本价值构成",
+          "B": "剩余价值的一部分",
+          "C": "不变资本的实物形式",
+          "D": "劳动力商品"
+        },
+        "officialAnswer": "C",
+        "explanation": null,
+        "sourcePage": 1,
+        "ocrConfidence": 1
+      },
+      {
+        "id": "xutao-set10-q5",
+        "number": 5,
+        "type": "single_choice",
+        "points": 1,
+        "content": "从中华人民共和国成立到社会主义改造基本完成，是我国从新民主主义到社会主义的过渡时期。这一时期，私人资本主义经济向社会主义国营经济过渡的形式是(",
+        "options": {
+          "A": "合作社经济",
+          "B": "国家资本主义经济",
+          "C": "个体经济",
+          "D": "国家垄断资本主义"
+        },
+        "officialAnswer": "B",
+        "explanation": null,
+        "sourcePage": 1,
+        "ocrConfidence": 1
+      },
+      {
+        "id": "xutao-set10-q6",
+        "number": 6,
+        "type": "single_choice",
+        "points": 1,
+        "content": "1992年，邓小平在南方谈话中明确指出：“计划多一点还是市场多一点，不是社会主义与资本主义的本质区别。计划经济不等于社会主义，资本主义也有计划；市场经济不等于资本主义，社会主义也有市场。计划和市场都是经济手段。”这一精辟论述，从根本上（）（）",
+        "options": {
+          "A": "概括了党在社会主义初级阶段的奋斗目标、领导力量和依靠力量",
+          "B": "解除了把计划经济和市场经济看作属于社会基本制度范畴的思想束缚",
+          "C": "摆脱了长期以来拘泥于具体模式而忽略社会主义本质的错误倾向",
+          "D": "廓清了不合乎时代进步和社会发展规律的模糊观念"
+        },
+        "officialAnswer": "B",
+        "explanation": null,
+        "sourcePage": 1,
+        "ocrConfidence": 1
+      },
+      {
+        "id": "xutao-set10-q7",
+        "number": 7,
+        "type": "single_choice",
+        "points": 1,
+        "content": "在新时代，中国共产党要完成团结带领全国各族人民全面建成社会主义现代化强国、全面推进中华民族伟大复兴的历史任务，就要不断从马克思主义中汲取坚定历史自信、增强历史主动的奋进力量。我们党坚定信仰信念、把握历史主动的根本所在是（）",
+        "options": {
+          "A": "党中央集中统一领导",
+          "B": "拥有马克思主义科学理论指导",
+          "C": "勇于自我革命",
+          "D": "坚持党作为最高政治领导力量"
+        },
+        "officialAnswer": "B",
+        "explanation": null,
+        "sourcePage": 1,
+        "ocrConfidence": 1
+      },
+      {
+        "id": "xutao-set10-q8",
+        "number": 8,
+        "type": "single_choice",
+        "points": 1,
+        "content": "党的十八大以来，党中央把握发展阶段新变化，把逐步实现全体人民共同富裕摆在更加重要的位置上。党的二十大指出，共同富裕是中国特色社会主义的本质要求，也是一个长期的历史过程。促进共同富裕的基础性制度是（）",
+        "options": {
+          "A": "基层群众自治制度",
+          "B": "分配制度",
+          "C": "社会保障体系",
+          "D": "人民代表大会制度"
+        },
+        "officialAnswer": "B",
+        "explanation": null,
+        "sourcePage": 1,
+        "ocrConfidence": 1
+      },
+      {
+        "id": "xutao-set10-q9",
+        "number": 9,
+        "type": "single_choice",
+        "points": 1,
+        "content": "强国必须强军，军强才能国安。新的征程上，我们必须全面贯彻新时代党的强军思想，贯彻新时代军事战略方针，坚持党对人民军队的绝对领导，坚持走中国特色强军之路，把人民军队建设成为世界一流军队。决定军队建设政治方向的是",
+        "options": {
+          "A": "听党指挥",
+          "B": "能打胜仗",
+          "C": "作风优良",
+          "D": "军政军民团结"
+        },
+        "officialAnswer": "A",
+        "explanation": null,
+        "sourcePage": 1,
+        "ocrConfidence": 1
+      },
+      {
+        "id": "xutao-set10-q10",
+        "number": 10,
+        "type": "single_choice",
+        "points": 1,
+        "content": "随着外国资本－帝国主义的人侵，独立的中国逐步变成半殖民地的中国，封建的中国逐步变成半封建的中国。近代中国走向经济现代化和政治民主化的主要障碍是（）",
+        "options": {
+          "A": "新兴的民族资本主义",
+          "B": "封建地主阶级",
+          "C": "旧的被统治阶级",
+          "D": "官僚资产阶级"
+        },
+        "officialAnswer": "B",
+        "explanation": null,
+        "sourcePage": 1,
+        "ocrConfidence": 1
+      },
+      {
+        "id": "xutao-set10-q11",
+        "number": 11,
+        "type": "single_choice",
+        "points": 1,
+        "content": "1936年12月12日凌晨，张学良、杨虎城发动了西安事变。中国共产党从民族大义出发，促成了西安事变的和平解决。西安事变的和平解决标志着",
+        "options": {
+          "A": "国共第二次合作的正式形成",
+          "B": "国内和平初步实现",
+          "C": "反法西斯联盟的结成",
+          "D": "中国人民抗日救亡运动新高潮的到来"
+        },
+        "officialAnswer": "B",
+        "explanation": null,
+        "sourcePage": 1,
+        "ocrConfidence": 1
+      },
+      {
+        "id": "xutao-set10-q12",
+        "number": 12,
+        "type": "single_choice",
+        "points": 1,
+        "content": "1944年5月21日至1945年4月20日，中共扩大的六届七中全会在延安召开。会议原则通过了《关于若干历史问题的决议》（简称《决议》），对建党以后特别是党的六届四中全会至遵义会议前这一段党的历史及其经验教训进行了总结，对党的若干重大历史问题作出结论。该《决议》(",
+        "options": {
+          "A": "论述了从新民主主义社会转变为社会主义社会的任务及其主要途径",
+          "B": "科学地评价了毛泽东和毛泽东思想的历史地位",
+          "C": "标志着党在政治上思想上组织上走向成熟",
+          "D": "使全党特别是党的高级干部对中国革命基本问题的认识达到了一致"
+        },
+        "officialAnswer": "D",
+        "explanation": null,
+        "sourcePage": 1,
+        "ocrConfidence": 1
+      },
+      {
+        "id": "xutao-set10-q13",
+        "number": 13,
+        "type": "single_choice",
+        "points": 1,
+        "content": "在解放战争胜利发展的同时，解放区开展了轰轰烈烈的土地改革运动。1946年5月4日，中共中央发布《关于土地问题的指示》（“五四指示”）；1947年7月至9月，中国共产党在河北省平山县西柏坡召开全国土地会议，制定和通过了《中国土地法大纲》。“五四指示”和《中国土地法大纲》的共同之处在于（）",
+        "options": {
+          "A": "削弱封建剥削",
+          "B": "实行“耕者有其田”",
+          "C": "保存富农经济",
+          "D": "试行余粮收集制"
+        },
+        "officialAnswer": "D",
+        "explanation": null,
+        "sourcePage": 1,
+        "ocrConfidence": 1
+      },
+      {
+        "id": "xutao-set10-q14",
+        "number": 14,
+        "type": "single_choice",
+        "points": 1,
+        "content": "调整人们行为的社会规范有多种，除了法律规范，还有道德规范和纪律规范等。与道德规范和纪律规范不同，法律规范的实施是）",
+        "options": {
+          "A": "一种非强制性的规范",
+          "B": "最广大人民群众意志的集中体现",
+          "C": "通过人们的实践活动体现出来的",
+          "D": "由国家强制力来保障的"
+        },
+        "officialAnswer": "D",
+        "explanation": null,
+        "sourcePage": 1,
+        "ocrConfidence": 1
+      },
+      {
+        "id": "xutao-set10-q15",
+        "number": 15,
+        "type": "single_choice",
+        "points": 1,
+        "content": "强国必先强农，农强方能国强。2025年4月，中共中央、国务院印发《加快建设农业强国规划（2024—2035年）》（简称《规划》）。《规划》指出，面对新形势新要求，必须把加快建设农业强国作为统领“三农”工作的战略总纲，摆上建设社会主义现代化强国的重要位置。“三农”工作的中心任务是（）",
+        "options": {
+          "A": "推进乡村全面振兴",
+          "B": "产业振兴",
+          "C": "增加农民收人",
+          "D": "保障粮食安全"
+        },
+        "officialAnswer": "C",
+        "explanation": null,
+        "sourcePage": 1,
+        "ocrConfidence": 1
+      },
+      {
+        "id": "xutao-set10-q16",
+        "number": 16,
+        "type": "single_choice",
+        "points": 1,
+        "content": "行。习近平指出，从黄浦江畔到海河之滨，上海合作组织走过不平凡发展历程。上海合作组织成立24年来，成员国秉持“上海精神”，共享机遇、共谋发展，取得一系列开创性成果、历史性成就，树立了新型国际关系的典范。上海合作组织已经成长为（）",
+        "options": {
+          "A": "世界最大安全组织",
+          "B": "世界最大多边组织",
+          "C": "世界最大区域组织",
+          "D": "世界最大周边组织"
+        },
+        "officialAnswer": "C",
+        "explanation": null,
+        "sourcePage": 1,
+        "ocrConfidence": 1
+      },
+      {
+        "id": "xutao-set10-q17",
+        "number": 17,
+        "type": "multiple_choice",
+        "points": 2,
+        "content": "马克思主义哲学认为，实践是人的有目的的活动，这种“目的活动不是指向自己.而且是为了通过消灭外部世界的规定的（方面、特征、现象）来获得具有外部现实形式的实在性”。换言之，人在实践活动中并非仅仅接受自然界及规律的制约，还会依据自己的目的利用客观规律去改变自然界的状况。这表明（）",
+        "options": {
+          "A": "发挥人的主观能动性是认识并利用客观规律的前提",
+          "B": "物质生产实践是人类第一个历史活动",
+          "C": "认识世界和改造世界的过程是从必然走向自由的过程",
+          "D": "自由是必然的前提和条件"
+        },
+        "officialAnswer": "BC",
+        "explanation": null,
+        "sourcePage": 1,
+        "ocrConfidence": 1
+      },
+      {
+        "id": "xutao-set10-q18",
+        "number": 18,
+        "type": "multiple_choice",
+        "points": 2,
+        "content": "世界上没有放之四海而皆准的发展道路和发展模式，也没有一成不变的发展道路和发展模式。30多年前，印有五角星和镰刀锤头的红旗在克里姆林宫上空悄然滑落，社会主义阵营“老大哥”消失，西亚北非地区陷人动荡。如今，中国共产党已然走过100多个春秋，中国特色社会主义比任何时期都要焕发生机与活力。苏联解体是一面镜子，为我们观察国际关系走势，思考国家发展道路和人类社会历史演进，提供了一个不寻常的视角。这说明（）",
+        "options": {
+          "A": "社会形态的更替有时会出现反复甚至倒退的可能",
+          "B": "社会形态的更替成为推动阶级社会发展的直接动力",
+          "C": "局部的失败或者挫折有可能会改变历史的基本趋势",
+          "D": "社会形态的更替表现为历史的前进性与曲折性的统一"
+        },
+        "officialAnswer": "AD",
+        "explanation": null,
+        "sourcePage": 1,
+        "ocrConfidence": 1
+      },
+      {
+        "id": "xutao-set10-q19",
+        "number": 19,
+        "type": "multiple_choice",
+        "points": 2,
+        "content": "在资本主义商品生产条件下，每个资本家总是力图不断改进技术，改善经营管理，提高劳动生产率，使其生产的商品的个别劳动时间少于社会必要劳动时间，个别价值低于社会价值，从而获得超额剩余价值。由此可见，单个资本家改进技术、改善管理的主观动机是追求超额剩余价值，但其客观后果则是",
+        "options": {
+          "A": "整个社会各个生产部门的劳动生产率普遍提高",
+          "B": "整个资本家阶级普遍获得更多的相对剩余价值",
+          "C": "工人在同样长的劳动时间内比以前消耗更多的脑力和体力",
+          "D": "导致生活资料的价值下降和补偿劳动力价值的必要劳动时间缩短"
+        },
+        "officialAnswer": "ABD",
+        "explanation": null,
+        "sourcePage": 1,
+        "ocrConfidence": 1
+      },
+      {
+        "id": "xutao-set10-q20",
+        "number": 20,
+        "type": "multiple_choice",
+        "points": 2,
+        "content": "马克思指出：“某些商品的垄断价格，不过是把其他商品生产者的一部分利润，转移到具有垄断价格的商品上。”这句话说明(",
+        "options": {
+          "A": "价值规律在垄断资本主义阶段已经不起作用了",
+          "B": "垄断资本家剥削了由其他商品生产资本家创造的利润",
+          "C": "垄断资本家凭借其垄断地位获得了超过平均利润的高额利润",
+          "D": "垄断资本家具有绝对的优势，可以制定高价对中小企业和消费者进行剥夺"
+        },
+        "officialAnswer": "CD",
+        "explanation": null,
+        "sourcePage": 1,
+        "ocrConfidence": 1
+      },
+      {
+        "id": "xutao-set10-q21",
+        "number": 21,
+        "type": "multiple_choice",
+        "points": 2,
+        "content": "在展望未来社会的问题上，是否坚持科学的立场观点方法是能否正确预见未来的基本前提，也是马克思主义与空想社会主义的根本区别。马克思主义经典作家站在科学的立场上，提出并自觉运用了预见未来社会的方法论原则。这些方法论原则有（）",
+        "options": {
+          "A": "在揭示人类社会发展一般规律的基础上指明社会发展的方向",
+          "B": "立足于揭示未来社会的一般特征，而不对各种细节作具体描绘",
+          "C": "在剖析资本主义旧世界的过程中阐发未来新世界的特点",
+          "D": "对社会生产进行有计划的指导和调节，实行按劳分配原则"
+        },
+        "officialAnswer": "ABC",
+        "explanation": null,
+        "sourcePage": 1,
+        "ocrConfidence": 1
+      },
+      {
+        "id": "xutao-set10-q22",
+        "number": 22,
+        "type": "multiple_choice",
+        "points": 2,
+        "content": "1939年10月，毛泽东在《《共产党人〉发刊词》一文中，总结了中国革命两次胜利和两次胜敌人的主要的法宝是（）",
+        "options": {
+          "A": "群众路线",
+          "B": "统一战线",
+          "C": "武装斗争",
+          "D": "党的建设"
+        },
+        "officialAnswer": "BCD",
+        "explanation": null,
+        "sourcePage": 1,
+        "ocrConfidence": 1
+      },
+      {
+        "id": "xutao-set10-q23",
+        "number": 23,
+        "type": "multiple_choice",
+        "points": 2,
+        "content": "党的二十届三中全会强调，必须统筹新型工业化、新型城镇化和乡村全面振兴，全面提高城乡规划、建设、治理融合水平。2025年1月，中共中央、国务院印发的《乡村全面振兴规划（2024一2027年）》明确指出，要坚持城乡融合发展，分类有序推进乡村全面振兴。探索乡村振兴融合化发展的主要举措有（）",
+        "options": {
+          "A": "以治理融合推动乡村治理体系和治理能力现代化",
+          "B": "以科技融合加快发展农业新质生产力",
+          "C": "以城乡融合提升乡村宜居宜业水平",
+          "D": "以产业融合提高农业综合效益和竞争力"
+        },
+        "officialAnswer": "ABCD",
+        "explanation": null,
+        "sourcePage": 1,
+        "ocrConfidence": 1
+      },
+      {
+        "id": "xutao-set10-q24",
+        "number": 24,
+        "type": "multiple_choice",
+        "points": 2,
+        "content": "党的二十届三中全会通过的《中共中央关于进一步全面深化改革推进中国式现代化的决定》、强调发展全过程人民民主是中国式现代化的本质要求，并对健全全过程人民民主制质体系作出重要部署，提出健全基层民主制度的任务。发展基层民主是(",
+        "options": {
+          "A": "实现人民有效政治参与的重要渠道",
+          "B": "人民当家作主的有效途径",
+          "C": "社会主义民主最广泛的实践",
+          "D": "社会主义民主政治的本质属性"
+        },
+        "officialAnswer": "ABC",
+        "explanation": null,
+        "sourcePage": 1,
+        "ocrConfidence": 1
+      },
+      {
+        "id": "xutao-set10-q25",
+        "number": 25,
+        "type": "multiple_choice",
+        "points": 2,
+        "content": "新中国成立以来，我国文化进出口规模持续扩大，结构不断优化，中华文化“走出去”步伐加快。据商务部统计，2024年我国文化贸易总额达到1.4万亿元。我国与“一带一路”共建国家和地区文化产品进出口总额由2012年的129.1亿美元增加到2024年的505.3亿美元。新话语、新形式助推文化交流国际化水平进一步提高，国家文化软实力、中华文化感召力、国际传播影响力显著提升。我国文化贸易的快速发展充分表明，文化繁荣兴盛是（）",
+        "options": {
+          "A": "建设社会主义现代化强国的应有之义",
+          "B": "社会主义生产的根本目的",
+          "C": "实现中华民族伟大复兴的精神支撑",
+          "D": "在世界文化激荡中站稳脚跟的前提基础"
+        },
+        "officialAnswer": "ACD",
+        "explanation": null,
+        "sourcePage": 1,
+        "ocrConfidence": 1
+      },
+      {
+        "id": "xutao-set10-q26",
+        "number": 26,
+        "type": "multiple_choice",
+        "points": 2,
+        "content": "勇于自我革命，是中国共产党区别于其他政党的显著标志，也是我们党最大的优势、最鲜明的品格。一个马克思主义政党，要保持先进性和纯洁性，实现崇高使命，必须始终保持自我革命精神，毫不放松地解决好自身存在的问题，始终跟上时代、实践、人民的要求。我们党之所以勇于自我革命，是因为（）",
+        "options": {
+          "A": "我们党把勇于自我革命作为自己的初心和使命",
+          "B": "我们党除了国家、民族、人民的利益，没有任何自己的特殊利益",
+          "C": "我们党立志于中华民族千秋伟业，始终坚守初心使命",
+          "D": "我们党有高度的自信，从不讳疾忌医，敢于直面问题，勇于坚持真理、修正错误"
+        },
+        "officialAnswer": "BCD",
+        "explanation": null,
+        "sourcePage": 1,
+        "ocrConfidence": 1
+      },
+      {
+        "id": "xutao-set10-q27",
+        "number": 27,
+        "type": "multiple_choice",
+        "points": 2,
+        "content": "袁世凯窃夺辛亥革命的果实之后，建立了代表大地主和买办资产阶级利益的北洋军阀反动政权。袁世凯当权时，北洋政府统治下的中国在形式上是统一的。在1916年袁世凯称帝败亡之后，连这种形式上的统一也维持不住了，中国陷人了军阀割据的局面。形成这种局面的原因有(",
+        "options": {
+          "A": "当时中国的军事科学技术落后于西方",
+          "B": "当时我国没有形成统一的资本主义市场",
+          "C": "当时中国主要是地方性的农业经济",
+          "D": "帝国主义国家在中国采取划分势力范围的分裂剥削政策"
+        },
+        "officialAnswer": "BCD",
+        "explanation": null,
+        "sourcePage": 1,
+        "ocrConfidence": 1
+      },
+      {
+        "id": "xutao-set10-q28",
+        "number": 28,
+        "type": "multiple_choice",
+        "points": 2,
+        "content": "了新的出路。下列关于八七会议的内容说法正确的有(",
+        "options": {
+          "A": "坚决纠正和结束了陈独秀的右倾主义错误",
+          "B": "阐述了加强党的思想建设的极端重要性",
+          "C": "确定了土地革命和武装反抗国民党反动派的总方针",
+          "D": "第一次提出了“政权是由枪杆子中取得的”思想"
+        },
+        "officialAnswer": "ACD",
+        "explanation": null,
+        "sourcePage": 1,
+        "ocrConfidence": 1
+      },
+      {
+        "id": "xutao-set10-q29",
+        "number": 29,
+        "type": "multiple_choice",
+        "points": 2,
+        "content": "从开始全面建设社会主义到1976年，我国尽管经历过严重的曲折，但从总体上说，社会主义建设取得的成就是巨大的，主要表现在(",
+        "options": {
+          "A": "中华人民共和国恢复在联合国的合法席位",
+          "B": "成功发射了第一颗人造地球卫星",
+          "C": "成功爆炸了第一颗原子弹、氢弹",
+          "D": "普遍实行“统分结合”的家庭联产承包责任制"
+        },
+        "officialAnswer": "ABC",
+        "explanation": null,
+        "sourcePage": 1,
+        "ocrConfidence": 1
+      },
+      {
+        "id": "xutao-set10-q30",
+        "number": 30,
+        "type": "multiple_choice",
+        "points": 2,
+        "content": "“共和国勋章”获得者黄旭华，为了中国核潜艇事业，隐姓埋名30年，无法向父母尽孝。他曾经说：“俗话说，忠孝难两全。我觉得，对国家的忠就是对父母最大的孝，我相信终有一天我的家人会谅解我，能够理解我为国家所做的工作。”2013年，黄旭华曾获“感动中国十大人物”称号，他的颁奖辞这样写道：“时代到处是惊涛骇浪，你埋下头，甘心做沉默的砥柱；一穷二白的年代，你挺起胸，成为国家最大的财富。三十载赫赫无名，花甲年不弃使命。你的人生，正如深海中的潜艇，无声，但有无穷的力量。”黄旭华的故事对新时代中国青年的启示有（）",
+        "options": {
+          "A": "无私奉献、一心为公是集体主义的最高层次",
+          "B": "集体主义是社会主义道德的核心",
+          "C": "要让传统美德中蕴含的伦理精神点点滴滴地融人人们的生活",
+          "D": "国家利益、社会整体利益和个人利益是相辅相成的"
+        },
+        "officialAnswer": "ACD",
+        "explanation": null,
+        "sourcePage": 1,
+        "ocrConfidence": 1
+      },
+      {
+        "id": "xutao-set10-q31",
+        "number": 31,
+        "type": "multiple_choice",
+        "points": 2,
+        "content": "法律权利与法律义务就像一枚硬币的两面，不可分割，相互依存。法律义务是指由一定的社会物质生活条件所制约的社会责任，是保证法律所规定的义务人按照权利人要求从事一定行为或不从事一定行为以满足权利人利益的法律手段。下列关于法律义务的表述正确的有（）",
+        "options": {
+          "A": "法律义务是一成不变的",
+          "B": "法律义务源于现实需要",
+          "C": "法律义务是历史的",
+          "D": "法律义务必须依法设定"
+        },
+        "officialAnswer": "BCD",
+        "explanation": null,
+        "sourcePage": 1,
+        "ocrConfidence": 1
+      },
+      {
+        "id": "xutao-set10-q32",
+        "number": 32,
+        "type": "multiple_choice",
+        "points": 2,
+        "content": "2025年5月，国务院新闻办公室发布《新时代的中国同家安全》白皮书5，斤在全面释时代中国国家安全工作的创新理念、生动实践和建设成果，增进国际社会对中国国家安全的认知和理解。新时代的中国国家安全是",
+        "options": {
+          "A": "服务和促进高质量发展的安全",
+          "B": "总体的、系统的、相对的大安全",
+          "C": "支撑进一步扩大高水平开放的安全",
+          "D": "以人民安全为宗旨、以政治安全为根本、以国家利益为准则的安全"
+        },
+        "officialAnswer": "ABCD",
+        "explanation": null,
+        "sourcePage": 1,
+        "ocrConfidence": 1
+      },
+      {
+        "id": "xutao-set10-q33",
+        "number": 33,
+        "type": "multiple_choice",
+        "points": 2,
+        "content": "2025年是《巴黎协定》达成10周年。2025年4月23日，国家主席习近平在气候和公正转型领导人峰会上发表致辞。习近平强调，人与自然和谐共生是中国式现代化的鲜明特点。中国是世界绿色发展的坚定行动派、重要贡献者。自2020 年我国宣布碳达峰、碳中和目标以来，取得的重要成就有",
+        "options": {
+          "A": "贡献了全球四分之一的新增绿色面积",
+          "B": "完成了全球可持续发展的最终目标",
+          "C": "构建了全球最大、发展最快的可再生能源体系",
+          "D": "建成了全球最大、最完整的新能源产业链解析册的P88可获取本套题目的文字版及视频版解析。"
+        },
+        "officialAnswer": "ACD",
+        "explanation": null,
+        "sourcePage": 1,
+        "ocrConfidence": 1
+      }
+    ]
+  }
+]

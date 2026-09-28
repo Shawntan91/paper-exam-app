@@ -1,0 +1,427 @@
+"use client";
+
+import React, { useEffect, useState, useCallback, useRef } from "react";
+import { useParams, useRouter } from "next/navigation";
+import { Exam, ExamResult } from "@/types/exam";
+import { OptionKey, Question } from "@/types/question";
+import { loadExam, saveActiveExam, saveExamResult } from "@/utils/storage";
+import { getRemainingSeconds } from "@/utils/timer";
+import Timer from "@/components/exam/Timer";
+import ExamQuestionCard from "@/components/exam/ExamQuestionCard";
+import QuestionNavigator from "@/components/exam/QuestionNavigator";
+import ResumeExamModal from "@/components/exam/ResumeExamModal";
+import IeltsExamLayout from "@/components/exam/ielts/IeltsExamLayout";
+import { calculateExamResult } from "@/services/scoringService";
+import { Send, CheckCircle2, AlertCircle, BookOpen, Loader2, Columns } from "lucide-react";
+import Link from "next/link";
+
+export default function ExamRoomPage() {
+  const params = useParams();
+  const router = useRouter();
+  const examId = params?.id as string;
+
+  const [exam, setExam] = useState<Exam | null>(null);
+  const [currentIndex, setCurrentIndex] = useState(0);
+  const [showSubmitConfirm, setShowSubmitConfirm] = useState(false);
+  const [showResumeModal, setShowResumeModal] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [submitMessage, setSubmitMessage] = useState("");
+  const [layoutMode, setLayoutMode] = useState<"ielts" | "standard">("standard");
+
+  const examRef = useRef<Exam | null>(null);
+  examRef.current = exam;
+
+  useEffect(() => {
+    if (!examId) return;
+
+    const loaded = loadExam(examId);
+    if (!loaded) {
+      router.replace("/");
+      return;
+    }
+
+    if (loaded.status === "submitted") {
+      router.replace(`/result/${examId}`);
+      return;
+    }
+
+    const remaining = getRemainingSeconds(loaded.startTime || Date.now(), loaded.duration);
+    if (remaining <= 0) {
+      handleSubmitExam(loaded, true);
+      return;
+    }
+
+    setExam(loaded);
+    setCurrentIndex(loaded.currentQuestion || 0);
+
+    const hasPassages = loaded.questions.some(
+      (q) => (q.passageContent && q.passageContent.length > 30) || q.passageTitle
+    );
+    if (hasPassages) {
+      setLayoutMode("ielts");
+    }
+
+    const answeredCount = Object.keys(loaded.answers || {}).length;
+    if (answeredCount > 0 && Date.now() - (loaded.startTime || Date.now()) > 3000) {
+      setShowResumeModal(true);
+    }
+  }, [examId, router]);
+
+  // Answer selection: stores single choice ("A") or multi-choice ("ACD")
+  const handleSelectAnswer = useCallback(
+    (ans: string) => {
+      if (!exam) return;
+      const currentQ = exam.questions[currentIndex];
+      if (!currentQ) return;
+
+      const nextAnswers = {
+        ...exam.answers,
+      };
+
+      if (!ans || ans.trim().length === 0) {
+        delete nextAnswers[currentQ.id];
+      } else {
+        nextAnswers[currentQ.id] = ans;
+      }
+
+      const updatedExam: Exam = {
+        ...exam,
+        answers: nextAnswers,
+        currentQuestion: currentIndex,
+      };
+
+      setExam(updatedExam);
+      saveActiveExam(updatedExam);
+    },
+    [exam, currentIndex]
+  );
+
+  const handleToggleMark = useCallback(() => {
+    if (!exam) return;
+    const currentQ = exam.questions[currentIndex];
+    if (!currentQ) return;
+
+    const isMarked = exam.markedQuestions.includes(currentQ.id);
+    const nextMarked = isMarked
+      ? exam.markedQuestions.filter((id) => id !== currentQ.id)
+      : [...exam.markedQuestions, currentQ.id];
+
+    const updatedExam: Exam = {
+      ...exam,
+      markedQuestions: nextMarked,
+    };
+
+    setExam(updatedExam);
+    saveActiveExam(updatedExam);
+  }, [exam, currentIndex]);
+
+  const handleSelectQuestionIndex = useCallback(
+    (idx: number) => {
+      if (!exam) return;
+      setCurrentIndex(idx);
+      const updatedExam: Exam = {
+        ...exam,
+        currentQuestion: idx,
+      };
+      setExam(updatedExam);
+      saveActiveExam(updatedExam);
+    },
+    [exam]
+  );
+
+  const handleNext = () => {
+    if (!exam) return;
+    if (currentIndex < exam.questions.length - 1) {
+      handleSelectQuestionIndex(currentIndex + 1);
+    } else {
+      setShowSubmitConfirm(true);
+    }
+  };
+
+  const handlePrev = () => {
+    if (currentIndex > 0) {
+      handleSelectQuestionIndex(currentIndex - 1);
+    }
+  };
+
+  const handleSubmitExam = async (targetExam?: Exam, isAuto: boolean = false) => {
+    const activeExam = targetExam || examRef.current;
+    if (!activeExam || isSubmitting) return;
+
+    setIsSubmitting(true);
+    setSubmitMessage(isAuto ? "⏰ 考试时间到，正在自动交卷..." : "正在提交试卷并核算成绩...");
+
+    try {
+      let finalExam = {
+        ...activeExam,
+        status: "submitted" as const,
+        submittedAt: Date.now(),
+      };
+
+      if (finalExam.answerMode === "ai") {
+        setSubmitMessage("正在启动 AI 独立二次验证分析参考答案...");
+        try {
+          const aiRes = await fetch("/api/ai-solve", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ questions: finalExam.questions }),
+          });
+
+          if (aiRes.ok) {
+            const aiData = await aiRes.json();
+            const results = aiData.results || {};
+
+            finalExam.questions = finalExam.questions.map((q) => {
+              const solve = results[q.number];
+              if (solve) {
+                return {
+                  ...q,
+                  aiAnswer: solve.answer,
+                  aiConfidence: solve.confidence,
+                  explanation: solve.reason,
+                  isDisputed: solve.isDisputed,
+                  aiSecondAnswer: solve.secondAnswer,
+                };
+              }
+              return q;
+            });
+          }
+        } catch (e) {
+          console.warn("AI solve request error, using heuristics", e);
+        }
+      }
+
+      const examResult = calculateExamResult(finalExam);
+      saveActiveExam(finalExam);
+      saveExamResult(examResult);
+
+      router.replace(`/result/${finalExam.id}`);
+    } catch (e) {
+      console.error("Submission error", e);
+      setIsSubmitting(false);
+    }
+  };
+
+  if (!exam) {
+    return (
+      <div className="flex-1 flex items-center justify-center bg-slate-50 min-h-screen">
+        <div className="flex items-center gap-2 text-slate-500 text-sm">
+          <Loader2 className="w-5 h-5 animate-spin text-blue-600" />
+          <span>正在进入考场...</span>
+        </div>
+      </div>
+    );
+  }
+
+  const currentQ = exam.questions[currentIndex];
+  const answeredCount = Object.keys(exam.answers).length;
+  const unansweredCount = exam.questions.length - answeredCount;
+  const remainingSeconds = getRemainingSeconds(exam.startTime || Date.now(), exam.duration);
+
+  const hasPassages = exam.questions.some(
+    (q) => (q.passageContent && q.passageContent.length > 30) || q.passageTitle
+  );
+
+  return (
+    <div className="flex-1 flex flex-col bg-slate-50 min-h-screen">
+      {layoutMode === "ielts" ? (
+        <IeltsExamLayout
+          exam={exam}
+          currentIndex={currentIndex}
+          onSelectQuestionIndex={handleSelectQuestionIndex}
+          onSelectAnswer={handleSelectAnswer}
+          onToggleMark={handleToggleMark}
+          onPrev={handlePrev}
+          onNext={handleNext}
+          onSubmitClick={() => setShowSubmitConfirm(true)}
+          onTimeUp={() => handleSubmitExam(undefined, true)}
+          onToggleStandardLayout={() => setLayoutMode("standard")}
+        />
+      ) : (
+        <>
+          {/* Top Exam Header */}
+          <header className="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200 shadow-sm">
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+              <div className="flex items-center gap-3 min-w-0">
+                <span className="w-8 h-8 rounded-lg bg-blue-600 text-white font-bold flex items-center justify-center text-xs flex-shrink-0">
+                  考
+                </span>
+                <div className="min-w-0">
+                  <h2 className="text-base font-bold text-slate-900 truncate">{exam.title}</h2>
+                  <div className="text-[11px] text-slate-400 flex items-center gap-2">
+                    <span>
+                      已答：{answeredCount} / {exam.questions.length}
+                    </span>
+                    <span>·</span>
+                    <span>
+                      {exam.answerMode === "official"
+                        ? "官方答案模式"
+                        : exam.answerMode === "ai"
+                        ? "AI 判分模式"
+                        : "练习模式"}
+                    </span>
+                    <span>·</span>
+                    <span className="inline-flex items-center gap-1 text-emerald-600 font-medium bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200">
+                      <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                      <span>选项实时记忆中</span>
+                    </span>
+                  </div>
+                </div>
+              </div>
+
+              <div className="flex items-center gap-3">
+                {hasPassages && (
+                  <button
+                    type="button"
+                    onClick={() => setLayoutMode("ielts")}
+                    className="flex items-center gap-1.5 px-3 py-1.5 bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 text-xs font-bold rounded-xl transition shadow-xs"
+                    title="切换为 1:1 雅思机考分屏模考界面"
+                  >
+                    <Columns className="w-3.5 h-3.5" />
+                    <span>雅思机考分屏</span>
+                  </button>
+                )}
+
+                <Timer
+                  startTime={exam.startTime || Date.now()}
+                  durationSeconds={exam.duration}
+                  onTimeUp={() => handleSubmitExam(undefined, true)}
+                />
+
+                <button
+                  type="button"
+                  onClick={() => setShowSubmitConfirm(true)}
+                  className="flex items-center gap-1.5 px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold rounded-xl shadow-sm transition"
+                >
+                  <Send className="w-3.5 h-3.5" />
+                  <span>交卷</span>
+                </button>
+              </div>
+            </div>
+          </header>
+
+          {/* Main Exam View Area */}
+          <main className="flex-1 max-w-7xl mx-auto w-full px-4 sm:px-6 py-6 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+            {/* Question Card */}
+            <div className="lg:col-span-8 w-full">
+              {currentQ ? (
+                <ExamQuestionCard
+                  question={currentQ}
+                  selectedAnswer={exam.answers[currentQ.id]}
+                  isMarked={exam.markedQuestions.includes(currentQ.id)}
+                  onSelectAnswer={handleSelectAnswer}
+                  onToggleMark={handleToggleMark}
+                  onPrev={handlePrev}
+                  onNext={handleNext}
+                  isFirst={currentIndex === 0}
+                  isLast={currentIndex === exam.questions.length - 1}
+                  allowPrev={exam.settings?.allowPrev ?? true}
+                  allowMark={exam.settings?.allowMark ?? true}
+                />
+              ) : (
+                <div className="p-8 bg-white rounded-2xl border text-center text-slate-400">
+                  未找到题目
+                </div>
+              )}
+            </div>
+
+            {/* Question Navigator Palette */}
+            <div className="lg:col-span-4 w-full">
+              <QuestionNavigator
+                questions={exam.questions}
+                currentIndex={currentIndex}
+                answers={exam.answers}
+                markedQuestions={exam.markedQuestions}
+                onSelect={handleSelectQuestionIndex}
+              />
+            </div>
+          </main>
+        </>
+      )}
+
+      {/* Submit Confirmation Modal */}
+      {showSubmitConfirm && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4">
+          <div className="bg-white rounded-2xl shadow-xl max-w-md w-full p-6 border border-slate-200">
+            <h3 className="text-lg font-bold text-slate-900 mb-2">确定要提交试卷吗？</h3>
+            <p className="text-sm text-slate-600 mb-5">
+              提交后将立即进行自动判分与成绩核算，无法再次修改答案。
+            </p>
+
+            <div className="bg-slate-50 rounded-xl p-4 mb-6 border border-slate-200 flex justify-around text-center text-sm">
+              <div>
+                <div className="text-xs text-slate-400">已作答</div>
+                <div className="font-bold text-blue-600 text-lg">{answeredCount}</div>
+              </div>
+              <div className="border-r border-slate-200" />
+              <div>
+                <div className="text-xs text-slate-400">未作答</div>
+                <div className="font-bold text-amber-600 text-lg">{unansweredCount}</div>
+              </div>
+              <div className="border-r border-slate-200" />
+              <div>
+                <div className="text-xs text-slate-400">标记题目</div>
+                <div className="font-bold text-slate-700 text-lg">
+                  {exam.markedQuestions.length}
+                </div>
+              </div>
+            </div>
+
+            <div className="flex items-center justify-end gap-3">
+              <button
+                type="button"
+                onClick={() => setShowSubmitConfirm(false)}
+                className="px-4 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-100 rounded-xl transition"
+              >
+                继续答题
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setShowSubmitConfirm(false);
+                  handleSubmitExam();
+                }}
+                className="flex items-center gap-1.5 px-5 py-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-bold shadow-sm transition"
+              >
+                <CheckCircle2 className="w-4 h-4" />
+                <span>确认交卷</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Resume Exam Modal */}
+      <ResumeExamModal
+        isOpen={showResumeModal}
+        answeredCount={answeredCount}
+        totalQuestions={exam.questions.length}
+        remainingSeconds={remainingSeconds}
+        onResume={() => setShowResumeModal(false)}
+        onRestart={() => {
+          setShowResumeModal(false);
+          const restarted: Exam = {
+            ...exam,
+            answers: {},
+            markedQuestions: [],
+            startTime: Date.now(),
+            currentQuestion: 0,
+          };
+          setExam(restarted);
+          saveActiveExam(restarted);
+        }}
+      />
+
+      {/* Submitting Loading Overlay */}
+      {isSubmitting && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
+          <div className="bg-white rounded-2xl shadow-xl max-w-sm w-full p-6 text-center border border-slate-200">
+            <Loader2 className="w-10 h-10 text-blue-600 animate-spin mx-auto mb-4" />
+            <h4 className="font-bold text-slate-900 mb-1 text-base">正在交卷</h4>
+            <p className="text-xs text-slate-500">{submitMessage}</p>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}

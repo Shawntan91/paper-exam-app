@@ -1,0 +1,533 @@
+"use client";
+
+import React, { useState, useRef, useEffect, useCallback } from "react";
+import { IeltsHighlight, IeltsTheme, IeltsFontSize } from "@/types/ielts";
+import { Question } from "@/types/question";
+import {
+  Highlighter,
+  FileText,
+  StickyNote,
+  Trash2,
+  X,
+  Plus,
+  BookOpen,
+  Sparkles,
+  Check
+} from "lucide-react";
+
+interface IeltsPassagePaneProps {
+  passageId: string;
+  passageTitle: string;
+  passageContent: string;
+  highlights: IeltsHighlight[];
+  onAddHighlight: (highlight: Omit<IeltsHighlight, "id" | "createdAt">) => void;
+  onRemoveHighlight: (highlightId: string) => void;
+  onUpdateNote: (highlightId: string, note: string) => void;
+  onClearPassageHighlights: (passageId: string) => void;
+  theme: IeltsTheme;
+  fontSize: IeltsFontSize;
+  currentQuestionNumber?: number;
+  onSelectQuestionNumber?: (qNum: number) => void;
+  answers?: Record<string, string>;
+  questionsByNumber?: Record<number, Question>;
+}
+
+export const IeltsPassagePane: React.FC<IeltsPassagePaneProps> = ({
+  passageId,
+  passageTitle,
+  passageContent,
+  highlights,
+  onAddHighlight,
+  onRemoveHighlight,
+  onUpdateNote,
+  onClearPassageHighlights,
+  theme,
+  fontSize,
+  currentQuestionNumber,
+  onSelectQuestionNumber,
+  answers,
+  questionsByNumber,
+}) => {
+  const containerRef = useRef<HTMLDivElement>(null);
+
+  // Floating toolbar for text selection
+  const [selectionPopover, setSelectionPopover] = useState<{
+    visible: boolean;
+    x: number;
+    y: number;
+    text: string;
+  }>({
+    visible: false,
+    x: 0,
+    y: 0,
+    text: "",
+  });
+
+  // Note editor popover
+  const [activeNoteModal, setActiveNoteModal] = useState<{
+    highlightId: string;
+    text: string;
+    note: string;
+  } | null>(null);
+
+  const [noteInput, setNoteInput] = useState("");
+
+  // Handle text selection
+  const handleMouseUp = useCallback(() => {
+    const selection = window.getSelection();
+    if (!selection || selection.isCollapsed) {
+      // Don't close immediately if clicking inside popover
+      return;
+    }
+
+    const text = selection.toString().trim();
+    if (text.length < 2) {
+      setSelectionPopover((p) => ({ ...p, visible: false }));
+      return;
+    }
+
+    try {
+      const range = selection.getRangeAt(0);
+      const rect = range.getBoundingClientRect();
+
+      setSelectionPopover({
+        visible: true,
+        x: Math.max(10, rect.left + rect.width / 2 - 110),
+        y: Math.max(10, rect.top - 50 + window.scrollY),
+        text,
+      });
+    } catch {
+      // Ignore range calculation errors
+    }
+  }, []);
+
+  // Close floating popover when clicking elsewhere
+  useEffect(() => {
+    const handleClickOutside = (e: MouseEvent) => {
+      const target = e.target as HTMLElement;
+      if (
+        !target.closest(".ielts-highlight-popover") &&
+        !target.closest(".ielts-highlight-mark")
+      ) {
+        setSelectionPopover((p) => ({ ...p, visible: false }));
+      }
+    };
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, []);
+
+  const handleApplyHighlight = (color: "yellow" | "blue") => {
+    if (!selectionPopover.text) return;
+    onAddHighlight({
+      passageId,
+      text: selectionPopover.text,
+      color,
+    });
+    setSelectionPopover({ visible: false, x: 0, y: 0, text: "" });
+    window.getSelection()?.removeAllRanges();
+  };
+
+  const handleOpenNoteInput = () => {
+    if (!selectionPopover.text) return;
+    const text = selectionPopover.text;
+    setSelectionPopover({ visible: false, x: 0, y: 0, text: "" });
+
+    // Add highlight first then open note
+    const tempId = `hl-${Date.now()}`;
+    onAddHighlight({
+      passageId,
+      text,
+      color: "yellow",
+      note: "",
+    });
+
+    setActiveNoteModal({
+      highlightId: tempId,
+      text,
+      note: "",
+    });
+    setNoteInput("");
+    window.getSelection()?.removeAllRanges();
+  };
+
+  // Word count estimate
+  const wordCount = passageContent
+    ? passageContent.trim().split(/\s+/).length
+    : 0;
+
+  // Split into paragraphs and add [A], [B], [C] markers if not present
+  const rawParagraphs = passageContent
+    ? passageContent.split(/\n\s*\n/).filter((p) => p.trim().length > 0)
+    : [];
+
+  const hasExistingParagraphMarkers = rawParagraphs.some((p) =>
+    /^(?:\[?[A-H]\]?|\bParagraph\s+[A-H]\b)/i.test(p.trim())
+  );
+
+  // Theme styling
+  const themeClasses = {
+    standard: "bg-white text-slate-900 border-slate-200",
+    inverted: "bg-[#181a1b] text-slate-100 border-slate-700",
+    "yellow-black": "bg-[#ffffdd] text-black border-amber-300 font-sans",
+    sepia: "bg-[#fbf0d9] text-[#433422] border-[#ebd4b0]",
+  }[theme];
+
+  const fontSizeClasses = {
+    standard: "text-[15px] leading-[1.8]",
+    large: "text-[17px] leading-[1.85]",
+    xlarge: "text-[19px] leading-[1.9]",
+  }[fontSize];
+
+  // Check if this passage contains any Cloze questions
+  const isClozePassage = Boolean(
+    questionsByNumber &&
+    Object.values(questionsByNumber).some((q) => q.isCloze)
+  );
+
+  // Helper to render pure text with user highlights
+  const currentPassageHighlights = highlights.filter((h) => h.passageId === passageId);
+
+  const renderHighlightedChunk = (chunkText: string) => {
+    if (!chunkText) return null;
+    if (currentPassageHighlights.length === 0) {
+      return <>{chunkText}</>;
+    }
+
+    // Sort highlights by length descending to match longer phrases first
+    const sortedHighlights = [...currentPassageHighlights].sort(
+      (a, b) => b.text.length - a.text.length
+    );
+
+    // Build regex to split paragraph
+    const regexParts = sortedHighlights.map((h) =>
+      h.text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")
+    );
+    const searchRegex = new RegExp(`(${regexParts.join("|")})`, "g");
+
+    const tokens = chunkText.split(searchRegex);
+
+    return tokens.map((token, idx) => {
+      const matchHighlight = sortedHighlights.find((h) => h.text === token);
+      if (!matchHighlight) {
+        return <React.Fragment key={idx}>{token}</React.Fragment>;
+      }
+
+      const isYellow = matchHighlight.color === "yellow";
+      const highlightBg = isYellow
+        ? "bg-amber-200/90 text-slate-900 border-b-2 border-amber-400"
+        : "bg-sky-200/90 text-slate-900 border-b-2 border-sky-400";
+
+      return (
+        <mark
+          key={idx}
+          onClick={() => {
+            setActiveNoteModal({
+              highlightId: matchHighlight.id,
+              text: matchHighlight.text,
+              note: matchHighlight.note || "",
+            });
+            setNoteInput(matchHighlight.note || "");
+          }}
+          title={matchHighlight.note ? `笔记: ${matchHighlight.note}` : "点击查看 / 添加笔记或清除高亮"}
+          className={`ielts-highlight-mark cursor-pointer rounded-sm px-1 py-0.5 mx-0.5 transition hover:opacity-80 ${highlightBg}`}
+        >
+          {token}
+          {matchHighlight.note && (
+            <span className="inline-flex items-center justify-center ml-1 px-1 bg-amber-600 text-white text-[10px] font-bold rounded-full h-3.5 min-w-3.5 leading-none">
+              📝
+            </span>
+          )}
+        </mark>
+      );
+    });
+  };
+
+  // Parse paragraph into plain text chunks and interactive Cloze blanks
+  const parseParagraphSegments = (text: string) => {
+    const blankRegex = /(?:\[\s*(\d{1,2})\s*\]|【\s*(\d{1,2})\s*】|（\s*(\d{1,2})\s*）|\(\s*(\d{1,2})\s*\)|_{2,}\s*(\d{1,2})\s*_{2,}|\b(\d{1,2})\s*_{2,})/g;
+    const segments: Array<{ isBlank: boolean; blankNum?: number; text: string }> = [];
+    let lastIndex = 0;
+    let m: RegExpExecArray | null;
+
+    while ((m = blankRegex.exec(text)) !== null) {
+      if (m.index > lastIndex) {
+        segments.push({ isBlank: false, text: text.slice(lastIndex, m.index) });
+      }
+      const rawNumStr = m[1] || m[2] || m[3] || m[4] || m[5] || m[6];
+      const blankNum = parseInt(rawNumStr, 10);
+
+      // Verify if this corresponds to an existing question in the exam
+      const hasMatchingQuestion = Boolean(questionsByNumber && questionsByNumber[blankNum]);
+
+      if (hasMatchingQuestion) {
+        segments.push({ isBlank: true, blankNum, text: m[0] });
+      } else {
+        segments.push({ isBlank: false, text: m[0] });
+      }
+      lastIndex = blankRegex.lastIndex;
+    }
+
+    if (lastIndex < text.length) {
+      segments.push({ isBlank: false, text: text.slice(lastIndex) });
+    }
+
+    return segments;
+  };
+
+  const renderParagraph = (paraText: string, paraIndex: number) => {
+    const segments = parseParagraphSegments(paraText);
+
+    return segments.map((seg, sIdx) => {
+      if (!seg.isBlank || !seg.blankNum || !questionsByNumber || !questionsByNumber[seg.blankNum]) {
+        return <React.Fragment key={sIdx}>{renderHighlightedChunk(seg.text)}</React.Fragment>;
+      }
+
+      const blankNum = seg.blankNum;
+      const question = questionsByNumber[blankNum];
+      const userAnswer = answers ? answers[question.id] : undefined;
+      const isActive = currentQuestionNumber === blankNum;
+      const answeredWord = userAnswer && question.options ? question.options[userAnswer as keyof typeof question.options] : null;
+      const displayWord = answeredWord ? (answeredWord.length > 18 ? answeredWord.slice(0, 16) + "…" : answeredWord) : "";
+
+      return (
+        <span
+          key={`blank-${blankNum}-${sIdx}`}
+          role="button"
+          tabIndex={0}
+          onClick={(e) => {
+            e.stopPropagation();
+            onSelectQuestionNumber?.(blankNum);
+          }}
+          onKeyDown={(e) => {
+            if (e.key === "Enter" || e.key === " ") {
+              e.preventDefault();
+              onSelectQuestionNumber?.(blankNum);
+            }
+          }}
+          title={`第 ${blankNum} 空 · 点击切换作答${userAnswer ? `（当前已选: ${userAnswer}. ${answeredWord}）` : "（未作答，点击答题）"}`}
+          className={`inline-flex items-center gap-1.5 mx-1 px-2.5 py-0.5 rounded-lg font-sans text-xs select-none cursor-pointer transition-all duration-150 align-baseline ${
+            isActive
+              ? "ring-2 ring-blue-500 ring-offset-1 bg-blue-600 text-white font-bold shadow-md scale-105"
+              : userAnswer
+              ? "bg-emerald-50 text-emerald-800 border border-emerald-300 hover:bg-emerald-100 hover:border-emerald-400 font-semibold shadow-xs"
+              : "bg-amber-50 hover:bg-blue-50 text-amber-800 hover:text-blue-700 border border-dashed border-amber-300 hover:border-blue-400 font-medium"
+          }`}
+        >
+          <span
+            className={`inline-flex items-center justify-center w-4 h-4 rounded text-[10px] font-mono font-bold leading-none ${
+              isActive
+                ? "bg-white/25 text-white"
+                : userAnswer
+                ? "bg-emerald-200 text-emerald-900"
+                : "bg-amber-200/80 text-amber-900"
+            }`}
+          >
+            {blankNum}
+          </span>
+
+          {userAnswer ? (
+            <span className="inline-flex items-center gap-1">
+              <span className="font-bold underline decoration-1 underline-offset-2">
+                {userAnswer}
+              </span>
+              {displayWord && <span className="opacity-90 font-normal">· {displayWord}</span>}
+            </span>
+          ) : (
+            <span className="font-mono tracking-widest text-[11px] opacity-60">
+              ____
+            </span>
+          )}
+        </span>
+      );
+    });
+  };
+
+  return (
+    <div
+      ref={containerRef}
+      onMouseUp={handleMouseUp}
+      className={`h-full flex flex-col overflow-hidden border-r select-text relative transition-colors duration-200 ${themeClasses}`}
+    >
+      {/* Passage Header Bar */}
+      <div className="px-5 py-3 border-b flex items-center justify-between flex-shrink-0 bg-slate-50/70 border-slate-200/70">
+        <div className="flex items-center gap-2">
+          <BookOpen className="w-4 h-4 text-red-600 flex-shrink-0" />
+          <h2 className="font-bold text-sm truncate max-w-[280px] sm:max-w-md">
+            {passageTitle || "Reading Passage"}
+          </h2>
+          {isClozePassage && (
+            <span className="px-2 py-0.5 bg-amber-100 text-amber-800 text-[10px] font-bold rounded-full border border-amber-200 flex-shrink-0">
+              完形填空模式 · 点击空格直达试题
+            </span>
+          )}
+          <span className="text-[11px] text-slate-400 font-mono hidden sm:inline">
+            (~{wordCount} words)
+          </span>
+        </div>
+
+        <div className="flex items-center gap-2">
+          {currentPassageHighlights.length > 0 && (
+            <button
+              type="button"
+              onClick={() => onClearPassageHighlights(passageId)}
+              className="text-[11px] text-slate-500 hover:text-red-600 px-2 py-1 rounded hover:bg-red-50 border border-slate-200 hover:border-red-200 transition flex items-center gap-1"
+            >
+              <Trash2 className="w-3 h-3" />
+              <span>清除所有高亮 ({currentPassageHighlights.length})</span>
+            </button>
+          )}
+          <span className="text-[11px] text-slate-400 hidden lg:inline">
+            选词即可高亮 / 做笔记
+          </span>
+        </div>
+      </div>
+
+      {/* Passage Body Area (Independent Scrolling) */}
+      <div className="flex-1 overflow-y-auto px-6 sm:px-8 py-6 space-y-5 font-serif">
+        {rawParagraphs.map((para, pIdx) => {
+          const letter = String.fromCharCode(65 + pIdx); // A, B, C, D...
+
+          return (
+            <div key={pIdx} className="flex items-start gap-3 group">
+              {!hasExistingParagraphMarkers && !isClozePassage && rawParagraphs.length > 1 && (
+                <span className="inline-block px-1.5 py-0.5 bg-slate-100 group-hover:bg-slate-200 text-slate-700 font-sans font-bold text-xs rounded border border-slate-300 flex-shrink-0 select-none mt-1">
+                  [{letter}]
+                </span>
+              )}
+              <div className={`flex-1 text-justify ${fontSizeClasses}`}>
+                {renderParagraph(para, pIdx)}
+              </div>
+            </div>
+          );
+        })}
+      </div>
+
+      {/* Floating Toolbar on Text Selection (Fixed / Absolute) */}
+      {selectionPopover.visible && (
+        <div
+          style={{
+            position: "fixed",
+            left: `${selectionPopover.x}px`,
+            top: `${selectionPopover.y}px`,
+          }}
+          className="ielts-highlight-popover z-50 flex items-center gap-1 bg-slate-900 text-white px-2 py-1.5 rounded-xl shadow-2xl border border-slate-700 animate-fade-in text-xs select-none"
+        >
+          <button
+            type="button"
+            onClick={() => handleApplyHighlight("yellow")}
+            className="flex items-center gap-1 px-2 py-1 rounded-lg hover:bg-slate-800 text-amber-300 font-bold transition"
+            title="黄色高亮"
+          >
+            <span className="w-3 h-3 rounded-full bg-amber-400 inline-block" />
+            <span>Highlight</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => handleApplyHighlight("blue")}
+            className="flex items-center gap-1 px-2 py-1 rounded-lg hover:bg-slate-800 text-sky-300 font-bold transition"
+            title="蓝色高亮"
+          >
+            <span className="w-3 h-3 rounded-full bg-sky-400 inline-block" />
+          </button>
+
+          <div className="w-[1px] h-4 bg-slate-700 mx-0.5" />
+
+          <button
+            type="button"
+            onClick={handleOpenNoteInput}
+            className="flex items-center gap-1 px-2 py-1 rounded-lg hover:bg-slate-800 text-emerald-300 font-bold transition"
+            title="添加笔记便签"
+          >
+            <StickyNote className="w-3.5 h-3.5" />
+            <span>Note</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setSelectionPopover((p) => ({ ...p, visible: false }))}
+            className="p-1 rounded-lg hover:bg-slate-800 text-slate-400 hover:text-white transition"
+            title="取消"
+          >
+            <X className="w-3.5 h-3.5" />
+          </button>
+        </div>
+      )}
+
+      {/* Note View / Edit / Delete Modal */}
+      {activeNoteModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 backdrop-blur-xs p-4">
+          <div className="bg-white rounded-2xl shadow-2xl max-w-md w-full p-5 border border-slate-200 animate-scale-in">
+            <div className="flex items-center justify-between mb-3">
+              <div className="flex items-center gap-2 text-sm font-bold text-slate-900">
+                <StickyNote className="w-4 h-4 text-amber-600" />
+                <span>雅思做题便签笔记（Note）</span>
+              </div>
+              <button
+                type="button"
+                onClick={() => setActiveNoteModal(null)}
+                className="p-1 rounded-lg text-slate-400 hover:text-slate-600"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <div className="text-xs text-slate-500 bg-slate-50 p-2.5 rounded-xl border border-slate-200 mb-4 line-clamp-3 font-serif italic">
+              "{activeNoteModal.text}"
+            </div>
+
+            <div className="mb-4">
+              <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+                便签内容（随时记录段落主旨、定位词或排除依据）：
+              </label>
+              <textarea
+                value={noteInput}
+                onChange={(e) => setNoteInput(e.target.value)}
+                placeholder="例如：本段说明 AI 对医疗行业的影响；题 21 对应核心句..."
+                rows={3}
+                className="w-full text-xs p-3 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-amber-500 text-slate-800 leading-relaxed"
+                autoFocus
+              />
+            </div>
+
+            <div className="flex items-center justify-between pt-2 border-t border-slate-100">
+              <button
+                type="button"
+                onClick={() => {
+                  onRemoveHighlight(activeNoteModal.highlightId);
+                  setActiveNoteModal(null);
+                }}
+                className="text-xs text-red-600 hover:text-red-700 font-medium flex items-center gap-1 px-2.5 py-1.5 rounded-lg hover:bg-red-50 transition"
+              >
+                <Trash2 className="w-3.5 h-3.5" />
+                <span>删除高亮/便签</span>
+              </button>
+
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => setActiveNoteModal(null)}
+                  className="px-3 py-1.5 text-xs text-slate-600 hover:bg-slate-100 rounded-lg transition"
+                >
+                  取消
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    onUpdateNote(activeNoteModal.highlightId, noteInput.trim());
+                    setActiveNoteModal(null);
+                  }}
+                  className="px-4 py-1.5 text-xs font-bold bg-amber-600 hover:bg-amber-700 text-white rounded-lg transition shadow-sm"
+                >
+                  保存便签
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+};
+
+export default IeltsPassagePane;

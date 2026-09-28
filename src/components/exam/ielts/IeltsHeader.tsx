@@ -1,0 +1,297 @@
+"use client";
+
+import React, { useState, useEffect } from "react";
+import { IeltsTheme, IeltsFontSize } from "@/types/ielts";
+import { getRemainingSeconds, formatCountdown } from "@/utils/timer";
+import {
+  HelpCircle,
+  Eye,
+  EyeOff,
+  Maximize,
+  Minimize,
+  Palette,
+  Type,
+  LayoutGrid,
+  Send,
+  SlidersHorizontal,
+  ChevronDown
+} from "lucide-react";
+
+interface IeltsHeaderProps {
+  title: string;
+  startTime: number;
+  durationSeconds: number;
+  onTimeUp: () => void;
+  onSubmitClick: () => void;
+  onHelpClick: () => void;
+  theme: IeltsTheme;
+  onChangeTheme: (theme: IeltsTheme) => void;
+  fontSize: IeltsFontSize;
+  onChangeFontSize: (size: IeltsFontSize) => void;
+  onToggleLayout: () => void; // Switch to standard view
+  activePassageTitle?: string;
+}
+
+export const IeltsHeader: React.FC<IeltsHeaderProps> = ({
+  title,
+  startTime,
+  durationSeconds,
+  onTimeUp,
+  onSubmitClick,
+  onHelpClick,
+  theme,
+  onChangeTheme,
+  fontSize,
+  onChangeFontSize,
+  onToggleLayout,
+  activePassageTitle,
+}) => {
+  const [remaining, setRemaining] = useState<number>(() =>
+    getRemainingSeconds(startTime, durationSeconds)
+  );
+  const [hideTimer, setHideTimer] = useState(false);
+  const [isFullscreen, setIsFullscreen] = useState(false);
+  const [showThemeMenu, setShowThemeMenu] = useState(false);
+
+  useEffect(() => {
+    const timer = setInterval(() => {
+      const rem = getRemainingSeconds(startTime, durationSeconds);
+      setRemaining(rem);
+
+      // Force show timer if under 10 minutes
+      if (rem <= 600 && hideTimer) {
+        setHideTimer(false);
+      }
+
+      if (rem <= 0) {
+        clearInterval(timer);
+        onTimeUp();
+      }
+    }, 500);
+
+    return () => clearInterval(timer);
+  }, [startTime, durationSeconds, onTimeUp, hideTimer]);
+
+  const toggleFullscreen = () => {
+    if (!document.fullscreenElement) {
+      document.documentElement.requestFullscreen().catch(() => {});
+      setIsFullscreen(true);
+    } else {
+      document.exitFullscreen().catch(() => {});
+      setIsFullscreen(false);
+    }
+  };
+
+  const isWarning = remaining <= 600 && remaining > 300;
+  const isDanger = remaining <= 300;
+
+  return (
+    <header className="w-full bg-slate-900 text-white border-b border-slate-800 select-none shadow-md z-30">
+      <div className="max-w-[1920px] mx-auto px-3 sm:px-5 h-14 flex items-center justify-between gap-3 text-xs">
+        {/* Left: IELTS Brand & Candidate Info */}
+        <div className="flex items-center gap-3 sm:gap-5 min-w-0">
+          <div className="flex items-center gap-2 flex-shrink-0">
+            <span className="px-2 py-0.5 bg-red-600 text-white font-extrabold text-[12px] tracking-wider rounded font-mono shadow-sm">
+              {title.includes("考研") ? "考研英语" : title.includes("CET") || title.includes("四六级") ? "CET-4/6" : "IELTS"}
+            </span>
+            <span className="font-semibold text-slate-200 hidden md:inline text-xs truncate max-w-[320px]">
+              {title || "Reading Test"}
+            </span>
+          </div>
+
+          <div className="hidden lg:flex items-center gap-2 text-slate-400 text-[11px] border-l border-slate-800 pl-4">
+            <span>考生: <strong>{title.includes("考研") ? "考研备考考生" : "Test Taker"}</strong></span>
+            <span className="text-slate-600">|</span>
+            <span>准考证: <strong className="font-mono text-slate-300">202684102</strong></span>
+            {activePassageTitle && (
+              <>
+                <span className="text-slate-600">|</span>
+                <span className="text-amber-400 font-medium">{activePassageTitle}</span>
+              </>
+            )}
+            <span className="text-slate-600">|</span>
+            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 text-[10px]">
+              <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+              <span>选项实时记忆中</span>
+            </span>
+          </div>
+        </div>
+
+        {/* Center: Real IELTS Timer with Hide/Show Toggle */}
+        <div className="flex items-center gap-2 bg-slate-800/80 px-3 py-1.5 rounded-lg border border-slate-700/60 flex-shrink-0">
+          <span className="text-[11px] text-slate-400 font-medium hidden sm:inline">Time left:</span>
+          {hideTimer ? (
+            <span className="font-mono text-xs font-bold text-slate-400 tracking-wider px-1">
+              --:--
+            </span>
+          ) : (
+            <span
+              className={`font-mono text-sm font-extrabold tracking-wider ${
+                isDanger
+                  ? "text-red-400 animate-pulse"
+                  : isWarning
+                  ? "text-amber-400"
+                  : "text-white"
+              }`}
+            >
+              {formatCountdown(remaining)}
+            </span>
+          )}
+
+          <button
+            type="button"
+            onClick={() => setHideTimer(!hideTimer)}
+            title={hideTimer ? "显示倒计时" : "隐藏倒计时"}
+            className="ml-1 text-[11px] text-slate-300 hover:text-white px-1.5 py-0.5 rounded hover:bg-slate-700 transition flex items-center gap-1"
+          >
+            {hideTimer ? <Eye className="w-3.5 h-3.5" /> : <EyeOff className="w-3.5 h-3.5" />}
+            <span className="hidden sm:inline">{hideTimer ? "Show" : "Hide"}</span>
+          </button>
+        </div>
+
+        {/* Right: Accessibility Controls & Finish */}
+        <div className="flex items-center gap-2 sm:gap-3 flex-shrink-0">
+          {/* Font Size Toggle */}
+          <div className="flex items-center bg-slate-800 rounded-lg p-0.5 border border-slate-700">
+            <button
+              type="button"
+              onClick={() => onChangeFontSize("standard")}
+              title="标准字体"
+              className={`px-2 py-1 rounded text-[11px] font-bold transition ${
+                fontSize === "standard" ? "bg-slate-700 text-white" : "text-slate-400 hover:text-slate-200"
+              }`}
+            >
+              A
+            </button>
+            <button
+              type="button"
+              onClick={() => onChangeFontSize("large")}
+              title="大字体"
+              className={`px-2 py-1 rounded text-[12px] font-bold transition ${
+                fontSize === "large" ? "bg-slate-700 text-white" : "text-slate-400 hover:text-slate-200"
+              }`}
+            >
+              A+
+            </button>
+            <button
+              type="button"
+              onClick={() => onChangeFontSize("xlarge")}
+              title="特大字体"
+              className={`px-2 py-1 rounded text-[13px] font-bold transition hidden sm:inline ${
+                fontSize === "xlarge" ? "bg-slate-700 text-white" : "text-slate-400 hover:text-slate-200"
+              }`}
+            >
+              A++
+            </button>
+          </div>
+
+          {/* Theme Dropdown */}
+          <div className="relative">
+            <button
+              type="button"
+              onClick={() => setShowThemeMenu(!showThemeMenu)}
+              title="颜色与对比度"
+              className="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white border border-slate-700 transition flex items-center gap-1 text-[11px]"
+            >
+              <Palette className="w-3.5 h-3.5" />
+              <span className="hidden xl:inline">对比度</span>
+              <ChevronDown className="w-3 h-3 text-slate-400" />
+            </button>
+
+            {showThemeMenu && (
+              <div
+                className="absolute right-0 mt-2 w-44 bg-slate-800 border border-slate-700 rounded-xl shadow-xl py-1 z-50 text-xs"
+                onMouseLeave={() => setShowThemeMenu(false)}
+              >
+                <button
+                  type="button"
+                  onClick={() => { onChangeTheme("standard"); setShowThemeMenu(false); }}
+                  className={`w-full text-left px-3 py-2 flex items-center justify-between hover:bg-slate-700 transition ${
+                    theme === "standard" ? "text-blue-400 font-bold" : "text-slate-200"
+                  }`}
+                >
+                  <span>标准模式 (白底)</span>
+                  <span className="w-3 h-3 rounded-full bg-white border border-slate-400" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => { onChangeTheme("inverted"); setShowThemeMenu(false); }}
+                  className={`w-full text-left px-3 py-2 flex items-center justify-between hover:bg-slate-700 transition ${
+                    theme === "inverted" ? "text-blue-400 font-bold" : "text-slate-200"
+                  }`}
+                >
+                  <span>反转对比 (黑底)</span>
+                  <span className="w-3 h-3 rounded-full bg-black border border-slate-600" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => { onChangeTheme("yellow-black"); setShowThemeMenu(false); }}
+                  className={`w-full text-left px-3 py-2 flex items-center justify-between hover:bg-slate-700 transition ${
+                    theme === "yellow-black" ? "text-blue-400 font-bold" : "text-slate-200"
+                  }`}
+                >
+                  <span>黄底黑字 (高对比)</span>
+                  <span className="w-3 h-3 rounded-full bg-yellow-300 border border-black" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => { onChangeTheme("sepia"); setShowThemeMenu(false); }}
+                  className={`w-full text-left px-3 py-2 flex items-center justify-between hover:bg-slate-700 transition ${
+                    theme === "sepia" ? "text-blue-400 font-bold" : "text-slate-200"
+                  }`}
+                >
+                  <span>羊皮纸 (温和护眼)</span>
+                  <span className="w-3 h-3 rounded-full bg-[#fbf0d9] border border-amber-300" />
+                </button>
+              </div>
+            )}
+          </div>
+
+          {/* Fullscreen Button */}
+          <button
+            type="button"
+            onClick={toggleFullscreen}
+            title={isFullscreen ? "退出全屏" : "进入全屏模考"}
+            className="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white border border-slate-700 transition hidden sm:inline-flex"
+          >
+            {isFullscreen ? <Minimize className="w-3.5 h-3.5" /> : <Maximize className="w-3.5 h-3.5" />}
+          </button>
+
+          {/* Help Button */}
+          <button
+            type="button"
+            onClick={onHelpClick}
+            title="雅思机考操作指南"
+            className="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white border border-slate-700 transition flex items-center gap-1 text-[11px]"
+          >
+            <HelpCircle className="w-3.5 h-3.5 text-amber-400" />
+            <span className="hidden sm:inline">Help</span>
+          </button>
+
+          {/* Switch to Standard Mode */}
+          <button
+            type="button"
+            onClick={onToggleLayout}
+            title="切换到经典卡片答题模式"
+            className="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white border border-slate-700 transition hidden md:inline-flex items-center gap-1 text-[11px]"
+          >
+            <LayoutGrid className="w-3.5 h-3.5 text-blue-400" />
+            <span>卡片模式</span>
+          </button>
+
+          {/* Finish Test (Submit) */}
+          <button
+            type="button"
+            onClick={onSubmitClick}
+            className="px-3.5 py-1.5 rounded-lg bg-red-600 hover:bg-red-700 text-white font-bold transition shadow-sm flex items-center gap-1.5 text-xs"
+          >
+            <Send className="w-3.5 h-3.5" />
+            <span>Finish test...</span>
+          </button>
+        </div>
+      </div>
+    </header>
+  );
+};
+
+export default IeltsHeader;

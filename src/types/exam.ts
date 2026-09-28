@@ -1,0 +1,65 @@
+import { Question } from "./question";
+
+export type AnswerMode = "official" | "ai" | "practice";
+
+export interface ExamSettings {
+  title: string;
+  questionCount: number;
+  durationMinutes: number;
+  allowPrev: boolean;
+  allowMark: boolean;
+  autoSubmit: boolean;
+  shuffleQuestions: boolean;
+  shuffleOptions: boolean;
+  answerMode: AnswerMode;
+}
+
+export interface Exam {
+  id: string;
+  title: string;
+  originalFileName?: string;
+  questions: Question[];
+  duration: number; // in seconds
+  startTime?: number; // timestamp in ms
+  submittedAt?: number;
+  answers: Record<string, string>; // questionId -> "A" or "ACD"
+  markedQuestions: string[];
+  currentQuestion: number;
+  status: "draft" | "ready" | "in_progress" | "submitted";
+  answerMode: AnswerMode;
+  settings?: ExamSettings;
+  parserMode?: "ai" | "rule" | "ocr";
+  modelUsed?: string;
+  parserWarning?: string | null;
+}
+
+export interface QuestionDetailResult {
+  question: Question;
+  userAnswer?: string;
+  effectiveAnswer?: string;
+  isCorrect: boolean;
+  isUnanswered: boolean;
+  pointsEarned?: number;
+  maxPoints?: number;
+}
+
+export interface ExamResult {
+  examId: string;
+  title: string;
+  score: number;
+  totalScore: number;
+  accuracyRate: number;
+  totalQuestions: number;
+  answeredCount: number;
+  correctCount: number;
+  wrongCount: number;
+  unansweredCount: number;
+  timeSpentSeconds: number;
+  avgSecondsPerQuestion: number;
+  answerMode: AnswerMode;
+  singleChoiceScore?: number;
+  singleChoiceTotal?: number;
+  multipleChoiceScore?: number;
+  multipleChoiceTotal?: number;
+  questionDetails: QuestionDetailResult[];
+}

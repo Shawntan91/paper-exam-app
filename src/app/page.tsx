@@ -1,0 +1,702 @@
+"use client";
+
+import React, { useEffect, useState } from "react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import Header from "@/components/common/Header";
+import {
+  getRecentExams,
+  RecentExamItem,
+  saveDraftExam,
+  saveActiveExam,
+  deleteRecentExam,
+  clearAllRecentExams,
+  importBatchExamsToRecents,
+} from "@/utils/storage";
+import { Exam } from "@/types/exam";
+import {
+  FileUp,
+  Clock,
+  Sparkles,
+  ChevronRight,
+  BookOpen,
+  Award,
+  Calendar,
+  History,
+  CheckCircle2,
+  FileCheck2,
+  Layers,
+  CheckSquare,
+  Globe,
+  PenTool,
+  Trash2,
+  Flame,
+  GraduationCap,
+  Download,
+} from "lucide-react";
+
+export default function HomePage() {
+  const router = useRouter();
+  const [recents, setRecents] = useState<RecentExamItem[]>([]);
+  const [loadingSample, setLoadingSample] = useState(false);
+  const [loadingXutao, setLoadingXutao] = useState<number | null>(null);
+  const [importingAll, setImportingAll] = useState(false);
+  const [loadingEnglish, setLoadingEnglish] = useState<number | null>(null);
+  const [importingAllEnglish, setImportingAllEnglish] = useState(false);
+  const [toastMsg, setToastMsg] = useState<string | null>(null);
+
+  const showToast = (msg: string) => {
+    setToastMsg(msg);
+    setTimeout(() => setToastMsg(null), 2500);
+  };
+
+  const handleStartEnglish = async (year: number, target: "exam" | "review") => {
+    setLoadingEnglish(year);
+    try {
+      const res = await fetch(`/api/english?year=${year}`);
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "获取英语真题失败");
+
+      saveDraftExam({
+        id: data.id,
+        title: data.title,
+        questions: data.questions,
+        originalFileName: `${data.title}.docx`,
+        answerMode: "official",
+      });
+
+      if (target === "exam") {
+        const examId = `exam-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`;
+        const durationMinutes = 60;
+        const activeExam: Exam = {
+          id: examId,
+          title: data.title,
+          questions: data.questions,
+          duration: durationMinutes * 60,
+          startTime: Date.now(),
+          answers: {},
+          markedQuestions: [],
+          currentQuestion: 0,
+          status: "in_progress",
+          answerMode: "official",
+          settings: {
+            title: data.title,
+            questionCount: data.questions.length,
+            durationMinutes,
+            allowPrev: true,
+            allowMark: true,
+            autoSubmit: true,
+            shuffleQuestions: false,
+            shuffleOptions: false,
+            answerMode: "official",
+          },
+        };
+        saveActiveExam(activeExam);
+        router.push(`/exam/${examId}`);
+      } else {
+        router.push("/review");
+      }
+    } catch (e: any) {
+      console.error("Failed to load English exam", e);
+      showToast(e.message || "加载英语真题失败");
+    } finally {
+      setLoadingEnglish(null);
+    }
+  };
+
+  const handleImportAllEnglish = async () => {
+    setImportingAllEnglish(true);
+    try {
+      const res = await fetch(`/api/english?all=true`);
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "获取英语题库失败");
+
+      importBatchExamsToRecents(data.exams);
+      setRecents(getRecentExams());
+      showToast("🎉 已成功将 2020~2026 考研英语真题全 7 年（315题·含新题型）导入至最近试卷库！");
+    } catch (e: any) {
+      console.error("Failed to import all English exams", e);
+      showToast(e.message || "导入英语真题失败");
+    } finally {
+      setImportingAllEnglish(false);
+    }
+  };
+
+  const handleStartXutao = async (setNum: number, target: "exam" | "review") => {
+    setLoadingXutao(setNum);
+    try {
+      const res = await fetch(`/api/xutao?set=${setNum}`);
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "获取试卷失败");
+
+      saveDraftExam({
+        id: data.id,
+        title: data.title,
+        questions: data.questions,
+        originalFileName: `${data.title}.md`,
+        answerMode: "official",
+      });
+
+      if (target === "exam") {
+        const examId = `exam-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`;
+        const durationMinutes = 50;
+        const activeExam: Exam = {
+          id: examId,
+          title: data.title,
+          questions: data.questions,
+          duration: durationMinutes * 60,
+          startTime: Date.now(),
+          answers: {},
+          markedQuestions: [],
+          currentQuestion: 0,
+          status: "in_progress",
+          answerMode: "official",
+          settings: {
+            title: data.title,
+            questionCount: data.questions.length,
+            durationMinutes,
+            allowPrev: true,
+            allowMark: true,
+            autoSubmit: true,
+            shuffleQuestions: false,
+            shuffleOptions: false,
+            answerMode: "official",
+          },
+        };
+        saveActiveExam(activeExam);
+        router.push(`/exam/${examId}`);
+      } else {
+        router.push("/review");
+      }
+    } catch (e: any) {
+      console.error("Failed to load Xu Tao exam", e);
+      showToast(e.message || "加载试卷失败");
+    } finally {
+      setLoadingXutao(null);
+    }
+  };
+
+  const handleImportAllXuTao = async () => {
+    setImportingAll(true);
+    try {
+      const res = await fetch(`/api/xutao?all=true`);
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "获取题库失败");
+
+      importBatchExamsToRecents(data.sets);
+      setRecents(getRecentExams());
+      showToast("🎉 已成功将 2026 徐涛政治全 10 套（330题）导入至最近试卷库！");
+    } catch (e: any) {
+      console.error("Failed to import all exams", e);
+      showToast(e.message || "导入试卷失败");
+    } finally {
+      setImportingAll(false);
+    }
+  };
+
+  const handleDeleteItem = (id: string, title: string) => {
+    deleteRecentExam(id);
+    setRecents(getRecentExams());
+    showToast(`已删除试卷记录《${title}》`);
+  };
+
+  const handleClearAll = () => {
+    if (window.confirm("确定要清空所有试卷和答题记录吗？此操作不可逆。")) {
+      clearAllRecentExams();
+      setRecents([]);
+      showToast("已清空所有试卷记录");
+    }
+  };
+
+  useEffect(() => {
+    setRecents(getRecentExams());
+  }, []);
+
+  const handleLoadSample = async (type: "math" | "material" | "separate_answer" | "english" | "multi" | "cloze") => {
+    setLoadingSample(true);
+    try {
+      const res = await fetch(`/api/sample?type=${type}`);
+      const data = await res.json();
+      saveDraftExam({
+        title: data.title,
+        questions: data.questions,
+        originalFileName:
+          type === "cloze"
+            ? "考研英语完形填空20题.pdf"
+            : type === "english"
+            ? "英语阅读理解试卷.pdf"
+            : type === "multi"
+            ? "多选题专项精练.docx"
+            : type === "separate_answer"
+            ? "材料科学试卷.pdf + 独立答案.docx"
+            : "考研试卷.pdf",
+        answerMode: data.hasOfficialAnswers ? "official" : "ai",
+      });
+      router.push("/review");
+    } catch (e) {
+      console.error("Failed to load sample", e);
+    } finally {
+      setLoadingSample(false);
+    }
+  };
+
+  return (
+    <div className="flex-1 flex flex-col bg-slate-50">
+      <Header />
+
+      <main className="flex-1 max-w-5xl mx-auto w-full px-4 sm:px-6 py-10 sm:py-16">
+        {/* Central Hero */}
+        <div className="text-center max-w-2xl mx-auto mb-12">
+          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-blue-50 border border-blue-200 text-blue-700 text-xs font-semibold mb-6">
+            <Sparkles className="w-3.5 h-3.5 text-blue-600" />
+            <span>AI 大模型高精度识别 · 单选 + 多选题 · 考研完形填空 · 英语长文分屏</span>
+          </div>
+
+          <h2 className="text-3xl sm:text-4xl font-extrabold text-slate-900 tracking-tight leading-tight mb-4">
+            📚 在线选择题考试系统
+          </h2>
+          <p className="text-base sm:text-lg text-slate-600 mb-8">
+            上传试卷或<strong className="text-blue-600 font-semibold">试卷+答案多份文件</strong>，接入 <strong className="text-indigo-600 font-semibold">AI 智能深度识别</strong>，自动攻克排版断句与复杂题型
+          </p>
+
+          <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
+            <Link
+              href="/upload"
+              className="w-full sm:w-auto inline-flex items-center justify-center gap-3 px-8 py-4 bg-blue-600 hover:bg-blue-700 text-white rounded-2xl font-bold text-base shadow-lg shadow-blue-500/25 transition-all transform hover:-translate-y-0.5"
+            >
+              <FileUp className="w-5 h-5" />
+              <span>📄 上传试卷与答案开始</span>
+            </Link>
+          </div>
+
+          <p className="text-xs text-slate-400 mt-4">
+            支持 DeepSeek / OpenAI / 通义千问 AI 识别 · 支持单选/多选题 · 完形填空动态填词 · 真实时钟防刷新防休眠
+          </p>
+        </div>
+
+        {/* Quick Sample Demos */}
+        <div className="max-w-4xl mx-auto mb-14">
+          <div className="bg-white rounded-3xl border border-slate-200 p-6 shadow-sm">
+            <div className="flex items-center justify-between mb-4">
+              <span className="text-xs font-bold uppercase tracking-wider text-slate-400 flex items-center gap-1.5">
+                <Sparkles className="w-3.5 h-3.5 text-amber-500" />
+                免上传即刻体验系统完整题型与特性
+              </span>
+              {loadingSample && <span className="text-xs text-blue-600 animate-pulse">正在加载...</span>}
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-3">
+              {/* Kaoyan English Cloze Test Sample */}
+              <button
+                type="button"
+                onClick={() => handleLoadSample("cloze")}
+                disabled={loadingSample}
+                className="flex flex-col p-3.5 text-left rounded-xl border border-amber-200 bg-amber-50/40 hover:border-amber-500 hover:shadow-sm transition group"
+              >
+                <div className="w-8 h-8 rounded-lg bg-amber-100 text-amber-700 flex items-center justify-center flex-shrink-0 group-hover:bg-amber-600 group-hover:text-white transition mb-2">
+                  <PenTool className="w-4 h-4" />
+                </div>
+                <div className="text-xs font-bold text-slate-800 group-hover:text-amber-800 transition flex items-center gap-1 mb-1">
+                  <span>考研完形填空真题</span>
+                  <span className="px-1.5 py-0.2 bg-amber-100 text-amber-800 rounded text-[9px] font-mono">20题真题</span>
+                </div>
+                <div className="text-[11px] text-slate-500 leading-snug">
+                  Section I 知识运用真题，文中空格动态填词，点击空格即刻跳转答题
+                </div>
+              </button>
+
+              {/* Kaoyan English Reading Sample */}
+              <button
+                type="button"
+                onClick={() => handleLoadSample("english")}
+                disabled={loadingSample}
+                className="flex flex-col p-3.5 text-left rounded-xl border border-red-200 bg-red-50/30 hover:border-red-500 hover:shadow-sm transition group"
+              >
+                <div className="w-8 h-8 rounded-lg bg-red-100 text-red-600 flex items-center justify-center flex-shrink-0 group-hover:bg-red-600 group-hover:text-white transition mb-2">
+                  <Globe className="w-4 h-4" />
+                </div>
+                <div className="text-xs font-bold text-slate-800 group-hover:text-red-700 transition flex items-center gap-1 mb-1">
+                  <span>考研英语阅读真题</span>
+                  <span className="px-1.5 py-0.2 bg-red-100 text-red-800 rounded text-[9px] font-mono">Text 1真题</span>
+                </div>
+                <div className="text-[11px] text-slate-500 leading-snug">
+                  考研真题Text 1长文、分屏阅读、划线高亮、做笔记、权威解析
+                </div>
+              </button>
+
+              {/* Multi-Choice Sample */}
+              <button
+                type="button"
+                onClick={() => handleLoadSample("multi")}
+                disabled={loadingSample}
+                className="flex flex-col p-3.5 text-left rounded-xl border border-purple-200 bg-purple-50/30 hover:border-purple-500 hover:shadow-sm transition group"
+              >
+                <div className="w-8 h-8 rounded-lg bg-purple-100 text-purple-600 flex items-center justify-center flex-shrink-0 group-hover:bg-purple-600 group-hover:text-white transition mb-2">
+                  <CheckSquare className="w-4 h-4" />
+                </div>
+                <div className="text-xs font-bold text-slate-800 group-hover:text-purple-700 transition flex items-center gap-1 mb-1">
+                  <span>多项选择题精练</span>
+                  <span className="px-1.5 py-0.2 bg-purple-100 text-purple-800 rounded text-[9px]">多选题</span>
+                </div>
+                <div className="text-[11px] text-slate-500 leading-snug">
+                  复选框多选答题，全对判分与多选错题分析
+                </div>
+              </button>
+
+              {/* Multi-File Separate Answer Sample */}
+              <button
+                type="button"
+                onClick={() => handleLoadSample("separate_answer")}
+                disabled={loadingSample}
+                className="flex flex-col p-3.5 text-left rounded-xl border border-emerald-200 bg-emerald-50/30 hover:border-emerald-500 hover:shadow-sm transition group"
+              >
+                <div className="w-8 h-8 rounded-lg bg-emerald-100 text-emerald-600 flex items-center justify-center flex-shrink-0 group-hover:bg-emerald-600 group-hover:text-white transition mb-2">
+                  <Layers className="w-4 h-4" />
+                </div>
+                <div className="text-xs font-bold text-slate-800 group-hover:text-emerald-700 transition flex items-center gap-1 mb-1">
+                  <span>试卷 + 独立答案</span>
+                  <span className="px-1.5 py-0.2 bg-emerald-100 text-emerald-800 rounded text-[9px]">多文件</span>
+                </div>
+                <div className="text-[11px] text-slate-500 leading-snug">
+                  试卷与答案分离，自动解析并精准映射
+                </div>
+              </button>
+
+              {/* Math LaTeX Sample */}
+              <button
+                type="button"
+                onClick={() => handleLoadSample("math")}
+                disabled={loadingSample}
+                className="flex flex-col p-3.5 text-left rounded-xl border border-blue-200 bg-blue-50/30 hover:border-blue-500 hover:shadow-sm transition group"
+              >
+                <div className="w-8 h-8 rounded-lg bg-blue-100 text-blue-600 flex items-center justify-center flex-shrink-0 group-hover:bg-blue-600 group-hover:text-white transition mb-2">
+                  <FileCheck2 className="w-4 h-4" />
+                </div>
+                <div className="text-xs font-bold text-slate-800 group-hover:text-blue-600 transition flex items-center gap-1 mb-1">
+                  <span>考研数学二（公式图表）</span>
+                  <span className="px-1.5 py-0.2 bg-blue-100 text-blue-800 rounded text-[9px]">公式图表</span>
+                </div>
+                <div className="text-[11px] text-slate-500 leading-snug">
+                  LaTeX 极限积分矩阵公式与函数图像
+                </div>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        {/* 2026 Xu Tao Politics Mock Exams Section */}
+        <div className="max-w-4xl mx-auto mb-14">
+          <div className="bg-gradient-to-br from-red-50 via-white to-amber-50/40 border-2 border-red-200/90 rounded-3xl p-6 sm:p-7 shadow-sm">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6 pb-5 border-b border-red-100">
+              <div>
+                <div className="flex items-center gap-2 mb-2 flex-wrap">
+                  <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-red-600 text-white text-[11px] font-bold tracking-wide shadow-sm">
+                    <Flame className="w-3.5 h-3.5" />
+                    2026 考研政治重磅
+                  </span>
+                  <span className="text-xs font-bold text-red-700 bg-red-100/80 px-2.5 py-0.5 rounded-md border border-red-200">
+                    🔥 徐涛核心模拟卷 · 全10套已内置（共330题）
+                  </span>
+                </div>
+                <h3 className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight flex items-center gap-2">
+                  <GraduationCap className="w-6 h-6 text-red-600 flex-shrink-0" />
+                  <span>2026 徐涛政治核心模拟卷（1~10套完整题库）</span>
+                </h3>
+                <p className="text-xs sm:text-sm text-slate-600 mt-1.5 leading-relaxed">
+                  严格遵循考研大纲真题标准：每套含 <strong className="text-slate-800 font-semibold">16道单选题（各1分）+ 17道多选题（各2分）</strong>，满分 50 分，已精确录入官方参考答案与多选评分规则！
+                </p>
+              </div>
+
+              <div className="flex items-center gap-2.5 flex-shrink-0">
+                <button
+                  type="button"
+                  onClick={handleImportAllXuTao}
+                  disabled={importingAll}
+                  className="inline-flex items-center gap-2 px-4 py-2.5 bg-red-600 hover:bg-red-700 active:bg-red-800 text-white rounded-xl text-xs sm:text-sm font-bold transition shadow-sm hover:shadow cursor-pointer disabled:opacity-50"
+                  title="将全部10套试卷一次性存入本地最近试卷列表"
+                >
+                  <Download className="w-4 h-4" />
+                  <span>{importingAll ? "正在导入全10套..." : "一键存入我的题库 (全10套)"}</span>
+                </button>
+              </div>
+            </div>
+
+            {/* 10 Sets Grid */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+              {Array.from({ length: 10 }).map((_, idx) => {
+                const setNum = idx + 1;
+                const isLoading = loadingXutao === setNum;
+                return (
+                  <div
+                    key={setNum}
+                    className="bg-white rounded-2xl border border-red-100 hover:border-red-400 hover:shadow-md transition-all p-3.5 flex flex-col justify-between group relative"
+                  >
+                    <div>
+                      <div className="flex items-center justify-between mb-2">
+                        <span className="text-xs font-bold text-red-700 bg-red-50 px-2 py-0.5 rounded-md border border-red-200/50">
+                          第 {setNum < 10 ? `0${setNum}` : setNum} 套
+                        </span>
+                        <span className="text-[10px] text-slate-400 font-mono font-medium">
+                          33题 · 50分
+                        </span>
+                      </div>
+
+                      <div className="text-xs font-bold text-slate-800 line-clamp-1 mb-1 group-hover:text-red-700 transition">
+                        徐涛模拟卷 · 第{setNum}套
+                      </div>
+
+                      <div className="text-[10px] text-slate-400 mb-3 flex items-center gap-1 flex-wrap">
+                        <span>单选16</span>
+                        <span>·</span>
+                        <span>多选17</span>
+                        <span>·</span>
+                        <span className="text-emerald-600 font-semibold">含答案</span>
+                      </div>
+                    </div>
+
+                    <div className="grid grid-cols-2 gap-1.5 pt-2 border-t border-slate-100 mt-1">
+                      <button
+                        type="button"
+                        onClick={() => handleStartXutao(setNum, "exam")}
+                        disabled={isLoading}
+                        className="w-full py-1.5 px-1.5 bg-red-600 hover:bg-red-700 active:bg-red-800 text-white rounded-lg text-xs font-bold text-center transition flex items-center justify-center gap-0.5 cursor-pointer disabled:opacity-50"
+                        title="立即开始模拟考试"
+                      >
+                        {isLoading ? (
+                          <span className="text-[10px] animate-pulse">加载中...</span>
+                        ) : (
+                          <>
+                            <span>开考</span>
+                            <ChevronRight className="w-3.5 h-3.5" />
+                          </>
+                        )}
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={() => handleStartXutao(setNum, "review")}
+                        disabled={isLoading}
+                        className="w-full py-1.5 px-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg text-xs font-medium text-center transition cursor-pointer"
+                        title="查看/审核全部33道题目及答案"
+                      >
+                        审题
+                      </button>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        </div>
+
+        {/* 2020-2026 English Real Exams Section */}
+        <div className="max-w-4xl mx-auto mb-14">
+          <div className="bg-gradient-to-br from-indigo-50/60 via-white to-blue-50/40 border-2 border-indigo-200/90 rounded-3xl p-6 sm:p-7 shadow-sm">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6 pb-5 border-b border-indigo-100">
+              <div>
+                <div className="flex items-center gap-2 mb-2 flex-wrap">
+                  <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-indigo-600 text-white text-[11px] font-bold tracking-wide shadow-sm">
+                    <Globe className="w-3.5 h-3.5" />
+                    考研英语（一）官方真题
+                  </span>
+                  <span className="text-xs font-bold text-indigo-700 bg-indigo-100/80 px-2.5 py-0.5 rounded-md border border-indigo-200">
+                    🇬🇧 2020~2026 完整收录（全7年 · 315题已内置 · 含新题型）
+                  </span>
+                </div>
+                <h3 className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight flex items-center gap-2">
+                  <BookOpen className="w-6 h-6 text-indigo-600 flex-shrink-0" />
+                  <span>考研英语（一）历年真题客观选择题专项（2020-2026 · 含Part B新题型）</span>
+                </h3>
+                <p className="text-xs sm:text-sm text-slate-600 mt-1.5 leading-relaxed">
+                  标准考研英语规格：每套含 <strong className="text-slate-800 font-semibold">完形填空20题（各0.5分）+ 传统四篇阅读20题（各2分）+ Part B新题型5题（各2分）</strong>，客观题满分 60 分，支持空格动态填词、阅读分屏对照与段落匹配排序！
+                </p>
+              </div>
+
+              <div className="flex items-center gap-2.5 flex-shrink-0">
+                <button
+                  type="button"
+                  onClick={handleImportAllEnglish}
+                  disabled={importingAllEnglish}
+                  className="inline-flex items-center gap-2 px-4 py-2.5 bg-indigo-600 hover:bg-indigo-700 active:bg-indigo-800 text-white rounded-xl text-xs sm:text-sm font-bold transition shadow-sm hover:shadow cursor-pointer disabled:opacity-50"
+                  title="将全部7年英语真题一次性存入本地最近试卷列表"
+                >
+                  <Download className="w-4 h-4" />
+                  <span>{importingAllEnglish ? "正在导入全7年..." : "一键存入我的题库 (全7年·315题)"}</span>
+                </button>
+              </div>
+            </div>
+
+            {/* 7 Years Grid */}
+            <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2.5">
+              {[2020, 2021, 2022, 2023, 2024, 2025, 2026].map((year) => {
+                const isLoading = loadingEnglish === year;
+                return (
+                  <div
+                    key={year}
+                    className="bg-white rounded-2xl border border-indigo-100 hover:border-indigo-400 hover:shadow-md transition-all p-3 flex flex-col justify-between group relative"
+                  >
+                    <div>
+                      <div className="flex items-center justify-between mb-1.5">
+                        <span className="text-xs font-black text-indigo-700 bg-indigo-50 px-2 py-0.5 rounded-md border border-indigo-200/50">
+                          {year} 年
+                        </span>
+                        <span className="text-[10px] text-slate-400 font-mono font-medium">
+                          45题·60分
+                        </span>
+                      </div>
+
+                      <div className="text-xs font-bold text-slate-800 line-clamp-1 mb-1 group-hover:text-indigo-700 transition">
+                        英语一真题
+                      </div>
+
+                      <div className="text-[10px] text-slate-400 mb-2.5 flex items-center gap-1 flex-wrap">
+                        <span>完形20</span>
+                        <span>·</span>
+                        <span>阅读20</span>
+                        <span>·</span>
+                        <span className="text-indigo-600 font-semibold">新题型5</span>
+                      </div>
+                    </div>
+
+                    <div className="grid grid-cols-2 gap-1 pt-2 border-t border-slate-100 mt-1">
+                      <button
+                        type="button"
+                        onClick={() => handleStartEnglish(year, "exam")}
+                        disabled={isLoading}
+                        className="w-full py-1.5 px-1 bg-indigo-600 hover:bg-indigo-700 active:bg-indigo-800 text-white rounded-lg text-xs font-bold text-center transition flex items-center justify-center gap-0.5 cursor-pointer disabled:opacity-50"
+                        title="立即开始模拟考试"
+                      >
+                        {isLoading ? (
+                          <span className="text-[10px] animate-pulse">...</span>
+                        ) : (
+                          <>
+                            <span>开考</span>
+                            <ChevronRight className="w-3 h-3" />
+                          </>
+                        )}
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={() => handleStartEnglish(year, "review")}
+                        disabled={isLoading}
+                        className="w-full py-1.5 px-1 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg text-xs font-medium text-center transition cursor-pointer"
+                        title="查看/审核全部45道题目及文章"
+                      >
+                        审题
+                      </button>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        </div>
+
+        {/* Recent Exams Section */}
+        <div className="max-w-4xl mx-auto">
+          {/* Toast notification */}
+          {toastMsg && (
+            <div className="mb-4 p-3 bg-slate-900 text-white text-xs font-semibold rounded-xl flex items-center justify-between shadow-lg animate-in fade-in slide-in-from-top-2 duration-150">
+              <div className="flex items-center gap-2">
+                <CheckCircle2 className="w-4 h-4 text-emerald-400" />
+                <span>{toastMsg}</span>
+              </div>
+              <button
+                type="button"
+                onClick={() => setToastMsg(null)}
+                className="text-slate-400 hover:text-white text-xs"
+              >
+                ✕
+              </button>
+            </div>
+          )}
+
+          <div className="flex items-center justify-between mb-4">
+            <h3 className="text-base font-bold text-slate-900 flex items-center gap-2">
+              <History className="w-4 h-4 text-slate-500" />
+              <span>最近试卷与答题记录</span>
+            </h3>
+            {recents.length > 0 && (
+              <button
+                type="button"
+                onClick={handleClearAll}
+                className="text-xs text-slate-400 hover:text-red-600 flex items-center gap-1.5 transition px-2.5 py-1 rounded-lg hover:bg-red-50 cursor-pointer"
+                title="清空所有试卷和答题记录"
+              >
+                <Trash2 className="w-3.5 h-3.5" />
+                <span>清空所有记录</span>
+              </button>
+            )}
+          </div>
+
+          {recents.length > 0 ? (
+            <div className="space-y-3">
+              {recents.map((item) => (
+                <div
+                  key={item.id}
+                  className="bg-white rounded-xl border border-slate-200 p-4 flex items-center justify-between gap-4 hover:border-slate-300 transition shadow-sm"
+                >
+                  <div className="min-w-0 flex-1">
+                    <div className="font-semibold text-sm text-slate-900 truncate mb-1">
+                      {item.title}
+                    </div>
+                    <div className="flex items-center gap-3 text-xs text-slate-500">
+                      <span>{item.questionCount} 道题目</span>
+                      <span>·</span>
+                      <span>{new Date(item.updatedAt).toLocaleDateString()}</span>
+                      {item.score !== undefined && (
+                        <>
+                          <span>·</span>
+                          <span className="text-blue-600 font-bold">得分: {item.score}分</span>
+                        </>
+                      )}
+                    </div>
+                  </div>
+
+                  <div className="flex items-center gap-2">
+                    {item.status === "submitted" ? (
+                      <Link
+                        href={`/result/${item.id}`}
+                        className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-medium transition"
+                      >
+                        <span>成绩与错题</span>
+                        <ChevronRight className="w-3.5 h-3.5" />
+                      </Link>
+                    ) : (
+                      <Link
+                        href={`/exam/${item.id}`}
+                        className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-700 text-xs font-semibold transition"
+                      >
+                        <span>继续考试</span>
+                        <ChevronRight className="w-3.5 h-3.5" />
+                      </Link>
+                    )}
+
+                    <button
+                      type="button"
+                      onClick={() => handleDeleteItem(item.id, item.title)}
+                      className="p-1.5 rounded-lg text-slate-300 hover:text-red-600 hover:bg-red-50 transition cursor-pointer"
+                      title="删除此试卷记录"
+                    >
+                      <Trash2 className="w-4 h-4" />
+                    </button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          ) : (
+            <div className="bg-white rounded-2xl border border-slate-200 p-8 text-center text-slate-400">
+              <BookOpen className="w-8 h-8 mx-auto mb-2 opacity-40" />
+              <p className="text-sm">暂无历史答题记录，上传试卷或点击上方试卷即可开始！</p>
+            </div>
+          )}
+        </div>
+      </main>
+
+      <footer className="py-6 border-t border-slate-200 bg-white text-center text-xs text-slate-400">
+        在线选择题考试系统 · 单选/多选 · 英语阅读篇章 · LaTeX 渲染 · 真实时钟防刷新防休眠
+      </footer>
+    </div>
+  );
+}

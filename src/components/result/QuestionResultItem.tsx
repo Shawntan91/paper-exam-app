@@ -1,0 +1,282 @@
+"use client";
+
+import React, { useState } from "react";
+import { QuestionDetailResult } from "@/types/exam";
+import { OptionKey } from "@/types/question";
+import MathText from "@/utils/katexRenderer";
+import { loadIeltsHighlights } from "@/utils/ieltsStorage";
+import { CheckCircle2, XCircle, AlertCircle, Bot, Sparkles, BookOpen, ChevronDown, ChevronUp } from "lucide-react";
+
+interface QuestionResultItemProps {
+  detail: QuestionDetailResult;
+  index: number;
+  answerMode: "official" | "ai" | "practice";
+  examId?: string;
+}
+
+export const QuestionResultItem: React.FC<QuestionResultItemProps> = ({
+  detail,
+  index,
+  answerMode,
+  examId,
+}) => {
+  const { question, userAnswer = "", effectiveAnswer = "", isCorrect, isUnanswered } = detail;
+  const ALL_OPTION_KEYS: OptionKey[] = ["A", "B", "C", "D", "E", "F", "G", "H"];
+  const optionKeys: OptionKey[] = ALL_OPTION_KEYS.filter((k) => {
+    const val = question.options[k];
+    return val !== undefined && val !== null && val.trim() !== "";
+  });
+  const isAiMode = answerMode === "ai";
+  const isMulti = question.type === "multiple_choice";
+  const [showPassage, setShowPassage] = useState(false);
+
+  const userLetters = userAnswer.split("");
+  const targetLetters = effectiveAnswer.split("");
+
+  // Load highlights if examId is provided
+  const highlights = React.useMemo(() => {
+    return examId ? loadIeltsHighlights(examId) : [];
+  }, [examId]);
+
+  const renderHighlightedPassage = (content: string, pId?: string | null) => {
+    const pHighlights = highlights.filter((h) => !pId || h.passageId === pId);
+    if (pHighlights.length === 0) {
+      return content;
+    }
+
+    const sortedHighlights = [...pHighlights].sort((a, b) => b.text.length - a.text.length);
+    const regexParts = sortedHighlights.map((h) => h.text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
+    const searchRegex = new RegExp(`(${regexParts.join("|")})`, "g");
+    const tokens = content.split(searchRegex);
+
+    return tokens.map((token, i) => {
+      const match = sortedHighlights.find((h) => h.text === token);
+      if (!match) return <React.Fragment key={i}>{token}</React.Fragment>;
+
+      return (
+        <mark
+          key={i}
+          className={`px-1 py-0.5 rounded-sm mx-0.5 ${
+            match.color === "blue" ? "bg-sky-200 text-sky-900 font-medium" : "bg-amber-200 text-amber-900 font-medium"
+          }`}
+          title={match.note ? `便签笔记: ${match.note}` : "考生作答时高亮标注"}
+        >
+          {token}
+          {match.note && <span className="text-[10px] ml-1">📝({match.note})</span>}
+        </mark>
+      );
+    });
+  };
+
+  return (
+    <div
+      className={`bg-white rounded-2xl border p-6 shadow-sm transition ${
+        isCorrect
+          ? "border-emerald-200"
+          : isUnanswered
+          ? "border-amber-200"
+          : "border-red-200"
+      }`}
+    >
+      {/* Passage reference if any */}
+      {question.passageContent && (
+        <div className="mb-4 bg-slate-50 border border-slate-200 rounded-xl p-3 text-xs">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-1.5 font-bold text-slate-700">
+              <BookOpen className="w-3.5 h-3.5 text-red-600" />
+              <span>雅思机考对应原文：{question.passageTitle || "Passage"}</span>
+              {highlights.length > 0 && (
+                <span className="text-[10px] px-1.5 py-0.2 bg-amber-100 text-amber-800 rounded-full font-normal">
+                  含做题高亮
+                </span>
+              )}
+            </div>
+            <button
+              type="button"
+              onClick={() => setShowPassage(!showPassage)}
+              className="text-blue-600 hover:text-blue-700 font-medium flex items-center gap-1"
+            >
+              <span>{showPassage ? "收起原文" : "展开原文与做题标记"}</span>
+              {showPassage ? <ChevronUp className="w-3 h-3" /> : <ChevronDown className="w-3 h-3" />}
+            </button>
+          </div>
+          {showPassage && (
+            <div className="mt-2 pt-2 border-t border-slate-200 font-serif leading-relaxed text-slate-700 max-h-60 overflow-y-auto pr-1 whitespace-pre-line bg-white/70 p-3 rounded-lg border border-slate-100">
+              {renderHighlightedPassage(question.passageContent, question.passageId)}
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* Header */}
+      <div className="flex items-center justify-between gap-4 mb-4 pb-3 border-b border-slate-100">
+        <div className="flex items-center gap-3">
+          <span className="w-8 h-8 rounded-lg bg-slate-100 font-bold text-sm text-slate-800 flex items-center justify-center">
+            {question.number}
+          </span>
+          <span
+            className={`text-xs px-2 py-0.5 rounded font-medium ${
+              question.isCloze
+                ? "bg-amber-100 text-amber-800 border border-amber-300 font-bold"
+                : isMulti
+                ? "bg-purple-100 text-purple-800"
+                : "bg-slate-100 text-slate-600"
+            }`}
+          >
+            {question.isCloze
+              ? `完形填空 · 第 ${question.clozeBlankNumber || question.number} 空 (1分)`
+              : isMulti
+              ? "多选题 (2分)"
+              : "单选题 (1分)"}
+          </span>
+
+          {question.sourcePage && (
+            <span className="text-xs text-slate-400 bg-slate-50 px-2 py-0.5 rounded">
+              原试卷第 {question.sourcePage} 页
+            </span>
+          )}
+        </div>
+
+        <div className="flex items-center gap-2">
+          {isCorrect ? (
+            <span className="flex items-center gap-1.5 text-xs font-bold text-emerald-700 bg-emerald-50 px-3 py-1 rounded-full border border-emerald-200">
+              <CheckCircle2 className="w-4 h-4 text-emerald-600" />
+              <span>回答正确</span>
+              <span className="text-emerald-800 bg-emerald-100/80 px-1.5 py-0.2 rounded font-mono text-[11px]">
+                +{detail.pointsEarned ?? (isMulti ? 2 : 1)}分
+              </span>
+            </span>
+          ) : isUnanswered ? (
+            <span className="flex items-center gap-1.5 text-xs font-bold text-amber-700 bg-amber-50 px-3 py-1 rounded-full border border-amber-200">
+              <AlertCircle className="w-4 h-4 text-amber-600" />
+              <span>未作答 (0分)</span>
+            </span>
+          ) : (
+            <span className="flex items-center gap-1.5 text-xs font-bold text-red-700 bg-red-50 px-3 py-1 rounded-full border border-red-200">
+              <XCircle className="w-4 h-4 text-red-600" />
+              <span>回答错误 (0分)</span>
+            </span>
+          )}
+        </div>
+      </div>
+
+      {/* Stem */}
+      <div className="text-base text-slate-900 leading-relaxed mb-4">
+        <MathText content={question.content} />
+      </div>
+
+      {/* Image if present */}
+      {question.image && (
+        <div className="my-3 p-2 bg-slate-50 border border-slate-200 rounded-xl inline-block max-w-full">
+          <img
+            src={question.image}
+            alt={`第 ${question.number} 题插图`}
+            className="max-h-52 max-w-full rounded object-contain"
+          />
+        </div>
+      )}
+
+      {/* Options */}
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5 mb-5">
+        {optionKeys.map((key) => {
+          const optText = question.options[key];
+          if (!optText && key !== "A" && key !== "B") return null;
+
+          const isUserChoice = userLetters.includes(key);
+          const isTargetAns = targetLetters.includes(key);
+
+          let badgeClass = "border-slate-200 bg-slate-50 text-slate-700";
+          if (isTargetAns && isUserChoice) {
+            badgeClass = "border-emerald-300 bg-emerald-50/70 text-emerald-900 font-semibold";
+          } else if (isTargetAns && !isUserChoice) {
+            badgeClass = "border-emerald-300 bg-emerald-50/40 text-emerald-800";
+          } else if (isUserChoice && !isTargetAns) {
+            badgeClass = "border-red-300 bg-red-50/70 text-red-900";
+          }
+
+          return (
+            <div
+              key={key}
+              className={`flex items-start gap-3 p-3 rounded-xl border text-sm transition ${badgeClass}`}
+            >
+              <div
+                className={`w-6 h-6 flex items-center justify-center font-bold text-xs flex-shrink-0 ${
+                  isMulti ? "rounded-md" : "rounded-full"
+                } ${
+                  isTargetAns
+                    ? "bg-emerald-600 text-white"
+                    : isUserChoice && !isTargetAns
+                    ? "bg-red-600 text-white"
+                    : "bg-white border border-slate-300 text-slate-700"
+                }`}
+              >
+                {key}
+              </div>
+              <div className="flex-1 pt-0.5 min-w-0">
+                <MathText content={optText} />
+              </div>
+              {isUserChoice && (
+                <span className="text-[10px] uppercase font-bold px-1.5 py-0.5 rounded bg-slate-200 text-slate-700">
+                  你的选择
+                </span>
+              )}
+            </div>
+          );
+        })}
+      </div>
+
+      {/* Answer Comparison Box */}
+      <div className="bg-slate-50 rounded-xl p-4 border border-slate-200 text-xs space-y-2">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex items-center gap-4">
+            <div>
+              <span className="text-slate-500">你的作答：</span>
+              <span
+                className={`font-bold text-sm tracking-wider ${
+                  isCorrect ? "text-emerald-600" : isUnanswered ? "text-slate-400" : "text-red-600"
+                }`}
+              >
+                {userAnswer || "未答"}
+              </span>
+            </div>
+
+            <div>
+              <span className="text-slate-500">
+                {isAiMode ? "AI 参考答案：" : "官方标准答案："}
+              </span>
+              <span className="font-bold text-sm text-blue-600 tracking-wider">
+                {effectiveAnswer || "暂无"}
+              </span>
+            </div>
+          </div>
+
+          {isAiMode && question.aiConfidence !== undefined && (
+            <div className="flex items-center gap-1 text-[11px] text-slate-500">
+              <Bot className="w-3.5 h-3.5 text-blue-600" />
+              <span>
+                AI置信度:{" "}
+                <strong className="text-slate-700">
+                  {Math.round(question.aiConfidence * 100)}%
+                </strong>
+              </span>
+            </div>
+          )}
+        </div>
+
+        {/* Explanation */}
+        <div className="pt-2 border-t border-slate-200">
+          <span className="font-semibold text-slate-700">题目解析：</span>
+          <div className="text-slate-600 mt-1 leading-relaxed">
+            {question.explanation ? (
+              <MathText content={question.explanation} />
+            ) : (
+              <span className="text-slate-400 italic">暂无解析。</span>
+            )}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+export default QuestionResultItem;
