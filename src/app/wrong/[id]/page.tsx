@@ -4,8 +4,10 @@ import React, { useEffect, useState, useMemo } from "react";
 import { useParams, useRouter } from "next/navigation";
 import Header from "@/components/common/Header";
 import QuestionResultItem from "@/components/result/QuestionResultItem";
+import ExportMistakesButton from "@/components/common/ExportMistakesButton";
 import { ExamResult } from "@/types/exam";
 import { loadExamResult } from "@/utils/storage";
+import { convertQuestionDetailsToMistakes } from "@/utils/mistakeBank";
 import { ArrowLeft, BookX, Filter, RotateCcw, Loader2 } from "lucide-react";
 import Link from "next/link";
 
@@ -38,6 +40,15 @@ export default function WrongQuestionsPage() {
     // all_wrong: includes both wrong answers and unanswered
     return result.questionDetails.filter((d) => !d.isCorrect);
   }, [result, filterType]);
+
+  const exportMistakes = useMemo(() => {
+    if (!result) return [];
+    return convertQuestionDetailsToMistakes(
+      result.examId,
+      result.title,
+      filteredQuestions
+    );
+  }, [result, filteredQuestions]);
 
   if (!result) {
     return (
@@ -117,6 +128,25 @@ export default function WrongQuestionsPage() {
             >
               未答题目 ({result.unansweredCount})
             </button>
+          </div>
+        </div>
+
+        {/* Toolbar: Stats & Export */}
+        <div className="flex flex-wrap items-center justify-between gap-3 mb-6 bg-white border border-slate-200/80 px-4 py-3 rounded-2xl shadow-xs">
+          <div className="text-xs text-slate-500">
+            当前展示 <strong className="text-slate-800 font-bold">{filteredQuestions.length}</strong> 道题目
+          </div>
+          <div className="flex items-center gap-2">
+            <ExportMistakesButton
+              items={exportMistakes}
+              title={`错题本 - ${result.title}`}
+            />
+            <Link
+              href="/mistakes"
+              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold text-rose-700 bg-rose-50 hover:bg-rose-100 border border-rose-200 transition"
+            >
+              <span>进入全局错题库 →</span>
+            </Link>
           </div>
         </div>
 

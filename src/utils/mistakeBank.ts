@@ -1,0 +1,434 @@
+import { ExamResult } from "../types/exam";
+import { Question } from "../types/question";
+
+export interface MistakeItem {
+  id: string; // unique ID: `${examId}_${questionId}`
+  examId: string;
+  examTitle: string;
+  question: Question;
+  userAnswer?: string;
+  correctAnswer?: string;
+  recordedAt: number;
+  mastered: boolean;
+  notes?: string;
+  tags?: string[];
+  lastReviewedAt?: number;
+}
+
+const STORAGE_KEY = "paper_mistake_bank";
+
+/**
+ * 获取全局错题库所有题目
+ */
+export function getMistakeBank(): MistakeItem[] {
+  if (typeof window === "undefined") return [];
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return [];
+    const list: MistakeItem[] = JSON.parse(raw);
+    return Array.isArray(list) ? list : [];
+  } catch (e) {
+    console.error("Failed to load mistake bank", e);
+    return [];
+  }
+}
+
+/**
+ * 保存全局错题库列表
+ */
+function saveMistakeBank(items: MistakeItem[]): void {
+  if (typeof window === "undefined") return;
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
+    window.dispatchEvent(new Event("mistake-bank-changed"));
+  } catch (e) {
+    console.error("Failed to save mistake bank", e);
+  }
+}
+
+/**
+ * 考试交卷后，自动提取全部错题并加入/更新全局错题库
+ */
+export function saveMistakesFromExamResult(result: ExamResult): void {
+  if (!result || !result.questionDetails) return;
+  const currentBank = getMistakeBank();
+  const bankMap = new Map(currentBank.map((item) => [item.id, item]));
+
+  let addedCount = 0;
+  for (const detail of result.questionDetails) {
+    // 凡是未作对的题目（含错答与未答）均记录
+    if (!detail.isCorrect) {
+      const id = `${result.examId}_${detail.question.id}`;
+      const existing = bankMap.get(id);
+
+      const effectiveCorrect =
+        detail.effectiveAnswer ||
+        detail.question.verifiedAnswer ||
+        detail.question.officialAnswer ||
+        detail.question.aiAnswer ||
+        "未指定";
+
+      const newItem: MistakeItem = {
+        id,
+        examId: result.examId,
+        examTitle: result.title,
+        question: detail.question,
+        userAnswer: detail.userAnswer || "未作答",
+        correctAnswer: effectiveCorrect,
+        recordedAt: existing ? existing.recordedAt : Date.now(),
+        mastered: false, // 再次答错则重新标记为未掌握
+        notes: existing?.notes || "",
+        tags: existing?.tags || [],
+        lastReviewedAt: Date.now(),
+      };
+
+      bankMap.set(id, newItem);
+      addedCount++;
+    }
+  }
+
+  saveMistakeBank(Array.from(bankMap.values()));
+}
+
+/**
+ * 切换掌握状态
+ */
+export function toggleMistakeMastered(id: string): boolean {
+  const bank = getMistakeBank();
+  const item = bank.find((m) => m.id === id);
+  if (!item) return false;
+  item.mastered = !item.mastered;
+  item.lastReviewedAt = Date.now();
+  saveMistakeBank(bank);
+  return item.mastered;
+}
+
+/**
+ * 更新错题笔记
+ */
+export function updateMistakeNote(id: string, notes: string): void {
+  const bank = getMistakeBank();
+  const item = bank.find((m) => m.id === id);
+  if (!item) return;
+  item.notes = notes;
+  saveMistakeBank(bank);
+}
+
+/**
+ * 删除单道错题
+ */
+export function deleteMistakeItem(id: string): void {
+  const bank = getMistakeBank().filter((m) => m.id !== id);
+  saveMistakeBank(bank);
+}
+
+/**
+ * 清理所有已攻克（已掌握）的错题
+ */
+export function clearMasteredMistakes(): void {
+  const bank = getMistakeBank().filter((m) => !m.mastered);
+  saveMistakeBank(bank);
+}
+
+/**
+ * 清空整个错题库
+ */
+export function clearAllMistakes(): void {
+  saveMistakeBank([]);
+}
+
+/**
+ * 统计数量
+ */
+export function getMistakeStats(): { total: number; unmastered: number; mastered: number } {
+  const bank = getMistakeBank();
+  const mastered = bank.filter((m) => m.mastered).length;
+  return {
+    total: bank.length,
+    mastered,
+    unmastered: bank.length - mastered,
+  };
+}
+
+// ========================================================
+// 错题一键导出引擎（Word / Markdown / Text / 打印）
+// ========================================================
+
+/**
+ * 导出为 Markdown 文件
+ */
+export function exportMistakesToMarkdown(items: MistakeItem[], customTitle = "考研错题复习本"): string {
+  const lines: string[] = [];
+  lines.push(`# 📚 ${customTitle}`);
+  lines.push(`> 导出时间: ${new Date().toLocaleString()} · 共记录 ${items.length} 道错题\n`);
+
+  items.forEach((item, index) => {
+    const q = item.question;
+    lines.push(`## 第 ${index + 1} 题 【来源：${item.examTitle}】`);
+    if (q.passageTitle) {
+      lines.push(`> **对应篇章**：${q.passageTitle}\n`);
+    }
+
+    lines.push(`**题干**：${q.content}\n`);
+
+    if (q.options) {
+      lines.push(`**选项**：`);
+      for (const [key, val] of Object.entries(q.options)) {
+        const isUser = item.userAnswer?.includes(key);
+        const isCorrect = item.correctAnswer?.includes(key);
+        let prefix = "  - ";
+        if (isCorrect) prefix = "  - [x] ";
+        else if (isUser) prefix = "  - [ ] ❌ ";
+        else prefix = "  - [ ] ";
+        lines.push(`${prefix}${key}. ${val}`);
+      }
+      lines.push("");
+    }
+
+    lines.push(`- **你的作答**：\`${item.userAnswer || "未作答"}\``);
+    lines.push(`- **参考答案**：\`${item.correctAnswer || "详见解析"}\``);
+
+    if (q.explanation) {
+      lines.push(`\n**【答案解析与考点剖析】**：\n${q.explanation}`);
+    }
+
+    if (item.notes) {
+      lines.push(`\n**【我的错因与复习笔记】**：\n> ${item.notes}`);
+    }
+
+    lines.push(`\n---\n`);
+  });
+
+  return lines.join("\n");
+}
+
+/**
+ * 导出为 Word (.doc) 文件并触发下载
+ */
+export function downloadMistakesAsWord(items: MistakeItem[], title = "考研错题复习本"): void {
+  if (typeof window === "undefined" || items.length === 0) return;
+
+  const contentHtml = items
+    .map((item, idx) => {
+      const q = item.question;
+      const optionsHtml = q.options
+        ? Object.entries(q.options)
+            .map(([k, v]) => {
+              const isUser = item.userAnswer?.includes(k);
+              const isCorrect = item.correctAnswer?.includes(k);
+              let badge = "";
+              if (isCorrect) badge = `<span style="color:#059669; font-weight:bold;">(正确答案)</span>`;
+              else if (isUser) badge = `<span style="color:#dc2626; font-weight:bold;">(你的错误选择)</span>`;
+              return `<div style="margin: 4px 0; padding: 4px 8px; border-radius: 4px; background:${
+                isCorrect ? "#ecfdf5" : isUser ? "#fef2f2" : "#ffffff"
+              };"><strong>${k}.</strong> ${v} ${badge}</div>`;
+            })
+            .join("")
+        : "";
+
+      return `
+      <div style="margin-bottom: 24px; padding: 16px; border: 1px solid #e2e8f0; border-radius: 8px; background: #ffffff; page-break-inside: avoid;">
+        <div style="color: #475569; font-size: 11px; margin-bottom: 6px;">
+          【错题 ${idx + 1}】来源：《${item.examTitle}》 · 记录于 ${new Date(item.recordedAt).toLocaleDateString()}
+        </div>
+        <div style="font-size: 14px; font-weight: bold; color: #1e293b; line-height: 1.6; margin-bottom: 12px;">
+          ${idx + 1}. ${q.content}
+        </div>
+        <div style="margin-bottom: 12px;">
+          ${optionsHtml}
+        </div>
+        <div style="padding: 10px; background: #f8fafc; border-left: 4px solid #3b82f6; border-radius: 4px; font-size: 12px; margin-bottom: 8px;">
+          <div style="margin-bottom: 4px;">
+            <strong style="color: #dc2626;">你的作答：</strong>${item.userAnswer || "未作答"} &nbsp;&nbsp;|&nbsp;&nbsp;
+            <strong style="color: #059669;">官方正确答案：</strong>${item.correctAnswer || "未指定"}
+          </div>
+          ${
+            q.explanation
+              ? `<div style="margin-top: 6px; color: #334155; line-height: 1.5;"><strong>【考点解析】</strong>：${q.explanation}</div>`
+              : ""
+          }
+        </div>
+        ${
+          item.notes
+            ? `<div style="padding: 8px; background: #fffbeb; border: 1px dashed #f59e0b; border-radius: 4px; font-size: 12px; color: #92400e;">
+                <strong>【我的错因反思】</strong>：${item.notes}
+               </div>`
+            : ""
+        }
+      </div>
+    `;
+    })
+    .join("");
+
+  const fullHtml = `
+    <!DOCTYPE html>
+    <html>
+    <head>
+      <meta charset="utf-8">
+      <title>${title}</title>
+      <style>
+        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Microsoft YaHei", sans-serif; padding: 20px; color: #333; line-height: 1.5; }
+        h1 { color: #1e293b; border-bottom: 2px solid #3b82f6; padding-bottom: 10px; font-size: 22px; }
+        .meta { color: #64748b; font-size: 12px; margin-bottom: 20px; }
+      </style>
+    </head>
+    <body>
+      <h1>📚 ${title}</h1>
+      <div class="meta">导出时间：${new Date().toLocaleString()} | 包含错题总计：${items.length} 道 | 在线选择题考试系统自动生成</div>
+      ${contentHtml}
+    </body>
+    </html>
+  `;
+
+  const blob = new Blob(["\ufeff", fullHtml], { type: "application/msword" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `${title}_${new Date().toISOString().slice(0, 10)}.doc`;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+}
+
+/**
+ * 导出为 Markdown 文件并触发下载
+ */
+export function downloadMistakesAsMarkdown(items: MistakeItem[], title = "考研错题复习本"): void {
+  if (typeof window === "undefined" || items.length === 0) return;
+  const md = exportMistakesToMarkdown(items, title);
+  const blob = new Blob([md], { type: "text/markdown;charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `${title}_${new Date().toISOString().slice(0, 10)}.md`;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+}
+
+/**
+ * 调起浏览器原生打印（适合直接一键导出 PDF 或 A4 纸打印）
+ */
+export function printMistakes(items: MistakeItem[], title = "考研错题复习本"): void {
+  if (typeof window === "undefined" || items.length === 0) return;
+
+  const printWindow = window.open("", "_blank");
+  if (!printWindow) {
+    alert("请允许弹出窗口以便打开打印预览！");
+    return;
+  }
+
+  const itemsHtml = items
+    .map(
+      (item, idx) => `
+    <div class="question-card">
+      <div class="header">
+        <span class="num">#${idx + 1}</span>
+        <span class="source">《${item.examTitle}》</span>
+        <span class="date">${new Date(item.recordedAt).toLocaleDateString()}</span>
+      </div>
+      <div class="stem">${idx + 1}. ${item.question.content}</div>
+      ${
+        item.question.options
+          ? `<div class="options">
+              ${Object.entries(item.question.options)
+                .map(
+                  ([k, v]) => `
+                <div class="option ${item.correctAnswer?.includes(k) ? "correct" : ""} ${
+                    item.userAnswer?.includes(k) && !item.correctAnswer?.includes(k) ? "wrong" : ""
+                  }">
+                  <strong>${k}.</strong> ${v}
+                </div>`
+                )
+                .join("")}
+            </div>`
+          : ""
+      }
+      <div class="analysis-box">
+        <div><strong>你的作答：</strong><span class="user-ans">${item.userAnswer || "未作答"}</span> &nbsp;&nbsp;|&nbsp;&nbsp; <strong>正确答案：</strong><span class="correct-ans">${item.correctAnswer || "详见解析"}</span></div>
+        ${item.question.explanation ? `<div class="expl"><strong>【考点解析】</strong>${item.question.explanation}</div>` : ""}
+      </div>
+      ${item.notes ? `<div class="note-box"><strong>【我的笔记】</strong>${item.notes}</div>` : ""}
+    </div>
+  `
+    )
+    .join("");
+
+  printWindow.document.write(`
+    <!DOCTYPE html>
+    <html>
+    <head>
+      <meta charset="utf-8">
+      <title>${title}</title>
+      <style>
+        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Microsoft YaHei", sans-serif; margin: 20px; color: #1e293b; font-size: 13px; line-height: 1.5; }
+        h1 { font-size: 20px; font-weight: 800; border-bottom: 2px solid #0f172a; padding-bottom: 8px; margin-bottom: 4px; }
+        .meta { font-size: 11px; color: #64748b; margin-bottom: 20px; }
+        .question-card { border: 1px solid #cbd5e1; border-radius: 8px; padding: 12px 14px; margin-bottom: 16px; page-break-inside: avoid; }
+        .header { font-size: 10px; color: #64748b; margin-bottom: 6px; display: flex; gap: 8px; font-weight: 600; }
+        .header .num { color: #2563eb; }
+        .stem { font-weight: 700; margin-bottom: 8px; font-size: 13.5px; }
+        .options { margin-bottom: 8px; }
+        .option { margin: 3px 0; padding: 2px 4px; }
+        .option.correct { font-weight: bold; color: #047857; background: #ecfdf5; border-radius: 3px; }
+        .option.wrong { color: #b91c1c; text-decoration: line-through; }
+        .analysis-box { background: #f8fafc; border-left: 3px solid #3b82f6; padding: 6px 8px; font-size: 11.5px; margin-top: 6px; border-radius: 0 4px 4px 0; }
+        .user-ans { color: #dc2626; font-weight: bold; }
+        .correct-ans { color: #059669; font-weight: bold; }
+        .expl { margin-top: 4px; color: #475569; }
+        .note-box { background: #fffbeb; border: 1px dashed #f59e0b; padding: 6px 8px; font-size: 11px; margin-top: 6px; border-radius: 4px; color: #92400e; }
+        @media print {
+          body { margin: 0; }
+          .question-card { border-color: #94a3b8; }
+        }
+      </style>
+    </head>
+    <body>
+      <h1>📚 ${title}</h1>
+      <div class="meta">打印时间：${new Date().toLocaleString()} | 共收录错题 ${items.length} 道 | 祝考试一战成硕！</div>
+      ${itemsHtml}
+    </body>
+    </html>
+  `);
+
+  printWindow.document.close();
+  setTimeout(() => {
+    printWindow.focus();
+    printWindow.print();
+  }, 250);
+}
+
+/**
+ * 将试卷题目详情转化为错题项格式（用于结果页即时导出）
+ */
+export function convertQuestionDetailsToMistakes(
+  examId: string,
+  examTitle: string,
+  details: Array<{
+    question: Question;
+    userAnswer?: string;
+    effectiveAnswer?: string;
+    isCorrect: boolean;
+  }>
+): MistakeItem[] {
+  return details.map((d) => ({
+    id: `${examId}_${d.question.id}`,
+    examId,
+    examTitle,
+    question: d.question,
+    userAnswer: d.userAnswer || "未作答",
+    correctAnswer:
+      d.effectiveAnswer ||
+      d.question.verifiedAnswer ||
+      d.question.officialAnswer ||
+      d.question.aiAnswer ||
+      "未指定",
+    recordedAt: Date.now(),
+    mastered: false,
+    notes: "",
+    tags: [],
+    lastReviewedAt: Date.now(),
+  }));
+}

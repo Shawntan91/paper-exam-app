@@ -4,6 +4,7 @@ import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import { BookOpen, HelpCircle, KeyRound, Award, Sparkles } from "lucide-react";
 import { getVipStatus, VipStatus } from "@/utils/license";
+import { getMistakeStats } from "@/utils/mistakeBank";
 import ActivationModal from "./ActivationModal";
 
 interface HeaderProps {
@@ -19,16 +20,26 @@ export const Header: React.FC<HeaderProps> = ({
 }) => {
   const [vipStatus, setVipStatus] = useState<VipStatus>({ isVip: false });
   const [showModal, setShowModal] = useState(false);
+  const [unmasteredCount, setUnmasteredCount] = useState<number>(0);
 
   useEffect(() => {
     setVipStatus(getVipStatus());
+
+    const updateMistakes = () => {
+      setUnmasteredCount(getMistakeStats().unmastered);
+    };
+    updateMistakes();
 
     const onVipChange = () => {
       setVipStatus(getVipStatus());
     };
 
     window.addEventListener("vip-status-changed", onVipChange);
-    return () => window.removeEventListener("vip-status-changed", onVipChange);
+    window.addEventListener("mistake-bank-changed", updateMistakes);
+    return () => {
+      window.removeEventListener("vip-status-changed", onVipChange);
+      window.removeEventListener("mistake-bank-changed", updateMistakes);
+    };
   }, []);
 
   return (
@@ -74,6 +85,20 @@ export const Header: React.FC<HeaderProps> = ({
                 <span>输入卡密</span>
               </button>
             )}
+
+            {/* Mistake Bank Link */}
+            <Link
+              href="/mistakes"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-700 text-xs font-semibold transition"
+              title="查看我的错题库与一键导出"
+            >
+              <span>📕 错题本</span>
+              {unmasteredCount > 0 && (
+                <span className="px-1.5 py-0.5 bg-rose-600 text-white rounded-full text-[10px] font-bold leading-none">
+                  {unmasteredCount}
+                </span>
+              )}
+            </Link>
 
             {rightElement}
 

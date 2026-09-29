@@ -127,6 +127,13 @@ export function saveExamResult(result: ExamResult): void {
       status: "submitted",
       score: result.score,
     });
+    // 自动将错题同步入全局错题库
+    try {
+      const { saveMistakesFromExamResult } = require("./mistakeBank");
+      saveMistakesFromExamResult(result);
+    } catch (err) {
+      console.error("Failed to sync to mistake bank", err);
+    }
   } catch (e) {
     console.error("Failed to save exam result", e);
   }
