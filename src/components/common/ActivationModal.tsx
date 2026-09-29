@@ -48,11 +48,6 @@ export const ActivationModal: React.FC<ActivationModalProps> = ({
     }, 400);
   };
 
-  const handleQuickPreset = (code: string) => {
-    setKeyInput(code);
-    setErrorMsg(null);
-  };
-
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs animate-in fade-in duration-200">
       <div className="relative w-full max-w-md bg-white rounded-3xl shadow-2xl border border-slate-100 p-6 sm:p-7 overflow-hidden">
@@ -119,7 +114,7 @@ export const ActivationModal: React.FC<ActivationModalProps> = ({
                 setKeyInput(e.target.value.toUpperCase());
                 setErrorMsg(null);
               }}
-              placeholder="例如：KAOYAN2026 或 KY26-XXXX-XXXX-XXXX"
+              placeholder="请输入卡密兑换码"
               className="w-full px-4 py-3 rounded-xl border border-slate-300 font-mono text-center text-sm font-bold tracking-widest text-slate-900 focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-amber-500 uppercase placeholder:normal-case placeholder:font-normal placeholder:tracking-normal placeholder:text-slate-400"
               autoFocus
             />
@@ -148,23 +143,10 @@ export const ActivationModal: React.FC<ActivationModalProps> = ({
           </div>
         </form>
 
-        {/* Quick Demo Code helper for friendly onboarding */}
-        <div className="mt-5 pt-4 border-t border-slate-100 flex flex-col items-center gap-2 text-center">
+        <div className="mt-5 pt-4 border-t border-slate-100 flex items-center justify-center text-center">
           <span className="text-[11px] text-slate-400">
-            社群公测体验暗号（点击即可填入测试）：
+            卡密由班级或课程管理员发放，一人一码，永久有效
           </span>
-          <div className="flex items-center gap-2 flex-wrap justify-center">
-            {["KAOYAN2026", "XUTAO888", "VIP888"].map((preset) => (
-              <button
-                key={preset}
-                type="button"
-                onClick={() => handleQuickPreset(preset)}
-                className="px-2.5 py-1 bg-amber-50 hover:bg-amber-100 border border-amber-200/80 rounded-lg text-[11px] font-mono font-bold text-amber-800 transition cursor-pointer"
-              >
-                {preset}
-              </button>
-            ))}
-          </div>
         </div>
       </div>
     </div>
