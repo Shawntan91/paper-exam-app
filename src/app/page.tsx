@@ -121,7 +121,7 @@ export default function HomePage() {
 
   const handleImportAllEnglish = async () => {
     if (!vipStatus.isVip) {
-      setActivationTargetTitle("考研英语历年真题全题库 (2020~2026 全7年·315题)");
+      setActivationTargetTitle("考研英语历年真题全题库 (2012~2026 全15年·675题)");
       setActivationModalOpen(true);
       return;
     }
@@ -134,7 +134,7 @@ export default function HomePage() {
 
       importBatchExamsToRecents(data.exams);
       setRecents(getRecentExams());
-      showToast("🎉 已成功将 2020~2026 考研英语真题全 7 年（315题·含新题型）导入至最近试卷库！");
+      showToast("🎉 已成功将 2012~2026 考研英语真题全 15 年（675题·含新题型）导入至最近试卷库！");
     } catch (e: any) {
       console.error("Failed to import all English exams", e);
       showToast(e.message || "导入英语真题失败");
@@ -576,12 +576,12 @@ export default function HomePage() {
                     考研英语（一）官方真题
                   </span>
                   <span className="text-xs font-bold text-indigo-700 bg-indigo-100/80 px-2.5 py-0.5 rounded-md border border-indigo-200">
-                    🇬🇧 2020~2026 完整收录（全7年 · 315题已内置 · 含新题型）
+                    🇬🇧 2012~2026 完整收录（全15年 · 675题已内置 · 含新题型）
                   </span>
                 </div>
                 <h3 className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight flex items-center gap-2">
                   <BookOpen className="w-6 h-6 text-indigo-600 flex-shrink-0" />
-                  <span>考研英语（一）历年真题客观选择题专项（2020-2026 · 含Part B新题型）</span>
+                  <span>考研英语（一）历年真题客观选择题专项（2012-2026 · 含Part B新题型）</span>
                 </h3>
                 <p className="text-xs sm:text-sm text-slate-600 mt-1.5 leading-relaxed">
                   标准考研英语规格：每套含 <strong className="text-slate-800 font-semibold">完形填空20题（各0.5分）+ 传统四篇阅读20题（各2分）+ Part B新题型5题（各2分）</strong>，客观题满分 60 分，支持空格动态填词、阅读分屏对照与段落匹配排序！
@@ -594,17 +594,17 @@ export default function HomePage() {
                   onClick={handleImportAllEnglish}
                   disabled={importingAllEnglish}
                   className="inline-flex items-center gap-2 px-4 py-2.5 bg-indigo-600 hover:bg-indigo-700 active:bg-indigo-800 text-white rounded-xl text-xs sm:text-sm font-bold transition shadow-sm hover:shadow cursor-pointer disabled:opacity-50"
-                  title="将全部7年英语真题一次性存入本地最近试卷列表"
+                  title="将全部15年英语真题一次性存入本地最近试卷列表"
                 >
                   <Download className="w-4 h-4" />
-                  <span>{importingAllEnglish ? "正在导入全7年..." : "一键存入我的题库 (全7年·315题)"}</span>
+                  <span>{importingAllEnglish ? "正在导入全15年..." : "一键存入我的题库 (全15年·675题)"}</span>
                 </button>
               </div>
             </div>
 
-            {/* 7 Years Grid */}
-            <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2.5">
-              {[2020, 2021, 2022, 2023, 2024, 2025, 2026].map((year) => {
+            {/* 15 Years Grid (2012~2026) */}
+            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-2.5">
+              {[2012, 2013, 2014, 2015, 2016, 2017, 2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025, 2026].map((year) => {
                 const isLoading = loadingEnglish === year;
                 const isFree = isExamFree("english", year);
                 const isUnlocked = isFree || vipStatus.isVip;
