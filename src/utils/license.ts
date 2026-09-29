@@ -1,0 +1,157 @@
+/**
+ * License & Card Key Verification System (方案 A: 轻量算法与暗号卡密)
+ */
+
+const STORAGE_KEY = "paper_exam_vip_status";
+
+// 内置预设暗号卡密（支持大小写不敏感）
+const DEFAULT_PRESET_KEYS = [
+  "KAOYAN2026",
+  "XUTAO888",
+  "VIP888",
+  "VIP999",
+  "SHENGYAN666",
+  "FENGKOU2026",
+  "KAOYANYI888",
+  "DUDU2026",
+];
+
+export interface VipStatus {
+  isVip: boolean;
+  activatedAt?: number;
+  activatedKey?: string;
+}
+
+/**
+ * 算法特征校验（用于批量生成独特的群友卡密）
+ * 格式：KY26-XXXX-XXXX-XXXX
+ */
+function verifyAlgorithmicKey(cleanKey: string): boolean {
+  const parts = cleanKey.split("-");
+  if (parts.length !== 4) return false;
+  if (parts[0] !== "KY26") return false;
+
+  // 每个部分为 4 位字母或数字
+  for (let i = 1; i < 4; i++) {
+    if (!/^[A-Z0-9]{4}$/.test(parts[i])) return false;
+  }
+
+  // 校验和校验：全部字符的 ASCII 码加权和 % 19 === 7
+  let sum = 0;
+  for (let i = 0; i < cleanKey.length; i++) {
+    if (cleanKey[i] !== "-") {
+      sum = (sum * 31 + cleanKey.charCodeAt(i)) % 1000003;
+    }
+  }
+
+  return sum % 19 === 7;
+}
+
+/**
+ * 生成一批有效的算法卡密（供管理员分发使用）
+ */
+export function generateBatchKeys(count: number = 10): string[] {
+  const validKeys: string[] = [];
+  const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"; // 排除易混淆的 0, O, 1, I
+  let attempts = 0;
+
+  while (validKeys.length < count && attempts < 200000) {
+    attempts++;
+    let p1 = "";
+    let p2 = "";
+    let p3 = "";
+    for (let i = 0; i < 4; i++) {
+      p1 += chars[Math.floor(Math.random() * chars.length)];
+      p2 += chars[Math.floor(Math.random() * chars.length)];
+      p3 += chars[Math.floor(Math.random() * chars.length)];
+    }
+    const candidate = `KY26-${p1}-${p2}-${p3}`;
+    if (verifyAlgorithmicKey(candidate) && !validKeys.includes(candidate)) {
+      validKeys.push(candidate);
+    }
+  }
+
+  return validKeys;
+}
+
+/**
+ * 校验卡密是否合法
+ */
+export function validateLicenseKey(inputKey: string): { valid: boolean; reason?: string } {
+  if (!inputKey || typeof inputKey !== "string") {
+    return { valid: false, reason: "请输入卡密兑换码" };
+  }
+
+  const cleanKey = inputKey.trim().toUpperCase();
+
+  // 1. 检查是否匹配内置暗号
+  if (DEFAULT_PRESET_KEYS.includes(cleanKey)) {
+    return { valid: true };
+  }
+
+  // 2. 检查是否匹配算法特征卡密 (KY26-XXXX-XXXX-XXXX)
+  if (verifyAlgorithmicKey(cleanKey)) {
+    return { valid: true };
+  }
+
+  return { valid: false, reason: "卡密无效或已过期，请核对后重试" };
+}
+
+/**
+ * 激活卡密
+ */
+export function activateLicense(inputKey: string): { success: boolean; message: string } {
+  const check = validateLicenseKey(inputKey);
+  if (!check.valid) {
+    return { success: false, message: check.reason || "无效卡密" };
+  }
+
+  const cleanKey = inputKey.trim().toUpperCase();
+  const status: VipStatus = {
+    isVip: true,
+    activatedAt: Date.now(),
+    activatedKey: cleanKey.length > 8 ? `${cleanKey.slice(0, 4)}****${cleanKey.slice(-4)}` : cleanKey,
+  };
+
+  if (typeof window !== "undefined") {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(status));
+      window.dispatchEvent(new Event("vip-status-changed"));
+    } catch (e) {
+      console.error("Failed to save VIP status", e);
+    }
+  }
+
+  return { success: true, message: "🎉 恭喜！VIP 特权已成功激活，已解锁全部真题与模拟题！" };
+}
+
+/**
+ * 获取当前用户的 VIP 状态
+ */
+export function getVipStatus(): VipStatus {
+  if (typeof window === "undefined") return { isVip: false };
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return { isVip: false };
+    const parsed = JSON.parse(raw);
+    return parsed?.isVip ? parsed : { isVip: false };
+  } catch (e) {
+    return { isVip: false };
+  }
+}
+
+/**
+ * 判断特定试卷是否属于免费开放试卷
+ * 规则：
+ * - 英语真题：2020 年免费试做，2021~2026 需要 VIP 卡密
+ * - 徐涛政治：第 1 套免费试做，第 2~10 套需要 VIP 卡密
+ */
+export function isExamFree(examType: "english" | "xutao", identifier: number): boolean {
+  if (examType === "english") {
+    return identifier === 2020; // 2020 免费
+  }
+  if (examType === "xutao") {
+    return identifier === 1; // 第 1 套免费
+  }
+  return true;
+}

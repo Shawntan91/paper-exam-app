@@ -14,6 +14,8 @@ import {
   importBatchExamsToRecents,
 } from "@/utils/storage";
 import { Exam } from "@/types/exam";
+import { getVipStatus, isExamFree, VipStatus } from "@/utils/license";
+import ActivationModal from "@/components/common/ActivationModal";
 import {
   FileUp,
   Clock,
@@ -33,6 +35,9 @@ import {
   Flame,
   GraduationCap,
   Download,
+  Lock,
+  Crown,
+  KeyRound,
 } from "lucide-react";
 
 export default function HomePage() {
@@ -44,6 +49,9 @@ export default function HomePage() {
   const [loadingEnglish, setLoadingEnglish] = useState<number | null>(null);
   const [importingAllEnglish, setImportingAllEnglish] = useState(false);
   const [toastMsg, setToastMsg] = useState<string | null>(null);
+  const [vipStatus, setVipStatus] = useState<VipStatus>({ isVip: false });
+  const [activationModalOpen, setActivationModalOpen] = useState(false);
+  const [activationTargetTitle, setActivationTargetTitle] = useState<string | undefined>();
 
   const showToast = (msg: string) => {
     setToastMsg(msg);
@@ -51,6 +59,13 @@ export default function HomePage() {
   };
 
   const handleStartEnglish = async (year: number, target: "exam" | "review") => {
+    const isFree = isExamFree("english", year);
+    if (!isFree && !vipStatus.isVip) {
+      setActivationTargetTitle(`考研英语（一）${year}年真题（全套45题）`);
+      setActivationModalOpen(true);
+      return;
+    }
+
     setLoadingEnglish(year);
     try {
       const res = await fetch(`/api/english?year=${year}`);
@@ -105,6 +120,12 @@ export default function HomePage() {
   };
 
   const handleImportAllEnglish = async () => {
+    if (!vipStatus.isVip) {
+      setActivationTargetTitle("考研英语历年真题全题库 (2020~2026 全7年·315题)");
+      setActivationModalOpen(true);
+      return;
+    }
+
     setImportingAllEnglish(true);
     try {
       const res = await fetch(`/api/english?all=true`);
@@ -123,6 +144,13 @@ export default function HomePage() {
   };
 
   const handleStartXutao = async (setNum: number, target: "exam" | "review") => {
+    const isFree = isExamFree("xutao", setNum);
+    if (!isFree && !vipStatus.isVip) {
+      setActivationTargetTitle(`2026 徐涛政治核心模拟卷 · 第${setNum}套（33题·50分）`);
+      setActivationModalOpen(true);
+      return;
+    }
+
     setLoadingXutao(setNum);
     try {
       const res = await fetch(`/api/xutao?set=${setNum}`);
@@ -177,6 +205,12 @@ export default function HomePage() {
   };
 
   const handleImportAllXuTao = async () => {
+    if (!vipStatus.isVip) {
+      setActivationTargetTitle("2026 徐涛考研政治核心模拟卷 (全10套·330题)");
+      setActivationModalOpen(true);
+      return;
+    }
+
     setImportingAll(true);
     try {
       const res = await fetch(`/api/xutao?all=true`);
@@ -210,6 +244,20 @@ export default function HomePage() {
 
   useEffect(() => {
     setRecents(getRecentExams());
+    setVipStatus(getVipStatus());
+
+    const handleVipChange = (e: any) => {
+      if (e?.detail) {
+        setVipStatus(e.detail);
+      } else {
+        setVipStatus(getVipStatus());
+      }
+    };
+
+    window.addEventListener("vip-status-changed" as any, handleVipChange);
+    return () => {
+      window.removeEventListener("vip-status-changed" as any, handleVipChange);
+    };
   }, []);
 
   const handleLoadSample = async (type: "math" | "material" | "separate_answer" | "english" | "multi" | "cloze") => {
@@ -426,19 +474,38 @@ export default function HomePage() {
               {Array.from({ length: 10 }).map((_, idx) => {
                 const setNum = idx + 1;
                 const isLoading = loadingXutao === setNum;
+                const isFree = isExamFree("xutao", setNum);
+                const isUnlocked = isFree || vipStatus.isVip;
+
                 return (
                   <div
                     key={setNum}
-                    className="bg-white rounded-2xl border border-red-100 hover:border-red-400 hover:shadow-md transition-all p-3.5 flex flex-col justify-between group relative"
+                    className={`bg-white rounded-2xl border ${
+                      isUnlocked ? "border-red-100 hover:border-red-400" : "border-amber-200 hover:border-amber-400"
+                    } hover:shadow-md transition-all p-3.5 flex flex-col justify-between group relative`}
                   >
                     <div>
                       <div className="flex items-center justify-between mb-2">
                         <span className="text-xs font-bold text-red-700 bg-red-50 px-2 py-0.5 rounded-md border border-red-200/50">
                           第 {setNum < 10 ? `0${setNum}` : setNum} 套
                         </span>
-                        <span className="text-[10px] text-slate-400 font-mono font-medium">
-                          33题 · 50分
-                        </span>
+                        {isUnlocked ? (
+                          isFree ? (
+                            <span className="text-[10px] text-emerald-600 bg-emerald-50 px-1.5 py-0.5 rounded font-bold border border-emerald-200/60">
+                              免费体验
+                            </span>
+                          ) : (
+                            <span className="text-[10px] text-amber-700 bg-amber-50 px-1.5 py-0.5 rounded font-bold border border-amber-200/60 flex items-center gap-0.5">
+                              <Crown className="w-2.5 h-2.5 text-amber-500" />
+                              已解锁
+                            </span>
+                          )
+                        ) : (
+                          <span className="text-[10px] text-amber-700 bg-amber-100/90 px-1.5 py-0.5 rounded font-bold border border-amber-300 flex items-center gap-0.5 shadow-xs">
+                            <Lock className="w-2.5 h-2.5" />
+                            VIP 专享
+                          </span>
+                        )}
                       </div>
 
                       <div className="text-xs font-bold text-slate-800 line-clamp-1 mb-1 group-hover:text-red-700 transition">
@@ -459,15 +526,24 @@ export default function HomePage() {
                         type="button"
                         onClick={() => handleStartXutao(setNum, "exam")}
                         disabled={isLoading}
-                        className="w-full py-1.5 px-1.5 bg-red-600 hover:bg-red-700 active:bg-red-800 text-white rounded-lg text-xs font-bold text-center transition flex items-center justify-center gap-0.5 cursor-pointer disabled:opacity-50"
-                        title="立即开始模拟考试"
+                        className={`w-full py-1.5 px-1.5 ${
+                          isUnlocked
+                            ? "bg-red-600 hover:bg-red-700 active:bg-red-800 text-white"
+                            : "bg-amber-500 hover:bg-amber-600 active:bg-amber-700 text-white"
+                        } rounded-lg text-xs font-bold text-center transition flex items-center justify-center gap-0.5 cursor-pointer disabled:opacity-50`}
+                        title={isUnlocked ? "立即开始模拟考试" : "VIP 专享试卷，点击激活卡密"}
                       >
                         {isLoading ? (
                           <span className="text-[10px] animate-pulse">加载中...</span>
-                        ) : (
+                        ) : isUnlocked ? (
                           <>
                             <span>开考</span>
                             <ChevronRight className="w-3.5 h-3.5" />
+                          </>
+                        ) : (
+                          <>
+                            <Lock className="w-3 h-3" />
+                            <span>解锁</span>
                           </>
                         )}
                       </button>
@@ -530,19 +606,38 @@ export default function HomePage() {
             <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2.5">
               {[2020, 2021, 2022, 2023, 2024, 2025, 2026].map((year) => {
                 const isLoading = loadingEnglish === year;
+                const isFree = isExamFree("english", year);
+                const isUnlocked = isFree || vipStatus.isVip;
+
                 return (
                   <div
                     key={year}
-                    className="bg-white rounded-2xl border border-indigo-100 hover:border-indigo-400 hover:shadow-md transition-all p-3 flex flex-col justify-between group relative"
+                    className={`bg-white rounded-2xl border ${
+                      isUnlocked ? "border-indigo-100 hover:border-indigo-400" : "border-amber-200 hover:border-amber-400"
+                    } hover:shadow-md transition-all p-3 flex flex-col justify-between group relative`}
                   >
                     <div>
                       <div className="flex items-center justify-between mb-1.5">
                         <span className="text-xs font-black text-indigo-700 bg-indigo-50 px-2 py-0.5 rounded-md border border-indigo-200/50">
                           {year} 年
                         </span>
-                        <span className="text-[10px] text-slate-400 font-mono font-medium">
-                          45题·60分
-                        </span>
+                        {isUnlocked ? (
+                          isFree ? (
+                            <span className="text-[9px] text-emerald-600 bg-emerald-50 px-1 py-0.2 rounded font-bold border border-emerald-200/60">
+                              免费
+                            </span>
+                          ) : (
+                            <span className="text-[9px] text-amber-700 bg-amber-50 px-1 py-0.2 rounded font-bold border border-amber-200/60 flex items-center gap-0.5">
+                              <Crown className="w-2.5 h-2.5 text-amber-500" />
+                              VIP
+                            </span>
+                          )
+                        ) : (
+                          <span className="text-[9px] text-amber-700 bg-amber-100/90 px-1 py-0.2 rounded font-bold border border-amber-300 flex items-center gap-0.5 shadow-xs">
+                            <Lock className="w-2.5 h-2.5" />
+                            VIP
+                          </span>
+                        )}
                       </div>
 
                       <div className="text-xs font-bold text-slate-800 line-clamp-1 mb-1 group-hover:text-indigo-700 transition">
@@ -563,15 +658,24 @@ export default function HomePage() {
                         type="button"
                         onClick={() => handleStartEnglish(year, "exam")}
                         disabled={isLoading}
-                        className="w-full py-1.5 px-1 bg-indigo-600 hover:bg-indigo-700 active:bg-indigo-800 text-white rounded-lg text-xs font-bold text-center transition flex items-center justify-center gap-0.5 cursor-pointer disabled:opacity-50"
-                        title="立即开始模拟考试"
+                        className={`w-full py-1.5 px-1 ${
+                          isUnlocked
+                            ? "bg-indigo-600 hover:bg-indigo-700 active:bg-indigo-800 text-white"
+                            : "bg-amber-500 hover:bg-amber-600 active:bg-amber-700 text-white"
+                        } rounded-lg text-xs font-bold text-center transition flex items-center justify-center gap-0.5 cursor-pointer disabled:opacity-50`}
+                        title={isUnlocked ? "立即开始模拟考试" : "VIP 专享试卷，点击激活卡密"}
                       >
                         {isLoading ? (
                           <span className="text-[10px] animate-pulse">...</span>
-                        ) : (
+                        ) : isUnlocked ? (
                           <>
                             <span>开考</span>
                             <ChevronRight className="w-3 h-3" />
+                          </>
+                        ) : (
+                          <>
+                            <Lock className="w-3 h-3" />
+                            <span>解锁</span>
                           </>
                         )}
                       </button>
@@ -697,6 +801,13 @@ export default function HomePage() {
       <footer className="py-6 border-t border-slate-200 bg-white text-center text-xs text-slate-400">
         在线选择题考试系统 · 单选/多选 · 英语阅读篇章 · LaTeX 渲染 · 真实时钟防刷新防休眠
       </footer>
+
+      {/* Activation Modal */}
+      <ActivationModal
+        isOpen={activationModalOpen}
+        onClose={() => setActivationModalOpen(false)}
+        targetTitle={activationTargetTitle}
+      />
     </div>
   );
 }
