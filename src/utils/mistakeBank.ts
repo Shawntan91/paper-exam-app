@@ -5,17 +5,60 @@ export interface MistakeItem {
   id: string; // unique ID: `${examId}_${questionId}`
   examId: string;
   examTitle: string;
+  subject?: string; // 科目："858材料学" | "考研英语" | "考研政治" | "综合与其他"
   question: Question;
   userAnswer?: string;
   correctAnswer?: string;
   recordedAt: number;
   mastered: boolean;
   notes?: string;
+  aiExplanation?: string; // AI 生成的深度辅导解析
   tags?: string[];
   lastReviewedAt?: number;
 }
 
 const STORAGE_KEY = "paper_mistake_bank";
+
+/**
+ * 根据试卷标题和 ID 智能推断学科科目
+ */
+export function inferSubject(examTitle?: string, examId?: string): string {
+  const str = `${examTitle || ""} ${examId || ""}`.toLowerCase();
+  if (
+    str.includes("858") ||
+    str.includes("材料学") ||
+    str.includes("suda858") ||
+    str.includes("苏州大学")
+  ) {
+    return "858材料学";
+  }
+  if (
+    str.includes("英语") ||
+    str.includes("english") ||
+    str.includes("完形") ||
+    str.includes("阅读")
+  ) {
+    return "考研英语";
+  }
+  if (
+    str.includes("政治") ||
+    str.includes("xutao") ||
+    str.includes("徐涛") ||
+    str.includes("马原") ||
+    str.includes("毛中特")
+  ) {
+    return "考研政治";
+  }
+  if (
+    str.includes("数学") ||
+    str.includes("math") ||
+    str.includes("高数") ||
+    str.includes("线代")
+  ) {
+    return "考研数学";
+  }
+  return "综合与其他";
+}
 
 /**
  * 获取全局错题库所有题目
@@ -26,7 +69,11 @@ export function getMistakeBank(): MistakeItem[] {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (!raw) return [];
     const list: MistakeItem[] = JSON.parse(raw);
-    return Array.isArray(list) ? list : [];
+    if (!Array.isArray(list)) return [];
+    return list.map((item) => ({
+      ...item,
+      subject: item.subject || inferSubject(item.examTitle, item.examId),
+    }));
   } catch (e) {
     console.error("Failed to load mistake bank", e);
     return [];
@@ -72,12 +119,14 @@ export function saveMistakesFromExamResult(result: ExamResult): void {
         id,
         examId: result.examId,
         examTitle: result.title,
+        subject: existing?.subject || inferSubject(result.title, result.examId),
         question: detail.question,
         userAnswer: detail.userAnswer || "未作答",
         correctAnswer: effectiveCorrect,
         recordedAt: existing ? existing.recordedAt : Date.now(),
         mastered: false, // 再次答错则重新标记为未掌握
         notes: existing?.notes || "",
+        aiExplanation: existing?.aiExplanation || "",
         tags: existing?.tags || [],
         lastReviewedAt: Date.now(),
       };
@@ -111,6 +160,17 @@ export function updateMistakeNote(id: string, notes: string): void {
   const item = bank.find((m) => m.id === id);
   if (!item) return;
   item.notes = notes;
+  saveMistakeBank(bank);
+}
+
+/**
+ * 更新/保存 AI 深度答疑解析
+ */
+export function updateMistakeAiExplanation(id: string, aiExplanation: string): void {
+  const bank = getMistakeBank();
+  const item = bank.find((m) => m.id === id);
+  if (!item) return;
+  item.aiExplanation = aiExplanation;
   saveMistakeBank(bank);
 }
 
@@ -413,10 +473,12 @@ export function convertQuestionDetailsToMistakes(
     isCorrect: boolean;
   }>
 ): MistakeItem[] {
+  const subject = inferSubject(examTitle, examId);
   return details.map((d) => ({
     id: `${examId}_${d.question.id}`,
     examId,
     examTitle,
+    subject,
     question: d.question,
     userAnswer: d.userAnswer || "未作答",
     correctAnswer:
@@ -428,6 +490,7 @@ export function convertQuestionDetailsToMistakes(
     recordedAt: Date.now(),
     mastered: false,
     notes: "",
+    aiExplanation: "",
     tags: [],
     lastReviewedAt: Date.now(),
   }));

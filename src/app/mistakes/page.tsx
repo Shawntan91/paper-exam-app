@@ -11,9 +11,11 @@ import {
   getMistakeBank,
   toggleMistakeMastered,
   updateMistakeNote,
+  updateMistakeAiExplanation,
   deleteMistakeItem,
   clearMasteredMistakes,
   clearAllMistakes,
+  inferSubject,
 } from "@/utils/mistakeBank";
 import { saveActiveExam } from "@/utils/storage";
 import { Exam } from "@/types/exam";
@@ -34,18 +36,34 @@ import {
   ChevronDown,
   Layers,
   GraduationCap,
+  Bot,
+  Send,
+  Copy,
+  Lightbulb,
+  Loader2,
+  BookmarkPlus,
+  HelpCircle,
+  Flame,
 } from "lucide-react";
 
 export default function MistakesBankPage() {
   const router = useRouter();
   const [mistakes, setMistakes] = useState<MistakeItem[]>([]);
   const [activeTab, setActiveTab] = useState<"all" | "unmastered" | "mastered">("unmastered");
+  const [selectedSubject, setSelectedSubject] = useState<string>("all");
   const [selectedExam, setSelectedExam] = useState<string>("all");
   const [selectedType, setSelectedType] = useState<string>("all");
   const [searchQuery, setSearchQuery] = useState("");
   const [editingNoteId, setEditingNoteId] = useState<string | null>(null);
   const [noteText, setNoteText] = useState("");
   const [expandedPassageId, setExpandedPassageId] = useState<string | null>(null);
+
+  // AI Q&A States
+  const [aiLoadingId, setAiLoadingId] = useState<string | null>(null);
+  const [aiPrompts, setAiPrompts] = useState<Record<string, string>>({});
+  const [expandedAiIds, setExpandedAiIds] = useState<Record<string, boolean>>({});
+  const [copiedId, setCopiedId] = useState<string | null>(null);
+  const [savedNoteSuccessId, setSavedNoteSuccessId] = useState<string | null>(null);
 
   const loadData = () => {
     setMistakes(getMistakeBank());
@@ -57,23 +75,52 @@ export default function MistakesBankPage() {
     return () => window.removeEventListener("mistake-bank-changed", loadData);
   }, []);
 
-  // Unique exams list
+  // Subject statistics
+  const subjectStats = useMemo(() => {
+    const counts: Record<string, number> = {
+      all: mistakes.length,
+      "858材料学": 0,
+      "考研英语": 0,
+      "考研政治": 0,
+      "考研数学": 0,
+      "综合与其他": 0,
+    };
+    mistakes.forEach((m) => {
+      const sub = m.subject || inferSubject(m.examTitle, m.examId);
+      if (counts[sub] !== undefined) {
+        counts[sub]++;
+      } else {
+        counts["综合与其他"] = (counts["综合与其他"] || 0) + 1;
+      }
+    });
+    return counts;
+  }, [mistakes]);
+
+  // Unique exams list (filtered by selectedSubject if subject selected)
   const examTitles = useMemo(() => {
     const set = new Set<string>();
     mistakes.forEach((m) => {
-      if (m.examTitle) set.add(m.examTitle);
+      const sub = m.subject || inferSubject(m.examTitle, m.examId);
+      if (selectedSubject === "all" || sub === selectedSubject) {
+        if (m.examTitle) set.add(m.examTitle);
+      }
     });
     return Array.from(set);
-  }, [mistakes]);
+  }, [mistakes, selectedSubject]);
 
   // Filtered mistakes
   const filteredMistakes = useMemo(() => {
     return mistakes.filter((item) => {
-      // Tab filter
+      const sub = item.subject || inferSubject(item.examTitle, item.examId);
+
+      // Subject filter
+      if (selectedSubject !== "all" && sub !== selectedSubject) return false;
+
+      // Status tab filter
       if (activeTab === "unmastered" && item.mastered) return false;
       if (activeTab === "mastered" && !item.mastered) return false;
 
-      // Exam filter
+      // Exam title filter
       if (selectedExam !== "all" && item.examTitle !== selectedExam) return false;
 
       // Type filter
@@ -87,18 +134,20 @@ export default function MistakesBankPage() {
         const query = searchQuery.toLowerCase();
         const contentMatch = item.question.content.toLowerCase().includes(query);
         const examMatch = item.examTitle.toLowerCase().includes(query);
+        const subMatch = (item.subject || "").toLowerCase().includes(query);
         const noteMatch = (item.notes || "").toLowerCase().includes(query);
+        const aiMatch = (item.aiExplanation || "").toLowerCase().includes(query);
         const optionsMatch = item.question.options
           ? Object.values(item.question.options).some((v) => (v || "").toLowerCase().includes(query))
           : false;
-        if (!contentMatch && !examMatch && !noteMatch && !optionsMatch) return false;
+        if (!contentMatch && !examMatch && !subMatch && !noteMatch && !aiMatch && !optionsMatch) return false;
       }
 
       return true;
     });
-  }, [mistakes, activeTab, selectedExam, selectedType, searchQuery]);
+  }, [mistakes, selectedSubject, activeTab, selectedExam, selectedType, searchQuery]);
 
-  // Statistics
+  // Overall Statistics
   const stats = useMemo(() => {
     const total = mistakes.length;
     const mastered = mistakes.filter((m) => m.mastered).length;
@@ -123,7 +172,7 @@ export default function MistakesBankPage() {
 
   // Clear Mastered
   const handleClearMastered = () => {
-    if (window.confirm("确定清空所有已攻克的错题吗？未掌握的错题将保留。")) {
+    if (window.confirm("确定清理所有已攻克的题目吗？")) {
       clearMasteredMistakes();
       loadData();
     }
@@ -131,31 +180,92 @@ export default function MistakesBankPage() {
 
   // Clear All
   const handleClearAll = () => {
-    if (window.confirm("确定要清空全部错题库吗？此操作不可撤销。")) {
+    if (window.confirm("确定要彻底清空错题库吗？此操作不可撤销。")) {
       clearAllMistakes();
       loadData();
     }
   };
 
-  // Start Retest with Filtered Mistakes
-  const handleStartRetest = () => {
-    if (filteredMistakes.length === 0) {
-      alert("当前筛选下没有错题可供重练！");
-      return;
-    }
+  // Save Note
+  const handleSaveNote = (id: string) => {
+    updateMistakeNote(id, noteText);
+    setEditingNoteId(null);
+    setNoteText("");
+    loadData();
+  };
 
-    const testQuestions = filteredMistakes.map((m, idx) => ({
+  // Handle Ask AI
+  const handleAskAi = async (item: MistakeItem, customPrompt?: string) => {
+    const promptToSend = customPrompt !== undefined ? customPrompt : (aiPrompts[item.id] || "");
+    setAiLoadingId(item.id);
+    setExpandedAiIds((prev) => ({ ...prev, [item.id]: true }));
+
+    try {
+      const res = await fetch("/api/ai-explain", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          question: item.question,
+          examTitle: item.examTitle,
+          subject: item.subject || inferSubject(item.examTitle, item.examId),
+          userAnswer: item.userAnswer || "未作答",
+          correctAnswer: item.correctAnswer || item.question.officialAnswer,
+          userPrompt: promptToSend,
+        }),
+      });
+
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "获取 AI 解析失败");
+
+      if (data.explanation) {
+        updateMistakeAiExplanation(item.id, data.explanation);
+        loadData();
+      }
+    } catch (e: any) {
+      alert("AI 解析请求失败: " + (e.message || "网络异常"));
+    } finally {
+      setAiLoadingId(null);
+    }
+  };
+
+  // Copy AI Explanation
+  const handleCopyAi = (id: string, text: string) => {
+    navigator.clipboard.writeText(text).then(() => {
+      setCopiedId(id);
+      setTimeout(() => setCopiedId(null), 2000);
+    });
+  };
+
+  // Append AI explanation to my notes
+  const handleSaveAiToNote = (item: MistakeItem) => {
+    if (!item.aiExplanation) return;
+    const currentNote = item.notes || "";
+    const newNote = currentNote
+      ? `${currentNote}\n\n📌 【AI 核心考点点拨】：\n${item.aiExplanation}`
+      : `📌 【AI 核心考点点拨】：\n${item.aiExplanation}`;
+    updateMistakeNote(item.id, newNote);
+    loadData();
+    setSavedNoteSuccessId(item.id);
+    setTimeout(() => setSavedNoteSuccessId(null), 2000);
+  };
+
+  // Launch Retest
+  const handleStartRetest = () => {
+    if (filteredMistakes.length === 0) return;
+
+    const retestExamId = `retest-${Date.now().toString(36)}`;
+    const questions = filteredMistakes.map((m, idx) => ({
       ...m.question,
       number: idx + 1,
-      id: `retest-${m.id}`,
     }));
 
-    const durationMinutes = Math.max(10, Math.ceil(testQuestions.length * 1.5));
-    const retestExamId = `retest-${Date.now().toString(36)}`;
-    const activeExam: Exam = {
+    const durationMinutes = Math.max(10, Math.ceil(questions.length * 2));
+
+    const subjectLabel = selectedSubject !== "all" ? `【${selectedSubject}】` : "";
+    const exam: Exam = {
       id: retestExamId,
-      title: `错题强化专项重练 (${testQuestions.length}题)`,
-      questions: testQuestions,
+      title: `${subjectLabel}错题专项重练卷（${questions.length}题）`,
+      questions,
       duration: durationMinutes * 60,
       startTime: Date.now(),
       answers: {},
@@ -164,39 +274,32 @@ export default function MistakesBankPage() {
       status: "in_progress",
       answerMode: "official",
       settings: {
-        title: `错题强化专项重练 (${testQuestions.length}题)`,
-        questionCount: testQuestions.length,
+        title: `${subjectLabel}错题专项重练卷`,
+        questionCount: questions.length,
         durationMinutes,
         allowPrev: true,
         allowMark: true,
         autoSubmit: true,
-        shuffleQuestions: true,
+        shuffleQuestions: false,
         shuffleOptions: false,
         answerMode: "official",
       },
     };
 
-    saveActiveExam(activeExam);
+    saveActiveExam(exam);
     router.push(`/exam/${retestExamId}`);
-  };
-
-  const handleSaveNote = (id: string) => {
-    updateMistakeNote(id, noteText);
-    setEditingNoteId(null);
-    loadData();
   };
 
   return (
     <div className="flex-1 flex flex-col bg-slate-50 min-h-screen">
       <Header
-        title="我的错题库"
-        subtitle="智能归纳 · 错因反思 · 专项重练 · 一键导出"
+        title="我的考研错题库"
+        subtitle="智能学科分类 · 自动归档 · AI 智能名师深度答疑 · 多格式一键导出"
         rightElement={
           <div className="flex items-center gap-2">
             <ExportMistakesButton
               items={filteredMistakes}
-              title={`考研错题复习本 (${filteredMistakes.length}题)`}
-              variant="subtle"
+              title={`考研错题复习本 - ${selectedSubject !== "all" ? selectedSubject : "全科"} (${filteredMistakes.length}题)`}
             />
           </div>
         }
@@ -209,11 +312,11 @@ export default function MistakesBankPage() {
             <div>
               <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 backdrop-blur text-indigo-200 text-xs font-semibold mb-3 border border-white/10">
                 <GraduationCap className="w-4 h-4 text-amber-400" />
-                <span>靶向查漏补缺 · 攻克薄弱盲区</span>
+                <span>靶向查漏补缺 · 分科目攻克薄弱盲区</span>
               </div>
               <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight">考研错题全景归纳库</h2>
               <p className="text-xs sm:text-sm text-slate-300 mt-2 max-w-xl leading-relaxed">
-                每次模考或真题交卷后，做错和未答题目会自动同步入库。你可以随时复习、记录错因、一键导出打印或打包重练。
+                支持按<strong>苏大858材料学、考研英语、考研政治</strong>分科目精准检索。每道错题均支持<strong>🤖 询问 AI 深度解析</strong>、错因笔记归纳与 Word/PDF 原生排版一键导出。
               </p>
             </div>
 
@@ -251,7 +354,7 @@ export default function MistakesBankPage() {
 
               <ExportMistakesButton
                 items={filteredMistakes}
-                title={`考研错题复习本 (${filteredMistakes.length}题)`}
+                title={`考研错题复习本 - ${selectedSubject !== "all" ? selectedSubject : "全科"} (${filteredMistakes.length}题)`}
                 variant="primary"
               />
             </div>
@@ -279,8 +382,56 @@ export default function MistakesBankPage() {
           </div>
         </div>
 
-        {/* Filters and Controls */}
-        <div className="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm mb-6 space-y-3">
+        {/* Filters and Subject Navigation */}
+        <div className="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm mb-6 space-y-4">
+          {/* Row 1: Subject Categories (科目分流) */}
+          <div>
+            <div className="text-xs font-bold text-slate-500 mb-2 flex items-center gap-1.5">
+              <Layers className="w-3.5 h-3.5 text-blue-600" />
+              <span>按科目分类快速筛选：</span>
+            </div>
+            <div className="flex items-center gap-2 flex-wrap">
+              {[
+                { key: "all", label: "全部科目", icon: "📚", count: subjectStats.all },
+                { key: "858材料学", label: "苏大858材料学", icon: "🧪", count: subjectStats["858材料学"] || 0 },
+                { key: "考研英语", label: "考研英语", icon: "🇬🇧", count: subjectStats["考研英语"] || 0 },
+                { key: "考研政治", label: "考研政治", icon: "🚩", count: subjectStats["考研政治"] || 0 },
+                { key: "考研数学", label: "考研数学", icon: "📐", count: subjectStats["考研数学"] || 0 },
+                { key: "综合与其他", label: "综合与其他", icon: "📁", count: subjectStats["综合与其他"] || 0 },
+              ].map((sub) => {
+                const isSelected = selectedSubject === sub.key;
+                return (
+                  <button
+                    key={sub.key}
+                    type="button"
+                    onClick={() => {
+                      setSelectedSubject(sub.key);
+                      setSelectedExam("all");
+                    }}
+                    className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold transition cursor-pointer border ${
+                      isSelected
+                        ? "bg-blue-600 border-blue-600 text-white shadow-sm shadow-blue-500/20"
+                        : "bg-slate-50 border-slate-200/90 text-slate-700 hover:bg-slate-100 hover:border-slate-300"
+                    }`}
+                  >
+                    <span>{sub.icon}</span>
+                    <span>{sub.label}</span>
+                    <span
+                      className={`ml-0.5 px-1.5 py-0.2 rounded-full text-[10px] ${
+                        isSelected ? "bg-white/20 text-white" : "bg-slate-200 text-slate-600"
+                      }`}
+                    >
+                      {sub.count}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          <div className="h-px bg-slate-100" />
+
+          {/* Row 2: Status Tabs & Filters */}
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             {/* Status Tabs */}
             <div className="inline-flex p-1 bg-slate-100 rounded-xl text-xs font-bold text-slate-600">
@@ -310,92 +461,109 @@ export default function MistakesBankPage() {
                 type="button"
                 onClick={() => setActiveTab("all")}
                 className={`px-3 py-1.5 rounded-lg transition ${
-                  activeTab === "all" ? "bg-white text-slate-900 shadow-sm font-extrabold" : "hover:text-slate-900"
+                  activeTab === "all"
+                    ? "bg-white text-blue-600 shadow-sm font-extrabold"
+                    : "hover:text-slate-900"
                 }`}
               >
-                全部错题 ({stats.total})
+                全部收录 ({stats.total})
               </button>
             </div>
 
             {/* Keyword Search */}
             <div className="relative flex-1 max-w-xs">
-              <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+              <Search className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
               <input
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="搜索题干、选项、错因笔记..."
-                className="w-full pl-9 pr-4 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:bg-white transition"
+                placeholder="搜索题干、选项、AI解析或笔记..."
+                className="w-full pl-8 pr-3 py-1.5 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500"
               />
             </div>
           </div>
 
-          {/* Secondary Filters */}
-          <div className="flex items-center gap-2 pt-2 border-t border-slate-100 flex-wrap text-xs">
-            <span className="text-slate-400 font-semibold flex items-center gap-1">
-              <Filter className="w-3.5 h-3.5" />
-              <span>筛选：</span>
-            </span>
+          {/* Row 3: Exam Dropdown & Type Dropdown */}
+          <div className="flex flex-wrap items-center gap-3 pt-1">
+            <div className="flex items-center gap-1.5 text-xs text-slate-500">
+              <Filter className="w-3.5 h-3.5 text-slate-400" />
+              <span>来源试卷：</span>
+              <select
+                value={selectedExam}
+                onChange={(e) => setSelectedExam(e.target.value)}
+                className="bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1 text-xs text-slate-700 font-medium focus:outline-none focus:ring-2 focus:ring-blue-500 max-w-[240px] truncate"
+              >
+                <option value="all">全部来源试卷 ({examTitles.length} 套)</option>
+                {examTitles.map((t) => (
+                  <option key={t} value={t}>
+                    {t}
+                  </option>
+                ))}
+              </select>
+            </div>
 
-            {/* Exam selector */}
-            <select
-              value={selectedExam}
-              onChange={(e) => setSelectedExam(e.target.value)}
-              className="bg-slate-50 border border-slate-200 text-slate-700 px-2.5 py-1 rounded-lg text-xs font-medium focus:outline-none focus:ring-2 focus:ring-blue-500"
-            >
-              <option value="all">全部试卷来源 ({mistakes.length})</option>
-              {examTitles.map((title) => (
-                <option key={title} value={title}>
-                  {title}
-                </option>
-              ))}
-            </select>
+            <div className="flex items-center gap-1.5 text-xs text-slate-500">
+              <span>题型：</span>
+              <select
+                value={selectedType}
+                onChange={(e) => setSelectedType(e.target.value)}
+                className="bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1 text-xs text-slate-700 font-medium focus:outline-none focus:ring-2 focus:ring-blue-500"
+              >
+                <option value="all">全部题型</option>
+                <option value="single">单选题</option>
+                <option value="multi">多选题</option>
+                <option value="cloze">完形填空</option>
+                <option value="part_b">新题型</option>
+              </select>
+            </div>
 
-            {/* Question Type selector */}
-            <select
-              value={selectedType}
-              onChange={(e) => setSelectedType(e.target.value)}
-              className="bg-slate-50 border border-slate-200 text-slate-700 px-2.5 py-1 rounded-lg text-xs font-medium focus:outline-none focus:ring-2 focus:ring-blue-500"
-            >
-              <option value="all">全部题型</option>
-              <option value="single">单项选择题</option>
-              <option value="multi">多项选择题</option>
-              <option value="cloze">完形填空</option>
-              <option value="part_b">Part B 新题型</option>
-            </select>
-
-            <span className="text-slate-400 ml-auto text-[11px]">
-              当前显示 <strong className="text-slate-700 font-bold">{filteredMistakes.length}</strong> 道题目
-            </span>
+            {(selectedExam !== "all" || selectedType !== "all" || searchQuery || selectedSubject !== "all") && (
+              <button
+                type="button"
+                onClick={() => {
+                  setSelectedSubject("all");
+                  setSelectedExam("all");
+                  setSelectedType("all");
+                  setSearchQuery("");
+                }}
+                className="text-xs text-blue-600 hover:text-blue-800 underline ml-auto cursor-pointer"
+              >
+                重置全部筛选
+              </button>
+            )}
           </div>
         </div>
 
-        {/* Mistake Cards List */}
+        {/* Mistakes List */}
         {filteredMistakes.length > 0 ? (
-          <div className="space-y-4">
-            {filteredMistakes.map((item, idx) => {
+          <div className="space-y-5">
+            {filteredMistakes.map((item, index) => {
               const q = item.question;
               const isEditingNote = editingNoteId === item.id;
-              const hasPassage = !!q.passageContent;
+              const hasPassage = Boolean(q.passageContent);
               const isPassageExpanded = expandedPassageId === item.id;
+              const isAiExpanded = expandedAiIds[item.id] || Boolean(item.aiExplanation);
+              const isAiLoading = aiLoadingId === item.id;
+              const currentSub = item.subject || inferSubject(item.examTitle, item.examId);
 
               return (
                 <div
                   key={item.id}
-                  className={`bg-white rounded-2xl border transition-all p-5 shadow-sm ${
-                    item.mastered
-                      ? "border-emerald-200 bg-emerald-50/20"
-                      : "border-slate-200 hover:border-slate-300"
+                  className={`bg-white rounded-2xl border transition-all p-5 shadow-xs hover:shadow-md ${
+                    item.mastered ? "border-emerald-200/80 bg-emerald-50/10" : "border-slate-200"
                   }`}
                 >
                   {/* Card Header */}
-                  <div className="flex items-center justify-between gap-3 mb-3 flex-wrap">
+                  <div className="flex items-center justify-between gap-3 mb-3 pb-3 border-b border-slate-100 flex-wrap">
                     <div className="flex items-center gap-2 flex-wrap">
-                      <span className="px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 text-xs font-mono font-bold">
-                        #{idx + 1}
+                      <span className="font-mono text-xs font-black text-blue-700 bg-blue-50 px-2 py-0.5 rounded-md border border-blue-200/50">
+                        错题 #{index + 1}
                       </span>
-                      <span className="text-xs font-bold text-slate-700 max-w-sm truncate" title={item.examTitle}>
-                        《{item.examTitle}》
+                      <span className="px-2 py-0.5 rounded bg-slate-100 text-slate-700 text-[11px] font-bold">
+                        {currentSub}
+                      </span>
+                      <span className="text-xs font-semibold text-slate-600 max-w-sm truncate" title={item.examTitle}>
+                        {item.examTitle}
                       </span>
                       {q.isCloze && (
                         <span className="px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 text-[10px] font-bold">
@@ -509,7 +677,7 @@ export default function MistakesBankPage() {
                     </div>
                   )}
 
-                  {/* Answers & Explanation */}
+                  {/* Answers & Standard Explanation */}
                   <div className="p-3 bg-slate-50 border-l-4 border-blue-500 rounded-r-xl text-xs text-slate-700 mb-3 space-y-1">
                     <div className="flex items-center gap-4 flex-wrap">
                       <div>
@@ -533,6 +701,179 @@ export default function MistakesBankPage() {
                     )}
                   </div>
 
+                  {/* AI 智能导师深度解析板块 (Ask AI Feature) */}
+                  <div className="mb-3 rounded-xl border border-purple-200/80 bg-gradient-to-br from-purple-50/50 via-white to-indigo-50/30 p-3.5">
+                    <div className="flex items-center justify-between gap-2 mb-2 flex-wrap">
+                      <div className="flex items-center gap-1.5">
+                        <div className="w-6 h-6 rounded-lg bg-purple-600 text-white flex items-center justify-center shadow-xs">
+                          <Bot className="w-3.5 h-3.5" />
+                        </div>
+                        <span className="text-xs font-extrabold text-purple-900">
+                          AI 智能名师深度答疑
+                        </span>
+                        {item.aiExplanation && (
+                          <span className="px-1.5 py-0.2 rounded bg-purple-100 text-purple-700 text-[10px] font-bold">
+                            已解析
+                          </span>
+                        )}
+                      </div>
+
+                      <div className="flex items-center gap-1.5">
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setExpandedAiIds((prev) => ({ ...prev, [item.id]: !prev[item.id] }))
+                          }
+                          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-semibold text-purple-700 bg-purple-50 hover:bg-purple-100 border border-purple-200 transition cursor-pointer"
+                        >
+                          <Sparkles className="w-3 h-3 text-purple-600" />
+                          <span>{isAiExpanded ? "收起 AI 答疑" : "展开 / 询问 AI 解析"}</span>
+                          <ChevronDown
+                            className={`w-3 h-3 transition-transform ${isAiExpanded ? "rotate-180" : ""}`}
+                          />
+                        </button>
+                      </div>
+                    </div>
+
+                    {/* Expanded AI Panel */}
+                    {isAiExpanded && (
+                      <div className="mt-3 pt-3 border-t border-purple-100 space-y-3">
+                        {/* Quick Prompt Chips */}
+                        <div className="flex items-center gap-1.5 flex-wrap">
+                          <span className="text-[11px] text-slate-500 font-medium">一键向 AI 提问：</span>
+                          <button
+                            type="button"
+                            onClick={() => handleAskAi(item, "请深入剖析本题涉及的核心考点与正确选项的深层逻辑")}
+                            disabled={isAiLoading}
+                            className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-purple-100/70 hover:bg-purple-200 text-purple-800 text-[11px] font-medium transition cursor-pointer disabled:opacity-50"
+                          >
+                            <Lightbulb className="w-3 h-3 text-purple-600" />
+                            <span>核心考点剖析</span>
+                          </button>
+                          {item.userAnswer && item.userAnswer !== "未作答" && (
+                            <button
+                              type="button"
+                              onClick={() =>
+                                handleAskAi(
+                                  item,
+                                  `我当时选了【${item.userAnswer}】，请详细指出我为什么会选错，这个干扰项的命题陷阱在哪里？`
+                                )
+                              }
+                              disabled={isAiLoading}
+                              className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-red-100/70 hover:bg-red-200 text-red-800 text-[11px] font-medium transition cursor-pointer disabled:opacity-50"
+                            >
+                              <span>❌ 诊断为何选【{item.userAnswer}】错误</span>
+                            </button>
+                          )}
+                          <button
+                            type="button"
+                            onClick={() => handleAskAi(item, "请传授考场上快速秒杀此类题型的技巧或避坑口诀")}
+                            disabled={isAiLoading}
+                            className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-100/70 hover:bg-amber-200 text-amber-800 text-[11px] font-medium transition cursor-pointer disabled:opacity-50"
+                          >
+                            <span>🎯 考场秒杀与避坑技巧</span>
+                          </button>
+                        </div>
+
+                        {/* Custom Input */}
+                        <div className="flex items-center gap-2">
+                          <input
+                            type="text"
+                            value={aiPrompts[item.id] || ""}
+                            onChange={(e) =>
+                              setAiPrompts((prev) => ({ ...prev, [item.id]: e.target.value }))
+                            }
+                            placeholder="输入你的专项疑问（例如：请对比选项B和D的区别、或某步公式怎么来的）..."
+                            className="flex-1 px-3 py-1.5 bg-white border border-purple-200 rounded-xl text-xs text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-purple-500"
+                            onKeyDown={(e) => {
+                              if (e.key === "Enter" && !isAiLoading) {
+                                handleAskAi(item);
+                              }
+                            }}
+                          />
+                          <button
+                            type="button"
+                            onClick={() => handleAskAi(item)}
+                            disabled={isAiLoading}
+                            className="inline-flex items-center gap-1 px-3.5 py-1.5 bg-purple-600 hover:bg-purple-700 active:bg-purple-800 text-white rounded-xl text-xs font-bold transition shadow-xs cursor-pointer disabled:opacity-50 flex-shrink-0"
+                          >
+                            {isAiLoading ? (
+                              <>
+                                <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                                <span>AI 正在分析...</span>
+                              </>
+                            ) : (
+                              <>
+                                <Send className="w-3.5 h-3.5" />
+                                <span>提问 AI</span>
+                              </>
+                            )}
+                          </button>
+                        </div>
+
+                        {/* Display Generated AI Explanation */}
+                        {isAiLoading && (
+                          <div className="p-4 rounded-xl bg-purple-50/60 border border-purple-200 flex items-center justify-center gap-2 text-xs text-purple-800 font-medium">
+                            <Loader2 className="w-4 h-4 animate-spin text-purple-600" />
+                            <span>AI 智能导师正在深入推演题干、选项逻辑与命题陷阱，请稍候...</span>
+                          </div>
+                        )}
+
+                        {!isAiLoading && item.aiExplanation && (
+                          <div className="p-3.5 rounded-xl bg-white border border-purple-200/90 text-xs text-slate-800 space-y-2 shadow-xs">
+                            <div className="flex items-center justify-between pb-2 border-b border-purple-100 flex-wrap gap-2">
+                              <span className="font-bold text-purple-900 flex items-center gap-1 text-[11px]">
+                                <Sparkles className="w-3 h-3 text-purple-600" />
+                                <span>AI 名师专项解答</span>
+                              </span>
+                              <div className="flex items-center gap-2">
+                                <button
+                                  type="button"
+                                  onClick={() => handleSaveAiToNote(item)}
+                                  className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-bold text-amber-700 bg-amber-50 hover:bg-amber-100 border border-amber-200 transition cursor-pointer"
+                                  title="将 AI 的精辟剖析自动存入本题的错因笔记中"
+                                >
+                                  {savedNoteSuccessId === item.id ? (
+                                    <>
+                                      <Check className="w-3 h-3 text-emerald-600" />
+                                      <span className="text-emerald-700">已存入笔记</span>
+                                    </>
+                                  ) : (
+                                    <>
+                                      <BookmarkPlus className="w-3 h-3" />
+                                      <span>一键存入我的笔记</span>
+                                    </>
+                                  )}
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => handleCopyAi(item.id, item.aiExplanation!)}
+                                  className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-medium text-slate-600 hover:text-slate-900 bg-slate-100 hover:bg-slate-200 transition cursor-pointer"
+                                >
+                                  {copiedId === item.id ? (
+                                    <>
+                                      <Check className="w-3 h-3 text-emerald-600" />
+                                      <span>已复制</span>
+                                    </>
+                                  ) : (
+                                    <>
+                                      <Copy className="w-3 h-3" />
+                                      <span>复制解析</span>
+                                    </>
+                                  )}
+                                </button>
+                              </div>
+                            </div>
+
+                            <div className="leading-relaxed font-sans text-slate-700 whitespace-pre-wrap">
+                              <MathText content={item.aiExplanation} />
+                            </div>
+                          </div>
+                        )}
+                      </div>
+                    )}
+                  </div>
+
                   {/* User Note Section */}
                   <div className="pt-2 border-t border-slate-100">
                     {isEditingNote ? (
@@ -542,7 +883,7 @@ export default function MistakesBankPage() {
                           onChange={(e) => setNoteText(e.target.value)}
                           placeholder="写下你的错因反思、考点笔记或盲区归纳..."
                           className="w-full p-2.5 bg-amber-50/50 border border-amber-300 rounded-xl text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-amber-500"
-                          rows={2}
+                          rows={3}
                           autoFocus
                         />
                         <div className="flex items-center justify-end gap-2">
@@ -571,9 +912,9 @@ export default function MistakesBankPage() {
                         className="p-2.5 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-900 cursor-pointer hover:bg-amber-100/60 transition group flex items-start justify-between gap-2"
                         title="点击编辑笔记"
                       >
-                        <div className="leading-relaxed">
+                        <div className="leading-relaxed whitespace-pre-wrap">
                           <strong className="text-amber-800">【错因笔记】：</strong>
-                          {item.notes}
+                          <MathText content={item.notes} />
                         </div>
                         <Edit3 className="w-3.5 h-3.5 text-amber-600 opacity-60 group-hover:opacity-100 flex-shrink-0 mt-0.5" />
                       </div>
@@ -606,7 +947,7 @@ export default function MistakesBankPage() {
             <p className="text-xs text-slate-400 max-w-sm mx-auto mb-6">
               {mistakes.length === 0
                 ? "平时模考或真题交卷后，做错与未作答的题目会自动在此归类收录，方便你靶向突击提分！"
-                : "你可以调整上方的筛选标签或清空搜索关键词查看其他错题。"}
+                : "你可以调整上方科目筛选或重置筛选条件查看其他错题。"}
             </p>
             <Link
               href="/"
