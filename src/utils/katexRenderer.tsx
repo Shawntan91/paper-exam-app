@@ -1,19 +1,21 @@
-﻿"use client";
+"use client";
 
 import React, { useMemo } from "react";
 import katex from "katex";
 
 interface MathTextProps {
   content?: string | null;
+  text?: string | null;
   className?: string;
   block?: boolean;
 }
 
-export const MathText: React.FC<MathTextProps> = ({ content, className = "", block = false }) => {
+export const MathText: React.FC<MathTextProps> = ({ content, text: textProp, className = "", block = false }) => {
   const renderedHtml = useMemo(() => {
-    if (!content) return "";
+    const raw = content !== undefined ? content : textProp;
+    if (!raw) return "";
 
-    let text = content;
+    let text = raw;
 
     // Helper to safely render KaTeX
     const renderKatex = (tex: string, isBlock: boolean) => {

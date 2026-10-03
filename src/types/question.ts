@@ -1,11 +1,16 @@
 export type OptionKey = "A" | "B" | "C" | "D" | "E" | "F" | "G" | "H";
-export type QuestionType = "single_choice" | "multiple_choice";
+export type QuestionType = "single_choice" | "multiple_choice" | "fill_in_blank";
 
 export interface Question {
   id: string;
   number: number;
+  originalNumber?: number;
+  globalNumber?: number;
   type: QuestionType;
   points?: number; // Score value (single_choice default 1, multiple_choice default 2)
+  subject?: string;
+  source?: string;
+  questionType?: string; // e.g. "逻辑削弱题" | "阅读理解 (RC)" | "填空题"
   content: string;
   options: {
     A?: string;

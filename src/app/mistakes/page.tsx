@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import Header from "@/components/common/Header";
 import ExportMistakesButton from "@/components/common/ExportMistakesButton";
 import MathText from "@/utils/katexRenderer";
+import AiTutorModal from "@/components/tutor/AiTutorModal";
 import {
   MistakeItem,
   getMistakeBank,
@@ -64,6 +65,53 @@ export default function MistakesBankPage() {
   const [expandedAiIds, setExpandedAiIds] = useState<Record<string, boolean>>({});
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [savedNoteSuccessId, setSavedNoteSuccessId] = useState<string | null>(null);
+
+  // AI Tutor Modal state
+  const [tutorOpen, setTutorOpen] = useState(false);
+  const [tutorItem, setTutorItem] = useState<MistakeItem | null>(null);
+
+  const handleStartAiTutor = (specificItem?: MistakeItem) => {
+    if (specificItem) {
+      setTutorItem(specificItem);
+      setTutorOpen(true);
+      return;
+    }
+
+    const pool = filteredMistakes.filter((m) => !m.mastered);
+    const targetPool = pool.length > 0 ? pool : filteredMistakes;
+
+    if (targetPool.length === 0) {
+      alert("当前筛选条件下没有错题！");
+      return;
+    }
+
+    // Smart priority: lowest consecutiveCorrect, then least recently reviewed
+    const sorted = [...targetPool].sort((a, b) => {
+      const ccA = a.consecutiveCorrect || 0;
+      const ccB = b.consecutiveCorrect || 0;
+      if (ccA !== ccB) return ccA - ccB;
+      const revA = a.lastReviewedAt || 0;
+      const revB = b.lastReviewedAt || 0;
+      return revA - revB;
+    });
+
+    const topSlice = sorted.slice(0, Math.min(3, sorted.length));
+    const picked = topSlice[Math.floor(Math.random() * topSlice.length)];
+    setTutorItem(picked);
+    setTutorOpen(true);
+  };
+
+  const handleNextTutorQuestion = () => {
+    const pool = filteredMistakes.filter((m) => !m.mastered && m.id !== tutorItem?.id);
+    const targetPool = pool.length > 0 ? pool : filteredMistakes.filter((m) => m.id !== tutorItem?.id);
+    if (targetPool.length === 0) {
+      setTutorOpen(false);
+      return;
+    }
+    const sorted = [...targetPool].sort((a, b) => (a.consecutiveCorrect || 0) - (b.consecutiveCorrect || 0));
+    const picked = sorted[Math.floor(Math.random() * Math.min(3, sorted.length))];
+    setTutorItem(picked);
+  };
 
   const loadData = () => {
     setMistakes(getMistakeBank());
@@ -352,6 +400,16 @@ export default function MistakesBankPage() {
                 <span>错题专项重练 ({filteredMistakes.length} 题)</span>
               </button>
 
+              <button
+                type="button"
+                onClick={() => handleStartAiTutor()}
+                disabled={filteredMistakes.length === 0}
+                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 text-white font-bold text-xs sm:text-sm shadow-lg shadow-indigo-500/25 transition cursor-pointer disabled:opacity-40"
+              >
+                <Bot className="w-4 h-4 text-amber-300" />
+                <span>AI 提问 ({stats.unmastered > 0 ? `${stats.unmastered}题待掌握` : `${filteredMistakes.length}题`})</span>
+              </button>
+
               <ExportMistakesButton
                 items={filteredMistakes}
                 title={`考研错题复习本 - ${selectedSubject !== "all" ? selectedSubject : "全科"} (${filteredMistakes.length}题)`}
@@ -582,7 +640,24 @@ export default function MistakesBankPage() {
                       )}
                     </div>
 
-                    <div className="flex items-center gap-2">
+                    <div className="flex items-center gap-2 flex-wrap">
+                      {/* Consecutive Correct badge */}
+                      <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-bold bg-amber-50 text-amber-800 border border-amber-200">
+                        <Flame className="w-3.5 h-3.5 text-orange-500" />
+                        <span>连对: {item.consecutiveCorrect || 0}/3</span>
+                      </span>
+
+                      {/* AI Tutor Button */}
+                      <button
+                        type="button"
+                        onClick={() => handleStartAiTutor(item)}
+                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-bold bg-indigo-50 text-indigo-700 hover:bg-indigo-100 transition border border-indigo-200 cursor-pointer"
+                        title="启动 AI 启发式私教提问"
+                      >
+                        <Bot className="w-3.5 h-3.5 text-indigo-600" />
+                        <span>AI提问</span>
+                      </button>
+
                       {/* Mastered Toggle */}
                       <button
                         type="button"
@@ -959,6 +1034,17 @@ export default function MistakesBankPage() {
           </div>
         )}
       </main>
+
+      {/* Socratic AI Tutor Modal */}
+      <AiTutorModal
+        isOpen={tutorOpen}
+        onClose={() => setTutorOpen(false)}
+        question={tutorItem?.question || null}
+        subject={tutorItem?.subject || (tutorItem ? inferSubject(tutorItem.examTitle, tutorItem.examId) : "考研科目")}
+        examTitle={tutorItem?.examTitle}
+        setId={tutorItem?.examId}
+        onNextQuestion={handleNextTutorQuestion}
+      />
     </div>
   );
 }

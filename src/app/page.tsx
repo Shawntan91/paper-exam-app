@@ -1126,6 +1126,132 @@ export default function HomePage() {
           </div>
         </div>
 
+        {/* 2027 考研数学（二）客观题特训 10 套卷专区 */}
+        <div className="max-w-4xl mx-auto mb-14">
+          <div className="bg-gradient-to-br from-blue-50/70 via-white to-indigo-50/40 border-2 border-blue-200/90 rounded-3xl p-6 sm:p-7 shadow-sm">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6 pb-5 border-b border-blue-100">
+              <div>
+                <div className="flex items-center gap-2 mb-2 flex-wrap">
+                  <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-blue-600 text-white text-[11px] font-bold tracking-wide shadow-sm">
+                    <Sparkles className="w-3.5 h-3.5" />
+                    2027 考研数学（二）客观题专项
+                  </span>
+                  <span className="text-xs font-bold text-blue-800 bg-blue-100/80 px-2.5 py-0.5 rounded-md border border-blue-200">
+                    📐 10套全真模拟卷（共160题 · 单选100题 + 填空60题已内置）
+                  </span>
+                </div>
+                <h3 className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight flex items-center gap-2">
+                  <BookOpen className="w-6 h-6 text-blue-600 flex-shrink-0" />
+                  <span>2027 考研数学客观题专项强化 10 套卷（含填空人工自判与AI私教）</span>
+                </h3>
+                <p className="text-xs sm:text-sm text-slate-600 mt-1.5 leading-relaxed">
+                  每套严格对标真题：含 <strong className="text-slate-800 font-semibold">10道选择题（各5分）+ 6道填空题（各5分）</strong>，满分 80 分。填空题支持考生人工比对自判，连对3次掌握机制，并全面接入 AI 启发式私教答疑！
+                </p>
+              </div>
+
+              <div className="flex items-center gap-2.5 flex-shrink-0">
+                <Link
+                  href="/practice/math"
+                  className="inline-flex items-center gap-2 px-5 py-2.5 bg-blue-600 hover:bg-blue-700 active:bg-blue-800 text-white rounded-xl text-xs sm:text-sm font-bold transition shadow-sm hover:shadow cursor-pointer"
+                >
+                  <Sparkles className="w-4 h-4" />
+                  <span>进入数学题库与刷题中心</span>
+                </Link>
+              </div>
+            </div>
+
+            {/* Quick 10 Sets Grid */}
+            <div className="grid grid-cols-2 sm:grid-cols-5 gap-2.5">
+              {Array.from({ length: 10 }).map((_, idx) => {
+                const setNum = idx + 1;
+                return (
+                  <Link
+                    key={setNum}
+                    href="/practice/math"
+                    className="bg-white rounded-2xl border border-blue-100 hover:border-blue-400 hover:shadow-md transition-all p-3 flex flex-col justify-between group"
+                  >
+                    <div>
+                      <div className="flex items-center justify-between mb-1">
+                        <span className="text-xs font-black text-blue-700 bg-blue-50 px-2 py-0.5 rounded-md border border-blue-200/50">
+                          SET - {setNum.toString().padStart(2, "0")}
+                        </span>
+                        <span className="text-[10px] text-slate-400">16题·80分</span>
+                      </div>
+                      <div className="text-xs font-bold text-slate-800 line-clamp-1 group-hover:text-blue-700 transition">
+                        特训客观题第 {setNum} 套
+                      </div>
+                      <div className="text-[10px] text-slate-400 mt-1">
+                        单选10 + 填空6
+                      </div>
+                    </div>
+                  </Link>
+                );
+              })}
+            </div>
+          </div>
+        </div>
+
+        {/* GMAT 逻辑 × 阅读 · 考研英语一双轨集训 23 天精编题库专区 */}
+        <div className="max-w-4xl mx-auto mb-14">
+          <div className="bg-gradient-to-br from-emerald-50/70 via-white to-teal-50/40 border-2 border-emerald-200/90 rounded-3xl p-6 sm:p-7 shadow-sm">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6 pb-5 border-b border-emerald-100">
+              <div>
+                <div className="flex items-center gap-2 mb-2 flex-wrap">
+                  <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-emerald-600 text-white text-[11px] font-bold tracking-wide shadow-sm">
+                    <Globe className="w-3.5 h-3.5" />
+                    GMAT 考研英语一双轨集训
+                  </span>
+                  <span className="text-xs font-bold text-emerald-800 bg-emerald-100/80 px-2.5 py-0.5 rounded-md border border-emerald-200">
+                    📖 23天全周期精编题库（共179题 · 逻辑100题 + 阅读23篇已内置）
+                  </span>
+                </div>
+                <h3 className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight flex items-center gap-2">
+                  <Award className="w-6 h-6 text-emerald-600 flex-shrink-0" />
+                  <span>GMAT 逻辑 × 阅读 · 考研英语一双轨集训（23 份独立训练单元）</span>
+                </h3>
+                <p className="text-xs sm:text-sm text-slate-600 mt-1.5 leading-relaxed">
+                  独立于常规英语真题管理：严格划分为 <strong className="text-slate-800 font-semibold">23份独立单元</strong>，完整保留逻辑题型（削弱、加强、假设、解释、评价）与阅读精读篇章，支持文章-题目联动展示与错题强化机制！
+                </p>
+              </div>
+
+              <div className="flex items-center gap-2.5 flex-shrink-0">
+                <Link
+                  href="/practice/english"
+                  className="inline-flex items-center gap-2 px-5 py-2.5 bg-emerald-600 hover:bg-emerald-700 active:bg-emerald-800 text-white rounded-xl text-xs sm:text-sm font-bold transition shadow-sm hover:shadow cursor-pointer"
+                >
+                  <Sparkles className="w-4 h-4" />
+                  <span>进入英语 23 天集训中心</span>
+                </Link>
+              </div>
+            </div>
+
+            {/* Quick 23 Days Grid */}
+            <div className="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-6 gap-2">
+              {Array.from({ length: 23 }).map((_, idx) => {
+                const dayNum = idx + 1;
+                return (
+                  <Link
+                    key={dayNum}
+                    href={`/practice/english/${dayNum}`}
+                    className="bg-white rounded-2xl border border-emerald-100 hover:border-emerald-400 hover:shadow-md transition-all p-2.5 flex flex-col justify-between group"
+                  >
+                    <div>
+                      <div className="flex items-center justify-between mb-1">
+                        <span className="text-xs font-black text-emerald-700 bg-emerald-50 px-1.5 py-0.2 rounded border border-emerald-200/50">
+                          Day {dayNum.toString().padStart(2, "0")}
+                        </span>
+                      </div>
+                      <div className="text-[11px] font-bold text-slate-800 line-clamp-1 group-hover:text-emerald-700 transition">
+                        第 {dayNum} 份训练
+                      </div>
+                    </div>
+                  </Link>
+                );
+              })}
+            </div>
+          </div>
+        </div>
+
         {/* Recent Exams Section */}
         <div className="max-w-4xl mx-auto">
           {/* Toast notification */}

@@ -5,12 +5,13 @@ export interface MistakeItem {
   id: string; // unique ID: `${examId}_${questionId}`
   examId: string;
   examTitle: string;
-  subject?: string; // 科目："858材料学" | "考研英语" | "考研政治" | "综合与其他"
+  subject?: string; // 科目："858材料学" | "考研英语" | "考研政治" | "考研数学" | "综合与其他"
   question: Question;
   userAnswer?: string;
   correctAnswer?: string;
   recordedAt: number;
   mastered: boolean;
+  consecutiveCorrect?: number; // 连续答对次数（达到3次自动掌握）
   notes?: string;
   aiExplanation?: string; // AI 生成的深度辅导解析
   tags?: string[];
@@ -35,6 +36,7 @@ export function inferSubject(examTitle?: string, examId?: string): string {
   if (
     str.includes("英语") ||
     str.includes("english") ||
+    str.includes("gmat") ||
     str.includes("完形") ||
     str.includes("阅读")
   ) {

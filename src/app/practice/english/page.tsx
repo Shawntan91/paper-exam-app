@@ -1,0 +1,224 @@
+"use client";
+
+import React, { useState, useEffect } from "react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import Header from "@/components/common/Header";
+import { Question } from "@/types/question";
+import {
+  calculateSetProgressStats,
+  selectNextQuestion,
+} from "@/utils/userProgress";
+import {
+  BookOpen,
+  Sparkles,
+  Flame,
+  Award,
+  ChevronRight,
+  Clock,
+  Shuffle,
+  FileCheck2,
+  Calendar,
+  Layers,
+  CheckCircle2,
+  AlertCircle,
+  HelpCircle,
+} from "lucide-react";
+
+interface EnglishDayItem {
+  id: string;
+  day: number;
+  title: string;
+  subject: string;
+  questionCount: number;
+  articles: any[];
+  questions: Question[];
+}
+
+export default function EnglishPracticeIndexPage() {
+  const router = useRouter();
+  const [days, setDays] = useState<EnglishDayItem[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [statsMap, setStatsMap] = useState<Record<string, any>>({});
+
+  useEffect(() => {
+    fetchEnglishDays();
+  }, []);
+
+  const fetchEnglishDays = async () => {
+    setLoading(true);
+    try {
+      const res = await fetch("/api/gmat-english?all=true");
+      const data = await res.json();
+      if (data.exams) {
+        setDays(data.exams);
+        refreshStats(data.exams);
+      }
+    } catch (e) {
+      console.error("Failed to load english days", e);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const refreshStats = (allDays: EnglishDayItem[]) => {
+    const map: Record<string, any> = {};
+    for (const d of allDays) {
+      map[d.id] = calculateSetProgressStats(d.questions);
+    }
+    setStatsMap(map);
+  };
+
+  const handleRandomPracticeAll = () => {
+    if (days.length === 0) return;
+    const allQuestions = days.flatMap((d) => d.questions);
+    const nextQ = selectNextQuestion(allQuestions, {
+      subject: "考研英语",
+    });
+    if (nextQ) {
+      const parentDay = days.find((d) => d.questions.some((q) => q.id === nextQ.id));
+      if (parentDay) {
+        router.push(`/practice/english/${parentDay.day}?qid=${nextQ.id}`);
+      }
+    }
+  };
+
+  return (
+    <div className="min-h-screen bg-slate-50 flex flex-col font-sans">
+      <Header />
+
+      <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        {/* Banner */}
+        <div className="relative overflow-hidden rounded-3xl bg-gradient-to-r from-emerald-700 via-teal-700 to-cyan-800 text-white p-6 sm:p-8 shadow-xl mb-8">
+          <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
+            <div className="max-w-2xl">
+              <div className="inline-flex items-center space-x-2 px-3 py-1 rounded-full bg-white/10 backdrop-blur-md text-xs font-semibold tracking-wide border border-white/20 mb-3 text-emerald-200">
+                <Sparkles className="w-3.5 h-3.5" />
+                <span>GMAT 逻辑 × 阅读 · 考研英语一双轨集训 23 天精编题库</span>
+              </div>
+              <h1 className="text-2xl sm:text-3xl font-black tracking-tight">
+                考研英语 23 天双轨精编题库
+              </h1>
+              <p className="text-sm text-emerald-100/90 mt-2 leading-relaxed">
+                严格保留 23 份原版训练单元 ｜ 100 道逻辑单题（削弱/加强/假设/解释） + 23 篇阅读精读长难篇章 ｜ 错题连对3次掌握 ｜ AI 启发私教
+              </p>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-3">
+              <button
+                onClick={handleRandomPracticeAll}
+                className="px-5 py-3 rounded-2xl bg-white text-emerald-900 font-bold text-sm hover:bg-emerald-50 transition-all shadow-lg shadow-black/10 flex items-center space-x-2"
+              >
+                <Shuffle className="w-4 h-4 text-emerald-600" />
+                <span>全23天题库智能随机刷题</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        {/* 23 Days Grid */}
+        <div className="mb-6 flex items-center justify-between">
+          <div>
+            <h2 className="text-xl font-bold text-slate-800">23 份集训单元总览</h2>
+            <p className="text-xs text-slate-500 mt-1">
+              每份题库包含独立的题目数量、完成进度、正确率、错题数、未做数与已完成数。
+            </p>
+          </div>
+        </div>
+
+        {loading ? (
+          <div className="py-20 text-center text-slate-400">
+            <div className="w-8 h-8 border-4 border-emerald-600 border-t-transparent rounded-full animate-spin mx-auto mb-3" />
+            <p className="text-sm">正在加载英语集训题库...</p>
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {days.map((d) => {
+              const stat = statsMap[d.id] || {
+                total: d.questionCount,
+                completed: 0,
+                unattempted: d.questionCount,
+                wrongCount: 0,
+                accuracyRate: 0,
+                progressRate: 0,
+              };
+
+              return (
+                <div
+                  key={d.id}
+                  className="bg-white rounded-3xl p-6 border border-slate-200/80 shadow-sm hover:shadow-md transition-all flex flex-col justify-between group"
+                >
+                  <div>
+                    {/* Badge */}
+                    <div className="flex items-center justify-between mb-3">
+                      <span className="px-3 py-1 rounded-xl bg-emerald-50 text-emerald-700 font-extrabold text-xs">
+                        Day {d.day.toString().padStart(2, "0")} / 23 份
+                      </span>
+                      <span className="text-xs font-semibold text-slate-400">
+                        {d.questionCount} 道精选题目
+                      </span>
+                    </div>
+
+                    {/* Title */}
+                    <h3 className="text-base font-bold text-slate-800 group-hover:text-emerald-600 transition-colors mb-2 leading-snug line-clamp-2">
+                      {d.title}
+                    </h3>
+
+                    {/* Progress Bar */}
+                    <div className="mt-4 mb-3">
+                      <div className="flex items-center justify-between text-xs font-medium text-slate-500 mb-1.5">
+                        <span>完成进度</span>
+                        <span>{stat.completed} / {d.questionCount} 题 ({stat.progressRate}%)</span>
+                      </div>
+                      <div className="w-full bg-slate-100 rounded-full h-2 overflow-hidden">
+                        <div
+                          className="bg-emerald-600 h-2 rounded-full transition-all duration-500"
+                          style={{ width: `${stat.progressRate}%` }}
+                        />
+                      </div>
+                    </div>
+
+                    {/* 6-Field Statistics Grid */}
+                    <div className="grid grid-cols-3 gap-2 py-3 px-3 bg-slate-50/70 rounded-2xl text-center text-xs mb-4">
+                      <div>
+                        <div className="text-slate-400 font-medium">已完成</div>
+                        <div className="font-bold text-slate-700 mt-0.5">{stat.completed} 题</div>
+                      </div>
+                      <div>
+                        <div className="text-slate-400 font-medium">未做</div>
+                        <div className="font-bold text-slate-600 mt-0.5">{stat.unattempted} 题</div>
+                      </div>
+                      <div>
+                        <div className="text-slate-400 font-medium">错题待强化</div>
+                        <div className="font-bold text-rose-600 mt-0.5">{stat.wrongCount} 题</div>
+                      </div>
+                      <div className="pt-2 border-t border-slate-200/60 col-span-1">
+                        <div className="text-slate-400 font-medium">正确率</div>
+                        <div className="font-bold text-emerald-600 mt-0.5">{stat.accuracyRate}%</div>
+                      </div>
+                      <div className="pt-2 border-t border-slate-200/60 col-span-2">
+                        <div className="text-slate-400 font-medium">题型组成</div>
+                        <div className="font-bold text-slate-700 mt-0.5 truncate">
+                          {d.articles?.length > 0 ? "逻辑单题 + 阅读精读" : "阅读高难精读"}
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Action Button */}
+                  <Link
+                    href={`/practice/english/${d.day}`}
+                    className="w-full py-2.5 rounded-xl bg-emerald-600 text-white text-xs font-bold hover:bg-emerald-700 transition-colors shadow-sm flex items-center justify-center space-x-1"
+                  >
+                    <span>进入第 {d.day} 份专项训练</span>
+                    <ChevronRight className="w-3.5 h-3.5" />
+                  </Link>
+                </div>
+              );
+            })}
+          </div>
+        )}
+      </main>
+    </div>
+  );
+}
