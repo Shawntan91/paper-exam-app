@@ -103,7 +103,7 @@ export const IeltsQuestionPane: React.FC<IeltsQuestionPaneProps> = ({
               </span>
             ) : (
               <span className="text-[11px] text-slate-500 font-medium">
-                Choose the correct letter, <strong>A, B, C or D</strong>.
+                Choose the correct letter, <strong>{optionKeys.length > 4 ? "A, B, C, D or E" : "A, B, C or D"}</strong>.
               </span>
             )}
           </div>
@@ -120,6 +120,11 @@ export const IeltsQuestionPane: React.FC<IeltsQuestionPaneProps> = ({
               {question.isCloze && (
                 <span className="px-2.5 py-1 bg-amber-100 text-amber-900 border border-amber-300 font-bold rounded-lg text-xs flex items-center gap-1">
                   <span>📝 完形填空 · 第 {question.clozeBlankNumber || question.number} 空</span>
+                </span>
+              )}
+              {question.questionType && (
+                <span className="px-2.5 py-1 bg-emerald-50 text-emerald-800 border border-emerald-200 font-bold rounded-lg text-xs">
+                  {question.questionType}
                 </span>
               )}
               <span className="text-xs text-slate-400">
@@ -144,7 +149,13 @@ export const IeltsQuestionPane: React.FC<IeltsQuestionPaneProps> = ({
 
           {/* Stem */}
           <div className={`font-medium leading-relaxed mb-6 ${stemFontSize}`}>
-            <MathText content={question.content} />
+            <MathText
+              content={
+                !question.passageContent && question.content?.includes("\n")
+                  ? question.content.split("\n").filter((p) => p.trim()).slice(-1)[0]
+                  : question.content
+              }
+            />
           </div>
 
           {/* Image if any */}

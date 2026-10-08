@@ -92,7 +92,7 @@ export const IeltsHeader: React.FC<IeltsHeaderProps> = ({
         <div className="flex items-center gap-3 sm:gap-5 min-w-0">
           <div className="flex items-center gap-2 flex-shrink-0">
             <span className="px-2 py-0.5 bg-red-600 text-white font-extrabold text-[12px] tracking-wider rounded font-mono shadow-sm">
-              {title.includes("考研") ? "考研英语" : title.includes("CET") || title.includes("四六级") ? "CET-4/6" : "IELTS"}
+              {title.includes("GMAT") ? "GMAT 英语" : title.includes("考研") ? "考研英语" : title.includes("CET") || title.includes("四六级") ? "CET-4/6" : "IELTS"}
             </span>
             <span className="font-semibold text-slate-200 hidden md:inline text-xs truncate max-w-[320px]">
               {title || "Reading Test"}

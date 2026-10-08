@@ -7,6 +7,8 @@ import Header from "@/components/common/Header";
 import MathText from "@/utils/katexRenderer";
 import AiTutorModal from "@/components/tutor/AiTutorModal";
 import { Question } from "@/types/question";
+import { Exam } from "@/types/exam";
+import { saveActiveExam } from "@/utils/storage";
 import {
   recordQuestionAttempt,
   getQuestionProgress,
@@ -27,6 +29,7 @@ import {
   FileText,
   HelpCircle,
   Layers,
+  Columns,
 } from "lucide-react";
 
 interface EnglishDayDetail {
@@ -152,13 +155,47 @@ export default function EnglishDayPracticePage() {
     }
   };
 
+  const handleStartIeltsExam = () => {
+    if (!dayData) return;
+    const examId = `gmat-ielts-${dayData.day}-${Date.now().toString(36)}`;
+    const durationMinutes = Math.max(15, Math.ceil(dayData.questions.length * 2.5));
+    const activeExam: Exam = {
+      id: examId,
+      title: `GMAT 考研英语双轨集训 · ${dayData.title}`,
+      questions: dayData.questions.map((q, idx) => ({
+        ...q,
+        number: idx + 1,
+      })),
+      duration: durationMinutes * 60,
+      startTime: Date.now(),
+      answers: {},
+      markedQuestions: [],
+      currentQuestion: 0,
+      status: "in_progress",
+      answerMode: "official",
+      settings: {
+        title: `GMAT 考研英语双轨集训 · ${dayData.title}`,
+        questionCount: dayData.questions.length,
+        durationMinutes,
+        allowPrev: true,
+        allowMark: true,
+        autoSubmit: true,
+        shuffleQuestions: false,
+        shuffleOptions: false,
+        answerMode: "official",
+      },
+    };
+    saveActiveExam(activeExam);
+    router.push(`/exam/${examId}`);
+  };
+
   return (
     <div className="min-h-screen bg-slate-50 flex flex-col font-sans">
       <Header />
 
       <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
         {/* Top Navigation */}
-        <div className="flex items-center justify-between mb-6">
+        <div className="flex items-center justify-between mb-6 flex-wrap gap-3">
           <Link
             href="/practice/english"
             className="inline-flex items-center space-x-1.5 text-xs font-bold text-slate-500 hover:text-slate-800 transition-colors"
@@ -168,8 +205,19 @@ export default function EnglishDayPracticePage() {
           </Link>
 
           {dayData && (
-            <div className="text-xs font-semibold text-slate-500">
-              {dayData.title}
+            <div className="flex items-center gap-3">
+              <span className="text-xs font-semibold text-slate-500 hidden md:inline">
+                {dayData.title}
+              </span>
+              <button
+                type="button"
+                onClick={handleStartIeltsExam}
+                className="inline-flex items-center space-x-1.5 px-3.5 py-1.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold transition shadow-sm cursor-pointer"
+                title="以雅思全真机考双栏分屏界面进入模拟考试"
+              >
+                <Columns className="w-3.5 h-3.5 text-amber-300" />
+                <span>进入雅思机考界面模考</span>
+              </button>
             </div>
           )}
         </div>
@@ -402,7 +450,7 @@ export default function EnglishDayPracticePage() {
               本单元共 {dayData.questions.length} 道题目已全部练完。做错的题目已自动同步汇入【错题库】待强化掌握。
             </p>
 
-            <div className="grid grid-cols-2 gap-3 mb-6">
+            <div className="grid grid-cols-2 gap-3 mb-3">
               {Number(dayParam) < 23 && (
                 <Link
                   href={`/practice/english/${Number(dayParam) + 1}`}
@@ -422,6 +470,15 @@ export default function EnglishDayPracticePage() {
                 <span>进入错题库连对消灭</span>
               </Link>
             </div>
+
+            <button
+              type="button"
+              onClick={handleStartIeltsExam}
+              className="w-full mb-5 py-3 bg-slate-900 hover:bg-black text-white rounded-2xl text-xs font-bold transition flex items-center justify-center space-x-1.5 cursor-pointer shadow-sm"
+            >
+              <Columns className="w-4 h-4 text-amber-300" />
+              <span>以雅思全真机考双栏界面进行限时模考</span>
+            </button>
 
             <div className="flex items-center justify-between text-xs pt-3 border-t border-slate-100">
               <button

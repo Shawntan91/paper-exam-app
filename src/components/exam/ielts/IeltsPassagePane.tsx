@@ -384,22 +384,30 @@ export const IeltsPassagePane: React.FC<IeltsPassagePaneProps> = ({
 
       {/* Passage Body Area (Independent Scrolling) */}
       <div className="flex-1 overflow-y-auto px-6 sm:px-8 py-6 space-y-5 font-serif">
-        {rawParagraphs.map((para, pIdx) => {
-          const letter = String.fromCharCode(65 + pIdx); // A, B, C, D...
+        {rawParagraphs.length === 0 ? (
+          <div className="py-24 text-center text-slate-400 text-sm select-none">
+            <BookOpen className="w-10 h-10 mx-auto mb-3 opacity-30 text-slate-500" />
+            <p className="font-sans font-medium text-slate-600">本题为独立单题，材料在右侧呈现。</p>
+            <p className="text-xs text-slate-400 font-sans mt-1">请阅读右侧题目及选项进行深度逻辑剖析与作答。</p>
+          </div>
+        ) : (
+          rawParagraphs.map((para, pIdx) => {
+            const letter = String.fromCharCode(65 + pIdx); // A, B, C, D...
 
-          return (
-            <div key={pIdx} className="flex items-start gap-3 group">
-              {!hasExistingParagraphMarkers && !isClozePassage && rawParagraphs.length > 1 && (
-                <span className="inline-block px-1.5 py-0.5 bg-slate-100 group-hover:bg-slate-200 text-slate-700 font-sans font-bold text-xs rounded border border-slate-300 flex-shrink-0 select-none mt-1">
-                  [{letter}]
-                </span>
-              )}
-              <div className={`flex-1 text-justify ${fontSizeClasses}`}>
-                {renderParagraph(para, pIdx)}
+            return (
+              <div key={pIdx} className="flex items-start gap-3 group">
+                {!hasExistingParagraphMarkers && !isClozePassage && rawParagraphs.length > 1 && (
+                  <span className="inline-block px-1.5 py-0.5 bg-slate-100 group-hover:bg-slate-200 text-slate-700 font-sans font-bold text-xs rounded border border-slate-300 flex-shrink-0 select-none mt-1">
+                    [{letter}]
+                  </span>
+                )}
+                <div className={`flex-1 text-justify ${fontSizeClasses}`}>
+                  {renderParagraph(para, pIdx)}
+                </div>
               </div>
-            </div>
-          );
-        })}
+            );
+          })
+        )}
       </div>
 
       {/* Floating Toolbar on Text Selection (Fixed / Absolute) */}

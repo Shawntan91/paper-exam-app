@@ -5,6 +5,8 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import Header from "@/components/common/Header";
 import { Question } from "@/types/question";
+import { Exam } from "@/types/exam";
+import { saveActiveExam } from "@/utils/storage";
 import {
   calculateSetProgressStats,
   selectNextQuestion,
@@ -23,6 +25,8 @@ import {
   CheckCircle2,
   AlertCircle,
   HelpCircle,
+  Columns,
+  Play,
 } from "lucide-react";
 
 interface EnglishDayItem {
@@ -83,6 +87,45 @@ export default function EnglishPracticeIndexPage() {
     }
   };
 
+  const handleStartIeltsExam = (d: EnglishDayItem) => {
+    const examId = `gmat-ielts-${d.day}-${Date.now().toString(36)}`;
+    const durationMinutes = Math.max(15, Math.ceil(d.questions.length * 2.5));
+    const activeExam: Exam = {
+      id: examId,
+      title: `GMAT 考研英语双轨集训 · ${d.title}`,
+      questions: d.questions.map((q, idx) => ({
+        ...q,
+        number: idx + 1,
+      })),
+      duration: durationMinutes * 60,
+      startTime: Date.now(),
+      answers: {},
+      markedQuestions: [],
+      currentQuestion: 0,
+      status: "in_progress",
+      answerMode: "official",
+      settings: {
+        title: `GMAT 考研英语双轨集训 · ${d.title}`,
+        questionCount: d.questions.length,
+        durationMinutes,
+        allowPrev: true,
+        allowMark: true,
+        autoSubmit: true,
+        shuffleQuestions: false,
+        shuffleOptions: false,
+        answerMode: "official",
+      },
+    };
+    saveActiveExam(activeExam);
+    router.push(`/exam/${examId}`);
+  };
+
+  const handleStartRandomIeltsExam = () => {
+    if (days.length === 0) return;
+    const randomDay = days[Math.floor(Math.random() * days.length)];
+    handleStartIeltsExam(randomDay);
+  };
+
   return (
     <div className="min-h-screen bg-slate-50 flex flex-col font-sans">
       <Header />
@@ -100,17 +143,25 @@ export default function EnglishPracticeIndexPage() {
                 考研英语 23 天双轨精编题库
               </h1>
               <p className="text-sm text-emerald-100/90 mt-2 leading-relaxed">
-                严格保留 23 份原版训练单元 ｜ 100 道逻辑单题（削弱/加强/假设/解释） + 23 篇阅读精读长难篇章 ｜ 错题连对3次掌握 ｜ AI 启发私教
+                严格保留 23 份原版训练单元 ｜ 100 道逻辑单题（削弱/加强/假设/解释） + 23 篇阅读精读长难篇章 ｜ 支持雅思机考双栏分屏模考 ｜ 错题连对3次掌握
               </p>
             </div>
 
             <div className="flex flex-wrap items-center gap-3">
               <button
                 onClick={handleRandomPracticeAll}
-                className="px-5 py-3 rounded-2xl bg-white text-emerald-900 font-bold text-sm hover:bg-emerald-50 transition-all shadow-lg shadow-black/10 flex items-center space-x-2"
+                className="px-5 py-3 rounded-2xl bg-white text-emerald-900 font-bold text-sm hover:bg-emerald-50 transition-all shadow-lg shadow-black/10 flex items-center space-x-2 cursor-pointer"
               >
                 <Shuffle className="w-4 h-4 text-emerald-600" />
-                <span>全23天题库智能随机刷题</span>
+                <span>智能随机刷题</span>
+              </button>
+              <button
+                onClick={handleStartRandomIeltsExam}
+                className="px-5 py-3 rounded-2xl bg-emerald-950/80 hover:bg-emerald-900 border border-emerald-400/40 text-white font-bold text-sm transition-all shadow-lg flex items-center space-x-2 cursor-pointer"
+                title="以雅思全真机考双栏界面进行模拟考试"
+              >
+                <Columns className="w-4 h-4 text-amber-300" />
+                <span>雅思机考全真模考</span>
               </button>
             </div>
           </div>
@@ -205,14 +256,24 @@ export default function EnglishPracticeIndexPage() {
                     </div>
                   </div>
 
-                  {/* Action Button */}
-                  <Link
-                    href={`/practice/english/${d.day}`}
-                    className="w-full py-2.5 rounded-xl bg-emerald-600 text-white text-xs font-bold hover:bg-emerald-700 transition-colors shadow-sm flex items-center justify-center space-x-1"
-                  >
-                    <span>进入第 {d.day} 份专项训练</span>
-                    <ChevronRight className="w-3.5 h-3.5" />
-                  </Link>
+                  {/* Action Buttons */}
+                  <div className="grid grid-cols-2 gap-2 mt-2">
+                    <Link
+                      href={`/practice/english/${d.day}`}
+                      className="py-2.5 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition-colors flex items-center justify-center space-x-1"
+                    >
+                      <BookOpen className="w-3.5 h-3.5 text-slate-500" />
+                      <span>每日刷题</span>
+                    </Link>
+                    <button
+                      type="button"
+                      onClick={() => handleStartIeltsExam(d)}
+                      className="py-2.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition-colors shadow-sm shadow-emerald-600/20 flex items-center justify-center space-x-1 cursor-pointer"
+                    >
+                      <Columns className="w-3.5 h-3.5 text-white" />
+                      <span>雅思机考</span>
+                    </button>
+                  </div>
                 </div>
               );
             })}

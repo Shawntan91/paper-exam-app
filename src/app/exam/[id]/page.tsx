@@ -57,7 +57,13 @@ export default function ExamRoomPage() {
     const hasPassages = loaded.questions.some(
       (q) => (q.passageContent && q.passageContent.length > 30) || q.passageTitle
     );
-    if (hasPassages) {
+    const isIeltsOrGmat =
+      loaded.id.includes("ielts") ||
+      loaded.title.includes("GMAT") ||
+      loaded.title.includes("雅思") ||
+      hasPassages;
+
+    if (isIeltsOrGmat) {
       setLayoutMode("ielts");
     }
 

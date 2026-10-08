@@ -60,14 +60,32 @@ export function groupQuestionsByPassage(questions: Question[]): IeltsPassageGrou
   const map: Record<string, IeltsPassageGroup> = {};
 
   questions.forEach((q, idx) => {
-    const passageKey = q.passageId || (q.passageContent ? `p-${q.passageTitle || "Passage"}` : "no-passage");
-    const title = q.passageTitle || (q.passageContent ? "Reading Passage" : "Questions");
+    let passageKey = q.passageId || (q.passageContent ? `p-${q.passageTitle || "Passage"}` : "");
+    let title = q.passageTitle || (q.passageContent ? "Reading Passage" : "");
+    let content = q.passageContent || "";
+
+    // If no explicit passage, but has stimulus in content (e.g. GMAT CR logic questions with \n)
+    if (!passageKey) {
+      if (q.content && q.content.includes("\n")) {
+        const parts = q.content.split("\n").filter((p) => p.trim());
+        if (parts.length >= 2) {
+          passageKey = `cr-stimulus-${q.id}`;
+          title = q.questionType ? `GMAT ${q.questionType} · 论证材料` : "GMAT 逻辑单题 · 论证材料";
+          content = parts.slice(0, parts.length - 1).join("\n\n");
+        }
+      }
+    }
+
+    if (!passageKey) {
+      passageKey = "no-passage";
+      title = "Questions";
+    }
 
     if (!map[passageKey]) {
       const group: IeltsPassageGroup = {
         passageId: passageKey,
         passageTitle: title,
-        passageContent: q.passageContent || "",
+        passageContent: content,
         questionIndices: [],
         questionNumbers: [],
       };
@@ -76,8 +94,8 @@ export function groupQuestionsByPassage(questions: Question[]): IeltsPassageGrou
     }
 
     // Update passage content if earlier question didn't have it but this one does
-    if (!map[passageKey].passageContent && q.passageContent) {
-      map[passageKey].passageContent = q.passageContent;
+    if (!map[passageKey].passageContent && content) {
+      map[passageKey].passageContent = content;
     }
 
     map[passageKey].questionIndices.push(idx);
