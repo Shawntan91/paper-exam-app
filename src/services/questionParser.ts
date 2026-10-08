@@ -39,7 +39,7 @@ interface PassageInfo {
 function extractReadingPassages(text: string): PassageInfo[] {
   const passages: PassageInfo[] = [];
 
-  const headerRegex = /(?:^|\n+)[ \t]*(?:#*\s*|【\s*|\[\s*)?(?:(?:(?:Section\s*[I一1]\s*)?(?:Use\s*of\s*English|英语知识运用|完形填空|完型填空|Cloze(?:\s*Test)?))|(?:(?:Passage|Text)\s*([A-Za-z0-9一二三四IVX]+))|(?:Reading\s*Comprehension\s*(?:(?:Passage|Text)\s*([A-Za-z0-9一二三四IVX]+))?)|(?:Directions\s*:[^\n]*(?:Questions\s*(\d+)\s*(?:to|[-~至到])\s*(\d+)|numbered\s*blanks?)[^\n]*))/gi;
+  const headerRegex = /(?:^|\n+)[ \t]*(?:#*\s*|【\s*|\[\s*)?(?:(?:(?:Section\s*[I一1]\s*)?(?:Use\s*of\s*English|英语知识运用|完形填空|完型填空|Cloze(?:\s*Test)?))|(?:(?:Passage|Text)\s*([A-Za-z0-9一二三四IVX]+))|(?:Reading\s*Comprehension\s*(?:(?:Passage|Text)\s*([A-Za-z0-9一二三四IVX]+))?)|(?:(?:Directions\s*:[^\n]*)?Questions\s*(\d+)\s*(?:to|[-~至到])\s*(\d+)(?:\s*are\s*based\s*on\s*the\s*following\s*reading\s*passage)?)|(?:Exercise\s*(\d+))|(?:Directions\s*:[^\n]*numbered\s*blanks?[^\n]*))/gi;
 
   const matches: { index: number; title: string }[] = [];
   let m: RegExpExecArray | null;
@@ -57,6 +57,8 @@ function extractReadingPassages(text: string): PassageInfo[] {
         : `Passage ${titleVal}`;
     } else if (m[3] && m[4]) {
       cleanTitle = `Questions ${m[3]}-${m[4]}`;
+    } else if (m[5]) {
+      cleanTitle = `Exercise ${m[5]}`;
     }
 
     matches.push({
@@ -110,8 +112,8 @@ const FULL_QUESTION_REGEX = new RegExp(
 );
 
 const OPT_DELIM = "(?:^|[\\n\\r]+|\\s+)";
-const BRACKET_OR_PUNCT_KEY = "(?:(?:\\[([A-D])\\])|(?:\\(([A-D])\\))|(?:（([A-D])）)|(?:([A-D])[\\)\\.\\:、．\\-]))";
-const NAKED_KEY = "(?:(?:^|[\\n\\r]+|\\s{2,})([A-D])\\s+)";
+const BRACKET_OR_PUNCT_KEY = "(?:(?:\\[([A-E])\\])|(?:\\(([A-E])\\))|(?:（([A-E])）)|(?:([A-E])[\\)\\.\\:、．\\-]))";
+const NAKED_KEY = "(?:(?:^|[\\n\\r]+|\\s{2,})([A-E])\\s+)";
 
 const FULL_OPTION_REGEX = new RegExp(
   "(?:" + OPT_DELIM + BRACKET_OR_PUNCT_KEY + "|" + NAKED_KEY + ")" +
@@ -235,7 +237,7 @@ function parseQuestionBlock(
   }
 
   const optionsSlice = block.slice(firstOptionMatch.index);
-  const options: { A: string; B: string; C: string; D: string } = {
+  const options: { A: string; B: string; C: string; D: string; E?: string } = {
     A: "",
     B: "",
     C: "",
@@ -245,17 +247,17 @@ function parseQuestionBlock(
   FULL_OPTION_REGEX.lastIndex = 0;
   let optMatch: RegExpExecArray | null;
   while ((optMatch = FULL_OPTION_REGEX.exec(optionsSlice)) !== null) {
-    const key = (optMatch[1] || optMatch[2] || optMatch[3] || optMatch[4] || optMatch[5])?.toUpperCase() as "A" | "B" | "C" | "D";
+    const key = (optMatch[1] || optMatch[2] || optMatch[3] || optMatch[4] || optMatch[5])?.toUpperCase() as "A" | "B" | "C" | "D" | "E";
     const content = (optMatch[6] || "").trim().replace(/\n+/g, " ");
-    if (key && key in options) {
+    if (key && (key in options || key === "E")) {
       options[key] = normalizeMathFormulas(content);
     }
   }
 
   const trailingSectionRegex = /(?:^|\s+)(?:(?:Part\s+[IVX\d]+)|(?:Section\s+[A-Z\d]+)|(?:第[一二三四五六七八九\d]+部分)|(?:[一二三四五六七八九\d]+[、\.\s]+(?:简答|填空|计算|论述|作文|翻译|写作|书面表达|非选择题|主观题|解答题|分析题|选做题)))[\s\S]*/i;
-  for (const optKey of ["D", "C", "B", "A"] as const) {
+  for (const optKey of ["E", "D", "C", "B", "A"] as const) {
     if (options[optKey]) {
-      options[optKey] = options[optKey].replace(trailingSectionRegex, "").trim();
+      options[optKey] = options[optKey]!.replace(trailingSectionRegex, "").trim();
       break;
     }
   }

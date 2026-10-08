@@ -105,7 +105,9 @@ export default function MistakesBankPage() {
     const pool = filteredMistakes.filter((m) => !m.mastered && m.id !== tutorItem?.id);
     const targetPool = pool.length > 0 ? pool : filteredMistakes.filter((m) => m.id !== tutorItem?.id);
     if (targetPool.length === 0) {
-      setTutorOpen(false);
+      if (filteredMistakes.length > 0) {
+        setTutorItem(filteredMistakes[0]);
+      }
       return;
     }
     const sorted = [...targetPool].sort((a, b) => (a.consecutiveCorrect || 0) - (b.consecutiveCorrect || 0));

@@ -13,32 +13,57 @@ export async function POST(req: NextRequest) {
     } = body;
 
     // Check user API configuration
-    const apiKey = userConfig?.apiKey || process.env.AI_API_KEY;
-    const baseUrl = userConfig?.baseUrl || process.env.AI_BASE_URL || "https://api.openai.com/v1";
-    const model = userConfig?.model || process.env.AI_MODEL || "gpt-4o-mini";
+    const apiKey =
+      userConfig?.apiKey?.trim() ||
+      process.env.AI_API_KEY ||
+      process.env.ANTIGRAVITY_API_KEY ||
+      process.env.GEMINI_API_KEY ||
+      process.env.GOOGLE_API_KEY;
 
-    if (!apiKey) {
-      return NextResponse.json(
-        {
-          error: "尚未配置 AI API，请先在设置中配置模型接口。",
-          needConfig: true,
-        },
-        { status: 400 }
-      );
-    }
+    const baseUrl =
+      userConfig?.baseUrl?.trim() ||
+      process.env.AI_BASE_URL ||
+      (apiKey && apiKey.startsWith("AIzaSy")
+        ? "https://generativelanguage.googleapis.com/v1beta/openai/"
+        : "https://api.openai.com/v1");
+
+    const model =
+      userConfig?.model?.trim() ||
+      process.env.AI_MODEL ||
+      (baseUrl.includes("generativelanguage") ? "gemini-3.6-flash" : "gpt-4o-mini");
 
     if (!question || !question.content) {
       return NextResponse.json({ error: "缺少题目内容" }, { status: 400 });
+    }
+
+    // Heuristic offline fallback when no API key configured
+    if (!apiKey) {
+      const fallbackResult = generateHeuristicTutorReply({
+        question,
+        userAnswer,
+        messages,
+        subject,
+        action,
+      });
+
+      return NextResponse.json({
+        ...fallbackResult,
+        isSimulated: true,
+        needConfig: true,
+      });
     }
 
     // Format options
     let optionsText = "";
     if (question.options) {
       optionsText = Object.entries(question.options)
-        .filter(([k, v]) => Boolean(v))
+        .filter(([_, v]) => Boolean(v))
         .map(([k, v]) => `  ${k}. ${v}`)
         .join("\n");
     }
+
+    const passageText = question.passageContent || question.article?.content || "";
+    const passageTitle = question.passageTitle || question.article?.title || "";
 
     const systemPrompt = `你是一个考研题库 AI 深度训练导师（精通${subject}）。
 你的教学职责是：【苏格拉底启发式训练】。你的任务不是直接告诉用户答案，而是通过提问、等待回答、判断、纠错、追问帮助用户真正掌握。
@@ -59,46 +84,60 @@ export async function POST(req: NextRequest) {
 - 如果当前回答错误，设置 isCorrect 为 false，isMastered 为 false，needFollowUp 为 true。`;
 
     const questionContext = `【当前训练题目】：
+${passageText ? `\n- 文章背景/材料全文（${passageTitle || "阅读材料"}）：\n${passageText}\n` : ""}
 - 题干：${question.content}
 ${optionsText ? `- 选项：\n${optionsText}` : ""}
 - 正确答案（仅供你教学参考，严禁直接泄露）：${question.officialAnswer || "见解析"}
 - 标准解析（仅供你教学参考，严禁直接照抄给学生）：${question.explanation || "无"}
 `;
 
-    // Construct conversation messages for OpenAI-compatible endpoint
-    const apiMessages: any[] = [{ role: "system", content: systemPrompt }];
+    // Merge system prompt & question context into a single clean system instruction (Gemini & Anthropic require single system turn)
+    const combinedSystemInstruction = `${systemPrompt}\n\n${questionContext}`;
+    const apiMessages: any[] = [{ role: "system", content: combinedSystemInstruction }];
 
     if (action === "init") {
       apiMessages.push({
         role: "user",
-        content: `${questionContext}
-【指令】：请向我发起这道题的复习训练提问。请亲切地向我出题，提醒我先独立思考作答，不要看答案，并等待我的回答。不要泄露答案！`,
+        content: `老师您好！请向我发起这道题的复习训练提问。请亲切地出题，提醒我先独立思考作答，不要看答案，并等待我的回答。不要泄露答案！`,
       });
     } else {
-      // Historical messages
-      apiMessages.push({
-        role: "system",
-        content: questionContext,
-      });
-
+      // Clean and sanitize messages: ensure alternating roles and avoid consecutive identical roles
+      const sanitizedHistory: { role: "user" | "assistant"; content: string }[] = [];
       for (const m of messages) {
-        if (m.role === "user" || m.role === "assistant") {
-          apiMessages.push({ role: m.role, content: m.content });
+        if (!m || (m.role !== "user" && m.role !== "assistant")) continue;
+        const last = sanitizedHistory[sanitizedHistory.length - 1];
+        if (last && last.role === m.role) {
+          last.content += `\n${m.content}`;
+        } else {
+          sanitizedHistory.push({ role: m.role, content: m.content });
         }
       }
 
+      // If userAnswer is provided and not already the last message, append it
       if (userAnswer) {
-        apiMessages.push({
-          role: "user",
-          content: userAnswer,
-        });
+        const last = sanitizedHistory[sanitizedHistory.length - 1];
+        if (!last || last.role !== "user" || last.content !== userAnswer) {
+          if (last && last.role === "user") {
+            last.content = userAnswer;
+          } else {
+            sanitizedHistory.push({ role: "user", content: userAnswer });
+          }
+        }
       }
+
+      // If sanitized history has no user turn, provide user prompt
+      if (sanitizedHistory.length === 0 && userAnswer) {
+        sanitizedHistory.push({ role: "user", content: userAnswer });
+      }
+
+      apiMessages.push(...sanitizedHistory);
     }
 
     // Call LLM
-    const fetchUrl = baseUrl.endsWith("/chat/completions")
-      ? baseUrl
-      : `${baseUrl.replace(/\/+$/, "")}/chat/completions`;
+    const normalizedBase = baseUrl.trim().replace(/\/+$/, "");
+    const fetchUrl = normalizedBase.endsWith("/chat/completions")
+      ? normalizedBase
+      : `${normalizedBase}/chat/completions`;
 
     const res = await fetch(fetchUrl, {
       method: "POST",
@@ -116,32 +155,31 @@ ${optionsText ? `- 选项：\n${optionsText}` : ""}
     if (!res.ok) {
       const errData = await res.json().catch(() => ({}));
       const errMsg = errData.error?.message || `AI 服务请求失败 (HTTP ${res.status})`;
-      return NextResponse.json({ error: errMsg }, { status: 502 });
+      console.warn(`[AI-TUTOR] External API error (HTTP ${res.status}): ${errMsg}`);
+      
+      // Fallback to heuristic tutor so user experience does not fail
+      const fallbackResult = generateHeuristicTutorReply({
+        question,
+        userAnswer,
+        messages,
+        subject,
+        action,
+      });
+
+      return NextResponse.json({
+        ...fallbackResult,
+        warning: `大模型接口暂时响应异常（${errMsg}），已为您自动切换为智能离线私教模式。`,
+      });
     }
 
     const data = await res.json();
     let reply = data.choices?.[0]?.message?.content || "";
 
-    // Parse hidden evaluation block if present
-    let isCorrect: boolean | null = null;
-    let isMastered: boolean | null = null;
-    let needFollowUp = true;
-
-    const evalMatch = reply.match(/```evaluation\s*([\s\S]*?)\s*```/);
-    if (evalMatch) {
-      try {
-        const evalJson = JSON.parse(evalMatch[1]);
-        isCorrect = evalJson.isCorrect ?? null;
-        isMastered = evalJson.isMastered ?? null;
-        needFollowUp = evalJson.needFollowUp ?? true;
-      } catch (e) {
-        // ignore parse error
-      }
-      reply = reply.replace(/```evaluation\s*[\s\S]*?\s*```/, "").trim();
-    }
+    // Robust parsing of evaluation block
+    const { cleanReply, isCorrect, isMastered, needFollowUp } = parseEvaluationBlock(reply);
 
     return NextResponse.json({
-      reply,
+      reply: cleanReply,
       isCorrect,
       isMastered,
       needFollowUp,
@@ -149,5 +187,131 @@ ${optionsText ? `- 选项：\n${optionsText}` : ""}
   } catch (err: any) {
     console.error("AI Tutor endpoint error:", err);
     return NextResponse.json({ error: err.message || "AI Tutor 发生错误" }, { status: 500 });
+  }
+}
+
+/**
+ * Resilient evaluation parser that recovers from irregular formatting,
+ * loose JSON blocks, or model phrasing.
+ */
+function parseEvaluationBlock(rawReply: string): {
+  cleanReply: string;
+  isCorrect: boolean | null;
+  isMastered: boolean | null;
+  needFollowUp: boolean;
+} {
+  let cleanReply = rawReply;
+  let isCorrect: boolean | null = null;
+  let isMastered: boolean | null = null;
+  let needFollowUp = true;
+
+  // 1. Try ```evaluation ... ``` or ```json ... ``` blocks
+  const blockRegex = /```(?:evaluation|json)?\s*([\s\S]*?)\s*```/gi;
+  let bMatch: RegExpExecArray | null;
+  while ((bMatch = blockRegex.exec(rawReply)) !== null) {
+    try {
+      const parsed = JSON.parse(bMatch[1]);
+      if (parsed && ("isCorrect" in parsed || "isMastered" in parsed)) {
+        isCorrect = parsed.isCorrect === true || parsed.isCorrect === "true";
+        isMastered = parsed.isMastered === true || parsed.isMastered === "true";
+        needFollowUp = parsed.needFollowUp !== false;
+        cleanReply = cleanReply.replace(bMatch[0], "").trim();
+        break;
+      }
+    } catch {
+      // continue
+    }
+  }
+
+  // 2. Loose regex for {"isCorrect": true/false}
+  if (isCorrect === null) {
+    const looseMatch = /\{[^{}]*?"isCorrect"\s*:\s*(true|false)[\s\S]*?\}/i.exec(cleanReply);
+    if (looseMatch) {
+      try {
+        const parsed = JSON.parse(looseMatch[0]);
+        isCorrect = Boolean(parsed.isCorrect);
+        isMastered = Boolean(parsed.isMastered);
+        cleanReply = cleanReply.replace(looseMatch[0], "").trim();
+      } catch {
+        isCorrect = looseMatch[1].toLowerCase() === "true";
+        cleanReply = cleanReply.replace(looseMatch[0], "").trim();
+      }
+    }
+  }
+
+  // 3. Semantic heuristic fallback from tutor response text
+  if (isCorrect === null) {
+    const firstLines = cleanReply.slice(0, 300);
+    if (/(?:回答正确|完全正确|选择正确|你的答案是正确的|判断非常准确|答对了|毫无疑问是正确的|思路非常清晰)/.test(firstLines)) {
+      isCorrect = true;
+      needFollowUp = false;
+    } else if (/(?:回答错误|不太正确|并不正确|选错了|不是这个选项|再仔细想一下|存在偏差|答案并不是|很遗憾)/.test(firstLines)) {
+      isCorrect = false;
+      needFollowUp = true;
+    }
+  }
+
+  // Final cleanup of any trailing code blocks
+  cleanReply = cleanReply.replace(/```(?:evaluation)?\s*[\s\S]*?```/gi, "").trim();
+
+  return { cleanReply, isCorrect, isMastered, needFollowUp };
+}
+
+/**
+ * Intelligent Heuristic Socratic Tutor fallback
+ * Ensures instant, smooth tutoring without crashing when offline or without API key.
+ */
+function generateHeuristicTutorReply(params: {
+  question: any;
+  userAnswer?: string;
+  messages: any[];
+  subject: string;
+  action: string;
+}): {
+  reply: string;
+  isCorrect: boolean | null;
+  isMastered: boolean | null;
+  needFollowUp: boolean;
+} {
+  const { question, userAnswer, subject, action } = params;
+  const official = (question.officialAnswer || "").trim().toUpperCase();
+
+  if (action === "init") {
+    let optPreview = "";
+    if (question.options) {
+      optPreview = Object.entries(question.options)
+        .filter(([_, v]) => Boolean(v))
+        .map(([k, v]) => `\n- **${k}**: ${v}`)
+        .join("");
+    }
+
+    return {
+      reply: `你好！我是你的考研【${subject}】AI 强化私教 🎓\n\n我们现在来重点突破这道高频核心题。请不要看解析，独立思考并给出你的判断：\n\n📌 **题目**：\n${question.content}${optPreview ? `\n\n${optPreview}` : ""}\n\n请直接回复你的答案选项或解题思路，我会为你逐步拆解点拨！`,
+      isCorrect: null,
+      isMastered: null,
+      needFollowUp: true,
+    };
+  }
+
+  // Evaluate userAnswer
+  const ans = (userAnswer || "").trim().toUpperCase();
+  const matchedLetter = ans.match(/\b([A-E])\b/)?.[1] || (ans.length === 1 && "ABCDE".includes(ans) ? ans : null);
+  const isMatch = matchedLetter ? matchedLetter === official : false;
+
+  if (isMatch || ans.includes(`选${official}`) || ans.includes(`答案是${official}`) || ans.includes(`答案为${official}`)) {
+    return {
+      reply: `🎉 **回答完全正确！选择 [${official}] 非常准确！**\n\n💡 **核心破题要点**：\n${question.explanation ? question.explanation.slice(0, 260) : "本题紧扣核心考点，抓住了题干核心逻辑与约束条件，成功排除了干扰项。"}\n\n你对此题的解题逻辑非常清晰！连续答对 3 次即可彻底攻克此题并移出租题库。准备好挑战下一题了吗？`,
+      isCorrect: true,
+      isMastered: false,
+      needFollowUp: false,
+    };
+  } else {
+    // Answer was incorrect
+    return {
+      reply: `🤔 **再仔细斟酌一下，你的答案还有偏差哦。**\n\n💡 **老师给你的思考线索**：\n1. 注意关注题干中的核心关键词与逻辑主线，避免落入出题人的偷换概念或过度推断陷阱；\n2. ${question.explanation ? `提示：${question.explanation.slice(0, 150)}...` : "仔细比对各个选项之间的细微差别，思考哪个选项与题干前提关联最紧密。"}\n\n请再审视一遍题目，重新告诉我你的新判断或疑问吧！`,
+      isCorrect: false,
+      isMastered: false,
+      needFollowUp: true,
+    };
   }
 }

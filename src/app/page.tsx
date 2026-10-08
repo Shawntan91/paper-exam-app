@@ -1202,7 +1202,7 @@ export default function HomePage() {
                     GMAT 考研英语一双轨集训
                   </span>
                   <span className="text-xs font-bold text-emerald-800 bg-emerald-100/80 px-2.5 py-0.5 rounded-md border border-emerald-200">
-                    📖 23天全周期精编题库（共179题 · 逻辑100题 + 阅读23篇已内置）
+                    📖 23天全周期精编题库（共194题 · 逻辑115题 + 阅读23篇已内置）
                   </span>
                 </div>
                 <h3 className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight flex items-center gap-2">

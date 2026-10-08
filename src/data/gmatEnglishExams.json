@@ -3894,7 +3894,7 @@
     "day": 21,
     "title": "Day 21｜终极冲刺：RC 高难篇章 + CR 削弱模型深度复盘",
     "subject": "考研英语",
-    "questionCount": 3,
+    "questionCount": 8,
     "articles": [
       {
         "id": "passage-21",
@@ -3902,9 +3902,9 @@
         "title": "加州海岸的抛光岩石",
         "content": "Over ten thousand years ago, California's Sonoma Coast lay at the end of a broad coastal terrace. Today, a cluster of mushroomlike outcrops—some nearly sixty feet high—have odd polished areas from ground level to fourteen feet high. These rocks lie near what may have been a terminus for now-extinct megaherbivores (herbivorous mammals exceeding one thousand kilograms) migrating seasonally from valley to coast. The now-submerged coastal savanna attracted mammoths and mastodons from interior pastures, and they may have bathed near the outcrops in what archaeologists suspect is a prehistoric wallow, and then rubbed themselves clean on the outcrops.\n\nDomestic livestock have grazed in the area for over a century, polishing fence posts and rock outcrops to an oily sheen by frequently rubbing against them. This suggests that animals other than megaherbivores could be responsible for the polished areas. However, cows cannot account for rubbings fourteen feet high. Rain and wind weathering has been considered as an explanation, but such weathering would polish the rocks indiscriminately, not just where the rubbing patterns occur.\n\nRecently, researchers analyzed samples of the rubbed rock using microscopes, confirming that the polishing was not caused by weathering. Instead, the scratches worn into the stone closely resemble those on wooden rubbing posts used by zoo elephants to remove grit from their fur after mud baths.",
         "questionIds": [
-          "english-day-21-q1",
-          "english-day-21-q2",
-          "english-day-21-q3"
+          "english-day-21-q6",
+          "english-day-21-q7",
+          "english-day-21-q8"
         ]
       }
     ],
@@ -3912,8 +3912,103 @@
       {
         "id": "english-day-21-q1",
         "number": 1,
+        "originalNumber": 1,
+        "globalNumber": 101,
+        "type": "single_choice",
+        "questionType": "逻辑削弱题",
+        "content": "A certain metropolitan city implemented a mandatory curfew for teenagers under 18 from 10 PM to 6 AM. During the following year, the number of juvenile crimes reported in the city decreased by 25 percent. City officials concluded that the curfew was directly responsible for the significant decline in juvenile crime.\nWhich of the following, if true, most seriously calls into question the officials' conclusion?",
+        "options": {
+          "A": "The number of police officers patrolling during daytime hours decreased slightly over the same period.",
+          "B": "Neighboring cities that did not implement a curfew also experienced a 25 percent or greater decline in juvenile crime due to a new nationwide youth employment and training initiative.",
+          "C": "Crimes committed by adults increased by 5 percent during the same time period.",
+          "D": "Some teenagers violated the curfew without being caught by law enforcement officers.",
+          "E": "The curfew ordinance was initially opposed by several prominent local civil liberties groups."
+        },
+        "officialAnswer": "B",
+        "explanation": "【他因削弱（Alternative Cause）】：结论认为“宵禁导致了犯罪下降”。B项指出未实施宵禁的临近城市因“全国青年就业与培训计划”同样下降了25%甚至更多，证明本市犯罪率下降是由外部全国性项目所致，而非宵禁本身的功效，构成强力他因削弱。",
+        "source": "GMAT考研英语一双轨集训 Day 21 Part 1 逻辑复盘特训 1-1"
+      },
+      {
+        "id": "english-day-21-q2",
+        "number": 2,
+        "originalNumber": 2,
+        "globalNumber": 102,
+        "type": "single_choice",
+        "questionType": "逻辑削弱题",
+        "content": "A long-term medical survey observed that elderly individuals who regularly participate in group social activities have significantly lower rates of cognitive decline compared to those who remain socially isolated. The researchers concluded that participating in social activities actively protects the brain against cognitive decline.\nWhich of the following, if true, casts the most doubt on the researchers' conclusion?",
+        "options": {
+          "A": "Social activities require participants to interact with a diverse group of people.",
+          "B": "Many elderly individuals report that they enjoy spending quiet time alone reading or gardening.",
+          "C": "Early, undetectable stages of cognitive decline frequently cause individuals to withdraw from social situations before any formal symptoms appear.",
+          "D": "Physical exercise has also been shown to benefit brain health in older adults.",
+          "E": "The survey relied on questionnaires filled out by the participants' primary care physicians."
+        },
+        "officialAnswer": "C",
+        "explanation": "【因果倒置（Reverse Causality）】：原论证认为是“积极社交保护了大脑认知”。C项揭示是“早期认知衰退先导致了患者脱离社交”，即不是社交促进了健康，而是健康决定了是否能够参与社交，典型因果倒置削弱。",
+        "source": "GMAT考研英语一双轨集训 Day 21 Part 1 逻辑复盘特训 1-2"
+      },
+      {
+        "id": "english-day-21-q3",
+        "number": 3,
+        "originalNumber": 3,
+        "globalNumber": 103,
+        "type": "single_choice",
+        "questionType": "逻辑削弱题",
+        "content": "To alleviate acute rush-hour traffic congestion, transportation planners proposed constructing an extra express lane on the primary toll highway connecting eastern suburbs to downtown. Planners argue that the added lane will increase vehicle throughput and substantially decrease average commuting times.\nWhich of the following, if true, most seriously undermines the planners' argument?",
+        "options": {
+          "A": "The construction of the express lane will be funded entirely through commercial municipal bonds.",
+          "B": "Drivers with higher incomes are generally more willing to pay highway tolls than lower-income commuters.",
+          "C": "The expressway terminates at a downtown artery bottleneck that is already at absolute maximum traffic capacity, meaning higher throughput on the highway will simply cause longer gridlock at the exit.",
+          "D": "A light-rail commuter line operates parallel to the eastern highway corridor.",
+          "E": "Some suburban commuters carpool with colleagues to reduce individual fuel expenses."
+        },
+        "officialAnswer": "C",
+        "explanation": "【机制失效与瓶颈反作用（Bottleneck Side Effect）】：增加高速公路车道虽然提高了路段通行能力，但下桥口十字路口早已饱和，车流量增加只会迅速堵死终点出口，反而加剧整体通勤拥堵与耗时。",
+        "source": "GMAT考研英语一双轨集训 Day 21 Part 1 逻辑复盘特训 1-3"
+      },
+      {
+        "id": "english-day-21-q4",
+        "number": 4,
+        "originalNumber": 4,
+        "globalNumber": 104,
+        "type": "single_choice",
+        "questionType": "逻辑削弱题",
+        "content": "A prominent nutrition magazine surveyed 12,000 of its paying subscribers and discovered that 88 percent consume organic vegetables daily and avoid processed sugars. Based on this finding, the editorial concluded that the vast majority of adults in the general population now follow healthy dietary regimens.\nWhich of the following, if true, most seriously calls into question the editorial's conclusion?",
+        "options": {
+          "A": "Most subscribers to the magazine reside in suburban communities rather than rural areas.",
+          "B": "Individuals who subscribe to nutrition publications are substantially more health-conscious and committed to strict diets than are typical members of the general population.",
+          "C": "Some subscribers prepare their meals at home using locally sourced ingredients.",
+          "D": "Organic vegetables are typically priced 20 percent higher than conventionally farmed produce.",
+          "E": "The magazine has expanded its online digital readership over the previous five years."
+        },
+        "officialAnswer": "B",
+        "explanation": "【样本代表性偏差（Sampling Bias）】：营养学杂志的付费订阅读者本身就对健康饮食具有极高关注度，属于特殊偏好群体，其统计比例绝不能直接外推至普通大众（General Population）。",
+        "source": "GMAT考研英语一双轨集训 Day 21 Part 1 逻辑复盘特训 1-4"
+      },
+      {
+        "id": "english-day-21-q5",
+        "number": 5,
+        "originalNumber": 5,
+        "globalNumber": 105,
+        "type": "single_choice",
+        "questionType": "逻辑削弱题",
+        "content": "A rare species of parakeet nests exclusively in the hollow cavities of ancient mahogany trees in a national reserve. Because logging has destroyed many of these trees, ecologists plan to install hundreds of artificial wooden nest boxes across the reserve to halt the species' population decline.\nWhich of the following, if true, provides the strongest reason to believe that the ecologists' plan will fail?",
+        "options": {
+          "A": "Artificial nesting boxes can be built using sustainable lumber harvested outside the reserve.",
+          "B": "Other bird species in the reserve do not typically compete with parakeets for nesting sites.",
+          "C": "The aromatic cedar wood used in the artificial boxes attracts predatory arboreal snakes that prey on nesting parakeets and their eggs.",
+          "D": "The parakeet population had remained stable for centuries prior to the onset of commercial logging.",
+          "E": "Volunteer naturalists have offered to assist park rangers with installing the boxes."
+        },
+        "officialAnswer": "C",
+        "explanation": "【方案伴生严重副作用导致目的落空（Plan Breakdown）】：人工巢箱的气味吸引了专吃鹦鹉及其鸟蛋的树栖毒蛇，导致安装巢箱不仅保护不了鹦鹉，反而成了致命诱捕器，使保护目标彻底失败。",
+        "source": "GMAT考研英语一双轨集训 Day 21 Part 1 逻辑复盘特训 1-5"
+      },
+      {
+        "id": "english-day-21-q6",
+        "number": 6,
         "originalNumber": 71,
-        "globalNumber": 71,
+        "globalNumber": 171,
         "type": "single_choice",
         "questionType": "阅读理解 (RC)",
         "passageId": "passage-21",
@@ -3932,10 +4027,10 @@
         "source": "GMAT考研英语一双轨集训 Day 21 Passage Q71"
       },
       {
-        "id": "english-day-21-q2",
-        "number": 2,
+        "id": "english-day-21-q7",
+        "number": 7,
         "originalNumber": 72,
-        "globalNumber": 72,
+        "globalNumber": 172,
         "type": "single_choice",
         "questionType": "阅读理解 (RC)",
         "passageId": "passage-21",
@@ -3954,10 +4049,10 @@
         "source": "GMAT考研英语一双轨集训 Day 21 Passage Q72"
       },
       {
-        "id": "english-day-21-q3",
-        "number": 3,
+        "id": "english-day-21-q8",
+        "number": 8,
         "originalNumber": 73,
-        "globalNumber": 73,
+        "globalNumber": 173,
         "type": "single_choice",
         "questionType": "阅读理解 (RC)",
         "passageId": "passage-21",
@@ -3982,7 +4077,7 @@
     "day": 22,
     "title": "Day 22｜终极冲刺：RC 高难篇章 + CR 加强与假设模型深度复盘",
     "subject": "考研英语",
-    "questionCount": 3,
+    "questionCount": 8,
     "articles": [
       {
         "id": "passage-22",
@@ -3990,9 +4085,9 @@
         "title": "南极臭氧层恢复的气候效应",
         "content": "Stratospheric ozone absorbs ultraviolet solar radiation and prevents it from reaching Earth's surface and boosting skin-cancer rates. In Antarctic springtime (September to early December), stratospheric ozone concentrations are low. Consequently, the stratosphere absorbs less ultraviolet radiation and is therefore much cooler. This, in turn, increases temperature differences between air over the mid-latitude Southern Hemisphere regions and air over Antarctica—differences that cause strong, steady winds called the circumpolar westerlies.\n\nThese winds have been strengthening in recent decades due to \"the ozone hole\"—the low polar-ozone concentrations arising from a decades-long decline. These strengthened winds have been preventing many storm systems that head south from temperate latitudes—as well as the large quantities of warm air they contain—from reaching central Antarctica. Recently, however, average Antarctic stratospheric ozone concentrations have been increasing. Research indicates that this recovery of the ozone layer, if sustained, would slow the circumpolar westerlies while strengthening other southern-hemisphere winds, a combination that would significantly shift weather patterns. Much of Australia would become drier, and portions of South America wetter. Moreover, if control of ozone-depleting substances brings about a full recovery of the Antarctic ozone layer, the average air temperature in Antarctica may be significantly higher.",
         "questionIds": [
-          "english-day-22-q1",
-          "english-day-22-q2",
-          "english-day-22-q3"
+          "english-day-22-q6",
+          "english-day-22-q7",
+          "english-day-22-q8"
         ]
       }
     ],
@@ -4000,8 +4095,103 @@
       {
         "id": "english-day-22-q1",
         "number": 1,
+        "originalNumber": 1,
+        "globalNumber": 106,
+        "type": "single_choice",
+        "questionType": "逻辑加强题",
+        "content": "Archaeologists excavating a Neolithic campsite unearthed charred traces of wild barley alongside primitive stone grinding mortars dating back 11,000 years. The excavators concluded that the site's inhabitants were already systematically processing wild cereals for dietary consumption.\nWhich of the following, if true, provides the strongest additional support for the excavators' conclusion?",
+        "options": {
+          "A": "Wild barley was abundant throughout the fertile valleys of the region during that era.",
+          "B": "Stone implements of similar shapes have been uncovered across neighboring river valleys.",
+          "C": "Microscopic residue analysis demonstrated that the pitting and polish on the grinding stones were caused exclusively by cereal starch friction, ruling out mineral grinding or hide processing.",
+          "D": "The settlement was occupied continuously rather than functioning as a transient seasonal camp.",
+          "E": "Subsequent agricultural communities in the region successfully domesticated barley centuries later."
+        },
+        "officialAnswer": "C",
+        "explanation": "【排除他因/微观机制加强（Eliminating Alternative Explanations）】：显微残留物分析确证石具磨损只能由谷物淀粉摩擦产生，排除了研磨矿石颜料或鞣制皮革等竞争性假说，极强支持了原结论。",
+        "source": "GMAT考研英语一双轨集训 Day 22 Part 1 逻辑复盘特训 2-1"
+      },
+      {
+        "id": "english-day-22-q2",
+        "number": 2,
+        "originalNumber": 2,
+        "globalNumber": 107,
+        "type": "single_choice",
+        "questionType": "假设与架桥题",
+        "content": "A regional passenger airline plans to replace its aging fleet of turboprop aircraft with newly engineered lightweight regional jets. Airline executives assert that this modernization will significantly decrease total fleet operating expenditures over the next five years.\nWhich of the following is an assumption on which the executives' argument depends?",
+        "options": {
+          "A": "The new regional jets will operate with higher passenger load percentages than competing airlines achieve.",
+          "B": "The financial savings generated by the lower fuel consumption of the new jets will not be entirely erased by increased maintenance and specialized crew training costs.",
+          "C": "Competing carriers in the region are planning similar equipment upgrades within the next five years.",
+          "D": "Global aviation fuel prices will rise sharply during the upcoming decade.",
+          "E": "Passengers overwhelmingly favor jet aircraft over turboprop planes when booking flights."
+        },
+        "officialAnswer": "B",
+        "explanation": "【否定代入法必要假设（Negation Test）】：对B取非——“燃油节省下来的费用被新飞机的维护与培训成本完全抹平”，则总运营支出根本无法降低，管理层的论证立刻破产！因此B是论证不可或缺的必要前提。",
+        "source": "GMAT考研英语一双轨集训 Day 22 Part 1 逻辑复盘特训 2-2"
+      },
+      {
+        "id": "english-day-22-q3",
+        "number": 3,
+        "originalNumber": 3,
+        "globalNumber": 108,
+        "type": "single_choice",
+        "questionType": "假设与架桥题",
+        "content": "Workplace research reveals that software engineers who receive weekly spoken feedback from project managers report higher job satisfaction than those who receive formal reviews only once a year. Therefore, tech firm Alpha can immediately boost overall engineering output and productivity by mandating weekly verbal praise from all team leads.\nThe argument above relies on which of the following assumptions?",
+        "options": {
+          "A": "Verbal praise is more cost-effective than monetary bonuses in motivating technology employees.",
+          "B": "Most engineers at firm Alpha currently receive less positive feedback than they legitimately earn.",
+          "C": "Higher job satisfaction among software engineers at firm Alpha leads directly to higher productivity and output.",
+          "D": "Team leads at firm Alpha possess the interpersonal skills necessary to deliver effective verbal praise.",
+          "E": "Annual formal performance evaluations will be completely eliminated after the weekly policy takes effect."
+        },
+        "officialAnswer": "C",
+        "explanation": "【概念架桥假设（Premise-Conclusion Bridge）】：前提谈的是“满意度（job satisfaction）”，结论却跳跃到“生产力和产出（productivity & output）”。必须架桥假设：“满意度提高能直接转化为生产力提高”，否则论证脱节。",
+        "source": "GMAT考研英语一双轨集训 Day 22 Part 1 逻辑复盘特训 2-3"
+      },
+      {
+        "id": "english-day-22-q4",
+        "number": 4,
+        "originalNumber": 4,
+        "globalNumber": 109,
+        "type": "single_choice",
+        "questionType": "逻辑加强题",
+        "content": "Agronomists discovered that agricultural plots supplemented with biochar (porous carbonized biomass) required 30 percent less irrigation water and produced 15 percent greater tomato harvests than untreated test plots during drought conditions. The agronomists argue that widespread biochar application will bolster crop resilience in drought-prone regions.\nWhich of the following, if true, provides the strongest scientific support for the agronomists' argument?",
+        "options": {
+          "A": "Biochar can be manufactured from leftover agricultural crop residues that farmers would otherwise burn.",
+          "B": "The porous microscopic structure of biochar retains soil moisture and soluble root nutrients through capillary action during prolonged dry spells.",
+          "C": "Unsupplemented soil in arid farming districts typically contains minimal organic matter.",
+          "D": "Chemical nitrogen fertilizers can also stimulate tomato plant growth under optimal greenhouse conditions.",
+          "E": "Farmers in arid zones devote a significant fraction of their operational budgets to water pumps."
+        },
+        "officialAnswer": "B",
+        "explanation": "【正向因果机理解释（Mechanistic Validation）】：从微观物理机理证明生物炭具有类似毛细管海绵的多孔结构，能在干旱期锁水保肥，为农学家的论断提供了无可辩驳的科学支撑。",
+        "source": "GMAT考研英语一双轨集训 Day 22 Part 1 逻辑复盘特训 2-4"
+      },
+      {
+        "id": "english-day-22-q5",
+        "number": 5,
+        "originalNumber": 5,
+        "globalNumber": 110,
+        "type": "single_choice",
+        "questionType": "逻辑加强题",
+        "content": "Conservation authorities erected a predator-proof boundary around a 600-hectare woodland sanctuary, after which the local population of endangered bilbies doubled within two years. Wildlife biologists claimed that preventing predation by non-native feral cats and red foxes was the determining factor in the bilbies' population rebound.\nWhich of the following, if true, offers the most convincing confirmation of the biologists' claim?",
+        "options": {
+          "A": "Bilbies are burrowing marsupials that forage primarily at night for seeds and subterranean insects.",
+          "B": "Predator-exclusion fences of comparable design have been deployed in neighboring conservation preserves.",
+          "C": "In an adjacent, unfenced woodland tract with matching climate, rainfall, and vegetation, the bilby population continued its steep decline under ongoing fox and cat predation.",
+          "D": "The enclosure fence required routine inspections by rangers to detect breaches caused by fallen tree limbs.",
+          "E": "The average litter size of bilbies remained unchanged following the installation of the boundary."
+        },
+        "officialAnswer": "C",
+        "explanation": "【无因则无果对照组强化（No Cause, No Effect Control Group）】：在气候、植被、食物完全相同的相邻无围栏对照区，由于没有排除天敌，袋狸数量持续衰退。强力证明正是“隔绝天敌”这一变量直接促成了种群恢复。",
+        "source": "GMAT考研英语一双轨集训 Day 22 Part 1 逻辑复盘特训 2-5"
+      },
+      {
+        "id": "english-day-22-q6",
+        "number": 6,
         "originalNumber": 74,
-        "globalNumber": 74,
+        "globalNumber": 174,
         "type": "single_choice",
         "questionType": "阅读理解 (RC)",
         "passageId": "passage-22",
@@ -4020,10 +4210,10 @@
         "source": "GMAT考研英语一双轨集训 Day 22 Passage Q74"
       },
       {
-        "id": "english-day-22-q2",
-        "number": 2,
+        "id": "english-day-22-q7",
+        "number": 7,
         "originalNumber": 75,
-        "globalNumber": 75,
+        "globalNumber": 175,
         "type": "single_choice",
         "questionType": "阅读理解 (RC)",
         "passageId": "passage-22",
@@ -4042,10 +4232,10 @@
         "source": "GMAT考研英语一双轨集训 Day 22 Passage Q75"
       },
       {
-        "id": "english-day-22-q3",
-        "number": 3,
+        "id": "english-day-22-q8",
+        "number": 8,
         "originalNumber": 76,
-        "globalNumber": 76,
+        "globalNumber": 176,
         "type": "single_choice",
         "questionType": "阅读理解 (RC)",
         "passageId": "passage-22",
@@ -4070,7 +4260,7 @@
     "day": 23,
     "title": "Day 23｜终极冲刺：RC 收官篇章 + CR 解释矛盾与考研真题降维闭环",
     "subject": "考研英语",
-    "questionCount": 3,
+    "questionCount": 8,
     "articles": [
       {
         "id": "passage-23",
@@ -4078,9 +4268,9 @@
         "title": "多元文化跨国公司的矛盾",
         "content": "Having spent over a decade seeking competitive advantage through feverish and largely counterproductive reorganization, downsizing, and reengineering, many manufacturing companies are now attempting, without success, to achieve competitive advantage through globalization. Many are already multinational, since they have divisions in several countries, but multinationals typically consist of a head office that is located in one country and that produces all the ideas, plus subordinate manufacturing divisions that are located in other countries and that simply supply inexpensive labor. In contrast, the \"multicultural multinational,\" as some call a company attempting globalization, tailors each division's operations to its country's culture and elicits ideas from employees in all divisions in order to take advantage of local knowledge.\n\nUnfortunately, the emphasis on local expertise and culture conflicts with another goal, global standardization, which offers manufacturing companies huge advantages, including decreases in unit costs of 20-30 percent achieved by running fewer plants and buying from fewer suppliers.\n\nIn the end, managing a multicultural multinational involves resolving a contradiction: applying local knowledge and adapting to each country's culture, while at the same time producing goods as efficiently as possible. Many companies have achieved one of these objectives, but it is hard to think of any company that has managed to attain both simultaneously.",
         "questionIds": [
-          "english-day-23-q1",
-          "english-day-23-q2",
-          "english-day-23-q3"
+          "english-day-23-q6",
+          "english-day-23-q7",
+          "english-day-23-q8"
         ]
       }
     ],
@@ -4088,8 +4278,103 @@
       {
         "id": "english-day-23-q1",
         "number": 1,
+        "originalNumber": 1,
+        "globalNumber": 111,
+        "type": "single_choice",
+        "questionType": "解释矛盾题",
+        "content": "In 2024, a major car brand installed cutting-edge automatic collision-avoidance braking systems as standard equipment across all its vehicle lines. However, automotive collision insurance reports for that year revealed that the total number of front-end accident insurance claims filed for these cars was 12 percent higher than in previous years.\nWhich of the following, if true, most effectively resolves the apparent discrepancy?",
+        "options": {
+          "A": "The collision-avoidance system adds roughly $750 to the wholesale manufacturing cost of each vehicle.",
+          "B": "Drivers aware that their vehicles possess automatic collision sensors feel overconfident, tailgating leading vehicles more closely and driving faster on slick roads.",
+          "C": "Most competing automobile manufacturers had not made automatic braking systems mandatory in 2024.",
+          "D": "Front-end accidents typically result in greater structural repair costs than low-speed rear bumper scrapes.",
+          "E": "The collision-avoidance sensors rely on millimeter-wave radar units mounted inside the front grill."
+        },
+        "officialAnswer": "B",
+        "explanation": "【表面矛盾解释（风险补偿效应）】：技术本来是为了减少事故，但司机因依赖系统产生盲目安全感，跟车过近、雨雪天超速驾驶，导致前向事故索赔反而增加，合理消解了反常现象。",
+        "source": "GMAT考研英语一双轨集训 Day 23 Part 1 逻辑复盘特训 3-1"
+      },
+      {
+        "id": "english-day-23-q2",
+        "number": 2,
+        "originalNumber": 2,
+        "globalNumber": 112,
+        "type": "single_choice",
+        "questionType": "解释矛盾题",
+        "content": "From 2016 to 2024, the median salary of public school teachers in region Z grew by 16 percent, and the median salary of private academy teachers in region Z also grew by 16 percent. Nevertheless, overall census data showed that the median salary of all teachers in region Z combined grew by only 9 percent during the identical period.\nWhich of the following, if true, explains the statistical outcome described above?",
+        "options": {
+          "A": "Private academy teachers were paid considerably less than public teachers in 2016, and the share of private academy teachers in region Z's total teaching workforce surged dramatically by 2024.",
+          "B": "Cumulative consumer price inflation in region Z reached 14 percent across the eight-year period.",
+          "C": "The gross number of school-age pupils enrolled across region Z increased moderately between 2016 and 2024.",
+          "D": "A small fraction of veteran public educators resigned to pursue careers in corporate educational consulting.",
+          "E": "Administrative compensation in public educational districts rose at a faster pace than classroom teacher salaries."
+        },
+        "officialAnswer": "A",
+        "explanation": "【统计辛普森悖论解释（权重结构转移）】：公立与私立各自的中位数工资都涨了16%，但原本属于低薪梯队的私立教师在总教师人数中的比例大幅激增，拖低了整体加权平均增长幅度，完美解释了数字看似矛盾的现象。",
+        "source": "GMAT考研英语一双轨集训 Day 23 Part 1 逻辑复盘特训 3-2"
+      },
+      {
+        "id": "english-day-23-q3",
+        "number": 3,
+        "originalNumber": 3,
+        "globalNumber": 113,
+        "type": "single_choice",
+        "questionType": "逻辑推断题",
+        "content": "All analysts in division K who have earned an international financial charter are eligible for executive promotion. None of the analysts in division K who were hired within the past twelve months possess an international financial charter. Some analysts in division K who were hired within the past twelve months have been appointed as cross-functional project leaders.\nIf all of the statements above are true, which of the following must also be true?",
+        "options": {
+          "A": "Every analyst in division K who has earned an international financial charter is appointed as a project leader.",
+          "B": "No analyst in division K hired within the past twelve months is currently eligible for executive promotion under the charter qualification rule.",
+          "C": "Some analysts who are eligible for executive promotion have been with division K for over three years.",
+          "D": "Cross-functional project leadership positions are open exclusively to charter holders.",
+          "E": "Obtaining an international financial charter is the only pathway to receiving promotions across the corporation."
+        },
+        "officialAnswer": "B",
+        "explanation": "【严密形式逻辑推导（必然为真）】：题干明确：只有考取执照才具备晋升资格；而过去12个月入职者无人具备执照。因此，在执照资格规则下，过去12个月入职的人无一具备该晋升资格。B选项严丝合缝，必真成立。",
+        "source": "GMAT考研英语一双轨集训 Day 23 Part 1 逻辑复盘特训 3-3"
+      },
+      {
+        "id": "english-day-23-q4",
+        "number": 4,
+        "originalNumber": 4,
+        "globalNumber": 114,
+        "type": "single_choice",
+        "questionType": "评价与论证题",
+        "content": "Municipal transport planners advocate replacing all municipal diesel transit buses with battery-electric models. They argue that because electric buses emit zero tailpipe greenhouse gases, completing this fleet transition will substantially enhance inner-city air purity within four years.\nWhich of the following would be most valuable to determine in evaluating the validity of the planners' argument?",
+        "options": {
+          "A": "Whether the bulk of electrical power supplied to recharge the bus fleet is generated by heavy fossil-fuel plants situated immediately upwind of the metropolitan center.",
+          "B": "Whether municipal bus drivers report greater ergonomic satisfaction when operating electric buses.",
+          "C": "Whether the chemical components of commercial bus batteries can be recycled after twelve years of service.",
+          "D": "Whether neighboring suburban municipalities plan to convert their municipal vehicle fleets to electric propulsion.",
+          "E": "What percentage of urban commuters currently use bicycle lanes rather than public transit buses."
+        },
+        "officialAnswer": "A",
+        "explanation": "【双向方差检验评价题（Variance Test）】：如果给电车供电的发电厂正是城市上风向的高污染火电厂，电车充电会导致本地上风口排污加剧，无法改善空气（若Yes则削弱）；若采用清洁能源则确实改善（若No则支持）。因此A是最关键的判定依据。",
+        "source": "GMAT考研英语一双轨集训 Day 23 Part 1 逻辑复盘特训 3-4"
+      },
+      {
+        "id": "english-day-23-q5",
+        "number": 5,
+        "originalNumber": 5,
+        "globalNumber": 115,
+        "type": "single_choice",
+        "questionType": "黑脸题/论证结构分析",
+        "content": "In a strategic board review, the operations director observed that **sales volume of the new consumer gadget expanded by 20 percent during the fourth quarter**. However, the financial controller noted that promotional advertising expenses had surged by 80 percent over the identical timeframe. Consequently, the controller concluded that **the promotional expenditure strategy is commercially unsustainable and must be overhauled**.\nIn the controller's argument, the two boldface portions play which of the following roles?",
+        "options": {
+          "A": "The first is an empirical finding cited to confirm the controller's recommendation; the second is a premise supporting a rival theory.",
+          "B": "The first is an established commercial observation that appears to favor the campaign; the second is the central conclusion of the controller's argument.",
+          "C": "The first is an objection raised against the controller's conclusion; the second is an intermediate claim used to support a further deduction.",
+          "D": "The first is a foundational assumption underlying the argument; the second is a general operational principle.",
+          "E": "The first is a market prediction; the second explains the grounds for discarding that prediction."
+        },
+        "officialAnswer": "B",
+        "explanation": "【论证结构黑脸题（Boldface Roles）】：第一处黑体（销量增长20%）是表面似乎有利于该活动的商业事实，随后转折指出费用增加80%；第二处黑体（该策略商业上不可持续必须整顿）是主讲人的最终核心论点（Main Conclusion）。B准确界定了两者的逻辑地位。",
+        "source": "GMAT考研英语一双轨集训 Day 23 Part 1 逻辑复盘特训 3-5"
+      },
+      {
+        "id": "english-day-23-q6",
+        "number": 6,
         "originalNumber": 77,
-        "globalNumber": 77,
+        "globalNumber": 177,
         "type": "single_choice",
         "questionType": "阅读理解 (RC)",
         "passageId": "passage-23",
@@ -4108,10 +4393,10 @@
         "source": "GMAT考研英语一双轨集训 Day 23 Passage Q77"
       },
       {
-        "id": "english-day-23-q2",
-        "number": 2,
+        "id": "english-day-23-q7",
+        "number": 7,
         "originalNumber": 78,
-        "globalNumber": 78,
+        "globalNumber": 178,
         "type": "single_choice",
         "questionType": "阅读理解 (RC)",
         "passageId": "passage-23",
@@ -4130,10 +4415,10 @@
         "source": "GMAT考研英语一双轨集训 Day 23 Passage Q78"
       },
       {
-        "id": "english-day-23-q3",
-        "number": 3,
+        "id": "english-day-23-q8",
+        "number": 8,
         "originalNumber": 79,
-        "globalNumber": 79,
+        "globalNumber": 179,
         "type": "single_choice",
         "questionType": "阅读理解 (RC)",
         "passageId": "passage-23",
