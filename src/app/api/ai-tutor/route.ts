@@ -300,7 +300,7 @@ function generateHeuristicTutorReply(params: {
 
   if (isMatch || ans.includes(`选${official}`) || ans.includes(`答案是${official}`) || ans.includes(`答案为${official}`)) {
     return {
-      reply: `🎉 **回答完全正确！选择 [${official}] 非常准确！**\n\n💡 **核心破题要点**：\n${question.explanation ? question.explanation.slice(0, 260) : "本题紧扣核心考点，抓住了题干核心逻辑与约束条件，成功排除了干扰项。"}\n\n你对此题的解题逻辑非常清晰！连续答对 3 次即可彻底攻克此题并移出租题库。准备好挑战下一题了吗？`,
+      reply: `🎉 **回答完全正确！选择 [${official}] 非常准确！**\n\n💡 **核心破题要点**：\n${question.explanation ? question.explanation.slice(0, 260) : "本题紧扣核心考点，抓住了题干核心逻辑与约束条件，成功排除了干扰项。"}\n\n你对此题的解题逻辑非常清晰！如果是错题复习，在错题库中连续答对 3 次即可彻底攻克并移出。准备好挑战下一题了吗？`,
       isCorrect: true,
       isMastered: false,
       needFollowUp: false,

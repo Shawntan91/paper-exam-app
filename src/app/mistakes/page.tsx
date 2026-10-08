@@ -1046,6 +1046,7 @@ export default function MistakesBankPage() {
         examTitle={tutorItem?.examTitle}
         setId={tutorItem?.examId}
         onNextQuestion={handleNextTutorQuestion}
+        fromMistakes={true}
       />
     </div>
   );

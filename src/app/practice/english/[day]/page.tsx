@@ -60,6 +60,7 @@ export default function EnglishDayPracticePage() {
   const [showAnswer, setShowAnswer] = useState(false);
   const [currentProgress, setCurrentProgress] = useState<UserQuestionProgress | null>(null);
   const [tutorOpen, setTutorOpen] = useState(false);
+  const [showCompleteModal, setShowCompleteModal] = useState(false);
 
   useEffect(() => {
     fetchDayData();
@@ -104,6 +105,16 @@ export default function EnglishDayPracticePage() {
     if (!dayData || !dayData.questions[index]) return;
     setActiveQuestionIndex(index);
     loadProgressForQuestion(dayData.questions[index].id);
+    if (typeof window !== "undefined") {
+      const qid = dayData.questions[index].id;
+      window.history.replaceState(null, "", `/practice/english/${dayParam}?qid=${qid}`);
+      const card = document.getElementById("active-question-card");
+      if (card) {
+        card.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      } else {
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+    }
   };
 
   const activeQuestion = dayData?.questions[activeQuestionIndex] || null;
@@ -137,15 +148,7 @@ export default function EnglishDayPracticePage() {
     if (activeQuestionIndex < dayData.questions.length - 1) {
       handleSelectQuestion(activeQuestionIndex + 1);
     } else {
-      // If at end, loop or recommend uncompleted
-      const nextQ = selectNextQuestion(dayData.questions, {
-        subject: "考研英语",
-        setId: dayData.id,
-      });
-      if (nextQ) {
-        const idx = dayData.questions.findIndex((q) => q.id === nextQ.id);
-        if (idx !== -1) handleSelectQuestion(idx);
-      }
+      setShowCompleteModal(true);
     }
   };
 
@@ -231,7 +234,11 @@ export default function EnglishDayPracticePage() {
 
               {/* Active Question Box */}
               {activeQuestion && (
-                <div className="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200/80 shadow-sm flex flex-col justify-between">
+                <div
+                  id="active-question-card"
+                  key={activeQuestion.id}
+                  className="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200/80 shadow-sm flex flex-col justify-between"
+                >
                   <div>
                     {/* Question Header */}
                     <div className="flex items-center justify-between mb-4 pb-3 border-b border-slate-100">
@@ -245,14 +252,22 @@ export default function EnglishDayPracticePage() {
                       </div>
 
                       <div className="flex items-center space-x-3">
-                        {currentProgress && (
-                          <div className="flex items-center space-x-1.5 px-3 py-1 rounded-xl bg-slate-100 text-xs font-bold text-slate-700">
-                            <Flame className="w-3.5 h-3.5 text-orange-500" />
-                            <span>连对：</span>
-                            <span className={currentProgress.consecutiveCorrect >= 3 ? "text-emerald-600" : "text-amber-600"}>
-                              {currentProgress.consecutiveCorrect} / 3 次
-                            </span>
-                          </div>
+                        {currentProgress ? (
+                          currentProgress.status === "WRONG" ? (
+                            <div className="flex items-center space-x-1.5 px-3 py-1 rounded-xl bg-rose-50 border border-rose-200 text-xs font-bold text-rose-700">
+                              <XCircle className="w-3.5 h-3.5 text-rose-500" />
+                              <span>曾做错 · 已入错题库</span>
+                            </div>
+                          ) : currentProgress.status === "CORRECT" || currentProgress.status === "MASTERED" ? (
+                            <div className="flex items-center space-x-1.5 px-3 py-1 rounded-xl bg-emerald-50 border border-emerald-200 text-xs font-bold text-emerald-700">
+                              <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
+                              <span>已答对</span>
+                            </div>
+                          ) : (
+                            <span className="text-xs text-slate-400 font-medium">未作答</span>
+                          )
+                        ) : (
+                          <span className="text-xs text-slate-400 font-medium">未作答</span>
                         )}
 
                         <button
@@ -346,9 +361,11 @@ export default function EnglishDayPracticePage() {
 
                     <button
                       onClick={handleNextQuestion}
-                      className="px-5 py-2.5 rounded-xl bg-emerald-600 text-white font-bold text-xs hover:bg-emerald-700 transition-all shadow-md shadow-emerald-500/20 flex items-center space-x-1.5"
+                      className="px-5 py-2.5 rounded-xl bg-emerald-600 text-white font-bold text-xs hover:bg-emerald-700 transition-all shadow-md shadow-emerald-500/20 flex items-center space-x-1.5 cursor-pointer"
                     >
-                      <span>下一题</span>
+                      <span>
+                        {activeQuestionIndex < dayData.questions.length - 1 ? "下一题" : "完成本单元"}
+                      </span>
                       <ArrowRight className="w-3.5 h-3.5" />
                     </button>
                   </div>
@@ -368,7 +385,65 @@ export default function EnglishDayPracticePage() {
         examTitle={dayData?.title}
         setId={dayData?.id}
         onNextQuestion={handleNextQuestion}
+        fromMistakes={false}
       />
+
+      {/* Day Unit Completion Modal */}
+      {showCompleteModal && dayData && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm animate-in fade-in duration-200">
+          <div className="bg-white rounded-3xl p-6 sm:p-8 max-w-md w-full shadow-2xl border border-slate-200 text-center animate-in zoom-in-95 duration-200">
+            <div className="w-16 h-16 rounded-3xl bg-emerald-100 text-emerald-600 flex items-center justify-center mx-auto mb-4 shadow-sm">
+              <Award className="w-8 h-8" />
+            </div>
+            <h3 className="text-xl font-black text-slate-800 mb-1">
+              🎉 恭喜完成 {dayData.title}！
+            </h3>
+            <p className="text-xs sm:text-sm text-slate-500 mb-6 leading-relaxed">
+              本单元共 {dayData.questions.length} 道题目已全部练完。做错的题目已自动同步汇入【错题库】待强化掌握。
+            </p>
+
+            <div className="grid grid-cols-2 gap-3 mb-6">
+              {Number(dayParam) < 23 && (
+                <Link
+                  href={`/practice/english/${Number(dayParam) + 1}`}
+                  className="w-full py-3 bg-emerald-600 hover:bg-emerald-700 text-white rounded-2xl text-xs font-bold transition shadow-sm flex items-center justify-center space-x-1 cursor-pointer"
+                >
+                  <span>进入 Day {Number(dayParam) + 1} 训练</span>
+                  <ChevronRight className="w-4 h-4" />
+                </Link>
+              )}
+              <Link
+                href="/mistakes?subject=考研英语"
+                className={`w-full py-3 bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 rounded-2xl text-xs font-bold transition flex items-center justify-center space-x-1 cursor-pointer ${
+                  Number(dayParam) >= 23 ? "col-span-2" : ""
+                }`}
+              >
+                <Flame className="w-4 h-4 text-orange-500" />
+                <span>进入错题库连对消灭</span>
+              </Link>
+            </div>
+
+            <div className="flex items-center justify-between text-xs pt-3 border-t border-slate-100">
+              <button
+                type="button"
+                onClick={() => {
+                  setShowCompleteModal(false);
+                  handleSelectQuestion(0);
+                }}
+                className="text-slate-500 hover:text-slate-800 font-semibold cursor-pointer"
+              >
+                从第 1 题重新复习
+              </button>
+              <Link
+                href="/practice/english"
+                className="text-emerald-700 hover:text-emerald-800 font-bold"
+              >
+                返回 23 份题库目录
+              </Link>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

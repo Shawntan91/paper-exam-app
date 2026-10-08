@@ -244,7 +244,11 @@ export default function MathPracticePage() {
 
         {/* If Active Practice Question is Loaded */}
         {activeQuestion ? (
-          <div className="bg-white rounded-3xl shadow-xl border border-slate-200/80 overflow-hidden mb-12 animate-in fade-in duration-300">
+          <div
+            id="active-math-question-card"
+            key={activeQuestion.id}
+            className="bg-white rounded-3xl shadow-xl border border-slate-200/80 overflow-hidden mb-12 animate-in fade-in duration-300"
+          >
             {/* Header of Question */}
             <div className="px-6 py-4 bg-slate-100/80 border-b border-slate-200 flex flex-wrap items-center justify-between gap-4">
               <div className="flex items-center space-x-3">
@@ -260,15 +264,23 @@ export default function MathPracticePage() {
               </div>
 
               <div className="flex items-center space-x-3">
-                {/* Consecutive Correct Badge */}
-                {currentProgress && (
-                  <div className="flex items-center space-x-1.5 px-3 py-1 rounded-xl bg-slate-200/60 text-xs font-bold text-slate-700">
-                    <Flame className="w-3.5 h-3.5 text-orange-500" />
-                    <span>连续答对：</span>
-                    <span className={currentProgress.consecutiveCorrect >= 3 ? "text-emerald-600" : "text-amber-600"}>
-                      {currentProgress.consecutiveCorrect} / 3 次
-                    </span>
-                  </div>
+                {/* Standard Question Status Badge */}
+                {currentProgress ? (
+                  currentProgress.status === "WRONG" ? (
+                    <div className="flex items-center space-x-1.5 px-3 py-1 rounded-xl bg-rose-50 border border-rose-200 text-xs font-bold text-rose-700">
+                      <XCircle className="w-3.5 h-3.5 text-rose-500" />
+                      <span>曾做错 · 已入错题库</span>
+                    </div>
+                  ) : currentProgress.status === "CORRECT" || currentProgress.status === "MASTERED" ? (
+                    <div className="flex items-center space-x-1.5 px-3 py-1 rounded-xl bg-emerald-50 border border-emerald-200 text-xs font-bold text-emerald-700">
+                      <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
+                      <span>已掌握 / 已答对</span>
+                    </div>
+                  ) : (
+                    <span className="text-xs text-slate-400 font-medium">未作答</span>
+                  )
+                ) : (
+                  <span className="text-xs text-slate-400 font-medium">未作答</span>
                 )}
 
                 {/* AI Tutor Button */}
@@ -560,6 +572,7 @@ export default function MathPracticePage() {
         examTitle={sets.find((s) => s.id === activeSetId)?.title}
         setId={activeSetId || "math2027"}
         onNextQuestion={handleNextQuestion}
+        fromMistakes={false}
       />
     </div>
   );

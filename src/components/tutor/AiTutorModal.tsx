@@ -36,6 +36,7 @@ interface AiTutorModalProps {
   examTitle?: string;
   setId?: string;
   onNextQuestion?: () => void;
+  fromMistakes?: boolean;
 }
 
 interface ChatMessage {
@@ -53,6 +54,7 @@ export default function AiTutorModal({
   examTitle = "",
   setId = "",
   onNextQuestion,
+  fromMistakes = false,
 }: AiTutorModalProps) {
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [inputMessage, setInputMessage] = useState("");
@@ -294,6 +296,8 @@ export default function AiTutorModal({
     }
   };
 
+  const isMistakeMode = fromMistakes || progress?.status === "WRONG";
+
   if (!isOpen || !question) return null;
 
   return (
@@ -314,7 +318,9 @@ export default function AiTutorModal({
             </div>
             <div>
               <div className="flex items-center space-x-2">
-                <h3 className="text-sm sm:text-base font-bold tracking-tight">AI 启发式私教 · 错题专项强化</h3>
+                <h3 className="text-sm sm:text-base font-bold tracking-tight">
+                  {isMistakeMode ? "AI 启发式私教 · 错题专项强化" : "AI 启发式私教 · 研思点拨"}
+                </h3>
                 <span className="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-white/20 text-white">
                   {subject || "考研"}
                 </span>
@@ -325,20 +331,24 @@ export default function AiTutorModal({
                 )}
               </div>
               <p className="text-[11px] text-blue-100/90 hidden sm:block">
-                苏格拉底循序启发 ｜ 不直接透露答案 ｜ 点拨卡点 ｜ 连对3次方为掌握
+                {isMistakeMode
+                  ? "苏格拉底循序启发 ｜ 错题连对 3 次彻底攻克并移出错题库"
+                  : "苏格拉底循序启发 ｜ 不直接透露答案 ｜ 点拨解题关键卡点"}
               </p>
             </div>
           </div>
 
           <div className="flex items-center space-x-2.5">
-            {/* Consecutive correct badge */}
-            <div className="flex items-center space-x-1.5 px-3 py-1 rounded-xl bg-white/15 border border-white/20 text-xs font-bold">
-              <Flame className="w-3.5 h-3.5 text-orange-400" />
-              <span className="hidden sm:inline">连续答对：</span>
-              <span className={consecutiveCount >= 3 ? "text-emerald-300" : "text-amber-300"}>
-                {consecutiveCount} / 3 次
-              </span>
-            </div>
+            {/* Consecutive correct badge (only in mistake mode) */}
+            {isMistakeMode && (
+              <div className="flex items-center space-x-1.5 px-3 py-1 rounded-xl bg-white/15 border border-white/20 text-xs font-bold">
+                <Flame className="w-3.5 h-3.5 text-orange-400" />
+                <span className="hidden sm:inline">错题连对：</span>
+                <span className={consecutiveCount >= 3 ? "text-emerald-300" : "text-amber-300"}>
+                  {consecutiveCount} / 3 次
+                </span>
+              </div>
+            )}
 
             <button
               onClick={onClose}
@@ -464,7 +474,7 @@ export default function AiTutorModal({
               )}
 
               {/* Mastered Status Notification */}
-              {masteredAlert && (
+              {isMistakeMode && masteredAlert && (
                 <div className="mt-auto p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs">
                   <div className="flex items-center space-x-1.5 font-bold text-sm mb-1 text-emerald-700">
                     <Award className="w-4 h-4 text-emerald-600" />

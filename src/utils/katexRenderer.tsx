@@ -11,8 +11,9 @@ interface MathTextProps {
 }
 
 export const MathText: React.FC<MathTextProps> = ({ content, text: textProp, className = "", block = false }) => {
+  const raw = content !== undefined ? content : textProp;
+
   const renderedHtml = useMemo(() => {
-    const raw = content !== undefined ? content : textProp;
     if (!raw) return "";
 
     let text = raw;
@@ -57,7 +58,7 @@ export const MathText: React.FC<MathTextProps> = ({ content, text: textProp, cla
     text = text.replace(/\n/g, "<br />");
 
     return text;
-  }, [content]);
+  }, [raw]);
 
   return (
     <span
