@@ -144,15 +144,25 @@ export function getVipStatus(): VipStatus {
  * 判断特定试卷是否属于免费开放试卷
  * 规则：
  * - 英语真题：2020 年免费试做，其余需要 VIP 卡密
+ * - 英语二互刷题库：2010年完型、2011年完型与阅读免费试做，其余需要 VIP 卡密
  * - 徐涛政治：第 1 套免费试做，其余需要 VIP 卡密
  * - 苏大 858 材料学：2010、2018 年真题免费试做，其余需要 VIP 卡密
  */
 export function isExamFree(
-  examType: "english" | "xutao" | "suda858",
+  examType: "english" | "xutao" | "suda858" | "english2",
   identifier: number | string
 ): boolean {
   if (examType === "english") {
     return identifier === 2020 || identifier === 2012;
+  }
+  if (examType === "english2") {
+    return (
+      identifier === 2010 ||
+      identifier === 2011 ||
+      identifier === "english2-cloze-2010" ||
+      identifier === "english2-cloze-2011" ||
+      identifier === "english2-reading-2011"
+    );
   }
   if (examType === "xutao") {
     return identifier === 1;

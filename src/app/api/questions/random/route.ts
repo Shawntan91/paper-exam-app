@@ -51,6 +51,26 @@ export async function GET(req: NextRequest) {
           }
         }
       }
+
+      // Load English II Mutual Exams (7 cloze + 6 reading sets)
+      const eng2Path = path.join(cwd, "src", "data", "english2MutualExams.json");
+      if (fs.existsSync(eng2Path)) {
+        const eng2Sets = JSON.parse(fs.readFileSync(eng2Path, "utf8"));
+        for (const s of eng2Sets) {
+          // Avoid duplicate counting from 'full' sets in random pool
+          if (s.moduleType === "full") continue;
+          if (!setIdParam || s.id === setIdParam) {
+            for (const q of s.questions) {
+              candidateQuestions.push({
+                ...q,
+                subject: "考研英语",
+                setId: s.id,
+                examTitle: s.title,
+              });
+            }
+          }
+        }
+      }
     }
 
     // Load Suda858

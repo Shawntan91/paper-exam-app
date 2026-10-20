@@ -131,6 +131,20 @@ export default function EnglishPracticeIndexPage() {
       <Header />
 
       <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        {/* Navigation Tabs (Switcher between English 1 GMAT and English 2 Mutual) */}
+        <div className="flex items-center gap-2 mb-6 p-1.5 bg-slate-200/80 rounded-2xl w-fit">
+          <div className="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-white text-emerald-800 shadow-sm flex items-center gap-1.5 border border-emerald-200">
+            <Sparkles className="w-4 h-4 text-emerald-600" />
+            <span>GMAT 考研双轨集训 (23天)</span>
+          </div>
+          <Link
+            href="/practice/english-mutual"
+            className="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 hover:text-slate-900 transition flex items-center gap-1.5"
+          >
+            <span>英语二历年精选题库 (互刷 260 题)</span>
+          </Link>
+        </div>
+
         {/* Banner */}
         <div className="relative overflow-hidden rounded-3xl bg-gradient-to-r from-emerald-700 via-teal-700 to-cyan-800 text-white p-6 sm:p-8 shadow-xl mb-8">
           <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
