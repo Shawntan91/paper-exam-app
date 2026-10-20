@@ -90,7 +90,7 @@ export default function HomePage() {
       });
 
       if (target === "exam") {
-        const examId = `exam-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`;
+        const examId = `kaoyan-english-${year}`;
         const durationMinutes = 60;
         const activeExam: Exam = {
           id: examId,
@@ -182,10 +182,7 @@ export default function HomePage() {
         return;
       }
 
-      const examId =
-        mode === "ielts"
-          ? `ielts-eng2-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`
-          : `exam-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`;
+      const examId = mode === "ielts" ? `ielts-${examItem.id}` : examItem.id;
 
       const durationMinutes =
         Math.round(data.duration / 60) ||
@@ -282,7 +279,7 @@ export default function HomePage() {
       });
 
       if (target === "exam") {
-        const examId = `exam-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`;
+        const examId = `xutao-set-${setNum}`;
         const durationMinutes = 50;
         const activeExam: Exam = {
           id: examId,
@@ -372,7 +369,7 @@ export default function HomePage() {
       });
 
       if (target === "exam") {
-        const newExamId = `exam-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`;
+        const newExamId = examId;
         const durationMinutes = Math.max(20, Math.ceil(data.questions.length * 1.5));
         const activeExam: Exam = {
           id: newExamId,

@@ -46,10 +46,98 @@ export interface UploadHistoryItem {
   parserMode?: string;
 }
 
-export function saveDraftExam(exam: Partial<Exam>): void {
+// Memory caches to prevent data loss even if localStorage quota is exceeded or disabled
+const memoryExamStore = new Map<string, Exam>();
+const memoryDraftStore: { draft: Partial<Exam> | null } = { draft: null };
+const memoryResultStore = new Map<string, ExamResult>();
+
+export function isQuotaExceededError(err: any): boolean {
+  return (
+    err &&
+    (err.code === 22 ||
+      err.code === 1014 ||
+      err.name === "QuotaExceededError" ||
+      err.name === "NS_ERROR_DOM_QUOTA_REACHED")
+  );
+}
+
+export function pruneStorageToFreeSpace(): void {
   if (typeof window === "undefined") return;
   try {
-    localStorage.setItem(KEYS.DRAFT, JSON.stringify(exam));
+    const keysToRemove: string[] = [];
+    const currentExamId = localStorage.getItem(KEYS.CURRENT_EXAM);
+
+    for (let i = 0; i < localStorage.length; i++) {
+      const key = localStorage.key(i);
+      if (!key) continue;
+
+      if (key.startsWith(KEYS.EXAM_PREFIX)) {
+        const id = key.replace(KEYS.EXAM_PREFIX, "");
+        if (id !== currentExamId) {
+          try {
+            const raw = localStorage.getItem(key);
+            if (raw) {
+              const exam = JSON.parse(raw);
+              if (exam.status === "submitted") {
+                keysToRemove.push(key);
+              }
+            }
+          } catch {
+            keysToRemove.push(key);
+          }
+        }
+      }
+    }
+
+    for (const k of keysToRemove) {
+      localStorage.removeItem(k);
+    }
+
+    // Prune upload history if needed
+    const historyRaw = localStorage.getItem(KEYS.UPLOAD_HISTORY);
+    if (historyRaw) {
+      try {
+        const history = JSON.parse(historyRaw);
+        if (Array.isArray(history) && history.length > 5) {
+          localStorage.setItem(KEYS.UPLOAD_HISTORY, JSON.stringify(history.slice(0, 5)));
+        }
+      } catch {}
+    }
+  } catch (e) {
+    console.warn("Storage prune failed", e);
+  }
+}
+
+export function safeSetLocalStorage(key: string, value: string): boolean {
+  if (typeof window === "undefined") return false;
+  try {
+    localStorage.setItem(key, value);
+    return true;
+  } catch (err: any) {
+    if (isQuotaExceededError(err)) {
+      pruneStorageToFreeSpace();
+      try {
+        localStorage.setItem(key, value);
+        return true;
+      } catch (retryErr) {
+        console.warn(`localStorage quota exceeded for key ${key}; preserving in sessionStorage and memory`, retryErr);
+        return false;
+      }
+    }
+    return false;
+  }
+}
+
+export function saveDraftExam(exam: Partial<Exam>): void {
+  if (typeof window === "undefined") return;
+  memoryDraftStore.draft = exam;
+  try {
+    const serialized = JSON.stringify(exam);
+    try {
+      sessionStorage.setItem(KEYS.DRAFT, serialized);
+    } catch {}
+    safeSetLocalStorage(KEYS.DRAFT, serialized);
+
     if (exam.title && exam.questions) {
       addUploadHistoryItem({
         id: exam.id || `draft-${Date.now()}`,
@@ -68,33 +156,51 @@ export function saveDraftExam(exam: Partial<Exam>): void {
 
 export function deleteDraftExam(): void {
   if (typeof window === "undefined") return;
+  memoryDraftStore.draft = null;
   try {
     localStorage.removeItem(KEYS.DRAFT);
-  } catch (e) {
-    console.error("Failed to delete draft exam", e);
-  }
+  } catch {}
+  try {
+    sessionStorage.removeItem(KEYS.DRAFT);
+  } catch {}
 }
 
 export function loadDraftExam(): Partial<Exam> | null {
   if (typeof window === "undefined") return null;
+  if (memoryDraftStore.draft) {
+    return memoryDraftStore.draft;
+  }
   try {
     const raw = localStorage.getItem(KEYS.DRAFT);
-    return raw ? JSON.parse(raw) : null;
+    if (raw) return JSON.parse(raw);
   } catch (e) {
-    console.error("Failed to load draft exam", e);
-    return null;
+    console.error("Failed to load draft exam from localStorage", e);
   }
+  try {
+    const raw = sessionStorage.getItem(KEYS.DRAFT);
+    if (raw) return JSON.parse(raw);
+  } catch (e) {
+    console.error("Failed to load draft exam from sessionStorage", e);
+  }
+  return null;
 }
 
 export function saveActiveExam(exam: Exam): void {
   if (typeof window === "undefined") return;
+  memoryExamStore.set(exam.id, exam);
   try {
-    localStorage.setItem(`${KEYS.EXAM_PREFIX}${exam.id}`, JSON.stringify(exam));
-    localStorage.setItem(KEYS.CURRENT_EXAM, exam.id);
+    const serialized = JSON.stringify(exam);
+    try {
+      sessionStorage.setItem(`${KEYS.EXAM_PREFIX}${exam.id}`, serialized);
+      sessionStorage.setItem(KEYS.CURRENT_EXAM, exam.id);
+    } catch {}
+    safeSetLocalStorage(`${KEYS.EXAM_PREFIX}${exam.id}`, serialized);
+    safeSetLocalStorage(KEYS.CURRENT_EXAM, exam.id);
+
     updateRecentExam({
       id: exam.id,
       title: exam.title,
-      questionCount: exam.questions.length,
+      questionCount: exam.questions ? exam.questions.length : 0,
       updatedAt: Date.now(),
       status: exam.status,
       fileName: exam.originalFileName,
@@ -106,19 +212,42 @@ export function saveActiveExam(exam: Exam): void {
 
 export function loadExam(id: string): Exam | null {
   if (typeof window === "undefined") return null;
+  if (memoryExamStore.has(id)) {
+    return memoryExamStore.get(id)!;
+  }
   try {
     const raw = localStorage.getItem(`${KEYS.EXAM_PREFIX}${id}`);
-    return raw ? JSON.parse(raw) : null;
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      memoryExamStore.set(id, parsed);
+      return parsed;
+    }
   } catch (e) {
-    console.error("Failed to load exam", e);
-    return null;
+    console.error("Failed to load exam from localStorage", e);
   }
+  try {
+    const raw = sessionStorage.getItem(`${KEYS.EXAM_PREFIX}${id}`);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      memoryExamStore.set(id, parsed);
+      return parsed;
+    }
+  } catch (e) {
+    console.error("Failed to load exam from sessionStorage", e);
+  }
+  return null;
 }
 
 export function saveExamResult(result: ExamResult): void {
   if (typeof window === "undefined") return;
+  memoryResultStore.set(result.examId, result);
   try {
-    localStorage.setItem(`${KEYS.RESULT_PREFIX}${result.examId}`, JSON.stringify(result));
+    const serialized = JSON.stringify(result);
+    try {
+      sessionStorage.setItem(`${KEYS.RESULT_PREFIX}${result.examId}`, serialized);
+    } catch {}
+    safeSetLocalStorage(`${KEYS.RESULT_PREFIX}${result.examId}`, serialized);
+
     updateRecentExam({
       id: result.examId,
       title: result.title,
@@ -141,13 +270,30 @@ export function saveExamResult(result: ExamResult): void {
 
 export function loadExamResult(id: string): ExamResult | null {
   if (typeof window === "undefined") return null;
+  if (memoryResultStore.has(id)) {
+    return memoryResultStore.get(id)!;
+  }
   try {
     const raw = localStorage.getItem(`${KEYS.RESULT_PREFIX}${id}`);
-    return raw ? JSON.parse(raw) : null;
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      memoryResultStore.set(id, parsed);
+      return parsed;
+    }
   } catch (e) {
-    console.error("Failed to load exam result", e);
-    return null;
+    console.error("Failed to load exam result from localStorage", e);
   }
+  try {
+    const raw = sessionStorage.getItem(`${KEYS.RESULT_PREFIX}${id}`);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      memoryResultStore.set(id, parsed);
+      return parsed;
+    }
+  } catch (e) {
+    console.error("Failed to load exam result from sessionStorage", e);
+  }
+  return null;
 }
 
 export function getRecentExams(): RecentExamItem[] {
@@ -197,7 +343,7 @@ function updateRecentExam(item: RecentExamItem): void {
   try {
     const recents = getRecentExams().filter((r) => r.id !== item.id);
     recents.unshift(item);
-    localStorage.setItem(KEYS.RECENTS, JSON.stringify(recents.slice(0, 15)));
+    safeSetLocalStorage(KEYS.RECENTS, JSON.stringify(recents.slice(0, 30)));
   } catch (e) {
     console.error("Failed to update recent exam item", e);
   }
@@ -332,7 +478,8 @@ export function importExamToRecents(examData: {
       status: "ready",
       answerMode: examData.answerMode || "official",
     };
-    localStorage.setItem(`${KEYS.EXAM_PREFIX}${exam.id}`, JSON.stringify(exam));
+    memoryExamStore.set(exam.id, exam);
+    safeSetLocalStorage(`${KEYS.EXAM_PREFIX}${exam.id}`, JSON.stringify(exam));
     updateRecentExam({
       id: exam.id,
       title: exam.title,
@@ -351,6 +498,7 @@ export function importBatchExamsToRecents(
 ): void {
   if (typeof window === "undefined") return;
   try {
+    // 1. Process each exam individually so failures never abort remaining items
     for (const item of examsData) {
       const exam: Exam = {
         id: item.id,
@@ -364,8 +512,15 @@ export function importBatchExamsToRecents(
         status: "ready",
         answerMode: "official",
       };
-      localStorage.setItem(`${KEYS.EXAM_PREFIX}${exam.id}`, JSON.stringify(exam));
+      // Keep in memory store
+      memoryExamStore.set(item.id, exam);
+      // Attempt to save to localStorage safely
+      try {
+        safeSetLocalStorage(`${KEYS.EXAM_PREFIX}${exam.id}`, JSON.stringify(exam));
+      } catch {}
     }
+
+    // 2. Always persist the full list of recents (e.g. 2012~2026 all 15 years)
     const currentRecents = getRecentExams();
     const newItems: RecentExamItem[] = examsData.map((item) => ({
       id: item.id,
@@ -379,9 +534,10 @@ export function importBatchExamsToRecents(
       ...newItems,
       ...currentRecents.filter((r) => !examsData.some((n) => n.id === r.id)),
     ];
-    localStorage.setItem(KEYS.RECENTS, JSON.stringify(merged.slice(0, 30)));
+    safeSetLocalStorage(KEYS.RECENTS, JSON.stringify(merged.slice(0, 30)));
   } catch (e) {
     console.error("Failed to import batch exams", e);
   }
 }
+
 

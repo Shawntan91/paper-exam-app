@@ -27,21 +27,73 @@ export default function ExamRoomPage() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitMessage, setSubmitMessage] = useState("");
   const [layoutMode, setLayoutMode] = useState<"ielts" | "standard">("standard");
+  const [loadingServerExam, setLoadingServerExam] = useState(false);
+  const [loadError, setLoadError] = useState<string | null>(null);
 
   const examRef = useRef<Exam | null>(null);
   examRef.current = exam;
 
-  useEffect(() => {
-    if (!examId) return;
+  const handleSubmitExam = async (targetExam?: Exam, isAuto: boolean = false) => {
+    const activeExam = targetExam || examRef.current;
+    if (!activeExam || isSubmitting) return;
 
-    const loaded = loadExam(examId);
-    if (!loaded) {
-      router.replace("/");
-      return;
+    setIsSubmitting(true);
+    setSubmitMessage(isAuto ? "⏰ 考试时间到，正在自动交卷..." : "正在提交试卷并核算成绩...");
+
+    try {
+      let finalExam = {
+        ...activeExam,
+        status: "submitted" as const,
+        submittedAt: Date.now(),
+      };
+
+      if (finalExam.answerMode === "ai") {
+        setSubmitMessage("正在启动 AI 独立二次验证分析参考答案...");
+        try {
+          const aiRes = await fetch("/api/ai-solve", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ questions: finalExam.questions }),
+          });
+
+          if (aiRes.ok) {
+            const aiData = await aiRes.json();
+            const results = aiData.results || {};
+
+            finalExam.questions = finalExam.questions.map((q) => {
+              const solve = results[q.number];
+              if (solve) {
+                return {
+                  ...q,
+                  aiAnswer: solve.answer,
+                  aiConfidence: solve.confidence,
+                  explanation: solve.reason,
+                  isDisputed: solve.isDisputed,
+                  aiSecondAnswer: solve.secondAnswer,
+                };
+              }
+              return q;
+            });
+          }
+        } catch (e) {
+          console.warn("AI solve request error, using heuristics", e);
+        }
+      }
+
+      const examResult = calculateExamResult(finalExam);
+      saveActiveExam(finalExam);
+      saveExamResult(examResult);
+
+      router.replace(`/result/${finalExam.id}`);
+    } catch (e) {
+      console.error("Submission error", e);
+      setIsSubmitting(false);
     }
+  };
 
+  const initExamState = useCallback((loaded: Exam) => {
     if (loaded.status === "submitted") {
-      router.replace(`/result/${examId}`);
+      router.replace(`/result/${loaded.id}`);
       return;
     }
 
@@ -71,7 +123,127 @@ export default function ExamRoomPage() {
     if (answeredCount > 0 && Date.now() - (loaded.startTime || Date.now()) > 3000) {
       setShowResumeModal(true);
     }
-  }, [examId, router]);
+  }, [router]);
+
+  useEffect(() => {
+    if (!examId) return;
+
+    // 1. Try local/session/memory storage
+    const loaded = loadExam(examId);
+    if (loaded) {
+      initExamState(loaded);
+      return;
+    }
+
+    // 2. Server API fallback for built-in exams
+    let isMounted = true;
+    setLoadingServerExam(true);
+
+    async function recoverExamFromServer() {
+      try {
+        let fetchedData: any = null;
+        let defaultDuration = 60 * 60;
+
+        // Check A: 考研英语历年真题 (2012~2026, e.g. kaoyan-english-2023, exam-kaoyan-english-2024, etc.)
+        const englishYearMatch = examId.match(/kaoyan-english-(\d{4})/);
+        if (englishYearMatch) {
+          const year = parseInt(englishYearMatch[1], 10);
+          const res = await fetch(`/api/english?year=${year}`);
+          if (res.ok) {
+            fetchedData = await res.json();
+            defaultDuration = 60 * 60;
+          }
+        }
+        // Check B: 考研英语二互刷题库
+        else if (examId.startsWith("english2-") || examId.includes("eng2")) {
+          const cleanId = examId.replace(/^ielts-/, "");
+          const res = await fetch(`/api/english2-mutual?id=${cleanId}`);
+          if (res.ok) {
+            fetchedData = await res.json();
+            if (fetchedData.duration) {
+              defaultDuration = fetchedData.duration;
+            }
+          }
+        }
+        // Check C: 苏州大学 858 材料学
+        else if (examId.startsWith("suda858-") || examId.includes("suda858")) {
+          const res = await fetch(`/api/suda858?id=${examId}`);
+          if (res.ok) {
+            fetchedData = await res.json();
+            defaultDuration = Math.max(20, Math.ceil((fetchedData.questions?.length || 20) * 1.5)) * 60;
+          }
+        }
+        // Check D: 2026 徐涛政治核心模拟卷
+        else if (examId.includes("xutao")) {
+          const match = examId.match(/(\d+)/);
+          const setNum = match ? parseInt(match[1], 10) : 1;
+          const res = await fetch(`/api/xutao?set=${setNum}`);
+          if (res.ok) {
+            fetchedData = await res.json();
+            defaultDuration = 50 * 60;
+          }
+        }
+        // Check E: GMAT 英语集训
+        else if (examId.includes("gmat")) {
+          const res = await fetch(`/api/gmat-english?id=${examId}`);
+          if (res.ok) {
+            fetchedData = await res.json();
+          }
+        }
+
+        if (!isMounted) return;
+
+        if (fetchedData && fetchedData.questions && fetchedData.questions.length > 0) {
+          const durationMinutes = Math.round(defaultDuration / 60) || 60;
+          const recoveredExam: Exam = {
+            id: examId,
+            title: fetchedData.title,
+            originalFileName: `${fetchedData.title}.docx`,
+            questions: fetchedData.questions,
+            duration: defaultDuration,
+            startTime: Date.now(),
+            answers: {},
+            markedQuestions: [],
+            currentQuestion: 0,
+            status: "in_progress",
+            answerMode: "official",
+            settings: {
+              title: fetchedData.title,
+              questionCount: fetchedData.questions.length,
+              durationMinutes,
+              allowPrev: true,
+              allowMark: true,
+              autoSubmit: true,
+              shuffleQuestions: false,
+              shuffleOptions: false,
+              answerMode: "official",
+            },
+          };
+          saveActiveExam(recoveredExam);
+          initExamState(recoveredExam);
+          return;
+        }
+
+        // If not recoverable from built-in APIs, show helpful error state with return home button
+        setLoadError("未找到该试卷的答题记录，记录可能已清理或过期。请从首页重新选择或导入试卷。");
+      } catch (err: any) {
+        if (isMounted) {
+          console.error("Failed to recover exam from server", err);
+          setLoadError(err.message || "加载试卷失败，请重试");
+        }
+      } finally {
+        if (isMounted) {
+          setLoadingServerExam(false);
+        }
+      }
+    }
+
+    recoverExamFromServer();
+
+    return () => {
+      isMounted = false;
+    };
+  }, [examId, initExamState]);
 
   // Answer selection: stores single choice ("A") or multi-choice ("ACD")
   const handleSelectAnswer = useCallback(
@@ -150,70 +322,33 @@ export default function ExamRoomPage() {
     }
   };
 
-  const handleSubmitExam = async (targetExam?: Exam, isAuto: boolean = false) => {
-    const activeExam = targetExam || examRef.current;
-    if (!activeExam || isSubmitting) return;
-
-    setIsSubmitting(true);
-    setSubmitMessage(isAuto ? "⏰ 考试时间到，正在自动交卷..." : "正在提交试卷并核算成绩...");
-
-    try {
-      let finalExam = {
-        ...activeExam,
-        status: "submitted" as const,
-        submittedAt: Date.now(),
-      };
-
-      if (finalExam.answerMode === "ai") {
-        setSubmitMessage("正在启动 AI 独立二次验证分析参考答案...");
-        try {
-          const aiRes = await fetch("/api/ai-solve", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ questions: finalExam.questions }),
-          });
-
-          if (aiRes.ok) {
-            const aiData = await aiRes.json();
-            const results = aiData.results || {};
-
-            finalExam.questions = finalExam.questions.map((q) => {
-              const solve = results[q.number];
-              if (solve) {
-                return {
-                  ...q,
-                  aiAnswer: solve.answer,
-                  aiConfidence: solve.confidence,
-                  explanation: solve.reason,
-                  isDisputed: solve.isDisputed,
-                  aiSecondAnswer: solve.secondAnswer,
-                };
-              }
-              return q;
-            });
-          }
-        } catch (e) {
-          console.warn("AI solve request error, using heuristics", e);
-        }
-      }
-
-      const examResult = calculateExamResult(finalExam);
-      saveActiveExam(finalExam);
-      saveExamResult(examResult);
-
-      router.replace(`/result/${finalExam.id}`);
-    } catch (e) {
-      console.error("Submission error", e);
-      setIsSubmitting(false);
-    }
-  };
-
-  if (!exam) {
+  if (loadError) {
     return (
-      <div className="flex-1 flex items-center justify-center bg-slate-50 min-h-screen">
-        <div className="flex items-center gap-2 text-slate-500 text-sm">
-          <Loader2 className="w-5 h-5 animate-spin text-blue-600" />
-          <span>正在进入考场...</span>
+      <div className="flex-1 flex flex-col items-center justify-center bg-slate-50 min-h-screen p-4">
+        <div className="bg-white p-8 rounded-2xl border border-slate-200 shadow-sm max-w-md w-full text-center">
+          <div className="w-12 h-12 bg-amber-50 text-amber-600 rounded-xl flex items-center justify-center mx-auto mb-4 border border-amber-200">
+            <AlertCircle className="w-6 h-6" />
+          </div>
+          <h2 className="text-lg font-bold text-slate-900 mb-2">未找到试卷数据</h2>
+          <p className="text-slate-500 text-sm mb-6 leading-relaxed">{loadError}</p>
+          <Link
+            href="/"
+            className="inline-flex items-center justify-center gap-2 w-full px-5 py-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-sm font-semibold transition shadow-sm"
+          >
+            <span>返回主页面</span>
+          </Link>
+        </div>
+      </div>
+    );
+  }
+
+  if (loadingServerExam || !exam) {
+    return (
+      <div className="flex-1 flex flex-col items-center justify-center bg-slate-50 min-h-screen">
+        <div className="flex flex-col items-center gap-3 text-slate-600">
+          <Loader2 className="w-8 h-8 animate-spin text-blue-600" />
+          <span className="font-semibold text-sm">正在加载试卷题库数据...</span>
+          <span className="text-xs text-slate-400">正在与云端服务器校验同步，请稍候</span>
         </div>
       </div>
     );
