@@ -86,6 +86,18 @@ export const Header: React.FC<HeaderProps> = ({
               </button>
             )}
 
+            {/* 考研词库 Link */}
+            <Link
+              href="/vocab"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-blue-50 hover:bg-blue-100 border border-blue-200 text-blue-700 text-xs font-semibold transition"
+              title="考研英语一真题 1000 高频词库 & 熟词僻义"
+            >
+              <span>📖 考研词汇</span>
+              <span className="px-1.5 py-0.5 bg-blue-600 text-white rounded-full text-[10px] font-bold leading-none">
+                1000
+              </span>
+            </Link>
+
             {/* Mistake Bank Link */}
             <Link
               href="/mistakes"

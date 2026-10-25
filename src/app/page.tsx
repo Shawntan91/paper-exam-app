@@ -1133,7 +1133,15 @@ export default function HomePage() {
                 </p>
               </div>
 
-              <div className="flex items-center gap-2.5 flex-shrink-0">
+              <div className="flex items-center gap-2.5 flex-shrink-0 flex-wrap sm:flex-nowrap">
+                <Link
+                  href="/vocab"
+                  className="inline-flex items-center gap-2 px-4 py-2.5 bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-600 hover:to-amber-700 text-white rounded-xl text-xs sm:text-sm font-bold transition shadow-sm hover:shadow"
+                  title="配套真题 1000 核心高频词与熟词僻义卡片背诵"
+                >
+                  <Sparkles className="w-4 h-4 text-yellow-200" />
+                  <span>真题1000核心词库 (背单词)</span>
+                </Link>
                 <button
                   type="button"
                   onClick={handleImportAllEnglish}
