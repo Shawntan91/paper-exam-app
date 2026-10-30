@@ -2,11 +2,12 @@
 
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
-import { BookOpen, HelpCircle, KeyRound, Award, Palette } from "lucide-react";
+import { BookOpen, HelpCircle, KeyRound, Award, Palette, Database } from "lucide-react";
 import { getVipStatus, VipStatus } from "@/utils/license";
 import { getMistakeStats } from "@/utils/mistakeBank";
 import ActivationModal from "./ActivationModal";
 import BackgroundSettingsModal from "./BackgroundSettingsModal";
+import DataBackupModal from "./DataBackupModal";
 
 interface HeaderProps {
   title?: string;
@@ -22,6 +23,7 @@ export const Header: React.FC<HeaderProps> = ({
   const [vipStatus, setVipStatus] = useState<VipStatus>({ isVip: false });
   const [showModal, setShowModal] = useState(false);
   const [showBgModal, setShowBgModal] = useState(false);
+  const [showBackupModal, setShowBackupModal] = useState(false);
   const [unmasteredCount, setUnmasteredCount] = useState<number>(0);
 
   useEffect(() => {
@@ -127,6 +129,17 @@ export const Header: React.FC<HeaderProps> = ({
               <span>🎨 背景</span>
             </button>
 
+            {/* Data Backup & Restore Button */}
+            <button
+              type="button"
+              onClick={() => setShowBackupModal(true)}
+              className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-full bg-slate-100/90 hover:bg-slate-200/90 border border-slate-200 text-slate-700 text-xs font-semibold transition cursor-pointer shadow-2xs"
+              title="全站学习数据导出备份与一键还原"
+            >
+              <Database className="w-3.5 h-3.5 text-blue-600" />
+              <span className="hidden sm:inline">💾 备份</span>
+            </button>
+
             {rightElement}
 
             <Link
@@ -145,6 +158,9 @@ export const Header: React.FC<HeaderProps> = ({
 
       {/* Background Settings Modal */}
       <BackgroundSettingsModal isOpen={showBgModal} onClose={() => setShowBgModal(false)} />
+
+      {/* Data Backup & Restore Modal */}
+      <DataBackupModal isOpen={showBackupModal} onClose={() => setShowBackupModal(false)} />
     </>
   );
 };

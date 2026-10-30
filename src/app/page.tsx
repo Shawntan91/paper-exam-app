@@ -16,6 +16,7 @@ import {
 import { Exam } from "@/types/exam";
 import { getVipStatus, isExamFree, VipStatus } from "@/utils/license";
 import ActivationModal from "@/components/common/ActivationModal";
+import DataBackupModal from "@/components/common/DataBackupModal";
 import {
   FileUp,
   Clock,
@@ -46,6 +47,7 @@ import {
   Compass,
   ArrowRight,
   Check,
+  Database,
 } from "lucide-react";
 
 export type HomeSubjectTab = "english" | "math" | "politics" | "suda858" | "recents";
@@ -74,6 +76,7 @@ export default function HomePage() {
   const [vipStatus, setVipStatus] = useState<VipStatus>({ isVip: false });
   const [activationModalOpen, setActivationModalOpen] = useState(false);
   const [activationTargetTitle, setActivationTargetTitle] = useState<string | undefined>();
+  const [showBackupModal, setShowBackupModal] = useState(false);
 
   const showToast = (msg: string) => {
     setToastMsg(msg);
@@ -1859,16 +1862,28 @@ export default function HomePage() {
                   </p>
                 </div>
 
-                {recents.length > 0 && (
+                <div className="flex items-center gap-2 flex-wrap">
                   <button
                     type="button"
-                    onClick={handleClearAll}
-                    className="text-xs text-slate-400 hover:text-red-600 flex items-center gap-1.5 transition px-3 py-1.5 rounded-xl hover:bg-red-50 border border-slate-200 cursor-pointer w-fit"
+                    onClick={() => setShowBackupModal(true)}
+                    className="text-xs text-blue-700 hover:text-blue-800 font-bold flex items-center gap-1.5 transition px-3.5 py-1.5 rounded-xl bg-blue-50 hover:bg-blue-100 border border-blue-200 cursor-pointer shadow-2xs"
+                    title="全站作答记录、成绩单、错题与词汇一键导出备份/恢复"
                   >
-                    <Trash2 className="w-3.5 h-3.5" />
-                    <span>清空全部记录</span>
+                    <Database className="w-3.5 h-3.5 text-blue-600" />
+                    <span>备份 / 恢复数据 (.json)</span>
                   </button>
-                )}
+
+                  {recents.length > 0 && (
+                    <button
+                      type="button"
+                      onClick={handleClearAll}
+                      className="text-xs text-slate-400 hover:text-red-600 flex items-center gap-1.5 transition px-3 py-1.5 rounded-xl hover:bg-red-50 border border-slate-200 cursor-pointer w-fit"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                      <span>清空全部记录</span>
+                    </button>
+                  )}
+                </div>
               </div>
 
               {/* Filtering Pills */}
@@ -2017,6 +2032,13 @@ export default function HomePage() {
         isOpen={activationModalOpen}
         onClose={() => setActivationModalOpen(false)}
         targetTitle={activationTargetTitle}
+      />
+
+      {/* Data Backup & Restore Modal */}
+      <DataBackupModal
+        isOpen={showBackupModal}
+        onClose={() => setShowBackupModal(false)}
+        onRestored={() => setRecents(getRecentExams())}
       />
     </div>
   );
