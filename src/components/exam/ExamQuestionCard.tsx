@@ -81,8 +81,17 @@ export const ExamQuestionCard: React.FC<ExamQuestionCardProps> = ({
             </div>
 
             {expandPassage && (
-              <div className="mt-3 pt-3 border-t border-slate-200 text-sm text-slate-800 font-serif leading-relaxed whitespace-pre-line max-h-72 overflow-y-auto pr-2 bg-white/70 p-4 rounded-xl border border-slate-100">
-                {question.passageContent}
+              <div className="mt-3 pt-3 border-t border-slate-200 text-sm text-slate-800 font-serif leading-relaxed max-h-96 overflow-y-auto pr-2 bg-white/80 p-5 rounded-2xl border border-slate-200 shadow-inner space-y-4">
+                {question.passageContent.split(/\n\s*\n/).map((para, idx) => (
+                  <div key={idx} className="flex items-start gap-2.5">
+                    <span className="inline-block px-1.5 py-0.5 bg-blue-50 text-blue-700 font-sans font-bold text-xs rounded border border-blue-200 flex-shrink-0 select-none mt-0.5 shadow-2xs">
+                      [{String.fromCharCode(65 + idx)}]
+                    </span>
+                    <p className="flex-1 text-justify leading-relaxed">
+                      {para.trim()}
+                    </p>
+                  </div>
+                ))}
               </div>
             )}
           </div>

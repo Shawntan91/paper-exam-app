@@ -137,8 +137,17 @@ export const QuestionResultItem: React.FC<QuestionResultItemProps> = ({
             </button>
           </div>
           {showPassage && (
-            <div className="mt-2 pt-2 border-t border-slate-200 font-serif leading-relaxed text-slate-700 max-h-60 overflow-y-auto pr-1 whitespace-pre-line bg-white/70 p-3 rounded-lg border border-slate-100">
-              {renderHighlightedPassage(question.passageContent, question.passageId)}
+            <div className="mt-3 pt-3 border-t border-slate-200 font-serif leading-relaxed text-slate-800 max-h-80 overflow-y-auto pr-2 bg-slate-50/80 p-4 rounded-2xl border border-slate-200 space-y-3.5 shadow-inner">
+              {question.passageContent.split(/\n\s*\n/).map((para, idx) => (
+                <div key={idx} className="flex items-start gap-2.5">
+                  <span className="inline-block px-1.5 py-0.5 bg-indigo-50 text-indigo-700 font-sans font-bold text-xs rounded border border-indigo-200 flex-shrink-0 select-none mt-0.5 shadow-2xs">
+                    [{String.fromCharCode(65 + idx)}]
+                  </span>
+                  <div className="flex-1 text-justify leading-relaxed text-sm">
+                    {renderHighlightedPassage(para.trim(), question.passageId)}
+                  </div>
+                </div>
+              ))}
             </div>
           )}
         </div>

@@ -397,7 +397,18 @@ export const IeltsPassagePane: React.FC<IeltsPassagePaneProps> = ({
             return (
               <div key={pIdx} className="flex items-start gap-3 group">
                 {!hasExistingParagraphMarkers && !isClozePassage && rawParagraphs.length > 1 && (
-                  <span className="inline-block px-1.5 py-0.5 bg-slate-100 group-hover:bg-slate-200 text-slate-700 font-sans font-bold text-xs rounded border border-slate-300 flex-shrink-0 select-none mt-1">
+                  <span
+                    className={`inline-block px-2 py-0.5 font-sans font-bold text-xs rounded border flex-shrink-0 select-none mt-1 shadow-2xs transition-colors ${
+                      theme === "inverted"
+                        ? "bg-slate-800 text-amber-300 border-slate-700"
+                        : theme === "sepia"
+                        ? "bg-[#f2e2c4] text-[#6b4c1b] border-[#dec293]"
+                        : theme === "yellow-black"
+                        ? "bg-black text-yellow-300 border-black"
+                        : "bg-indigo-50/95 text-indigo-700 border-indigo-200 group-hover:bg-indigo-100"
+                    }`}
+                    title={`段落 ${pIdx + 1} (${letter})`}
+                  >
                     [{letter}]
                   </span>
                 )}
