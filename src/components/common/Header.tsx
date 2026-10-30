@@ -2,10 +2,11 @@
 
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
-import { BookOpen, HelpCircle, KeyRound, Award, Sparkles } from "lucide-react";
+import { BookOpen, HelpCircle, KeyRound, Award, Palette } from "lucide-react";
 import { getVipStatus, VipStatus } from "@/utils/license";
 import { getMistakeStats } from "@/utils/mistakeBank";
 import ActivationModal from "./ActivationModal";
+import BackgroundSettingsModal from "./BackgroundSettingsModal";
 
 interface HeaderProps {
   title?: string;
@@ -20,6 +21,7 @@ export const Header: React.FC<HeaderProps> = ({
 }) => {
   const [vipStatus, setVipStatus] = useState<VipStatus>({ isVip: false });
   const [showModal, setShowModal] = useState(false);
+  const [showBgModal, setShowBgModal] = useState(false);
   const [unmasteredCount, setUnmasteredCount] = useState<number>(0);
 
   useEffect(() => {
@@ -44,7 +46,7 @@ export const Header: React.FC<HeaderProps> = ({
 
   return (
     <>
-      <header className="sticky top-0 z-30 bg-white/90 backdrop-blur border-b border-slate-200 shadow-sm">
+      <header className="sticky top-0 z-30 bg-white/90 backdrop-blur border-b border-slate-200 shadow-sm transition-colors">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
           <Link href="/" className="flex items-center space-x-3 group">
             <div className="w-10 h-10 rounded-xl bg-blue-600 flex items-center justify-center text-white shadow-md shadow-blue-500/20 group-hover:bg-blue-700 transition">
@@ -62,7 +64,7 @@ export const Header: React.FC<HeaderProps> = ({
             </div>
           </Link>
 
-          <div className="flex items-center space-x-3">
+          <div className="flex items-center space-x-2 sm:space-x-3">
             {/* VIP Status & Activation Button */}
             {vipStatus.isVip ? (
               <button
@@ -72,7 +74,8 @@ export const Header: React.FC<HeaderProps> = ({
                 title="已开通 VIP 学员特权"
               >
                 <Award className="w-3.5 h-3.5 text-amber-600" />
-                <span>👑 VIP 学员</span>
+                <span className="hidden sm:inline">👑 VIP 学员</span>
+                <span className="sm:hidden">VIP</span>
               </button>
             ) : (
               <button
@@ -82,18 +85,19 @@ export const Header: React.FC<HeaderProps> = ({
                 title="输入卡密兑换码解锁全部试卷"
               >
                 <KeyRound className="w-3.5 h-3.5 text-amber-600" />
-                <span>输入卡密</span>
+                <span className="hidden sm:inline">输入卡密</span>
+                <span className="sm:hidden">卡密</span>
               </button>
             )}
 
             {/* 考研词库 Link */}
             <Link
               href="/vocab"
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-blue-50 hover:bg-blue-100 border border-blue-200 text-blue-700 text-xs font-semibold transition"
+              className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-full bg-blue-50 hover:bg-blue-100 border border-blue-200 text-blue-700 text-xs font-semibold transition"
               title="考研英语一真题 1000 高频词库 & 熟词僻义"
             >
-              <span>📖 考研词汇</span>
-              <span className="px-1.5 py-0.5 bg-blue-600 text-white rounded-full text-[10px] font-bold leading-none">
+              <span>📖 词汇</span>
+              <span className="hidden sm:inline-block px-1.5 py-0.5 bg-blue-600 text-white rounded-full text-[10px] font-bold leading-none">
                 1000
               </span>
             </Link>
@@ -101,10 +105,10 @@ export const Header: React.FC<HeaderProps> = ({
             {/* Mistake Bank Link */}
             <Link
               href="/mistakes"
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-700 text-xs font-semibold transition"
+              className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-full bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-700 text-xs font-semibold transition"
               title="查看我的错题库与一键导出"
             >
-              <span>📕 错题本</span>
+              <span>📕 错题</span>
               {unmasteredCount > 0 && (
                 <span className="px-1.5 py-0.5 bg-rose-600 text-white rounded-full text-[10px] font-bold leading-none">
                   {unmasteredCount}
@@ -112,11 +116,22 @@ export const Header: React.FC<HeaderProps> = ({
               )}
             </Link>
 
+            {/* Background / Appearance Button */}
+            <button
+              type="button"
+              onClick={() => setShowBgModal(true)}
+              className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-full bg-indigo-50/90 hover:bg-indigo-100 border border-indigo-200 text-indigo-700 text-xs font-semibold transition cursor-pointer shadow-2xs"
+              title="设置网页背景与外观主题"
+            >
+              <Palette className="w-3.5 h-3.5 text-indigo-600" />
+              <span>🎨 背景</span>
+            </button>
+
             {rightElement}
 
             <Link
               href="/"
-              className="text-xs text-slate-500 hover:text-slate-800 transition px-2 py-1 rounded flex items-center gap-1"
+              className="text-xs text-slate-500 hover:text-slate-800 transition px-2 py-1 rounded flex items-center gap-1 hidden md:flex"
             >
               <HelpCircle className="w-3.5 h-3.5" />
               <span>首页与记录</span>
@@ -127,6 +142,9 @@ export const Header: React.FC<HeaderProps> = ({
 
       {/* Activation Modal */}
       <ActivationModal isOpen={showModal} onClose={() => setShowModal(false)} />
+
+      {/* Background Settings Modal */}
+      <BackgroundSettingsModal isOpen={showBgModal} onClose={() => setShowBgModal(false)} />
     </>
   );
 };

@@ -1,6 +1,7 @@
-﻿import type { Metadata } from "next";
+import type { Metadata } from "next";
 import "./globals.css";
 import "katex/dist/katex.min.css";
+import GlobalBackground from "@/components/common/GlobalBackground";
 
 export const metadata: Metadata = {
   title: "在线选择题考试系统 | 试卷智能识别与在线判分",
@@ -14,7 +15,8 @@ export default function RootLayout({
 }) {
   return (
     <html lang="zh-CN">
-      <body className="flex flex-col min-h-screen">
+      <body className="flex flex-col min-h-screen relative antialiased">
+        <GlobalBackground />
         {children}
       </body>
     </html>
