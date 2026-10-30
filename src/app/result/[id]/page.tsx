@@ -9,7 +9,18 @@ import ExportMistakesButton from "@/components/common/ExportMistakesButton";
 import { ExamResult } from "@/types/exam";
 import { loadExamResult } from "@/utils/storage";
 import { convertQuestionDetailsToMistakes } from "@/utils/mistakeBank";
-import { ArrowLeft, BookOpen, AlertCircle, Loader2 } from "lucide-react";
+import {
+  ArrowLeft,
+  BookOpen,
+  AlertCircle,
+  Loader2,
+  CheckCircle2,
+  XCircle,
+  Filter,
+  Layers,
+  ChevronRight,
+  RotateCcw,
+} from "lucide-react";
 import Link from "next/link";
 
 export default function ResultPage() {
@@ -18,30 +29,114 @@ export default function ResultPage() {
   const examId = params?.id as string;
 
   const [result, setResult] = useState<ExamResult | null>(null);
+  const [isLoaded, setIsLoaded] = useState(false);
+  const [filterMode, setFilterMode] = useState<"all" | "wrong" | "unanswered" | "correct">("all");
 
   useEffect(() => {
     if (!examId) return;
     const loaded = loadExamResult(examId);
-    if (!loaded) {
-      router.replace("/");
-      return;
+    if (loaded) {
+      setResult(loaded);
     }
-    setResult(loaded);
-  }, [examId, router]);
+    setIsLoaded(true);
+  }, [examId]);
 
-  if (!result) {
+  // Loading state
+  if (!isLoaded) {
     return (
       <div className="flex-1 flex items-center justify-center bg-slate-50 min-h-screen">
         <div className="flex items-center gap-2 text-slate-500 text-sm">
           <Loader2 className="w-5 h-5 animate-spin text-blue-600" />
-          <span>正在加载成绩报告...</span>
+          <span>正在读取成绩报告...</span>
         </div>
       </div>
     );
   }
 
+  // Friendly Empty State when result is missing (never silently bounce back to home)
+  if (!result) {
+    return (
+      <div className="flex-1 flex flex-col bg-slate-50 min-h-screen font-sans">
+        <Header
+          title="考试成绩报告"
+          subtitle="成绩统计与作答复盘"
+          rightElement={
+            <Link
+              href="/"
+              className="flex items-center gap-1 text-xs text-slate-600 hover:text-slate-900 bg-white border border-slate-200 px-3 py-1.5 rounded-lg shadow-sm"
+            >
+              <ArrowLeft className="w-3.5 h-3.5" />
+              <span>返回首页</span>
+            </Link>
+          }
+        />
+
+        <main className="flex-1 max-w-2xl mx-auto w-full px-4 sm:px-6 py-16 flex flex-col items-center justify-center">
+          <div className="w-full bg-white rounded-3xl border border-slate-200/90 shadow-sm p-8 text-center">
+            <div className="w-14 h-14 rounded-2xl bg-amber-50 border border-amber-200 text-amber-600 flex items-center justify-center mx-auto mb-4 shadow-xs">
+              <AlertCircle className="w-7 h-7" />
+            </div>
+
+            <h2 className="text-xl font-bold text-slate-900 mb-2">未找到该场考试的成绩单</h2>
+            <p className="text-sm text-slate-500 leading-relaxed max-w-md mx-auto mb-6">
+              考试成绩与作答详情保存在您完成交卷时的本地浏览器缓存中。如果您是在新设备、无痕模式打开，或本地缓存已被清理，暂无法读取该场考试数据。
+            </p>
+
+            <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
+              <Link
+                href="/"
+                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-sm font-bold shadow-md shadow-blue-500/20 transition"
+              >
+                <span>返回题库首页</span>
+                <ChevronRight className="w-4 h-4" />
+              </Link>
+              <Link
+                href="/?tab=recents"
+                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-sm font-semibold transition"
+              >
+                <span>查看其他答题记录</span>
+              </Link>
+            </div>
+          </div>
+        </main>
+      </div>
+    );
+  }
+
+  // Question counts
+  const totalCount = result.questionDetails.length;
+  const correctCount = result.questionDetails.filter((d) => d.isCorrect).length;
+  const wrongCount = result.questionDetails.filter((d) => !d.isCorrect && !d.isUnanswered).length;
+  const unansweredCount = result.questionDetails.filter((d) => d.isUnanswered).length;
+
+  // Filtered list
+  const filteredDetails = result.questionDetails.filter((d) => {
+    if (filterMode === "wrong") return !d.isCorrect && !d.isUnanswered;
+    if (filterMode === "unanswered") return d.isUnanswered;
+    if (filterMode === "correct") return d.isCorrect;
+    return true;
+  });
+
+  const handleScrollToQuestion = (qNumber: number) => {
+    // If filtered out, switch to 'all' so it is visible
+    if (filterMode !== "all") {
+      setFilterMode("all");
+    }
+    setTimeout(() => {
+      const el = document.getElementById(`question-${qNumber}`);
+      if (el) {
+        el.scrollIntoView({ behavior: "smooth", block: "center" });
+        // Pulse effect
+        el.classList.add("ring-4", "ring-blue-400/50");
+        setTimeout(() => {
+          el.classList.remove("ring-4", "ring-blue-400/50");
+        }, 1200);
+      }
+    }, 50);
+  };
+
   return (
-    <div className="flex-1 flex flex-col bg-slate-50 min-h-screen">
+    <div className="flex-1 flex flex-col bg-slate-50 min-h-screen font-sans">
       <Header
         title="考试成绩报告"
         subtitle="成绩统计、用时分析与全卷回溯"
@@ -60,13 +155,74 @@ export default function ResultPage() {
         {/* Score Overview Card */}
         <ScoreOverview result={result} />
 
+        {/* Question Navigator Matrix Card (题号导航矩阵) */}
+        <div className="bg-white rounded-2xl border border-slate-200/90 p-5 mb-6 shadow-sm">
+          <div className="flex flex-wrap items-center justify-between gap-3 mb-4 pb-3 border-b border-slate-100">
+            <div className="flex items-center gap-2">
+              <Layers className="w-4 h-4 text-blue-600" />
+              <h4 className="text-sm font-bold text-slate-900">题号快速导航矩阵</h4>
+              <span className="text-xs text-slate-400">（点击任意题号直接定位至题目解析）</span>
+            </div>
+
+            {/* Legend */}
+            <div className="flex items-center gap-3 text-xs">
+              <span className="flex items-center gap-1.5 text-emerald-700">
+                <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 inline-block" />
+                <span>正确 ({correctCount})</span>
+              </span>
+              <span className="flex items-center gap-1.5 text-red-700">
+                <span className="w-2.5 h-2.5 rounded-full bg-red-500 inline-block" />
+                <span>错题 ({wrongCount})</span>
+              </span>
+              {unansweredCount > 0 && (
+                <span className="flex items-center gap-1.5 text-amber-700">
+                  <span className="w-2.5 h-2.5 rounded-full bg-amber-500 inline-block" />
+                  <span>未答 ({unansweredCount})</span>
+                </span>
+              )}
+            </div>
+          </div>
+
+          {/* Matrix Grid */}
+          <div className="flex flex-wrap gap-2">
+            {result.questionDetails.map((detail) => {
+              const qNum = detail.question.number;
+              const isCorr = detail.isCorrect;
+              const isUnans = detail.isUnanswered;
+
+              let btnColor = "bg-red-50 text-red-700 border-red-300 hover:bg-red-100";
+              if (isCorr) {
+                btnColor = "bg-emerald-50 text-emerald-700 border-emerald-300 hover:bg-emerald-100";
+              } else if (isUnans) {
+                btnColor = "bg-amber-50 text-amber-700 border-amber-300 hover:bg-amber-100";
+              }
+
+              return (
+                <button
+                  key={detail.question.id}
+                  type="button"
+                  onClick={() => handleScrollToQuestion(qNum)}
+                  className={`w-9 h-9 rounded-xl border text-xs font-bold transition flex items-center justify-center cursor-pointer shadow-2xs ${btnColor}`}
+                  title={`第 ${qNum} 题: ${isCorr ? "回答正确" : isUnans ? "未作答" : "回答错误"}`}
+                >
+                  {qNum}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
         {/* Detailed Question Review List */}
         <div className="space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-3 mb-2">
             <h3 className="font-bold text-slate-900 text-lg flex items-center gap-2">
               <BookOpen className="w-5 h-5 text-blue-600" />
               <span>题目作答明细清单</span>
+              <span className="text-xs text-slate-400 font-normal">
+                (当前展示 {filteredDetails.length} / 共 {totalCount} 题)
+              </span>
             </h3>
+
             <div className="flex items-center gap-2">
               {result.wrongCount > 0 && (
                 <ExportMistakesButton
@@ -83,21 +239,93 @@ export default function ResultPage() {
                   href={`/wrong/${result.examId}`}
                   className="text-xs font-semibold text-red-600 hover:text-red-700 bg-red-50 border border-red-200 px-3 py-1.5 rounded-xl transition"
                 >
-                  仅查看 {result.wrongCount} 道错题 →
+                  单独错题本 ({result.wrongCount}) →
                 </Link>
               )}
             </div>
           </div>
 
-          {result.questionDetails.map((detail, idx) => (
-            <QuestionResultItem
-              key={detail.question.id}
-              detail={detail}
-              index={idx}
-              answerMode={result.answerMode}
-              examId={result.examId}
-            />
-          ))}
+          {/* In-page Filter Pills (原地过滤胶囊) */}
+          <div className="flex items-center gap-2 p-1.5 bg-slate-200/80 rounded-2xl w-fit flex-wrap">
+            <button
+              type="button"
+              onClick={() => setFilterMode("all")}
+              className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition cursor-pointer ${
+                filterMode === "all"
+                  ? "bg-white text-slate-900 shadow-sm"
+                  : "text-slate-600 hover:text-slate-900"
+              }`}
+            >
+              全部 ({totalCount})
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setFilterMode("wrong")}
+              className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition cursor-pointer flex items-center gap-1 ${
+                filterMode === "wrong"
+                  ? "bg-red-600 text-white shadow-sm"
+                  : "text-red-600 hover:bg-red-50"
+              }`}
+            >
+              <XCircle className="w-3.5 h-3.5" />
+              <span>仅看错题 ({wrongCount})</span>
+            </button>
+
+            {unansweredCount > 0 && (
+              <button
+                type="button"
+                onClick={() => setFilterMode("unanswered")}
+                className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition cursor-pointer flex items-center gap-1 ${
+                  filterMode === "unanswered"
+                    ? "bg-amber-500 text-white shadow-sm"
+                    : "text-amber-700 hover:bg-amber-50"
+                }`}
+              >
+                <AlertCircle className="w-3.5 h-3.5" />
+                <span>未作答 ({unansweredCount})</span>
+              </button>
+            )}
+
+            <button
+              type="button"
+              onClick={() => setFilterMode("correct")}
+              className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition cursor-pointer flex items-center gap-1 ${
+                filterMode === "correct"
+                  ? "bg-emerald-600 text-white shadow-sm"
+                  : "text-emerald-700 hover:bg-emerald-50"
+              }`}
+            >
+              <CheckCircle2 className="w-3.5 h-3.5" />
+              <span>仅看做对 ({correctCount})</span>
+            </button>
+          </div>
+
+          {/* List of Questions */}
+          {filteredDetails.length > 0 ? (
+            filteredDetails.map((detail, idx) => (
+              <QuestionResultItem
+                key={detail.question.id}
+                detail={detail}
+                index={idx}
+                answerMode={result.answerMode}
+                examId={result.examId}
+                examTitle={result.title}
+              />
+            ))
+          ) : (
+            <div className="bg-white rounded-2xl border border-slate-200 p-8 text-center text-slate-400">
+              <CheckCircle2 className="w-8 h-8 text-emerald-500 mx-auto mb-2 opacity-60" />
+              <p className="text-sm font-medium text-slate-600">当前筛选条件下暂无题目</p>
+              <button
+                type="button"
+                onClick={() => setFilterMode("all")}
+                className="mt-3 text-xs text-blue-600 font-bold hover:underline"
+              >
+                查看全部题目
+              </button>
+            </div>
+          )}
         </div>
       </main>
     </div>

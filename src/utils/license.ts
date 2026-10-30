@@ -1,10 +1,10 @@
 /**
- * License & Card Key Verification System (方案 A: 轻量算法与暗号卡密)
+ * License & Card Key Verification System (卡密授权与防刷题系统)
  */
 
 const STORAGE_KEY = "paper_exam_vip_status";
 
-// 内置预设暗号卡密（支持大小写不敏感）
+// 客户端基本预设暗号卡密（主要验证逻辑已移至 /api/vip/verify 杜绝泄露）
 const DEFAULT_PRESET_KEYS = [
   "KAOYAN2026",
   "XUTAO888",
@@ -31,12 +31,10 @@ function verifyAlgorithmicKey(cleanKey: string): boolean {
   if (parts.length !== 4) return false;
   if (parts[0] !== "KY26") return false;
 
-  // 每个部分为 4 位字母或数字
   for (let i = 1; i < 4; i++) {
     if (!/^[A-Z0-9]{4}$/.test(parts[i])) return false;
   }
 
-  // 校验和校验：全部字符的 ASCII 码加权和 % 19 === 7
   let sum = 0;
   for (let i = 0; i < cleanKey.length; i++) {
     if (cleanKey[i] !== "-") {
@@ -75,7 +73,7 @@ export function generateBatchKeys(count: number = 10): string[] {
 }
 
 /**
- * 校验卡密是否合法
+ * 校验卡密是否合法（本地兜底）
  */
 export function validateLicenseKey(inputKey: string): { valid: boolean; reason?: string } {
   if (!inputKey || typeof inputKey !== "string") {
@@ -98,7 +96,51 @@ export function validateLicenseKey(inputKey: string): { valid: boolean; reason?:
 }
 
 /**
- * 激活卡密
+ * 激活卡密 (异步优先通过后端接口校验)
+ */
+export async function activateLicenseAsync(inputKey: string): Promise<{ success: boolean; message: string }> {
+  if (!inputKey || typeof inputKey !== "string" || !inputKey.trim()) {
+    return { success: false, message: "请输入卡密兑换码" };
+  }
+
+  const cleanKey = inputKey.trim().toUpperCase();
+
+  try {
+    const res = await fetch("/api/vip/verify", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ key: cleanKey }),
+    });
+    const data = await res.json();
+
+    if (res.ok && data.valid) {
+      const status: VipStatus = {
+        isVip: true,
+        activatedAt: Date.now(),
+        activatedKey: cleanKey.length > 8 ? `${cleanKey.slice(0, 4)}****${cleanKey.slice(-4)}` : cleanKey,
+      };
+
+      if (typeof window !== "undefined") {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(status));
+          window.dispatchEvent(new Event("vip-status-changed"));
+        } catch (e) {
+          console.error("Failed to save VIP status", e);
+        }
+      }
+
+      return { success: true, message: data.message || "🎉 恭喜！VIP 特权已成功激活！" };
+    } else {
+      return { success: false, message: data.message || "卡密无效或已过期" };
+    }
+  } catch (err) {
+    // 离线/网络异常时使用本地算法兜底
+    return activateLicense(inputKey);
+  }
+}
+
+/**
+ * 激活卡密 (同步本地兜底)
  */
 export function activateLicense(inputKey: string): { success: boolean; message: string } {
   const check = validateLicenseKey(inputKey);

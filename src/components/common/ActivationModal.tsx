@@ -2,7 +2,7 @@
 
 import React, { useState } from "react";
 import { KeyRound, Award, CheckCircle2, AlertCircle, X, Sparkles, ShieldCheck } from "lucide-react";
-import { activateLicense, getVipStatus } from "@/utils/license";
+import { activateLicenseAsync, getVipStatus } from "@/utils/license";
 
 interface ActivationModalProps {
   isOpen: boolean;
@@ -24,7 +24,7 @@ export const ActivationModal: React.FC<ActivationModalProps> = ({
 
   const currentStatus = getVipStatus();
 
-  const handleActivate = (e?: React.FormEvent) => {
+  const handleActivate = async (e?: React.FormEvent) => {
     if (e) e.preventDefault();
     if (!keyInput.trim()) {
       setErrorMsg("请输入卡密兑换码");
@@ -34,8 +34,8 @@ export const ActivationModal: React.FC<ActivationModalProps> = ({
     setIsActivating(true);
     setErrorMsg(null);
 
-    setTimeout(() => {
-      const res = activateLicense(keyInput);
+    try {
+      const res = await activateLicenseAsync(keyInput);
       setIsActivating(false);
       if (res.success) {
         setSuccessMsg(res.message);
@@ -45,7 +45,10 @@ export const ActivationModal: React.FC<ActivationModalProps> = ({
       } else {
         setErrorMsg(res.message);
       }
-    }, 400);
+    } catch (err: any) {
+      setIsActivating(false);
+      setErrorMsg(err?.message || "激活失败，请检查网络后重试");
+    }
   };
 
   return (

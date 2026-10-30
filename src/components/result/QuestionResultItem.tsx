@@ -5,13 +5,14 @@ import { QuestionDetailResult } from "@/types/exam";
 import { OptionKey } from "@/types/question";
 import MathText from "@/utils/katexRenderer";
 import { loadIeltsHighlights } from "@/utils/ieltsStorage";
-import { CheckCircle2, XCircle, AlertCircle, Bot, Sparkles, BookOpen, ChevronDown, ChevronUp } from "lucide-react";
+import { CheckCircle2, XCircle, AlertCircle, Bot, Sparkles, BookOpen, ChevronDown, ChevronUp, Loader2 } from "lucide-react";
 
 interface QuestionResultItemProps {
   detail: QuestionDetailResult;
   index: number;
   answerMode: "official" | "ai" | "practice";
   examId?: string;
+  examTitle?: string;
 }
 
 export const QuestionResultItem: React.FC<QuestionResultItemProps> = ({
@@ -19,6 +20,7 @@ export const QuestionResultItem: React.FC<QuestionResultItemProps> = ({
   index,
   answerMode,
   examId,
+  examTitle,
 }) => {
   const { question, userAnswer = "", effectiveAnswer = "", isCorrect, isUnanswered } = detail;
   const ALL_OPTION_KEYS: OptionKey[] = ["A", "B", "C", "D", "E", "F", "G", "H"];
@@ -29,6 +31,11 @@ export const QuestionResultItem: React.FC<QuestionResultItemProps> = ({
   const isAiMode = answerMode === "ai";
   const isMulti = question.type === "multiple_choice";
   const [showPassage, setShowPassage] = useState(false);
+
+  // AI 错因诊断状态
+  const [diagnosing, setDiagnosing] = useState(false);
+  const [aiDiagnosis, setAiDiagnosis] = useState<string | null>(null);
+  const [diagnosisError, setDiagnosisError] = useState<string | null>(null);
 
   const userLetters = userAnswer.split("");
   const targetLetters = effectiveAnswer.split("");
@@ -68,9 +75,38 @@ export const QuestionResultItem: React.FC<QuestionResultItemProps> = ({
     });
   };
 
+  const handleAiDiagnose = async () => {
+    if (aiDiagnosis) return;
+    setDiagnosing(true);
+    setDiagnosisError(null);
+
+    try {
+      const res = await fetch("/api/ai-explain", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          question,
+          examTitle: examTitle || "考试真题",
+          userAnswer: userAnswer || "未作答",
+          correctAnswer: effectiveAnswer,
+          userPrompt: `请特别分析考生选择 ${userAnswer} 的心理成因与出题者的干扰陷阱，并给出针对性提分建议。`,
+        }),
+      });
+
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "获取 AI 诊断失败");
+      setAiDiagnosis(data.explanation);
+    } catch (err: any) {
+      setDiagnosisError(err.message || "AI 诊断暂时不可用，请稍后重试");
+    } finally {
+      setDiagnosing(false);
+    }
+  };
+
   return (
     <div
-      className={`bg-white rounded-2xl border p-6 shadow-sm transition ${
+      id={`question-${question.number}`}
+      className={`scroll-mt-24 bg-white rounded-2xl border p-6 shadow-sm transition-all duration-300 ${
         isCorrect
           ? "border-emerald-200"
           : isUnanswered
@@ -120,21 +156,15 @@ export const QuestionResultItem: React.FC<QuestionResultItemProps> = ({
                 ? "bg-amber-100 text-amber-800 border border-amber-300 font-bold"
                 : isMulti
                 ? "bg-purple-100 text-purple-800"
-                : "bg-slate-100 text-slate-600"
+                : "bg-blue-100 text-blue-800"
             }`}
           >
             {question.isCloze
-              ? `完形填空 · 第 ${question.clozeBlankNumber || question.number} 空 (1分)`
+              ? "完形填空 (0.5分)"
               : isMulti
-              ? "多选题 (2分)"
-              : "单选题 (1分)"}
+              ? "多项选择题 (2分)"
+              : "单项选择题"}
           </span>
-
-          {question.sourcePage && (
-            <span className="text-xs text-slate-400 bg-slate-50 px-2 py-0.5 rounded">
-              原试卷第 {question.sourcePage} 页
-            </span>
-          )}
         </div>
 
         <div className="flex items-center gap-2">
@@ -226,7 +256,7 @@ export const QuestionResultItem: React.FC<QuestionResultItemProps> = ({
       </div>
 
       {/* Answer Comparison Box */}
-      <div className="bg-slate-50 rounded-xl p-4 border border-slate-200 text-xs space-y-2">
+      <div className="bg-slate-50 rounded-xl p-4 border border-slate-200 text-xs space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-4">
             <div>
@@ -250,22 +280,66 @@ export const QuestionResultItem: React.FC<QuestionResultItemProps> = ({
             </div>
           </div>
 
-          {isAiMode && question.aiConfidence !== undefined && (
-            <div className="flex items-center gap-1 text-[11px] text-slate-500">
-              <Bot className="w-3.5 h-3.5 text-blue-600" />
-              <span>
-                AI置信度:{" "}
-                <strong className="text-slate-700">
-                  {Math.round(question.aiConfidence * 100)}%
-                </strong>
-              </span>
-            </div>
-          )}
+          <div className="flex items-center gap-2">
+            {isAiMode && question.aiConfidence !== undefined && (
+              <div className="flex items-center gap-1 text-[11px] text-slate-500">
+                <Bot className="w-3.5 h-3.5 text-blue-600" />
+                <span>
+                  AI置信度:{" "}
+                  <strong className="text-slate-700">
+                    {Math.round(question.aiConfidence * 100)}%
+                  </strong>
+                </span>
+              </div>
+            )}
+
+            {/* AI 错因诊断触发按钮 */}
+            {!isCorrect && (
+              <button
+                type="button"
+                onClick={handleAiDiagnose}
+                disabled={diagnosing}
+                className="inline-flex items-center gap-1.5 px-3 py-1 bg-gradient-to-r from-indigo-500 to-purple-600 hover:from-indigo-600 hover:to-purple-700 text-white rounded-lg text-xs font-bold transition shadow-xs cursor-pointer disabled:opacity-50"
+              >
+                {diagnosing ? (
+                  <>
+                    <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                    <span>AI 诊断中...</span>
+                  </>
+                ) : (
+                  <>
+                    <Sparkles className="w-3.5 h-3.5 text-amber-300" />
+                    <span>{aiDiagnosis ? "已生成 AI 诊断" : "AI 诊断我的错选原因"}</span>
+                  </>
+                )}
+              </button>
+            )}
+          </div>
         </div>
+
+        {/* AI 错因诊断内容卡片 */}
+        {aiDiagnosis && (
+          <div className="p-3.5 bg-gradient-to-br from-indigo-50/80 via-white to-purple-50/50 rounded-xl border border-indigo-200 text-slate-800 animate-in fade-in duration-200">
+            <div className="flex items-center gap-1.5 font-bold text-indigo-900 mb-1.5 text-xs">
+              <Sparkles className="w-4 h-4 text-purple-600" />
+              <span>AI 私教错因诊断与避坑指南</span>
+            </div>
+            <div className="text-xs leading-relaxed text-slate-700 whitespace-pre-line">
+              <MathText content={aiDiagnosis} />
+            </div>
+          </div>
+        )}
+
+        {diagnosisError && (
+          <div className="p-2.5 bg-red-50 rounded-lg border border-red-200 text-xs text-red-600 flex items-center gap-2">
+            <AlertCircle className="w-4 h-4" />
+            <span>{diagnosisError}</span>
+          </div>
+        )}
 
         {/* Explanation */}
         <div className="pt-2 border-t border-slate-200">
-          <span className="font-semibold text-slate-700">题目解析：</span>
+          <span className="font-semibold text-slate-700">题目官方解析：</span>
           <div className="text-slate-600 mt-1 leading-relaxed">
             {question.explanation ? (
               <MathText content={question.explanation} />
