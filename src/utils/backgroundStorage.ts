@@ -84,7 +84,11 @@ export interface BackgroundSettings {
   opacityMask: number; // 0 ~ 80 (%)
   blur: number; // 0 ~ 20 (px)
   enableInExam: boolean; // 考场内是否启用壁纸
+  fit: BackgroundFit; // 图片适配方式
+  maskColor: "dark" | "light"; // 遮罩颜色（浅色遮罩更利于深色文字阅读）
 }
+
+export type BackgroundFit = "contain" | "cover" | "center" | "repeat";
 
 export const DEFAULT_BG_SETTINGS: BackgroundSettings = {
   enabled: false,
@@ -95,6 +99,8 @@ export const DEFAULT_BG_SETTINGS: BackgroundSettings = {
   opacityMask: 15,
   blur: 0,
   enableInExam: false,
+  fit: "contain",
+  maskColor: "light",
 };
 
 const STORAGE_KEY = "paper_exam_bg_settings";
@@ -183,6 +189,8 @@ export function getBackgroundSettings(): BackgroundSettings {
       opacityMask: typeof parsed.opacityMask === "number" ? Math.min(80, Math.max(0, parsed.opacityMask)) : 15,
       blur: typeof parsed.blur === "number" ? Math.min(20, Math.max(0, parsed.blur)) : 0,
       enableInExam: Boolean(parsed.enableInExam),
+      fit: ["contain", "cover", "center", "repeat"].includes(parsed.fit) ? parsed.fit : "contain",
+      maskColor: parsed.maskColor === "dark" ? "dark" : "light",
     };
   } catch (e) {
     console.error("Error reading background settings", e);

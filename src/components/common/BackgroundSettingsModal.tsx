@@ -184,6 +184,12 @@ export const BackgroundSettingsModal: React.FC<BackgroundSettingsModalProps> = (
   };
 
   // 5. 更新滑块值
+  const handleUpdateOption = (patch: Partial<BackgroundSettings>) => {
+    const updated = { ...settings, ...patch };
+    setSettings(updated);
+    saveBackgroundSettings(updated);
+  };
+
   const handleUpdateNumber = (key: "opacityMask" | "blur", val: number) => {
     const updated = { ...settings, [key]: val };
     setSettings(updated);
@@ -471,11 +477,70 @@ export const BackgroundSettingsModal: React.FC<BackgroundSettingsModalProps> = (
               <h4 className="text-xs font-bold text-slate-800">视觉微调与护眼参数</h4>
             </div>
 
+            {/* 0. 图片适配方式 + 遮罩颜色 */}
+            <div>
+              <span className="text-xs text-slate-700 font-medium block mb-1.5">
+                图片适配方式
+                <span className="text-[10px] text-slate-400 font-normal ml-1">
+                  (照片被放大/裁切时请选「完整显示」)
+                </span>
+              </span>
+              <div className="grid grid-cols-4 gap-1.5">
+                {[
+                  { id: "contain", label: "完整显示" },
+                  { id: "cover", label: "铺满裁切" },
+                  { id: "center", label: "原始大小" },
+                  { id: "repeat", label: "平铺" },
+                ].map((o) => (
+                  <button
+                    key={o.id}
+                    type="button"
+                    onClick={() => handleUpdateOption({ fit: o.id as BackgroundSettings["fit"] })}
+                    className={`py-1.5 rounded-lg text-xs font-bold border transition cursor-pointer ${
+                      settings.fit === o.id
+                        ? "bg-indigo-600 text-white border-indigo-600"
+                        : "bg-white text-slate-600 border-slate-200 hover:border-indigo-300"
+                    }`}
+                  >
+                    {o.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div>
+              <span className="text-xs text-slate-700 font-medium block mb-1.5">
+                遮罩颜色
+                <span className="text-[10px] text-slate-400 font-normal ml-1">
+                  (人像/复杂照片建议「浅色」，文字更清晰)
+                </span>
+              </span>
+              <div className="grid grid-cols-2 gap-1.5">
+                {[
+                  { id: "light", label: "浅色遮罩" },
+                  { id: "dark", label: "深色遮罩" },
+                ].map((o) => (
+                  <button
+                    key={o.id}
+                    type="button"
+                    onClick={() => handleUpdateOption({ maskColor: o.id as "light" | "dark" })}
+                    className={`py-1.5 rounded-lg text-xs font-bold border transition cursor-pointer ${
+                      settings.maskColor === o.id
+                        ? "bg-indigo-600 text-white border-indigo-600"
+                        : "bg-white text-slate-600 border-slate-200 hover:border-indigo-300"
+                    }`}
+                  >
+                    {o.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+
             {/* 1. 暗化遮罩透明度 */}
             <div>
               <div className="flex justify-between items-center mb-1 text-xs">
                 <span className="text-slate-700 font-medium flex items-center gap-1">
-                  <span>背景暗化遮罩</span>
+                  <span>背景遮罩浓度</span>
                   <span className="text-[10px] text-slate-400 font-normal">
                     (增加对比度，保护文字阅读)
                   </span>

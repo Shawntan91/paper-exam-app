@@ -57,7 +57,7 @@ export const GlobalBackground: React.FC = () => {
   const isDark =
     shouldApplyBg &&
     ((settings.type === "preset" && activePreset?.isDark) ||
-      (settings.type !== "preset" && settings.opacityMask >= 50));
+      (settings.type !== "preset" && settings.maskColor === "dark" && settings.opacityMask >= 50));
 
   // 动态向 document.body 增删 class，便于全局样式穿透
   useEffect(() => {
@@ -108,16 +108,37 @@ export const GlobalBackground: React.FC = () => {
         />
       )}
 
-      {/* 2. 图片壁纸层 (含模糊度与边缘溢出消除) */}
+      {/* 2. 图片壁纸层 (含适配方式、模糊度与边缘溢出消除) */}
       {bgImageUrl && (
-        <div
-          className="absolute inset-0 w-full h-full bg-cover bg-center transition-all duration-300"
-          style={{
-            backgroundImage: `url(${bgImageUrl})`,
-            filter: settings.blur > 0 ? `blur(${settings.blur}px)` : undefined,
-            transform: settings.blur > 0 ? "scale(1.06)" : undefined, // 防止高斯模糊导致的白边
-          }}
-        />
+        <>
+          {/* contain 模式：先铺一层放大虚化的底图，避免两侧留白 */}
+          {settings.fit === "contain" && (
+            <div
+              className="absolute inset-0 w-full h-full bg-cover bg-center"
+              style={{
+                backgroundImage: `url(${bgImageUrl})`,
+                filter: "blur(40px) saturate(1.1)",
+                transform: "scale(1.2)",
+              }}
+            />
+          )}
+          <div
+            className="absolute inset-0 w-full h-full transition-all duration-300"
+            style={{
+              backgroundImage: `url(${bgImageUrl})`,
+              backgroundSize:
+                settings.fit === "cover"
+                  ? "cover"
+                  : settings.fit === "contain"
+                  ? "contain"
+                  : "auto",
+              backgroundRepeat: settings.fit === "repeat" ? "repeat" : "no-repeat",
+              backgroundPosition: "center center",
+              filter: settings.blur > 0 ? `blur(${settings.blur}px)` : undefined,
+              transform: settings.blur > 0 ? "scale(1.06)" : undefined, // 防止高斯模糊导致的白边
+            }}
+          />
+        </>
       )}
 
       {/* 3. 遮罩暗化层 (调节阅读舒适度与对比度) */}
@@ -125,7 +146,10 @@ export const GlobalBackground: React.FC = () => {
         <div
           className="absolute inset-0 transition-opacity duration-300"
           style={{
-            backgroundColor: `rgba(0, 0, 0, ${settings.opacityMask / 100})`,
+            backgroundColor:
+              settings.maskColor === "light"
+                ? `rgba(255, 255, 255, ${settings.opacityMask / 100})`
+                : `rgba(0, 0, 0, ${settings.opacityMask / 100})`,
           }}
         />
       )}
