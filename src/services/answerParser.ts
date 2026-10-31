@@ -9,7 +9,7 @@ export interface AnswerDetectionResult {
  * Normalizes multi-letter answers alphabetically: "CA" -> "AC"
  */
 export function normalizeAnswer(ans: string): string {
-  const letters = ans.toUpperCase().replace(/[^A-D]/g, "").split("");
+  const letters = ans.toUpperCase().replace(/[^A-H]/g, "").split("");
   const unique = Array.from(new Set(letters)).sort();
   return unique.join("");
 }
@@ -21,7 +21,7 @@ export function parseAnswerTokens(searchCorpus: string): Record<number, string> 
   const result: Record<number, string> = {};
 
   // Pattern 1: Grouped space-separated answers like "1-5: ABC BCD AD CD AB" or "1~5 A B C D A"
-  const groupRangeRegex = /(\d{1,3})\s*[-~至到]\s*(\d{1,3})[\s:：]+([A-D\s,，\t]{3,})/gi;
+  const groupRangeRegex = /(\d{1,3})\s*[-~至到]\s*(\d{1,3})[\s:：]+([A-H\s,，\t]{3,})/gi;
   let rangeMatch;
   while ((rangeMatch = groupRangeRegex.exec(searchCorpus)) !== null) {
     const startNum = parseInt(rangeMatch[1], 10);
@@ -35,7 +35,7 @@ export function parseAnswerTokens(searchCorpus: string): Record<number, string> 
   }
 
   // Pattern 2: "1. ACD  2. BC" or "1、AB  2、C" or "(1) BCD" or "1: ACD" or "1.A"
-  const singlePairRegex = /(?:^|[^\d])(?:\(?（?(\d{1,3})\)?）?[\.、．:：\s]*)([A-D]{1,4})(?=[^\w]|$)/gim;
+  const singlePairRegex = /(?:^|[^\d])(?:\(?（?(\d{1,3})\)?）?[\.、．:：\s]*)([A-H]{1,4})(?=[^\w]|$)/gim;
   let pairMatch;
   while ((pairMatch = singlePairRegex.exec(searchCorpus)) !== null) {
     const num = parseInt(pairMatch[1], 10);
@@ -49,7 +49,7 @@ export function parseAnswerTokens(searchCorpus: string): Record<number, string> 
   }
 
   // Pattern 3: Simple consecutive tokens like "1A 2BCD 3C 4AB"
-  const tokenRegex = /\b(\d{1,3})([A-D]{1,4})\b/gi;
+  const tokenRegex = /\b(\d{1,3})([A-H]{1,4})\b/gi;
   let tokenMatch;
   while ((tokenMatch = tokenRegex.exec(searchCorpus)) !== null) {
     const num = parseInt(tokenMatch[1], 10);

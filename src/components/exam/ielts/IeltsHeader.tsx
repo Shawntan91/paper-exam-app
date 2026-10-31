@@ -14,7 +14,8 @@ import {
   LayoutGrid,
   Send,
   SlidersHorizontal,
-  ChevronDown
+  ChevronDown,
+  Clock
 } from "lucide-react";
 
 interface IeltsHeaderProps {
@@ -30,6 +31,8 @@ interface IeltsHeaderProps {
   onChangeFontSize: (size: IeltsFontSize) => void;
   onToggleLayout: () => void; // Switch to standard view
   activePassageTitle?: string;
+  onAdjustDuration?: (additionalMinutes: number) => void;
+  onSetDuration?: (newMinutes: number) => void;
 }
 
 export const IeltsHeader: React.FC<IeltsHeaderProps> = ({
@@ -45,6 +48,8 @@ export const IeltsHeader: React.FC<IeltsHeaderProps> = ({
   onChangeFontSize,
   onToggleLayout,
   activePassageTitle,
+  onAdjustDuration,
+  onSetDuration,
 }) => {
   const [remaining, setRemaining] = useState<number>(() =>
     getRemainingSeconds(startTime, durationSeconds)
@@ -52,8 +57,11 @@ export const IeltsHeader: React.FC<IeltsHeaderProps> = ({
   const [hideTimer, setHideTimer] = useState(false);
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [showThemeMenu, setShowThemeMenu] = useState(false);
+  const [showTimeAdjust, setShowTimeAdjust] = useState(false);
+  const [customInputMins, setCustomInputMins] = useState("");
 
   useEffect(() => {
+    setRemaining(getRemainingSeconds(startTime, durationSeconds));
     const timer = setInterval(() => {
       const rem = getRemainingSeconds(startTime, durationSeconds);
       setRemaining(rem);
@@ -117,36 +125,134 @@ export const IeltsHeader: React.FC<IeltsHeaderProps> = ({
           </div>
         </div>
 
-        {/* Center: Real IELTS Timer with Hide/Show Toggle */}
-        <div className="flex items-center gap-2 bg-slate-800/80 px-3 py-1.5 rounded-lg border border-slate-700/60 flex-shrink-0">
+        {/* Center: Real IELTS Timer with Hide/Show Toggle & Time Adjust */}
+        <div className="relative flex items-center gap-2 bg-slate-800/80 px-3 py-1.5 rounded-lg border border-slate-700/60 flex-shrink-0">
           <span className="text-[11px] text-slate-400 font-medium hidden sm:inline">Time left:</span>
           {hideTimer ? (
             <span className="font-mono text-xs font-bold text-slate-400 tracking-wider px-1">
               --:--
             </span>
           ) : (
-            <span
-              className={`font-mono text-sm font-extrabold tracking-wider ${
+            <button
+              type="button"
+              onClick={() => onAdjustDuration && setShowTimeAdjust(!showTimeAdjust)}
+              title={onAdjustDuration ? "点击调整考试时长" : undefined}
+              className={`font-mono text-sm font-extrabold tracking-wider transition ${
                 isDanger
                   ? "text-red-400 animate-pulse"
                   : isWarning
                   ? "text-amber-400"
                   : "text-white"
-              }`}
+              } ${onAdjustDuration ? "hover:underline cursor-pointer" : ""}`}
             >
               {formatCountdown(remaining)}
-            </span>
+            </button>
           )}
 
           <button
             type="button"
             onClick={() => setHideTimer(!hideTimer)}
             title={hideTimer ? "显示倒计时" : "隐藏倒计时"}
-            className="ml-1 text-[11px] text-slate-300 hover:text-white px-1.5 py-0.5 rounded hover:bg-slate-700 transition flex items-center gap-1"
+            className="ml-1 text-[11px] text-slate-300 hover:text-white px-1.5 py-0.5 rounded hover:bg-slate-700 transition flex items-center gap-1 cursor-pointer"
           >
             {hideTimer ? <Eye className="w-3.5 h-3.5" /> : <EyeOff className="w-3.5 h-3.5" />}
             <span className="hidden sm:inline">{hideTimer ? "Show" : "Hide"}</span>
           </button>
+
+          {onAdjustDuration && (
+            <button
+              type="button"
+              onClick={() => setShowTimeAdjust(!showTimeAdjust)}
+              title="设置或延长考试时间"
+              className="text-[11px] text-slate-300 hover:text-white px-1.5 py-0.5 rounded hover:bg-slate-700 transition flex items-center gap-1 cursor-pointer"
+            >
+              <Clock className="w-3.5 h-3.5 text-blue-400" />
+              <span className="hidden md:inline">调整时间</span>
+            </button>
+          )}
+
+          {/* Time Adjust Popover */}
+          {showTimeAdjust && onAdjustDuration && (
+            <div className="absolute top-full mt-2 left-1/2 -translate-x-1/2 w-64 bg-slate-900 border border-slate-700 rounded-2xl shadow-2xl p-3 z-50 text-slate-200 animate-in fade-in zoom-in-95 duration-150">
+              <div className="text-xs font-bold text-slate-300 mb-2 pb-1.5 border-b border-slate-800 flex items-center justify-between">
+                <span>⏱️ 调整考试倒计时</span>
+                <button
+                  type="button"
+                  onClick={() => setShowTimeAdjust(false)}
+                  className="text-slate-500 hover:text-slate-300 text-xs cursor-pointer"
+                >
+                  ✕
+                </button>
+              </div>
+              <div className="grid grid-cols-2 gap-1.5 mb-2.5">
+                <button
+                  type="button"
+                  onClick={() => {
+                    onAdjustDuration(5);
+                    setShowTimeAdjust(false);
+                  }}
+                  className="px-2 py-1.5 bg-slate-800 hover:bg-blue-600 rounded-lg text-xs font-semibold transition text-center cursor-pointer"
+                >
+                  +5 分钟
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    onAdjustDuration(10);
+                    setShowTimeAdjust(false);
+                  }}
+                  className="px-2 py-1.5 bg-slate-800 hover:bg-blue-600 rounded-lg text-xs font-semibold transition text-center cursor-pointer"
+                >
+                  +10 分钟
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    onAdjustDuration(15);
+                    setShowTimeAdjust(false);
+                  }}
+                  className="px-2 py-1.5 bg-slate-800 hover:bg-blue-600 rounded-lg text-xs font-semibold transition text-center cursor-pointer"
+                >
+                  +15 分钟
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    onSetDuration && onSetDuration(180);
+                    setShowTimeAdjust(false);
+                  }}
+                  className="px-2 py-1.5 bg-slate-800 hover:bg-purple-600 rounded-lg text-xs font-semibold transition text-center text-purple-300 cursor-pointer"
+                >
+                  设为不限时
+                </button>
+              </div>
+              <div className="flex items-center gap-1 pt-1.5 border-t border-slate-800">
+                <input
+                  type="number"
+                  min="1"
+                  max="180"
+                  value={customInputMins}
+                  onChange={(e) => setCustomInputMins(e.target.value)}
+                  placeholder="追加分钟数"
+                  className="flex-1 bg-slate-800 border border-slate-700 rounded-lg px-2 py-1 text-xs text-white focus:outline-none focus:border-blue-500 font-mono"
+                />
+                <button
+                  type="button"
+                  onClick={() => {
+                    const parsed = parseInt(customInputMins, 10);
+                    if (!isNaN(parsed) && parsed > 0) {
+                      onAdjustDuration(parsed);
+                      setCustomInputMins("");
+                      setShowTimeAdjust(false);
+                    }
+                  }}
+                  className="px-2.5 py-1 bg-blue-600 hover:bg-blue-500 text-white rounded-lg text-xs font-bold transition cursor-pointer"
+                >
+                  确定
+                </button>
+              </div>
+            </div>
+          )}
         </div>
 
         {/* Right: Accessibility Controls & Finish */}

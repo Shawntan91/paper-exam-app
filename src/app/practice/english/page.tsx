@@ -4,6 +4,7 @@ import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import Header from "@/components/common/Header";
+import ExamDurationModal from "@/components/exam/ExamDurationModal";
 import { Question } from "@/types/question";
 import { Exam } from "@/types/exam";
 import { saveActiveExam } from "@/utils/storage";
@@ -44,6 +45,7 @@ export default function EnglishPracticeIndexPage() {
   const [days, setDays] = useState<EnglishDayItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [statsMap, setStatsMap] = useState<Record<string, any>>({});
+  const [selectedDayForModal, setSelectedDayForModal] = useState<EnglishDayItem | null>(null);
 
   useEffect(() => {
     fetchEnglishDays();
@@ -88,8 +90,13 @@ export default function EnglishPracticeIndexPage() {
   };
 
   const handleStartIeltsExam = (d: EnglishDayItem) => {
+    setSelectedDayForModal(d);
+  };
+
+  const handleConfirmStartExam = (durationMinutes: number) => {
+    if (!selectedDayForModal) return;
+    const d = selectedDayForModal;
     const examId = `gmat-ielts-${d.day}-${Date.now().toString(36)}`;
-    const durationMinutes = Math.max(15, Math.ceil(d.questions.length * 2.5));
     const activeExam: Exam = {
       id: examId,
       title: `GMAT 考研英语双轨集训 · ${d.title}`,
@@ -117,6 +124,7 @@ export default function EnglishPracticeIndexPage() {
       },
     };
     saveActiveExam(activeExam);
+    setSelectedDayForModal(null);
     router.push(`/exam/${examId}`);
   };
 
@@ -292,6 +300,17 @@ export default function EnglishPracticeIndexPage() {
               );
             })}
           </div>
+        )}
+
+        {selectedDayForModal && (
+          <ExamDurationModal
+            isOpen={!!selectedDayForModal}
+            onClose={() => setSelectedDayForModal(null)}
+            title={`GMAT 考研英语双轨集训 · ${selectedDayForModal.title}`}
+            questionCount={selectedDayForModal.questions.length}
+            defaultMinutes={Math.max(15, Math.ceil(selectedDayForModal.questions.length * 2.5))}
+            onConfirm={handleConfirmStartExam}
+          />
         )}
       </main>
     </div>

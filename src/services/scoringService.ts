@@ -4,7 +4,7 @@ function canonicalAnswer(ans?: string | null): string {
   if (!ans) return "";
   return ans
     .toUpperCase()
-    .replace(/[^A-D]/g, "")
+    .replace(/[^A-Z]/g, "")
     .split("")
     .sort()
     .join("");

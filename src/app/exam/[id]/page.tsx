@@ -12,7 +12,7 @@ import QuestionNavigator from "@/components/exam/QuestionNavigator";
 import ResumeExamModal from "@/components/exam/ResumeExamModal";
 import IeltsExamLayout from "@/components/exam/ielts/IeltsExamLayout";
 import { calculateExamResult } from "@/services/scoringService";
-import { Send, CheckCircle2, AlertCircle, BookOpen, Loader2, Columns } from "lucide-react";
+import { Send, CheckCircle2, AlertCircle, BookOpen, Loader2, Columns, Clock } from "lucide-react";
 import Link from "next/link";
 
 export default function ExamRoomPage() {
@@ -29,6 +29,7 @@ export default function ExamRoomPage() {
   const [layoutMode, setLayoutMode] = useState<"ielts" | "standard">("standard");
   const [loadingServerExam, setLoadingServerExam] = useState(false);
   const [loadError, setLoadError] = useState<string | null>(null);
+  const [showStandardTimeAdjust, setShowStandardTimeAdjust] = useState(false);
 
   const examRef = useRef<Exam | null>(null);
   examRef.current = exam;
@@ -245,6 +246,60 @@ export default function ExamRoomPage() {
     };
   }, [examId, initExamState]);
 
+  const handleAdjustDuration = useCallback((additionalMinutes: number) => {
+    setExam((prev) => {
+      if (!prev) return null;
+      const currentDur = prev.duration || 60 * 60;
+      const newDur = Math.max(60, currentDur + additionalMinutes * 60);
+      const newDurationMinutes = Math.round(newDur / 60);
+      const updated: Exam = {
+        ...prev,
+        duration: newDur,
+        settings: prev.settings
+          ? { ...prev.settings, durationMinutes: newDurationMinutes }
+          : {
+              title: prev.title,
+              questionCount: prev.questions.length,
+              durationMinutes: newDurationMinutes,
+              allowPrev: true,
+              allowMark: true,
+              autoSubmit: true,
+              shuffleQuestions: false,
+              shuffleOptions: false,
+              answerMode: prev.answerMode,
+            },
+      };
+      saveActiveExam(updated);
+      return updated;
+    });
+  }, []);
+
+  const handleSetDuration = useCallback((newMinutes: number) => {
+    setExam((prev) => {
+      if (!prev) return null;
+      const newDur = Math.max(60, newMinutes * 60);
+      const updated: Exam = {
+        ...prev,
+        duration: newDur,
+        settings: prev.settings
+          ? { ...prev.settings, durationMinutes: newMinutes }
+          : {
+              title: prev.title,
+              questionCount: prev.questions.length,
+              durationMinutes: newMinutes,
+              allowPrev: true,
+              allowMark: true,
+              autoSubmit: true,
+              shuffleQuestions: false,
+              shuffleOptions: false,
+              answerMode: prev.answerMode,
+            },
+      };
+      saveActiveExam(updated);
+      return updated;
+    });
+  }, []);
+
   // Answer selection: stores single choice ("A") or multi-choice ("ACD")
   const handleSelectAnswer = useCallback(
     (ans: string) => {
@@ -377,6 +432,8 @@ export default function ExamRoomPage() {
           onSubmitClick={() => setShowSubmitConfirm(true)}
           onTimeUp={() => handleSubmitExam(undefined, true)}
           onToggleStandardLayout={() => setLayoutMode("standard")}
+          onAdjustDuration={handleAdjustDuration}
+          onSetDuration={handleSetDuration}
         />
       ) : (
         <>
@@ -423,11 +480,78 @@ export default function ExamRoomPage() {
                   </button>
                 )}
 
-                <Timer
-                  startTime={exam.startTime || Date.now()}
-                  durationSeconds={exam.duration}
-                  onTimeUp={() => handleSubmitExam(undefined, true)}
-                />
+                <div className="relative flex items-center gap-1.5">
+                  <Timer
+                    startTime={exam.startTime || Date.now()}
+                    durationSeconds={exam.duration}
+                    onTimeUp={() => handleSubmitExam(undefined, true)}
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowStandardTimeAdjust(!showStandardTimeAdjust)}
+                    title="调整或延长考试时间"
+                    className="p-1.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-500 hover:text-slate-800 transition cursor-pointer"
+                  >
+                    <Clock className="w-4 h-4 text-blue-600" />
+                  </button>
+
+                  {showStandardTimeAdjust && (
+                    <div className="absolute top-full mt-2 right-0 w-60 bg-white border border-slate-200 rounded-2xl shadow-xl p-3 z-50 text-slate-800 animate-in fade-in zoom-in-95 duration-150">
+                      <div className="text-xs font-bold text-slate-800 mb-2 pb-1.5 border-b border-slate-100 flex items-center justify-between">
+                        <span>⏱️ 调整考试倒计时</span>
+                        <button
+                          type="button"
+                          onClick={() => setShowStandardTimeAdjust(false)}
+                          className="text-slate-400 hover:text-slate-600 text-xs cursor-pointer"
+                        >
+                          ✕
+                        </button>
+                      </div>
+                      <div className="grid grid-cols-2 gap-1.5 mb-2">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            handleAdjustDuration(5);
+                            setShowStandardTimeAdjust(false);
+                          }}
+                          className="px-2 py-1.5 bg-slate-50 hover:bg-blue-50 hover:text-blue-700 rounded-lg text-xs font-semibold transition border border-slate-200 cursor-pointer"
+                        >
+                          +5 分钟
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            handleAdjustDuration(10);
+                            setShowStandardTimeAdjust(false);
+                          }}
+                          className="px-2 py-1.5 bg-slate-50 hover:bg-blue-50 hover:text-blue-700 rounded-lg text-xs font-semibold transition border border-slate-200 cursor-pointer"
+                        >
+                          +10 分钟
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            handleAdjustDuration(15);
+                            setShowStandardTimeAdjust(false);
+                          }}
+                          className="px-2 py-1.5 bg-slate-50 hover:bg-blue-50 hover:text-blue-700 rounded-lg text-xs font-semibold transition border border-slate-200 cursor-pointer"
+                        >
+                          +15 分钟
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            handleSetDuration(180);
+                            setShowStandardTimeAdjust(false);
+                          }}
+                          className="px-2 py-1.5 bg-purple-50 text-purple-700 hover:bg-purple-100 rounded-lg text-xs font-semibold transition border border-purple-200 cursor-pointer"
+                        >
+                          设为不限时
+                        </button>
+                      </div>
+                    </div>
+                  )}
+                </div>
 
                 <button
                   type="button"

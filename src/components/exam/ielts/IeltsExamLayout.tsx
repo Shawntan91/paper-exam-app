@@ -30,6 +30,8 @@ interface IeltsExamLayoutProps {
   onSubmitClick: () => void;
   onTimeUp: () => void;
   onToggleStandardLayout: () => void;
+  onAdjustDuration?: (additionalMinutes: number) => void;
+  onSetDuration?: (newMinutes: number) => void;
 }
 
 export const IeltsExamLayout: React.FC<IeltsExamLayoutProps> = ({
@@ -43,6 +45,8 @@ export const IeltsExamLayout: React.FC<IeltsExamLayoutProps> = ({
   onSubmitClick,
   onTimeUp,
   onToggleStandardLayout,
+  onAdjustDuration,
+  onSetDuration,
 }) => {
   // Themes & font sizes
   const [theme, setTheme] = useState<IeltsTheme>(() => loadIeltsTheme());
@@ -271,6 +275,8 @@ export const IeltsExamLayout: React.FC<IeltsExamLayoutProps> = ({
         onChangeFontSize={handleChangeFontSize}
         onToggleLayout={onToggleStandardLayout}
         activePassageTitle={activeGroup.passageTitle}
+        onAdjustDuration={onAdjustDuration}
+        onSetDuration={onSetDuration}
       />
 
       {/* 2. Main Resizable 2-Pane Split Body */}

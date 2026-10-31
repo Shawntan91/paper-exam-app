@@ -4,6 +4,7 @@ import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import { useParams, useRouter, useSearchParams } from "next/navigation";
 import Header from "@/components/common/Header";
+import ExamDurationModal from "@/components/exam/ExamDurationModal";
 import MathText from "@/utils/katexRenderer";
 import AiTutorModal from "@/components/tutor/AiTutorModal";
 import { Question } from "@/types/question";
@@ -64,6 +65,7 @@ export default function EnglishDayPracticePage() {
   const [currentProgress, setCurrentProgress] = useState<UserQuestionProgress | null>(null);
   const [tutorOpen, setTutorOpen] = useState(false);
   const [showCompleteModal, setShowCompleteModal] = useState(false);
+  const [showDurationModal, setShowDurationModal] = useState(false);
 
   useEffect(() => {
     fetchDayData();
@@ -156,9 +158,12 @@ export default function EnglishDayPracticePage() {
   };
 
   const handleStartIeltsExam = () => {
+    setShowDurationModal(true);
+  };
+
+  const handleConfirmStartExam = (durationMinutes: number) => {
     if (!dayData) return;
     const examId = `gmat-ielts-${dayData.day}-${Date.now().toString(36)}`;
-    const durationMinutes = Math.max(15, Math.ceil(dayData.questions.length * 2.5));
     const activeExam: Exam = {
       id: examId,
       title: `GMAT 考研英语双轨集训 · ${dayData.title}`,
@@ -186,6 +191,7 @@ export default function EnglishDayPracticePage() {
       },
     };
     saveActiveExam(activeExam);
+    setShowDurationModal(false);
     router.push(`/exam/${examId}`);
   };
 
@@ -500,6 +506,17 @@ export default function EnglishDayPracticePage() {
             </div>
           </div>
         </div>
+      )}
+
+      {showDurationModal && dayData && (
+        <ExamDurationModal
+          isOpen={showDurationModal}
+          onClose={() => setShowDurationModal(false)}
+          title={`GMAT 考研英语双轨集训 · ${dayData.title}`}
+          questionCount={dayData.questions.length}
+          defaultMinutes={Math.max(15, Math.ceil(dayData.questions.length * 2.5))}
+          onConfirm={handleConfirmStartExam}
+        />
       )}
     </div>
   );

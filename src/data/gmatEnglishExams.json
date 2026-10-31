@@ -1933,7 +1933,7 @@
           "D": "Paradoze was the only nonprescription sleeping pill being promoted through television advertisements during the six months in question.",
           "E": "Paradoze's share of the market for nonprescription sleeping pills has always been small in comparison with that of its largest competitor."
         },
-        "officialAnswer": "",
+        "officialAnswer": "C",
         "explanation": "逆境份额增长：在安眠药整体市场萎缩的背景下，该品牌市场份额逆势上涨，证明广告起到了强力支撑作用。",
         "source": "GMAT考研英语一双轨集训 Day 11 Part 1 （逻辑 9-7）"
       },
@@ -1952,7 +1952,7 @@
           "D": "Between 1980 and 1986, the quality of manufactured goods exported by the United States was comparable to similar goods manufactured in countries to which these exports were marketed.",
           "E": "Since the early 1980s, newly industrialized nations producing high-quality goods at low cost have emerged as competitors in the United States export market."
         },
-        "officialAnswer": "",
+        "officialAnswer": "E",
         "explanation": "全球竞争：80年代新兴工业国（如亚洲四小龙）推出了大量高质低价工业品，分流了美国的出口份额。",
         "source": "GMAT考研英语一双轨集训 Day 11 Part 1 （逻辑 9-8）"
       },
@@ -1971,7 +1971,7 @@
           "D": "Much illegal dumping is a perpetuation of customary practices rather than a defiant response to legal restrictions.",
           "E": "Fines based on volume of illegally dumped industrial waste would be no more difficult to assess than fixed fines."
         },
-        "officialAnswer": "",
+        "officialAnswer": "A",
         "explanation": "必要假设：违法排污企业不会被责令自费清理现场，否则即使罚款固定，强制清理成本依然会惩罚倾倒者。",
         "source": "GMAT考研英语一双轨集训 Day 11 Part 1 （逻辑 10-5）"
       },
@@ -1990,7 +1990,7 @@
           "D": "Since 1950, many of the industrial emissions in North America and Europe have been of substances other than SO2 that tend to cause temperatures to increase.",
           "E": "Rainfall in the Sahel increased following a decline in North American SO2 emissions that began in the late 1980s."
         },
-        "officialAnswer": "",
+        "officialAnswer": "E",
         "explanation": "伴随反转加强：80年代末北美SO2排放下降后，萨赫勒地区降雨显著回升，正反双向验证了因果链。",
         "source": "GMAT考研英语一双轨集训 Day 11 Part 1 （逻辑 11-8）"
       },
@@ -2009,7 +2009,7 @@
           "D": "In the past decade as a whole, Cidney Co sold more horses than Horsan-Works.",
           "E": "Cidney Co's production capacity is limited to 1000 horses annually and cannot be increased before the end of this year."
         },
-        "officialAnswer": "",
+        "officialAnswer": "E",
         "explanation": "产能天花板削弱：喜德尼公司年产能仅1000匹且无法扩产，无论新订单多火爆，其余2000匹市场需求仍归对手。",
         "source": "GMAT考研英语一双轨集训 Day 11 Part 1 （逻辑 12-4）"
       },
@@ -2116,7 +2116,7 @@
           "D": "Consumers who shop for less expensive fares through independent Web sites usually book flights through those Web sites rather than directly through airline Web sites.",
           "E": "Oriole Airlines fares are generally not more than $20 less expensive than the least expensive fares from rival airlines for similar flights."
         },
-        "officialAnswer": "",
+        "officialAnswer": "C",
         "explanation": "方案缺陷：第三方比价平台不显示官网独享优惠，消费者在比价网站看不到该折扣，无法被引流至官网。",
         "source": "GMAT考研英语一双轨集训 Day 12 Part 1 （逻辑 13-1）"
       },
@@ -2135,7 +2135,7 @@
           "D": "Most voters choose which candidate to vote for largely on the voter's understanding of the candidate's policies.",
           "E": "Contrary to the widespread cynicism toward politicians, most candidates are not interested simply in getting elected, but want to get elected on the basis of the policies that they favor."
         },
-        "officialAnswer": "",
+        "officialAnswer": "B",
         "explanation": "削弱策略：政治家模糊表达政策更有利于争夺中间选民，精确传达政策反而激化矛盾不利于竞选。",
         "source": "GMAT考研英语一双轨集训 Day 12 Part 1 （逻辑 13-7）"
       },
@@ -2154,7 +2154,7 @@
           "D": "It fails to adequately address the possibility that energy-intensive activities such as steel production tend to become more energy efficient as societies grow richer.",
           "E": "It confuses a claim about carbon emissions with a claim about dollars of economic production."
         },
-        "officialAnswer": "",
+        "officialAnswer": "A",
         "explanation": "逻辑漏洞：将每美元产出的碳排放比率（Ratio）下降，混淆为总排放量（Absolute Total）下降。",
         "source": "GMAT考研英语一双轨集训 Day 12 Part 1 （逻辑 13-8）"
       },
@@ -2173,7 +2173,7 @@
           "D": "It fails to adequately address the possibility that, even if one phenomenon tends to produce a certain effect, other phenomena may also contribute to that effect.",
           "E": "It takes for granted that frequent attendance of museums, concerts, and sporting events does not tend to reduce interest in recreational reading."
         },
-        "officialAnswer": "",
+        "officialAnswer": "C",
         "explanation": "逻辑漏洞：相关非因果，爱读书与爱看展可能都是高受教育程度或高闲暇时间的共同表现。",
         "source": "GMAT考研英语一双轨集训 Day 12 Part 1 （逻辑 14-1）"
       },
@@ -2192,7 +2192,7 @@
           "D": "The highway system connecting the largest cities in Spain and Portugal is relatively efficient.",
           "E": "In all similar experiments using maps of other regions, slime molds have grown tentacles closely matching actual highway systems."
         },
-        "officialAnswer": "",
+        "officialAnswer": "D",
         "explanation": "必要假设：两牙现有的公路网本身必须是高效的，否则模仿一个低效网络的算法不可能带来高效率。",
         "source": "GMAT考研英语一双轨集训 Day 12 Part 1 （逻辑 14-3）"
       },
@@ -2300,7 +2300,7 @@
           "D": "During a hurricane, broken windows in a house cause increased pressure inside the house that can, in turn, cause the roof of the house to become damaged.",
           "E": "Mardin County's building code applies to the repair of houses in addition to the construction of new houses."
         },
-        "officialAnswer": "",
+        "officialAnswer": "C",
         "explanation": "拆桥削弱：飓风中砸破窗户的飞溅碎片很大一部分来自被掀翻的屋顶材料，加固屋顶直接消除了伤人碎片的来源。",
         "source": "GMAT考研英语一双轨集训 Day 13 Part 1 （逻辑 16-6）"
       },
@@ -2319,7 +2319,7 @@
           "D": "many people erroneously assume that disaster-relief agencies provide reimbursement to uninsured property owners for flood-related property losses",
           "E": "most people, including those living in the most flood-prone areas, seriously underestimate the risk of their property sustaining damage from flooding"
         },
-        "officialAnswer": "",
+        "officialAnswer": "B",
         "explanation": "因果触发：去年严重风暴导致大范围洪灾，让大批房主亲身经历了财产损失，从而激发购买意愿。",
         "source": "GMAT考研英语一双轨集训 Day 13 Part 1 （逻辑 17-3）"
       },
@@ -2338,7 +2338,7 @@
           "D": "Most people who are taking a particular treatment for a health problem generally will not at the same time try other treatments that may be more effective.",
           "E": "If herbal treatments are widely believed to have benefits, then the prices of these products will increase."
         },
-        "officialAnswer": "",
+        "officialAnswer": "D",
         "explanation": "机会成本伤害：相信草药有效的患者会放弃使用经临床验证有效的正规疗法，耽误黄金救治期。",
         "source": "GMAT考研英语一双轨集训 Day 13 Part 1 （逻辑 17-5）"
       },
@@ -2357,7 +2357,7 @@
           "D": "Mangroves do not thrive on the portion of the coastline of Kalami that is oriented toward the open ocean.",
           "E": "Wood whose primary use is for woodchips is considerably less valuable than wood that is used in construction or in furniture making."
         },
-        "officialAnswer": "",
+        "officialAnswer": "A",
         "explanation": "生态依赖削弱：红树林是当地关键经济鱼类的产卵和育幼场，砍伐红树林将摧毁全岛命脉渔业。",
         "source": "GMAT考研英语一双轨集训 Day 13 Part 1 （逻辑 18-6）"
       },
@@ -2376,7 +2376,7 @@
           "D": "Methane can be trapped in ice and then released upon thawing.",
           "E": "An abundance of methane would be harmful to many organisms."
         },
-        "officialAnswer": "",
+        "officialAnswer": "D",
         "explanation": "替代机制削弱：火星古老甲烷可能封冻于冰层中，解冻释放即可产生大气甲烷，无需地底活体细菌。",
         "source": "GMAT考研英语一双轨集训 Day 13 Part 1 （逻辑 19-8）"
       },
@@ -2505,7 +2505,7 @@
           "D": "In the 1890s, Britain exported more iron and steel than the United States did.",
           "E": "Centers of iron and steel production in Britain were typically located closer to coal reserves than were their United States counterparts."
         },
-        "officialAnswer": "",
+        "officialAnswer": "C",
         "explanation": "解释矛盾：英国将煤炭作为居民取暖与运输的绝对主力，而美国这些领域广泛使用木材，抵消了工业用煤。",
         "source": "GMAT考研英语一双轨集训 Day 14 Part 1 （逻辑 20-2）"
       },
@@ -2524,7 +2524,7 @@
           "D": "It confuses a claim about a past event with a prediction about a similar, future event.",
           "E": "It overlooks the possibility that the last candidate the prime minister endorsed for a provincial governorship could not have won the position without that endorsement."
         },
-        "officialAnswer": "",
+        "officialAnswer": "C",
         "explanation": "逻辑漏洞：孤证类比，仅仅因为上一次背书的候选人获胜，就断定这次也能赢，忽略了两场选举的重大情境差异。",
         "source": "GMAT考研英语一双轨集训 Day 14 Part 1 （逻辑 21-1）"
       },
@@ -2543,7 +2543,7 @@
           "D": "Many cities in ZYX have experienced substantial population growth as rural inhabitants move to cities in search of work.",
           "E": "More than 90 percent of the inhabitants in the cities of ZYX have access to clean water."
         },
-        "officialAnswer": "",
+        "officialAnswer": "D",
         "explanation": "人口外流假说：大量贫困无水农村人口涌入城市务工，留在农村的分母变小，饮水达标率虚高。",
         "source": "GMAT考研英语一双轨集训 Day 14 Part 1 （逻辑 22-8）"
       },
@@ -2562,7 +2562,7 @@
           "D": "Some prehistoric peoples used ocher paste as an adhesive to attach small points to weapon shafts.",
           "E": "Not all prehistoric peoples with the capability for symbolic thought created any symbolic art."
         },
-        "officialAnswer": "",
+        "officialAnswer": "D",
         "explanation": "功能替代削弱：赭石颜料被广泛用作制造矛头的粘合剂（工具实用性），无法作为具备象征艺术思维的证据。",
         "source": "GMAT考研英语一双轨集训 Day 14 Part 1 （逻辑 23-3）"
       },
@@ -2581,7 +2581,7 @@
           "D": "Even if the regional population does not rise over the coming decade, local housing prices will probably continue to rise.",
           "E": "Rising prices for a product during one decade usually, if not always, indicate that prices for that product will continue to rise during the next decade."
         },
-        "officialAnswer": "",
+        "officialAnswer": "A",
         "explanation": "必要假设：未来十年当地住房供应的增速不会显著超过住房需求的增速，否则供过于求房价必跌。",
         "source": "GMAT考研英语一双轨集训 Day 14 Part 1 （逻辑 24-7）"
       },
@@ -2688,7 +2688,7 @@
           "D": "Most residents of Region Y pay higher water fees than do residents of other regions of the country.",
           "E": "The natural gas reserves in Region Y are expected to run out in approximately forty years."
         },
-        "officialAnswer": "",
+        "officialAnswer": "C",
         "explanation": "利益冲突解释：采气公司是当地经济振兴的唯一支柱，居民为保住就业和投资，选择隐忍水质恶化。",
         "source": "GMAT考研英语一双轨集训 Day 15 Part 1 （逻辑 25-1）"
       },
@@ -2707,7 +2707,7 @@
           "D": "After purchasable supplies of oil in the country began to fall, most consumers, for whom oil is a necessity, sought to buy as much oil as they could in anticipation of steep increases in its price.",
           "E": "After purchasable supplies of oil in the country began to fall, many consumers sought less expensive ways to meet the needs previously met by oil."
         },
-        "officialAnswer": "",
+        "officialAnswer": "D",
         "explanation": "恐慌抢购：石油作为刚需物资，预期未来减产涨价，刺激消费者短期内疯狂囤油以规避未来高价。",
         "source": "GMAT考研英语一双轨集训 Day 15 Part 1 （逻辑 27-1）"
       },
@@ -2726,7 +2726,7 @@
           "D": "Most farmers do not have sufficient storage capacity available to them for the record amounts of corn from this year's harvest.",
           "E": "Many manufacturers of corn-based products want to buy corn directly from nearby farmers to guarantee necessary quality."
         },
-        "officialAnswer": "",
+        "officialAnswer": "D",
         "explanation": "仓储硬约束：玉米大丰收超出仓储容量上限，农户缺少安全粮仓，必须趁早折价出清防止霉变烂粮。",
         "source": "GMAT考研英语一双轨集训 Day 15 Part 1 （逻辑 27-2）"
       },
@@ -2745,7 +2745,7 @@
           "D": "Most residents of Greenwood have moved there within the last five years.",
           "E": "It costs the city more to operate a branch library today than it did 10 to 20 years ago, when most of the current branch libraries were built.\n\n---"
         },
-        "officialAnswer": "",
+        "officialAnswer": "C",
         "explanation": "反驳反驳者：格林伍德居民现在去图书馆少是因为距离太远交通极其不便，一旦建馆就会大幅提高使用率。",
         "source": "GMAT考研英语一双轨集训 Day 15 Part 1 （逻辑 27-5）"
       },
@@ -2764,7 +2764,7 @@
           "D": "Governments in Europe and North America are likely to change current restrictions on cocoa imports.",
           "E": "Historically, cocoa production has varied widely from year to year."
         },
-        "officialAnswer": "",
+        "officialAnswer": "C",
         "explanation": "供给刚性加强：可可树需要5-6年才能挂果产豆，供给缺口短期内无法通过补种填补，高价将长期维持。",
         "source": "GMAT考研英语一双轨集训 Day 15 Part 1 （逻辑 4-4）"
       },
@@ -2872,7 +2872,7 @@
           "D": "It was government extermination programs that nearly made gray wolves extinct between 1888 and 1918; over 81,000 were killed in the vicinity of Westwoods National Park.",
           "E": "Westwoods National Park contains less than half of the area; the remainder has been developed as ranch land."
         },
-        "officialAnswer": "",
+        "officialAnswer": "A",
         "explanation": "正向生态支持：缺乏顶级捕食者导致马鹿过度繁衍并啃食剥光植被，说明狼群的捕食控制不可替代。",
         "source": "GMAT考研英语一双轨集训 Day 16 Part 1 （逻辑 11-3）"
       },
@@ -2891,7 +2891,7 @@
           "D": "Because of recent increases in the price of titanium ore, mining companies that shifted production to other ores are now shifting back to producing titanium ore.",
           "E": "Manufacturers of paint typically contract with chemical makers to lock in the price for at least a year's supply of titanium dioxide at a time."
         },
-        "officialAnswer": "",
+        "officialAnswer": "C",
         "explanation": "排除替代方案：无钛白粉的低成本替代涂料无法在市场上存活，迫使涂料企业只能承受涨价压力并转嫁给客户。",
         "source": "GMAT考研英语一双轨集训 Day 16 Part 1 （逻辑 11-4）"
       },
@@ -2910,7 +2910,7 @@
           "D": "After implementation of the new system, 12 percent of QHM's budget for electronic monitoring will be taken up by administrative costs.",
           "E": "QHM has recently begun implementation of a plan to decrease administrative costs in part by decreasing the sizes of administrative staffs."
         },
-        "officialAnswer": "",
+        "officialAnswer": "B",
         "explanation": "机制叠加支持：减少不必要的昂贵检查直接缩短了病人的住院时长，从而多维度压低病人的医疗账单。",
         "source": "GMAT考研英语一双轨集训 Day 16 Part 1 （逻辑 22-2）"
       },
@@ -2929,7 +2929,7 @@
           "D": "With substantial investments in technological advancements, fishers can more easily catch fish.",
           "E": "As fish become more plentiful, the average cost to catch a given number of fish tends to decrease."
         },
-        "officialAnswer": "",
+        "officialAnswer": "E",
         "explanation": "成本下降支持：鱼群种群恢复后密度大增，捕捞单条鱼所需的燃油与搜寻时间大幅下降，每船净利润上升。",
         "source": "GMAT考研英语一双轨集训 Day 16 Part 1 （逻辑 22-3）"
       },
@@ -2948,7 +2948,7 @@
           "D": "Certain groups of people in North America who derive a smaller proportion of their total calories from fat than do typical people in other highly industrialized societies have, on average, a low incidence of chronic health conditions.",
           "E": "The chemical composition of Paleolithic human bones shows that the ratios among types of foods in these early humans' diets were similar to the ratios found in modern nonindustrial societies.\n\n---"
         },
-        "officialAnswer": "",
+        "officialAnswer": "C",
         "explanation": "反例验证支持：现代狩猎采集部落摄入的高脂肪高热量远超工业社会，却极少患糖尿病，证伪饮食假说。",
         "source": "GMAT考研英语一双轨集训 Day 16 Part 1 （逻辑 26-4）"
       },
@@ -3079,7 +3079,7 @@
           "D": "The total number of people who retired and moved to another state for their retirement has increased significantly over the past ten years.",
           "E": "The number of people who left Florida when they retired to live in another state was greater last year than it was ten years ago."
         },
-        "officialAnswer": "",
+        "officialAnswer": "D",
         "explanation": "基数暴增削弱：跨州退休总人口大幅增长，即使佛州占比微跌3个百分点，迁入佛州的绝对退休人数仍在增加。",
         "source": "GMAT考研英语一双轨集训 Day 17 Part 1 （逻辑 2-1）"
       },
@@ -3098,7 +3098,7 @@
           "D": "In the local area, unemployment among people qualified for jobs in high-tech businesses is high.",
           "E": "The old coal-refining plant could continue to operate while being converted to a modern plant."
         },
-        "officialAnswer": "",
+        "officialAnswer": "C",
         "explanation": "必要假设：新式现代选煤厂不需要高科技技术门槛，否则被裁员工依然无法胜任新厂岗位。",
         "source": "GMAT考研英语一双轨集训 Day 17 Part 1 （逻辑 8-1）"
       },
@@ -3117,7 +3117,7 @@
           "D": "The magazine has become increasingly popular with young business executives, who constitute its fastest-growing market segment.",
           "E": "The magazine gained more revenue through the price increase than it lost through the decline in the number of subscribers."
         },
-        "officialAnswer": "",
+        "officialAnswer": "E",
         "explanation": "价格弹性解释：单本订阅费提价带来的新增收入，完全盖过了订户数量缩水带来的订阅损失。",
         "source": "GMAT考研英语一双轨集训 Day 17 Part 1 （逻辑 26-6）"
       },
@@ -3136,7 +3136,7 @@
           "D": "Banks are able to charge their customers substantial fees for many of the services associated with paper-check transactions.",
           "E": "The number of paper-check transactions has decreased only somewhat even though electronic fund transfers have become more common."
         },
-        "officialAnswer": "",
+        "officialAnswer": "D",
         "explanation": "利润中心削弱：银行可以向客户收取大笔支票手续费与透支费，取消纸质支票将直接砍掉银行的重要收入源。",
         "source": "GMAT考研英语一双轨集训 Day 17 Part 1 （逻辑 27-10）"
       },
@@ -3155,7 +3155,7 @@
           "D": "Even jurors who understand that eyewitnesses tend to be less reliable than physical evidence incorrectly believe they are better than the average juror at telling when an eyewitness's testimony is reliable.",
           "E": "The more complex the physical evidence presented at trial is, the less it will influence the jurors in reaching their verdict.\n\n---"
         },
-        "officialAnswer": "",
+        "officialAnswer": "D",
         "explanation": "达克效应（过度自信）：即便知道目击证人整体不可靠，每个陪审员都盲目相信自己独具慧眼能识破谎言。",
         "source": "GMAT考研英语一双轨集训 Day 17 Part 1 （逻辑 5-10）"
       },
@@ -3308,7 +3308,7 @@
           "D": "The difference between the number of injuries per accident for the PZ 1000 and that for other cars in its class is quite pronounced.",
           "E": "The Highway Traffic Safety Institute issues reports only once a year."
         },
-        "officialAnswer": "",
+        "officialAnswer": "C",
         "explanation": "事故率陷阱削弱：该车单次事故伤亡率虽低，但所属车型卷入事故的概率远高于其他车型，总危险性极高。",
         "source": "GMAT考研英语一双轨集训 Day 18 Part 1 （逻辑 2-10 · 削弱）"
       },
@@ -3327,7 +3327,7 @@
           "D": "The male rhinoceroses in the wildlife park do not lose their collars as often as the park's female rhinoceroses do.",
           "E": "The tranquilizer used in immobilizing rhinoceroses is the same as the tranquilizer used in working with other large mammals."
         },
-        "officialAnswer": "",
+        "officialAnswer": "C",
         "explanation": "排除混淆变量：给犀牛套圈麻醉带来的惊吓应激反应对繁殖力没有伤害，确保繁殖力低下是镇静剂成分所致。",
         "source": "GMAT考研英语一双轨集训 Day 18 Part 1 （逻辑 2-6 · 假设）"
       },
@@ -3346,7 +3346,7 @@
           "D": "Pharmaceutical companies can afford the research that goes into the development of new drugs only if patents allow them to earn high profits.",
           "E": "Countries that grant patents on life-sustaining drugs almost always ban their importation from countries that do not grant such patents."
         },
-        "officialAnswer": "",
+        "officialAnswer": "D",
         "explanation": "远期动力削弱：若取消专利保护，药企将失去研发新药的高额利润驱动，未来将不再有挽救生命的新药被开发。",
         "source": "GMAT考研英语一双轨集训 Day 18 Part 1 （逻辑 3-3 · 削弱）"
       },
@@ -3365,7 +3365,7 @@
           "D": "Increasing the minimum time between takeoffs is the only way to achieve necessary safety improvements without a large expenditure by the city government on airport enhancements.",
           "E": "The response to the adoption of the new safety rules would not include a large increase in the number of passengers per flight."
         },
-        "officialAnswer": "",
+        "officialAnswer": "E",
         "explanation": "排除单机满载：航空公司不会通过换大飞机或提高客座率来运载相同甚至更多游客，确保航班减10%导致游客减少。",
         "source": "GMAT考研英语一双轨集训 Day 18 Part 1 （逻辑 4-5 · 假设）"
       },
@@ -3384,7 +3384,7 @@
           "D": "Employees who exercise in their company's fitness program use their working time no more productively than those who do not exercise.",
           "E": "Employees who exercise during working hours take slightly longer lunch breaks than employees who do not exercise."
         },
-        "officialAnswer": "",
+        "officialAnswer": "B",
         "explanation": "幸存者偏差削弱：经常旷工缺勤的员工根本不会自愿参加健身计划，公司推行健身无法惠及真正的目标群体。",
         "source": "GMAT考研英语一双轨集训 Day 18 Part 1 （逻辑 4-9 · 削弱）"
       },
@@ -3535,7 +3535,7 @@
           "D": "Claiming that the spokesperson is deliberately misrepresenting the environmentalist's position in order to be better able to attack it.",
           "E": "Denying that an effect that the spokesperson presents as having benefited a certain group of people actually benefited those people."
         },
-        "officialAnswer": "",
+        "officialAnswer": "E",
         "explanation": "论证方式：环保主义者指出雪地车噪音赶走了越野滑雪游客，挑战了'发展雪地车的收益大于污染代价'的前提。",
         "source": "GMAT考研英语一双轨集训 Day 19 Part 1 （逻辑 6-7 · 论证方法）"
       },
@@ -3554,7 +3554,7 @@
           "D": "The total amount of revenue that Altonville has collected from property taxes has declined over the past four years.",
           "E": "During the past four years, Altonville officials also did not increase tax rates on other sources of revenue such as retail sales or business profits."
         },
-        "officialAnswer": "",
+        "officialAnswer": "D",
         "explanation": "数学推导：房产评估价值持续下跌且税率维持不变，两者乘积（实际征收的房产税总收入）必然持续下滑。",
         "source": "GMAT考研英语一双轨集训 Day 19 Part 1 （逻辑 6-8 · 推断支持）"
       },
@@ -3573,7 +3573,7 @@
           "D": "It is not possible to determine whether the hoard of coins was buried by people who were then its legal owners.",
           "E": "Whoever might sell the coins would be sufficiently knowledgeable about such sales to secure the highest possible price for the coins."
         },
-        "officialAnswer": "",
+        "officialAnswer": "C",
         "explanation": "供给冲击假设：3万枚金币涌入市场不会冲垮其'极其罕见稀缺'的地位，否则单价5000美元将迅速崩盘。",
         "source": "GMAT考研英语一双轨集训 Day 19 Part 1 （逻辑 9-6 · 假设）"
       },
@@ -3592,7 +3592,7 @@
           "D": "Few if any employees at Acme Corporation have duties that could be performed more efficiently with more-powerful computers or faster Internet connections.",
           "E": "Managers at Acme Corporation have observed that those employees with the more-powerful computers and fast Internet connections spend a significant amount of time playing computer games."
         },
-        "officialAnswer": "",
+        "officialAnswer": "C",
         "explanation": "变量独立加强：多数企业员工玩游戏的时间与网速/电脑性能毫无关联，证明高配设备只会提升正规工作效率。",
         "source": "GMAT考研英语一双轨集训 Day 19 Part 1 （逻辑 12-3 · 加强）"
       },
@@ -3611,7 +3611,7 @@
           "D": "Whether certain television shows that prominently feature violent crime are available in more countries than they used to be",
           "E": "Whether media in countries worldwide misrepresent violent crime to the same degree"
         },
-        "officialAnswer": "",
+        "officialAnswer": "A",
         "explanation": "剂量效应评价：接触媒体越多的人是否对暴力犯罪率的高估程度越显著，若成立则强力支持媒体误导假说。",
         "source": "GMAT考研英语一双轨集训 Day 19 Part 1 （逻辑 16-1 · 评价）"
       },
@@ -3719,7 +3719,7 @@
           "D": "Last year Vidnet lost money on a weekly show that was substantially similar to Starlight and was broadcast on a different day from Starlight.",
           "E": "Even if, as a result of increased production costs, Starlight becomes less profitable than the average for Vidnet shows, it will still be more profitable than the average for television shows of all networks combined."
         },
-        "officialAnswer": "",
+        "officialAnswer": "B",
         "explanation": "外溢效应削弱：爆款节目为前后相邻时段的普通节目带去了庞大收视底池，砍掉星光秀将拉垮电视台整体营收。",
         "source": "GMAT考研英语一双轨集训 Day 20 Part 1 （逻辑 17-8 · 削弱）"
       },
@@ -3738,7 +3738,7 @@
           "D": "Insurance companies demand higher premiums from homeowners in urban areas than from homeowners in rural areas.",
           "E": "On average, a tract of land in a city is of greater value than a tract of the same size in these new suburbs."
         },
-        "officialAnswer": "",
+        "officialAnswer": "B",
         "explanation": "普遍恶化削弱：全国高密度城市城区的风暴赔付金额同样暴增，说明是风暴强度增加，而非郊区扩张所致。",
         "source": "GMAT考研英语一双轨集训 Day 20 Part 1 （逻辑 18-3 · 削弱）"
       },
@@ -3757,7 +3757,7 @@
           "D": "Some nations among those with the highest per capita incomes also collect the most per capita in taxes, even though they are not among the nations with the highest tax rates.",
           "E": "Even if a nation lowers its business tax rates enough to attract new businesses, that nation's business tax rates will not necessarily be among the world's lowest."
         },
-        "officialAnswer": "",
+        "officialAnswer": "A",
         "explanation": "机制制约：税率极低导致政府财政枯竭，无法兴建港口、公路、电力等关键基建，阻碍了工商业繁荣和收入增长。",
         "source": "GMAT考研英语一双轨集训 Day 20 Part 1 （逻辑 18-8 · 解释矛盾）"
       },
@@ -3776,7 +3776,7 @@
           "D": "Whether there are insects that, if introduced into the invaded area, would eat only S. alterniflora",
           "E": "Whether, if the strategy under consideration were to halt the displacement of S. foliosa by S. alterniflora, S. foliosa would regain the territory it has already lost"
         },
-        "officialAnswer": "",
+        "officialAnswer": "D",
         "explanation": "生物安全评价：引入的昆虫是否只吃外来杂草，若也啃食本土珍稀草种，将造成灾难性的二次生态灭绝。",
         "source": "GMAT考研英语一双轨集训 Day 20 Part 1 （逻辑 24-6 · 评价）"
       },
@@ -3795,7 +3795,7 @@
           "D": "Although more robusta than arabica beans are sold, the total value of arabica beans sold each year exceeds that of robusta beans.",
           "E": "Arabica and robusta are the only species whose beans can be used to make coffee."
         },
-        "officialAnswer": "",
+        "officialAnswer": "B",
         "explanation": "比例推导：罗布斯塔豆咖啡因含量高且廉价咖啡中占比逐年提升，故如今廉价咖啡的单杯咖啡因含量必然高于过去。",
         "source": "GMAT考研英语一双轨集训 Day 20 Part 1 （逻辑 25-5 · 推断支持）"
       },

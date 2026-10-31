@@ -6,6 +6,7 @@ export async function GET(req: NextRequest) {
   try {
     const { searchParams } = new URL(req.url);
     const dayParam = searchParams.get("day");
+    const idParam = searchParams.get("id");
     const listOnly = searchParams.get("list") === "true";
     const allExams = searchParams.get("all") === "true";
 
@@ -20,7 +21,9 @@ export async function GET(req: NextRequest) {
       return NextResponse.json({ exams: allDays });
     }
 
-    if (listOnly || !dayParam) {
+    const queryKey = dayParam || idParam;
+
+    if (listOnly || !queryKey) {
       const summaryList = allDays.map((d: any) => ({
         id: d.id,
         day: d.day,
@@ -32,11 +35,20 @@ export async function GET(req: NextRequest) {
       return NextResponse.json({ exams: summaryList });
     }
 
-    const dayNum = parseInt(dayParam, 10);
-    const targetDay = allDays.find((d: any) => d.day === dayNum || d.id === dayParam);
+    // Try finding exact id match, e.g. "english-day-11"
+    let targetDay = allDays.find((d: any) => d.id === queryKey);
+
+    // If not found, try parsing day number, e.g. "11" or "gmat-ielts-11-..." or "english-day-11"
+    if (!targetDay) {
+      const match = queryKey.match(/(\d+)/);
+      if (match) {
+        const parsedDay = parseInt(match[1], 10);
+        targetDay = allDays.find((d: any) => d.day === parsedDay);
+      }
+    }
 
     if (!targetDay) {
-      return NextResponse.json({ error: `未找到第 ${dayParam} 天英语集训题库` }, { status: 404 });
+      return NextResponse.json({ error: `未找到英语集训题库：${queryKey}` }, { status: 404 });
     }
 
     return NextResponse.json({
