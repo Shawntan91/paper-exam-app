@@ -210,7 +210,7 @@ export function isExamFree(
     return identifier === 1;
   }
   if (examType === "suda858") {
-    return identifier === 2010 || identifier === 2018;
+    return identifier === 2010 || identifier === 2018 || identifier === "suda858-sprint-1";
   }
   return true;
 }

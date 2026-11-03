@@ -510,7 +510,7 @@ export default function HomePage() {
 
   const handleImportAllSuda858 = async () => {
     if (!vipStatus.isVip) {
-      setActivationTargetTitle("苏州大学858材料学历年真题及预测模拟题库 (全12套·400题)");
+      setActivationTargetTitle("苏州大学858材料学历年真题及预测模拟题库 (全18套·565题)");
       setActivationModalOpen(true);
       return;
     }
@@ -523,7 +523,7 @@ export default function HomePage() {
 
       importBatchExamsToRecents(data.exams);
       setRecents(getRecentExams());
-      showToast("🎉 已成功将苏州大学858材料学真题与模拟题全12套（400题）导入至最近试卷库！");
+      showToast("🎉 已成功将苏州大学858材料学真题与冲刺/模拟题全18套（565题）导入至最近试卷库！");
     } catch (e: any) {
       console.error("Failed to import all SuDa 858 exams", e);
       showToast(e.message || "导入试卷失败");
@@ -1520,7 +1520,7 @@ export default function HomePage() {
                     苏大 858 材料学官方专区
                   </span>
                   <span className="text-xs font-bold text-emerald-800 bg-emerald-100/80 px-2.5 py-0.5 rounded-md border border-emerald-200">
-                    🧪 历年真题200题 + 2027预测模拟200题（全12套·400题已内置）
+                    🧪 历年真题200题 + 2027冲刺预测卷165题 + 模拟强化200题（全18套·565题已内置）
                   </span>
                 </div>
                 <h3 className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight flex items-center gap-2">
@@ -1528,7 +1528,7 @@ export default function HomePage() {
                   <span>苏州大学858材料学历年真题与2027预测模拟题库</span>
                 </h3>
                 <p className="text-xs sm:text-sm text-slate-600 mt-1.5 leading-relaxed">
-                  全面收录苏州大学858材料学（F）初试历年真题客观选择题（2010~2026年，共10年·200题），以及 2027 考研预测模拟题库（深度精析卷 100 题 + 四源综合卷 100 题）。
+                  全面收录苏州大学858材料学（F）初试历年真题客观选择题（2010~2026年，共10年·200题）、2027考研冲刺预测卷（卷一至卷六·共6套·165题），以及预测模拟强化卷（深度精析卷 100 题 + 四源综合卷 100 题）。
                 </p>
               </div>
 
@@ -1540,7 +1540,7 @@ export default function HomePage() {
                   className="inline-flex items-center gap-2 px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 active:bg-emerald-800 text-white rounded-xl text-xs sm:text-sm font-bold transition shadow-sm hover:shadow cursor-pointer disabled:opacity-50"
                 >
                   <Download className="w-4 h-4" />
-                  <span>{importingAllSuda858 ? "正在导入全12套..." : "一键存入我的题库 (全12套·400题)"}</span>
+                  <span>{importingAllSuda858 ? "正在导入全18套..." : "一键存入我的题库 (全18套·565题)"}</span>
                 </button>
               </div>
             </div>
@@ -1719,7 +1719,118 @@ export default function HomePage() {
               </div>
             </div>
 
-            {/* Part 2: 历年真题 10 套 (2010~2026) */}
+                        {/* Part 2: 2027 考研冲刺预测卷（卷一至卷六 · 全6套 · 165题深度辨析版） */}
+            <div>
+              <div className="text-xs font-black text-slate-700 mb-3 flex items-center justify-between">
+                <span className="flex items-center gap-1.5">
+                  <span className="w-2 h-2 rounded-full bg-amber-500 inline-block" />
+                  <span>🔥 重磅必刷 · 2027 考研冲刺预测卷（卷一至卷六 · 全6套 · 165题逐项深度辨析版）</span>
+                </span>
+                <span className="text-[11px] text-slate-400 font-normal">冲刺卷（一）免费试做</span>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
+                {[
+                  { num: 1, char: "一", count: 30, points: 60, focus: "晶体学基础、结合键杂化、波尔模型与量子数" },
+                  { num: 2, char: "二", count: 30, points: 60, focus: "空间点阵对称性、密排结构、点线面缺陷动力学" },
+                  { num: 3, char: "三", count: 30, points: 60, focus: "二元相图与杠杆定律、固相扩散机制、位错交互作用" },
+                  { num: 4, char: "四", count: 25, points: 50, focus: "固态相变动力学、固溶体与中间相、成分过冷与晶体生长" },
+                  { num: 5, char: "五", count: 25, points: 50, focus: "材料力学性能（屈服/断裂/蠕变）、再结晶与冷变形退火" },
+                  { num: 6, char: "六", count: 25, points: 50, focus: "功能物理性质（铁电/压电/超导/半导体能隙与光吸收特性）" },
+                ].map((item) => {
+                  const examId = `suda858-sprint-${item.num}`;
+                  const isLoading = loadingSuda858 === examId;
+                  const isFree = isExamFree("suda858", examId);
+                  const isUnlocked = isFree || vipStatus.isVip;
+                  const badge = getExamBadgeStatus(examId);
+
+                  return (
+                    <div
+                      key={item.num}
+                      className="bg-white rounded-2xl border border-amber-200/90 p-4 flex flex-col justify-between hover:shadow-md hover:border-amber-400 transition group relative"
+                    >
+                      <div>
+                        <div className="flex items-center justify-between mb-2">
+                          <span className="inline-flex items-center gap-1 text-xs font-bold text-amber-800 bg-amber-50 px-2 py-0.5 rounded-md border border-amber-200">
+                            <span>⚡ 冲刺预测卷（{item.char}）</span>
+                          </span>
+                          {badge ? (
+                            <span className="text-[10px] font-bold text-emerald-700 bg-emerald-50 px-1.5 py-0.5 rounded border border-emerald-200">
+                              {badge.label}
+                            </span>
+                          ) : isUnlocked ? (
+                            isFree ? (
+                              <span className="text-[10px] text-emerald-600 bg-emerald-50 px-1.5 py-0.5 rounded font-bold border border-emerald-200/60">
+                                免费试做
+                              </span>
+                            ) : (
+                              <span className="text-[10px] text-amber-700 bg-amber-50 px-1.5 py-0.5 rounded font-bold border border-amber-200 flex items-center gap-0.5">
+                                <Crown className="w-2.5 h-2.5 text-amber-500" />
+                                VIP已解锁
+                              </span>
+                            )
+                          ) : (
+                            <span className="text-[10px] text-amber-700 bg-amber-100/90 px-1.5 py-0.5 rounded font-bold border border-amber-300 flex items-center gap-0.5 shadow-xs">
+                              <Lock className="w-2.5 h-2.5" />
+                              VIP 专享
+                            </span>
+                          )}
+                        </div>
+
+                        <h4 className="text-sm font-bold text-slate-900 group-hover:text-amber-700 transition mb-1">
+                          858材料学冲刺预测卷（{item.char}）
+                        </h4>
+                        <p className="text-xs text-slate-500 leading-relaxed mb-3">
+                          重点涵盖：{item.focus}。每题均附四选项逐项深度正误辨析与考点机理说明。
+                        </p>
+                      </div>
+
+                      <div className="flex items-center justify-between pt-3 border-t border-slate-100 gap-2">
+                        <span className="text-[11px] text-slate-400 font-medium">共{item.count}题 · 满分{item.points}分</span>
+                        <div className="flex items-center gap-2">
+                          <button
+                            type="button"
+                            onClick={() =>
+                              handleStartSuda858(
+                                examId,
+                                `苏州大学858材料学2027考研冲刺预测卷（${item.char}）`,
+                                examId,
+                                "exam"
+                              )
+                            }
+                            disabled={isLoading}
+                            className={`px-3.5 py-1.5 ${
+                              isUnlocked
+                                ? "bg-amber-600 hover:bg-amber-700 text-white"
+                                : "bg-amber-500 hover:bg-amber-600 text-white"
+                            } rounded-xl text-xs font-bold transition flex items-center gap-1 cursor-pointer`}
+                          >
+                            {isLoading ? "加载中..." : isUnlocked ? "开始模考" : "解锁开考"}
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() =>
+                              handleStartSuda858(
+                                examId,
+                                `苏州大学858材料学2027考研冲刺预测卷（${item.char}）`,
+                                examId,
+                                "review"
+                              )
+                            }
+                            disabled={isLoading}
+                            className="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-medium transition cursor-pointer"
+                          >
+                            全卷审题
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* Part 3: 历年真题 10 套 (2010~2026) */}
             <div>
               <div className="text-xs font-black text-slate-700 mb-3 flex items-center justify-between">
                 <span className="flex items-center gap-1.5">
