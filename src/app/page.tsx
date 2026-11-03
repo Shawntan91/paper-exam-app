@@ -1545,6 +1545,49 @@ export default function HomePage() {
               </div>
             </div>
 
+            {/* 特别推荐：铁碳相图与多类型相图交互研学平台 */}
+            <div className="bg-gradient-to-r from-slate-900 via-slate-800 to-emerald-950 border-2 border-emerald-500/40 rounded-3xl p-5 sm:p-6 text-white shadow-lg relative overflow-hidden group">
+              <div className="absolute -right-10 -bottom-10 w-52 h-52 rounded-full bg-emerald-500/15 blur-3xl pointer-events-none group-hover:bg-emerald-500/25 transition-all duration-500" />
+              <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-4">
+                <div className="space-y-2">
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-emerald-500/25 text-emerald-300 border border-emerald-500/50 text-[11px] font-black tracking-wide shadow-xs">
+                      <Sparkles className="w-3.5 h-3.5 text-emerald-400" />
+                      苏大 858 材料学王牌教具 · 互动平台
+                    </span>
+                    <span className="text-[11px] text-slate-300 bg-slate-800/90 px-2.5 py-1 rounded-md border border-slate-700">
+                      🧪 纯前端高保真微积分相图内核
+                    </span>
+                  </div>
+                  <h4 className="text-lg sm:text-xl font-black tracking-tight text-white flex items-center gap-2">
+                    <span>🔬 铁碳相图（Fe-Fe₃C）与多类型二元相图交互研学实验台</span>
+                  </h4>
+                  <p className="text-xs sm:text-sm text-slate-300 leading-relaxed max-w-2xl">
+                    集成 PCHIP 高精插值相界、杠杆定律动态系线自动计算、结晶冷却相变动画模拟器，以及匀晶/共晶/包晶等 5 类经典相图研学与题库引擎。
+                  </p>
+                </div>
+
+                <div className="flex items-center gap-2.5 flex-shrink-0">
+                  <Link
+                    href="/fec"
+                    className="inline-flex items-center gap-2 px-5 py-3 bg-gradient-to-r from-emerald-500 to-teal-400 hover:from-emerald-400 hover:to-teal-300 text-slate-950 rounded-2xl text-xs sm:text-sm font-black transition shadow-md hover:shadow-lg cursor-pointer"
+                  >
+                    <span>进入相图实验台</span>
+                    <ChevronRight className="w-4 h-4" />
+                  </Link>
+                  <a
+                    href="/tools/fec/index.html"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1.5 px-3.5 py-3 bg-slate-800/90 hover:bg-slate-700 text-slate-300 hover:text-white rounded-2xl text-xs font-semibold transition border border-slate-700 cursor-pointer"
+                    title="新窗口全屏独立打开"
+                  >
+                    <span>独立全屏</span>
+                  </a>
+                </div>
+              </div>
+            </div>
+
             {/* Part 1: 置顶 2027 预测模拟卷一/二 (200题) */}
             <div>
               <div className="text-xs font-black text-slate-700 mb-3 flex items-center gap-1.5">

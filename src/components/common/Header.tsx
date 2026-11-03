@@ -129,6 +129,15 @@ export const Header: React.FC<HeaderProps> = ({
               <span>🎨 背景</span>
             </button>
 
+            {/* Fe-C Phase Diagram Link */}
+            <Link
+              href="/fec"
+              className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-full bg-teal-50/90 hover:bg-teal-100 border border-teal-200 text-teal-700 text-xs font-semibold transition cursor-pointer shadow-2xs"
+              title="铁碳相图与二元相图交互研学实验台（858材料学王牌教具）"
+            >
+              <span>🔬 相图</span>
+            </Link>
+
             {/* Study Report Link */}
             <Link
               href="/report"
