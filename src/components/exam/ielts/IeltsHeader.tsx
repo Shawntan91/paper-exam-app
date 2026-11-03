@@ -96,19 +96,29 @@ export const IeltsHeader: React.FC<IeltsHeaderProps> = ({
   return (
     <header className="w-full bg-slate-900 text-white border-b border-slate-800 select-none shadow-md z-30">
       <div className="max-w-[1920px] mx-auto px-3 sm:px-5 h-14 flex items-center justify-between gap-3 text-xs">
-        {/* Left: IELTS Brand & Candidate Info */}
+        {/* Left: Brand & Candidate Info */}
         <div className="flex items-center gap-3 sm:gap-5 min-w-0">
           <div className="flex items-center gap-2 flex-shrink-0">
             <span className="px-2 py-0.5 bg-red-600 text-white font-extrabold text-[12px] tracking-wider rounded font-mono shadow-sm">
-              {title.includes("GMAT") ? "GMAT 英语" : title.includes("考研") ? "考研英语" : title.includes("CET") || title.includes("四六级") ? "CET-4/6" : "IELTS"}
+              {title.includes("GMAT")
+                ? "GMAT 英语"
+                : title.includes("英语") || title.includes("English") || title.includes("考研")
+                ? "考研英语"
+                : title.includes("858") || title.includes("材料")
+                ? "材料学858"
+                : title.includes("政治") || title.includes("徐涛")
+                ? "考研政治"
+                : title.includes("数学")
+                ? "考研数学"
+                : "全真机考"}
             </span>
             <span className="font-semibold text-slate-200 hidden md:inline text-xs truncate max-w-[320px]">
-              {title || "Reading Test"}
+              {title || "全真机考模拟试卷"}
             </span>
           </div>
 
           <div className="hidden lg:flex items-center gap-2 text-slate-400 text-[11px] border-l border-slate-800 pl-4">
-            <span>考生: <strong>{title.includes("考研") ? "考研备考考生" : "Test Taker"}</strong></span>
+            <span>考生: <strong>在线考生</strong></span>
             <span className="text-slate-600">|</span>
             <span>准考证: <strong className="font-mono text-slate-300">202684102</strong></span>
             {activePassageTitle && (
@@ -120,14 +130,14 @@ export const IeltsHeader: React.FC<IeltsHeaderProps> = ({
             <span className="text-slate-600">|</span>
             <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 text-[10px]">
               <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
-              <span>选项实时记忆中</span>
+              <span>作答进度实时保存</span>
             </span>
           </div>
         </div>
 
-        {/* Center: Real IELTS Timer with Hide/Show Toggle & Time Adjust */}
+        {/* Center: Timer with Hide/Show Toggle & Time Adjust */}
         <div className="relative flex items-center gap-2 bg-slate-800/80 px-3 py-1.5 rounded-lg border border-slate-700/60 flex-shrink-0">
-          <span className="text-[11px] text-slate-400 font-medium hidden sm:inline">Time left:</span>
+          <span className="text-[11px] text-slate-400 font-medium hidden sm:inline">剩余时间:</span>
           {hideTimer ? (
             <span className="font-mono text-xs font-bold text-slate-400 tracking-wider px-1">
               --:--

@@ -391,10 +391,18 @@ export const QuestionResultItem: React.FC<QuestionResultItemProps> = ({
         <div className="pt-2 border-t border-slate-200">
           <span className="font-semibold text-slate-700">题目官方解析：</span>
           <div className="text-slate-600 mt-1 leading-relaxed">
-            {question.explanation ? (
+            {question.explanation && question.explanation.trim().length > 0 ? (
               <MathText content={question.explanation} />
             ) : (
-              <span className="text-slate-400 italic">暂无解析。</span>
+              <div className="bg-slate-50/80 rounded-xl p-3 border border-slate-200/80 text-xs space-y-2 mt-1">
+                <div className="flex items-center gap-1.5 font-bold text-slate-800">
+                  <span className="w-1.5 h-1.5 rounded-full bg-blue-600"></span>
+                  <span>官方参考答案：{effectiveAnswer || question.verifiedAnswer || question.officialAnswer || "见题目设定"}</span>
+                </div>
+                <div className="text-slate-600 leading-relaxed">
+                  本题重点考查对设问核心要素的定位与严谨研判。做题时需重点把握题干关键信息，紧扣原文语境或基本原理排除过度推论与偷换概念的干扰项。如需个性化深度答疑，可点击上方<strong>“✨ AI 诊断我的错选原因”</strong>进行私教剖析。
+                </div>
+              </div>
             )}
           </div>
         </div>

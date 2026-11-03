@@ -212,14 +212,27 @@ export default function MistakesBankPage() {
     });
   }, [mistakes, selectedSubject, activeTab, selectedExam, selectedType, searchQuery]);
 
-  // Overall Statistics
+  // Overall Statistics: dynamic based on current subject scope!
   const stats = useMemo(() => {
-    const total = mistakes.length;
-    const mastered = mistakes.filter((m) => m.mastered).length;
+    const scopeMistakes =
+      selectedSubject === "all"
+        ? mistakes
+        : mistakes.filter(
+            (m) => (m.subject || inferSubject(m.examTitle, m.examId)) === selectedSubject
+          );
+
+    const total = scopeMistakes.length;
+    const mastered = scopeMistakes.filter((m) => m.mastered).length;
     const unmastered = total - mastered;
     const rate = total > 0 ? Math.round((mastered / total) * 100) : 0;
-    return { total, mastered, unmastered, rate };
-  }, [mistakes]);
+    return {
+      total,
+      mastered,
+      unmastered,
+      rate,
+      scopeLabel: selectedSubject === "all" ? "全科" : selectedSubject,
+    };
+  }, [mistakes, selectedSubject]);
 
   // Check if there are unattempted/unanswered mistakes mistakenly recorded
   const hasUnansweredMistakes = useMemo(() => {
@@ -228,10 +241,18 @@ export default function MistakesBankPage() {
     );
   }, [mistakes]);
 
-  // Toggle Mastered
+  // Toggle Mastered with instant optimistic update
   const handleToggleMastered = (id: string) => {
     toggleMistakeMastered(id);
-    loadData();
+    setMistakes((prev) =>
+      prev.map((m) => {
+        const fallbackId = `${m.examId}_${m.question?.id}`;
+        if (m.id === id || fallbackId === id || m.question?.id === id) {
+          return { ...m, mastered: !m.mastered, lastReviewedAt: Date.now() };
+        }
+        return m;
+      })
+    );
   };
 
   // Delete
@@ -427,7 +448,7 @@ export default function MistakesBankPage() {
             <div className="flex items-center gap-4 bg-white/10 backdrop-blur rounded-2xl p-4 border border-white/10 flex-shrink-0">
               <div className="text-center px-2">
                 <div className="text-2xl sm:text-3xl font-black text-red-400">{stats.unmastered}</div>
-                <div className="text-[11px] text-slate-300 font-medium">待攻克错题</div>
+                <div className="text-[11px] text-slate-300 font-medium">{stats.scopeLabel} · 待攻克</div>
               </div>
               <div className="w-px h-10 bg-white/20" />
               <div className="text-center px-2">
@@ -437,7 +458,7 @@ export default function MistakesBankPage() {
               <div className="w-px h-10 bg-white/20" />
               <div className="text-center px-2">
                 <div className="text-2xl sm:text-3xl font-black text-amber-400">{stats.rate}%</div>
-                <div className="text-[11px] text-slate-300 font-medium">掌握率</div>
+                <div className="text-[11px] text-slate-300 font-medium">{stats.scopeLabel} · 掌握率</div>
               </div>
             </div>
           </div>

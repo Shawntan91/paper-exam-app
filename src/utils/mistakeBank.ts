@@ -149,11 +149,14 @@ export function saveMistakesFromExamResult(result: ExamResult): void {
 }
 
 /**
- * 切换掌握状态
+ * 切换掌握状态（支持多种 ID 格式容错匹配）
  */
 export function toggleMistakeMastered(id: string): boolean {
   const bank = getMistakeBank();
-  const item = bank.find((m) => m.id === id);
+  const item = bank.find((m) => {
+    const fallbackId = `${m.examId}_${m.question?.id}`;
+    return m.id === id || fallbackId === id || m.question?.id === id;
+  });
   if (!item) return false;
   item.mastered = !item.mastered;
   item.lastReviewedAt = Date.now();

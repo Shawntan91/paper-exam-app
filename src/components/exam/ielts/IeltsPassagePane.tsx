@@ -212,12 +212,8 @@ export const IeltsPassagePane: React.FC<IeltsPassagePaneProps> = ({
       );
       if (byOrig) return byOrig;
 
-      // 3. By direct number if belongs to this passage
-      const byNum = questionsByNumber[blankNum];
-      if (byNum && (!byNum.passageId || !passageId || byNum.passageId === passageId)) {
-        return byNum;
-      }
-
+      // Strict matching: do NOT fallback to questionsByNumber[blankNum]
+      // because in random/shuffled mode, exam question number #3 is NOT blank #3!
       return undefined;
     },
     [questionsByNumber, passageId]

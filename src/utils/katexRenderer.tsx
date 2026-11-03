@@ -10,7 +10,12 @@ interface MathTextProps {
   block?: boolean;
 }
 
-export const MathText: React.FC<MathTextProps> = ({ content, text: textProp, className = "", block = false }) => {
+export const MathText: React.FC<MathTextProps> = ({
+  content,
+  text: textProp,
+  className = "",
+  block = false,
+}) => {
   const raw = content !== undefined ? content : textProp;
 
   const renderedHtml = useMemo(() => {
@@ -18,7 +23,14 @@ export const MathText: React.FC<MathTextProps> = ({ content, text: textProp, cla
 
     let text = raw;
 
-    // Helper to safely render KaTeX
+    // 1. Safe storage for KaTeX expressions to protect them from Markdown parsing
+    const mathTokens: string[] = [];
+    const saveMath = (rendered: string) => {
+      const idx = mathTokens.length;
+      mathTokens.push(rendered);
+      return `@@MATH_TOKEN_${idx}@@`;
+    };
+
     const renderKatex = (tex: string, isBlock: boolean) => {
       try {
         return katex.renderToString(tex.trim(), {
@@ -30,35 +42,183 @@ export const MathText: React.FC<MathTextProps> = ({ content, text: textProp, cla
       }
     };
 
-    // 1. Process block math $$...$$ or \[...\]
+    // Extract block math $$...$$ or \[...\]
     text = text.replace(/\$\$([\s\S]*?)\$\$/g, (_, math) => {
-      return `<div class="my-2 overflow-x-auto">${renderKatex(math, true)}</div>`;
+      return saveMath(`<div class="my-2 overflow-x-auto">${renderKatex(math, true)}</div>`);
     });
     text = text.replace(/\\\[([\s\S]*?)\\\]/g, (_, math) => {
-      return `<div class="my-2 overflow-x-auto">${renderKatex(math, true)}</div>`;
+      return saveMath(`<div class="my-2 overflow-x-auto">${renderKatex(math, true)}</div>`);
     });
 
-    // 2. Process inline math $...$ or \(...\)
+    // Extract inline math $...$ or \(...\)
     text = text.replace(/\$([^\$\n]+?)\$/g, (_, math) => {
-      return renderKatex(math, false);
+      return saveMath(renderKatex(math, false));
     });
     text = text.replace(/\\\(([\s\S]*?)\\\)/g, (_, math) => {
-      return renderKatex(math, false);
+      return saveMath(renderKatex(math, false));
     });
 
-    // 3. Fallback: Detect obvious LaTeX patterns if not wrapped in $ (e.g. \lim_{x\to0}\frac{...}{...})
+    // Extract obvious un-delimited LaTeX commands
     const latexPattern = /(\\(?:lim|frac|sqrt|int|sum|alpha|beta|gamma|theta|lambda|pi|infty|rightarrow|to|partial|matrix|times|le|ge|ne|pm)[\w\s\\_{}^+\-*/=(),.]{2,})/g;
     text = text.replace(latexPattern, (match) => {
-      // Don't replace if it's already inside HTML tag
-      if (match.includes("<span") || match.includes("<div")) return match;
-      return renderKatex(match, false);
+      if (match.includes("<span") || match.includes("<div") || match.includes("@@MATH_TOKEN_")) return match;
+      return saveMath(renderKatex(match, false));
     });
 
-    // Replace linebreaks with <br/>
-    text = text.replace(/\n/g, "<br />");
+    // 2. Parse Markdown Formatting
+    const lines = text.split("\n");
+    const parsedLines: string[] = [];
+    let inList = false;
+    let listType: "ul" | "ol" = "ul";
+    let inQuote = false;
+    const quoteLines: string[] = [];
 
-    return text;
+    const flushQuote = () => {
+      if (inQuote) {
+        parsedLines.push(
+          `<blockquote class="my-2 pl-3 py-1.5 border-l-4 border-indigo-400 bg-indigo-50/70 text-slate-700 rounded-r-lg text-xs italic space-y-1">${quoteLines.join("<br />")}</blockquote>`
+        );
+        quoteLines.length = 0;
+        inQuote = false;
+      }
+    };
+
+    const flushList = () => {
+      if (inList) {
+        parsedLines.push(listType === "ul" ? "</ul>" : "</ol>");
+        inList = false;
+      }
+    };
+
+    for (let i = 0; i < lines.length; i++) {
+      const line = lines[i];
+      const trimmed = line.trim();
+
+      // Horizontal rule
+      if (/^---{2,}$/.test(trimmed)) {
+        flushQuote();
+        flushList();
+        parsedLines.push('<hr class="my-3 border-slate-200" />');
+        continue;
+      }
+
+      // Blockquote
+      if (trimmed.startsWith(">")) {
+        flushList();
+        inQuote = true;
+        const qContent = trimmed.replace(/^>\s?/, "");
+        quoteLines.push(qContent);
+        continue;
+      } else {
+        flushQuote();
+      }
+
+      // Headings
+      if (trimmed.startsWith("#### ")) {
+        flushList();
+        const headingText = trimmed.replace(/^####\s+/, "");
+        parsedLines.push(
+          `<h4 class="font-bold text-indigo-950 text-xs sm:text-sm mt-3 mb-1 flex items-center gap-1.5 text-slate-800">📌 ${headingText}</h4>`
+        );
+        continue;
+      }
+      if (trimmed.startsWith("### ")) {
+        flushList();
+        const headingText = trimmed.replace(/^###\s+/, "");
+        parsedLines.push(
+          `<h3 class="font-bold text-indigo-900 text-sm sm:text-base mt-4 mb-2 pb-1 border-b border-indigo-100 flex items-center gap-2">💡 ${headingText}</h3>`
+        );
+        continue;
+      }
+      if (trimmed.startsWith("## ")) {
+        flushList();
+        const headingText = trimmed.replace(/^##\s+/, "");
+        parsedLines.push(
+          `<h2 class="font-bold text-slate-900 text-base mt-4 mb-2 pb-1 border-b border-slate-200">🔍 ${headingText}</h2>`
+        );
+        continue;
+      }
+
+      // Unordered list item (- or *)
+      const ulMatch = trimmed.match(/^[-*]\s+(.*)$/);
+      if (ulMatch) {
+        if (!inList || listType !== "ul") {
+          flushList();
+          parsedLines.push('<ul class="my-2 space-y-1">');
+          inList = true;
+          listType = "ul";
+        }
+        parsedLines.push(
+          `<li class="flex items-start gap-2 text-xs leading-relaxed text-slate-700"><span class="w-1.5 h-1.5 rounded-full bg-indigo-500 mt-1.5 flex-shrink-0"></span><span>${ulMatch[1]}</span></li>`
+        );
+        continue;
+      }
+
+      // Ordered list item (1. 2. )
+      const olMatch = trimmed.match(/^(\d+)\.\s+(.*)$/);
+      if (olMatch) {
+        if (!inList || listType !== "ol") {
+          flushList();
+          parsedLines.push('<ol class="my-2 space-y-1 list-none">');
+          inList = true;
+          listType = "ol";
+        }
+        parsedLines.push(
+          `<li class="flex items-start gap-2 text-xs leading-relaxed text-slate-700"><span class="inline-flex items-center justify-center w-4 h-4 rounded bg-indigo-100 text-indigo-800 font-bold font-mono text-[10px] mt-0.5 flex-shrink-0">${olMatch[1]}</span><span>${olMatch[2]}</span></li>`
+        );
+        continue;
+      }
+
+      // Normal line
+      flushList();
+      if (trimmed === "") {
+        parsedLines.push('<div class="h-2"></div>');
+      } else {
+        parsedLines.push(`<div>${trimmed}</div>`);
+      }
+    }
+
+    flushQuote();
+    flushList();
+
+    let processed = parsedLines.join("");
+
+    // Inline elements: Bold **text**
+    processed = processed.replace(/\*\*([^*]+?)\*\*/g, '<strong class="font-bold text-slate-900">$1</strong>');
+    processed = processed.replace(/__([^_]+?)__/g, '<strong class="font-bold text-slate-900">$1</strong>');
+
+    // Inline elements: Code `code`
+    processed = processed.replace(
+      /`([^`]+)`/g,
+      '<code class="px-1.5 py-0.5 bg-slate-100 text-indigo-700 font-mono text-[11px] rounded border border-slate-200/80 mx-0.5">$1</code>'
+    );
+
+    // 3. Restore KaTeX Math Tokens
+    processed = processed.replace(/@@MATH_TOKEN_(\d+)@@/g, (_, idx) => {
+      return mathTokens[parseInt(idx, 10)] || "";
+    });
+
+    return processed;
   }, [raw]);
+
+  const hasBlockTags =
+    block ||
+    renderedHtml.includes("<div") ||
+    renderedHtml.includes("<h2") ||
+    renderedHtml.includes("<h3") ||
+    renderedHtml.includes("<h4") ||
+    renderedHtml.includes("<ul") ||
+    renderedHtml.includes("<ol") ||
+    renderedHtml.includes("<blockquote");
+
+  if (hasBlockTags) {
+    return (
+      <div
+        className={`math-rendered break-words leading-relaxed ${className}`}
+        dangerouslySetInnerHTML={{ __html: renderedHtml }}
+      />
+    );
+  }
 
   return (
     <span

@@ -6,7 +6,8 @@ import Header from "@/components/common/Header";
 import QuestionResultItem from "@/components/result/QuestionResultItem";
 import ExportMistakesButton from "@/components/common/ExportMistakesButton";
 import { ExamResult } from "@/types/exam";
-import { loadExamResult } from "@/utils/storage";
+import { Question } from "@/types/question";
+import { loadExamResult, saveExamResult } from "@/utils/storage";
 import { convertQuestionDetailsToMistakes } from "@/utils/mistakeBank";
 import { ArrowLeft, BookX, Filter, RotateCcw, Loader2 } from "lucide-react";
 import Link from "next/link";
@@ -27,6 +28,82 @@ export default function WrongQuestionsPage() {
       return;
     }
     setResult(loaded);
+
+    // 自动补齐缺失解析：如果本地快照中题目的 explanation 为空，尝试从题库拉取最新官方解析并写回缓存
+    const needsExplanation = loaded.questionDetails?.some(
+      (qd) => !qd.question?.explanation || qd.question.explanation.trim().length === 0
+    );
+
+    if (needsExplanation) {
+      (async () => {
+        try {
+          let freshQuestions: Question[] = [];
+          const yearMatch = examId.match(/(\d{4})/);
+          if (examId.includes("english") && yearMatch) {
+            const res = await fetch(`/api/english?year=${yearMatch[1]}`);
+            if (res.ok) {
+              const data = await res.json();
+              freshQuestions = data.questions || [];
+            }
+          } else if (examId.includes("suda858")) {
+            const res = await fetch(`/api/suda858?id=${examId}`);
+            if (res.ok) {
+              const data = await res.json();
+              freshQuestions = data.questions || [];
+            }
+          } else if (examId.includes("xutao")) {
+            const res = await fetch(`/api/xutao?id=${examId}`);
+            if (res.ok) {
+              const data = await res.json();
+              freshQuestions = data.questions || [];
+            }
+          } else if (examId.includes("english2")) {
+            const res = await fetch(`/api/english2-mutual?id=${examId.replace(/^ielts-/, "")}`);
+            if (res.ok) {
+              const data = await res.json();
+              freshQuestions = data.questions || [];
+            }
+          }
+
+          if (freshQuestions.length > 0) {
+            const expMap = new Map<string, string>();
+            const numMap = new Map<number, string>();
+            freshQuestions.forEach((fq) => {
+              if (fq.explanation) {
+                expMap.set(fq.id, fq.explanation);
+                numMap.set(fq.number, fq.explanation);
+              }
+            });
+
+            let updated = false;
+            const newDetails = loaded.questionDetails.map((qd) => {
+              if (!qd.question.explanation) {
+                const freshExp = expMap.get(qd.question.id) || numMap.get(qd.question.number);
+                if (freshExp) {
+                  updated = true;
+                  return {
+                    ...qd,
+                    question: {
+                      ...qd.question,
+                      explanation: freshExp,
+                    },
+                  };
+                }
+              }
+              return qd;
+            });
+
+            if (updated) {
+              const updatedResult = { ...loaded, questionDetails: newDetails };
+              setResult(updatedResult);
+              saveExamResult(updatedResult);
+            }
+          }
+        } catch (err) {
+          console.error("Auto-hydrate explanations failed", err);
+        }
+      })();
+    }
   }, [examId, router]);
 
   const filteredQuestions = useMemo(() => {

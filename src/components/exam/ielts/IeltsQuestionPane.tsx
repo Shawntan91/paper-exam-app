@@ -87,11 +87,11 @@ export const IeltsQuestionPane: React.FC<IeltsQuestionPaneProps> = ({
   return (
     <div className={`h-full flex flex-col justify-between overflow-y-auto p-5 sm:p-7 select-text transition-colors duration-200 ${themeClasses}`}>
       <div>
-        {/* IELTS Section Directions Header */}
+        {/* Section Directions Header */}
         <div className="mb-5 pb-3 border-b border-slate-200/80">
           <div className="flex items-center justify-between">
             <h3 className="text-xs font-bold uppercase tracking-wider text-slate-500">
-              {passageQuestionRangeText || `Questions 1 - ${totalQuestions}`}
+              {passageQuestionRangeText || `第 1 - ${totalQuestions} 题`}
             </h3>
             {question.isCloze ? (
               <span className="text-[11px] font-bold text-amber-700 bg-amber-100/80 border border-amber-300 px-2 py-0.5 rounded-md">
@@ -99,11 +99,11 @@ export const IeltsQuestionPane: React.FC<IeltsQuestionPaneProps> = ({
               </span>
             ) : isMulti ? (
               <span className="text-[11px] font-bold text-purple-700 bg-purple-100 px-2 py-0.5 rounded-full">
-                Multiple Choice (Choose Two or More)
+                多项选择题（请选择两个或多个正确选项）
               </span>
             ) : (
               <span className="text-[11px] text-slate-500 font-medium">
-                Choose the correct letter, <strong>{optionKeys.length > 4 ? "A, B, C, D or E" : "A, B, C or D"}</strong>.
+                单项选择题：请在 <strong>{optionKeys.length > 4 ? "A、B、C、D、E" : "A、B、C、D"}</strong> 中选出最佳选项
               </span>
             )}
           </div>
@@ -115,7 +115,7 @@ export const IeltsQuestionPane: React.FC<IeltsQuestionPaneProps> = ({
           <div className="flex items-center justify-between mb-5">
             <div className="flex items-center gap-2">
               <span className="px-3 py-1 bg-slate-900 text-white font-mono font-bold rounded-lg text-sm">
-                Question {question.number}
+                第 {question.number} 题
               </span>
               {question.isCloze && (
                 <span className="px-2.5 py-1 bg-amber-100 text-amber-900 border border-amber-300 font-bold rounded-lg text-xs flex items-center gap-1">
@@ -128,11 +128,11 @@ export const IeltsQuestionPane: React.FC<IeltsQuestionPaneProps> = ({
                 </span>
               )}
               <span className="text-xs text-slate-400">
-                ({currentIndex + 1} of {totalQuestions})
+                (第 {currentIndex + 1} / 共 {totalQuestions} 题)
               </span>
             </div>
 
-            {/* Official IELTS "Review" Checkbox */}
+            {/* "Review" Checkbox */}
             <label className="flex items-center gap-2 cursor-pointer select-none bg-slate-100/80 hover:bg-slate-200/80 px-3 py-1.5 rounded-xl border border-slate-300/80 transition text-xs font-bold text-slate-700">
               <input
                 type="checkbox"
@@ -206,7 +206,7 @@ export const IeltsQuestionPane: React.FC<IeltsQuestionPaneProps> = ({
                   </div>
 
                   <div className="flex-1 text-sm pt-0.5 leading-relaxed">
-                    <MathText content={optText || "(No option text)"} />
+                    <MathText content={optText || "(暂无选项内容)"} />
                   </div>
                 </button>
               );

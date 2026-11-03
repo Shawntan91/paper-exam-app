@@ -67,7 +67,7 @@ export const IeltsBottomBar: React.FC<IeltsBottomBarProps> = ({
                     : "bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white border border-slate-700"
                 }`}
               >
-                <span>{group.passageTitle || `Passage ${gIdx + 1}`}</span>
+                <span>{group.passageTitle || `篇章 ${gIdx + 1}`}</span>
                 <span className={`text-[10px] px-1.5 py-0.2 rounded font-mono ${
                   isActive ? "bg-blue-700 text-blue-100" : "bg-slate-900 text-slate-400"
                 }`}>
@@ -96,7 +96,7 @@ export const IeltsBottomBar: React.FC<IeltsBottomBarProps> = ({
                   key={qId}
                   type="button"
                   onClick={() => onSelectQuestionIndex(idx)}
-                  title={`Question ${qNum} | ${isAnswered ? "已答" : "未答"}${isMarked ? " | 已标记Review" : ""}`}
+                  title={`第 ${qNum} 题 | ${isAnswered ? "已作答" : "未作答"}${isMarked ? " | 已标记复查" : ""}`}
                   className={`relative w-8 h-8 rounded-lg flex items-center justify-center text-xs font-mono font-bold transition flex-shrink-0 ${
                     isCurrent
                       ? "ring-2 ring-blue-400 bg-blue-500 text-white shadow-md z-10"

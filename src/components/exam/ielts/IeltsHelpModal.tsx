@@ -18,7 +18,7 @@ export const IeltsHelpModal: React.FC<IeltsHelpModalProps> = ({ isOpen, onClose 
         <div className="px-6 py-4 bg-slate-900 text-white flex items-center justify-between flex-shrink-0">
           <div className="flex items-center gap-2">
             <Compass className="w-5 h-5 text-red-500" />
-            <h3 className="text-base font-bold tracking-wide">IELTS on Computer — 雅思机考操作指南与功能说明</h3>
+            <h3 className="text-base font-bold tracking-wide">全真双栏机考模式 — 操作指南与功能说明</h3>
           </div>
           <button
             type="button"
@@ -73,7 +73,7 @@ export const IeltsHelpModal: React.FC<IeltsHelpModalProps> = ({ isOpen, onClose 
                 <br />
                 - <strong>镂空边框</strong>：尚未作答的题目
                 <br />
-                - <strong>右上角 Review 标记</strong>：勾选题目右侧或底部的 <code>Review</code> 复选框，方块题号右上角将展示复查标记，方便快速回访定位。
+                - <strong>右上角复查标记</strong>：勾选题目右侧或底部的 <code>标记复查</code> 复选框，方块题号右上角将展示黄色感叹号标记，方便快速回访定位。
               </p>
             </div>
           </div>
@@ -84,9 +84,9 @@ export const IeltsHelpModal: React.FC<IeltsHelpModalProps> = ({ isOpen, onClose 
               <Clock className="w-5 h-5" />
             </div>
             <div>
-              <h4 className="text-sm font-bold text-slate-900 mb-1">隐藏倒计时（Hide Timer）与临近警示</h4>
+              <h4 className="text-sm font-bold text-slate-900 mb-1">隐藏倒计时与临近交卷警示</h4>
               <p className="text-slate-600 text-xs leading-relaxed">
-                点击顶部的 <strong>Hide / Show</strong> 按钮可隐藏倒计时以缓解紧张情绪。当考试剩余时间不足 10 分钟和 5 分钟时，系统将强制解除隐藏并以醒目红底闪烁提醒。
+                点击顶部的 <strong>隐藏 / 显示</strong> 按钮可隐藏倒计时以缓解紧张情绪。当考试剩余时间不足 10 分钟和 5 分钟时，系统将自动解除隐藏并以醒目红底闪烁提醒。
               </p>
             </div>
           </div>
@@ -97,9 +97,9 @@ export const IeltsHelpModal: React.FC<IeltsHelpModalProps> = ({ isOpen, onClose 
               <Palette className="w-5 h-5" />
             </div>
             <div>
-              <h4 className="text-sm font-bold text-slate-900 mb-1">字号放大与色彩对比度（Contrast & Font Size）</h4>
+              <h4 className="text-sm font-bold text-slate-900 mb-1">字号放大与色彩对比度切换</h4>
               <p className="text-slate-600 text-xs leading-relaxed">
-                顶部工具栏支持调节字体尺寸（标准 Standard、大字 Large、特大 Extra Large）以及色彩模式（白底黑字、暗黑反转 Inverted、黄底黑字高对比、羊皮纸米黄护眼色）。
+                顶部工具栏支持调节字体尺寸（标准、大字、特大）以及色彩主题（白底黑字、暗黑反转、黄底黑字高对比、羊皮纸米黄护眼色）。
               </p>
             </div>
           </div>
@@ -108,12 +108,12 @@ export const IeltsHelpModal: React.FC<IeltsHelpModalProps> = ({ isOpen, onClose 
           <div className="bg-slate-50 border border-slate-200 rounded-xl p-4">
             <div className="flex items-center gap-2 font-bold text-xs text-slate-800 mb-2">
               <Keyboard className="w-4 h-4 text-slate-600" />
-              <span>键盘快捷键（Keyboard Shortcuts）</span>
+              <span>键盘快捷键（快捷操作）</span>
             </div>
             <div className="grid grid-cols-2 gap-2 text-xs text-slate-600">
               <div><kbd className="px-1.5 py-0.5 bg-white border border-slate-300 rounded text-[11px] font-mono">Alt + P</kbd> 上一题</div>
               <div><kbd className="px-1.5 py-0.5 bg-white border border-slate-300 rounded text-[11px] font-mono">Alt + N</kbd> 下一题</div>
-              <div><kbd className="px-1.5 py-0.5 bg-white border border-slate-300 rounded text-[11px] font-mono">Alt + R</kbd> 切换 Review 标记</div>
+              <div><kbd className="px-1.5 py-0.5 bg-white border border-slate-300 rounded text-[11px] font-mono">Alt + R</kbd> 切换标记复查</div>
               <div><kbd className="px-1.5 py-0.5 bg-white border border-slate-300 rounded text-[11px] font-mono">Esc</kbd> 关闭弹窗 / 取消高亮浮窗</div>
             </div>
           </div>

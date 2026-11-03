@@ -11,6 +11,7 @@ import {
   saveActiveExam,
   importBatchExamsToRecents,
   getRecentExams,
+  getExamStatusSummary,
 } from "@/utils/storage";
 import { isExamFree, getVipStatus, VipStatus } from "@/utils/license";
 import ActivationModal from "@/components/common/ActivationModal";
@@ -367,6 +368,9 @@ export default function English2MutualPracticePage() {
               const isLoading = loadingExamId === item.id;
               const isFree = isExamFree("english2", item.id);
               const isUnlocked = isFree || vipStatus.isVip;
+              const summary = getExamStatusSummary(item.id);
+              const isSubmitted = summary.status === "submitted";
+              const isInProgress = summary.status === "in_progress";
 
               const isCloze = item.moduleType === "cloze";
               const isReading = item.moduleType === "reading";
@@ -381,7 +385,13 @@ export default function English2MutualPracticePage() {
               return (
                 <div
                   key={item.id}
-                  className="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm hover:shadow-md transition-all flex flex-col justify-between group"
+                  className={`rounded-2xl p-5 border transition-all flex flex-col justify-between group ${
+                    isSubmitted
+                      ? "bg-gradient-to-b from-emerald-50/80 via-white to-emerald-50/30 border-emerald-300 ring-1 ring-emerald-300/60 shadow-xs"
+                      : isInProgress
+                      ? "bg-gradient-to-b from-blue-50/70 to-white border-blue-300 ring-1 ring-blue-300/60 shadow-xs"
+                      : "bg-white border-slate-200 shadow-sm hover:shadow-md hover:border-slate-300"
+                  }`}
                 >
                   <div>
                     {/* Header tags */}
@@ -401,7 +411,17 @@ export default function English2MutualPracticePage() {
                         </span>
                       </div>
 
-                      {isUnlocked ? (
+                      {isSubmitted ? (
+                        <span className="text-[10px] font-bold text-emerald-800 bg-emerald-100 px-2 py-0.5 rounded-full border border-emerald-300 flex items-center gap-1 shadow-2xs">
+                          <CheckCircle2 className="w-3 h-3 text-emerald-600" />
+                          <span>{summary.label}</span>
+                        </span>
+                      ) : isInProgress ? (
+                        <span className="text-[10px] font-bold text-blue-800 bg-blue-100 px-2 py-0.5 rounded-full border border-blue-300 flex items-center gap-1">
+                          <span className="w-1.5 h-1.5 rounded-full bg-blue-500 animate-pulse" />
+                          <span>{summary.label}</span>
+                        </span>
+                      ) : isUnlocked ? (
                         <span className="text-[10px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200">
                           {isFree ? "免费试做" : "VIP 已解锁"}
                         </span>
@@ -441,53 +461,100 @@ export default function English2MutualPracticePage() {
                   </div>
 
                   {/* Action buttons */}
-                  <div className="grid grid-cols-3 gap-2">
-                    <button
-                      type="button"
-                      onClick={() => handleStartExam(item, "standard")}
-                      disabled={isLoading}
-                      className={`py-2 px-1 rounded-xl text-xs font-bold text-center transition flex items-center justify-center gap-1 cursor-pointer disabled:opacity-50 ${
-                        isUnlocked
-                          ? "bg-blue-600 hover:bg-blue-700 text-white"
-                          : "bg-amber-500 hover:bg-amber-600 text-white"
-                      }`}
-                      title={isUnlocked ? "开始标准模考" : "VIP 专属试卷，点击激活卡密"}
-                    >
-                      {isLoading ? (
-                        <span className="animate-pulse">...</span>
-                      ) : isUnlocked ? (
-                        <>
-                          <span>标准模考</span>
-                        </>
-                      ) : (
-                        <>
-                          <Lock className="w-3 h-3" />
-                          <span>解锁</span>
-                        </>
-                      )}
-                    </button>
+                  {isSubmitted ? (
+                    <div className="grid grid-cols-3 gap-2">
+                      <Link
+                        href={`/result/${item.id}`}
+                        className="py-2 px-1 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold text-center transition flex items-center justify-center gap-1 cursor-pointer shadow-xs"
+                      >
+                        <FileCheck2 className="w-3.5 h-3.5" />
+                        <span>看成绩</span>
+                      </Link>
+                      <button
+                        type="button"
+                        onClick={() => handleStartExam(item, "ielts")}
+                        disabled={isLoading}
+                        className="py-2 px-1 bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 rounded-xl text-xs font-bold text-center transition flex items-center justify-center gap-1 cursor-pointer"
+                      >
+                        <Columns className="w-3 h-3 text-emerald-600" />
+                        <span>机考重测</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleStartExam(item, "standard")}
+                        disabled={isLoading}
+                        className="py-2 px-1 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-medium text-center transition cursor-pointer"
+                      >
+                        <span>标准重测</span>
+                      </button>
+                    </div>
+                  ) : isInProgress ? (
+                    <div className="grid grid-cols-3 gap-2">
+                      <Link
+                        href={`/exam/${item.id}`}
+                        className="col-span-2 py-2 px-1 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-bold text-center transition flex items-center justify-center gap-1 cursor-pointer shadow-xs"
+                      >
+                        <span>继续答题</span>
+                        <ChevronRight className="w-3.5 h-3.5" />
+                      </Link>
+                      <button
+                        type="button"
+                        onClick={() => handleStartExam(item, "review")}
+                        disabled={isLoading}
+                        className="py-2 px-1 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-medium text-center transition cursor-pointer"
+                      >
+                        <span>审题</span>
+                      </button>
+                    </div>
+                  ) : (
+                    <div className="grid grid-cols-3 gap-2">
+                      <button
+                        type="button"
+                        onClick={() => handleStartExam(item, "standard")}
+                        disabled={isLoading}
+                        className={`py-2 px-1 rounded-xl text-xs font-bold text-center transition flex items-center justify-center gap-1 cursor-pointer disabled:opacity-50 ${
+                          isUnlocked
+                            ? "bg-blue-600 hover:bg-blue-700 text-white"
+                            : "bg-amber-500 hover:bg-amber-600 text-white"
+                        }`}
+                        title={isUnlocked ? "开始标准模考" : "VIP 专属试卷，点击激活卡密"}
+                      >
+                        {isLoading ? (
+                          <span className="animate-pulse">...</span>
+                        ) : isUnlocked ? (
+                          <>
+                            <span>标准模考</span>
+                          </>
+                        ) : (
+                          <>
+                            <Lock className="w-3 h-3" />
+                            <span>解锁</span>
+                          </>
+                        )}
+                      </button>
 
-                    <button
-                      type="button"
-                      onClick={() => handleStartExam(item, "ielts")}
-                      disabled={isLoading}
-                      className="py-2 px-1 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 rounded-xl text-xs font-bold text-center transition flex items-center justify-center gap-1 cursor-pointer"
-                      title="以雅思全真机考双分栏界面进行模考（支持划线高亮与做笔记）"
-                    >
-                      <Columns className="w-3 h-3 text-emerald-600" />
-                      <span>雅思机考</span>
-                    </button>
+                      <button
+                        type="button"
+                        onClick={() => handleStartExam(item, "ielts")}
+                        disabled={isLoading}
+                        className="py-2 px-1 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 rounded-xl text-xs font-bold text-center transition flex items-center justify-center gap-1 cursor-pointer"
+                        title="以雅思全真机考双分栏界面进行模考（支持划线高亮与做笔记）"
+                      >
+                        <Columns className="w-3 h-3 text-emerald-600" />
+                        <span>雅思机考</span>
+                      </button>
 
-                    <button
-                      type="button"
-                      onClick={() => handleStartExam(item, "review")}
-                      disabled={isLoading}
-                      className="py-2 px-1 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-medium text-center transition cursor-pointer"
-                      title="查看题干、篇章与官方参考答案"
-                    >
-                      <span>审题解析</span>
-                    </button>
-                  </div>
+                      <button
+                        type="button"
+                        onClick={() => handleStartExam(item, "review")}
+                        disabled={isLoading}
+                        className="py-2 px-1 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-medium text-center transition cursor-pointer"
+                        title="查看题干、篇章与官方参考答案"
+                      >
+                        <span>审题解析</span>
+                      </button>
+                    </div>
+                  )}
                 </div>
               );
             })}
