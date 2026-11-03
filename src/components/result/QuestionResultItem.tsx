@@ -6,7 +6,7 @@ import { OptionKey } from "@/types/question";
 import MathText from "@/utils/katexRenderer";
 import { loadIeltsHighlights } from "@/utils/ieltsStorage";
 import { loadStoredAiConfig } from "@/types/aiConfig";
-import { CheckCircle2, XCircle, AlertCircle, Bot, Sparkles, BookOpen, ChevronDown, ChevronUp, Loader2 } from "lucide-react";
+import { CheckCircle2, XCircle, AlertCircle, Bot, Sparkles, BookOpen, ChevronDown, ChevronUp, Loader2, ChevronRight } from "lucide-react";
 
 interface QuestionResultItemProps {
   detail: QuestionDetailResult;
@@ -14,6 +14,7 @@ interface QuestionResultItemProps {
   answerMode: "official" | "ai" | "practice";
   examId?: string;
   examTitle?: string;
+  onOpenTutor?: (question: any) => void;
 }
 
 export const QuestionResultItem: React.FC<QuestionResultItemProps> = ({
@@ -22,6 +23,7 @@ export const QuestionResultItem: React.FC<QuestionResultItemProps> = ({
   answerMode,
   examId,
   examTitle,
+  onOpenTutor,
 }) => {
   const { question, userAnswer = "", effectiveAnswer = "", isCorrect, isUnanswered } = detail;
   const ALL_OPTION_KEYS: OptionKey[] = ["A", "B", "C", "D", "E", "F", "G", "H"];
@@ -359,6 +361,21 @@ export const QuestionResultItem: React.FC<QuestionResultItemProps> = ({
             <div className="text-xs leading-relaxed text-slate-700 whitespace-pre-line">
               <MathText content={aiDiagnosis} />
             </div>
+
+            {onOpenTutor && (
+              <div className="pt-2 border-t border-indigo-100 flex items-center justify-between">
+                <span className="text-[11px] text-indigo-700 font-medium">对知识点有疑问？可随时追问：</span>
+                <button
+                  type="button"
+                  onClick={() => onOpenTutor(question)}
+                  className="inline-flex items-center gap-1 px-3 py-1 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg text-xs font-bold transition cursor-pointer shadow-xs"
+                >
+                  <Bot className="w-3.5 h-3.5" />
+                  <span>与 AI 导师实时对话追问</span>
+                  <ChevronRight className="w-3.5 h-3.5" />
+                </button>
+              </div>
+            )}
           </div>
         )}
 

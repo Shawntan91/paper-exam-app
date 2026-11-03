@@ -6,7 +6,9 @@ import Header from "@/components/common/Header";
 import ScoreOverview from "@/components/result/ScoreOverview";
 import QuestionResultItem from "@/components/result/QuestionResultItem";
 import ExportMistakesButton from "@/components/common/ExportMistakesButton";
+import AiTutorModal from "@/components/tutor/AiTutorModal";
 import { ExamResult } from "@/types/exam";
+import { Question } from "@/types/question";
 import { loadExamResult } from "@/utils/storage";
 import { convertQuestionDetailsToMistakes } from "@/utils/mistakeBank";
 import {
@@ -31,6 +33,7 @@ export default function ResultPage() {
   const [result, setResult] = useState<ExamResult | null>(null);
   const [isLoaded, setIsLoaded] = useState(false);
   const [filterMode, setFilterMode] = useState<"all" | "wrong" | "unanswered" | "correct">("all");
+  const [tutorQuestion, setTutorQuestion] = useState<Question | null>(null);
 
   useEffect(() => {
     if (!examId) return;
@@ -311,6 +314,7 @@ export default function ResultPage() {
                 answerMode={result.answerMode}
                 examId={result.examId}
                 examTitle={result.title}
+                onOpenTutor={(q) => setTutorQuestion(q)}
               />
             ))
           ) : (
@@ -328,6 +332,25 @@ export default function ResultPage() {
           )}
         </div>
       </main>
+
+      {/* AI Tutor Interactive Modal */}
+      {tutorQuestion && (
+        <AiTutorModal
+          isOpen={!!tutorQuestion}
+          onClose={() => setTutorQuestion(null)}
+          question={tutorQuestion}
+          subject={
+            result.title.includes("858") || result.title.includes("材料")
+              ? "苏州大学858材料学"
+              : result.title.includes("英语")
+              ? "考研英语"
+              : result.title.includes("政治")
+              ? "考研政治"
+              : "考研专业课"
+          }
+          examTitle={result.title}
+        />
+      )}
     </div>
   );
 }

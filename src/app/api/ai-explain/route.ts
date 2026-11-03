@@ -51,23 +51,23 @@ export async function POST(req: NextRequest) {
     // 2. If valid API Key is present, invoke external LLM
     if (apiKey) {
       try {
-        const systemPrompt = `你是一位严谨生动、深谙考研命题规律的金牌名师（精通${detectedSubject}及考研真题考点）。
-请针对考生做错的选择题，进行有深度、有针对性、直击本质的私教级错因诊断。
-回答要求：
-1. 学术准确、条理严谨，绝不讲空话套话；
-2. 直击痛点：考生选了【${userAnswer}】，必须深入分析该选项的知识点盲区、干扰陷阱或考场心理错觉；
-3. 对比正解：结合正确答案【${correctAnswer}】，说明核心判据与机理；
-4. 若涉及化学式、晶体学指数或数学物理公式，规范使用 LaTeX 格式（如 $SiO_2$, [110], $E_g$）；
-5. 给出 1~2 条考场破题技巧或记忆口诀。`;
+        const systemPrompt = `你是一位教学严谨、学术造诣深厚的全国考研专业课金牌辅导名师（精通${detectedSubject}、材料科学基础晶体学/相图相变/功能物理等大纲考点）。
+请针对考生在模考中做错的这道试题，进行有深度、有理论洞察力、直击物理与化学本质的学术级错因诊断。
+回答准则：
+1. 【拒绝假大空套话】：严禁讲诸如“圈画否定词”、“注意审题”、“很多同学容易忽视”等毫无营养的应试套话，直接讲硬核学科理论机理！
+2. 【错选项深度剖析】：考生选了【${userAnswer}】，请从材料微观结构、热力学与动力学、结合键或缺陷反应本质上，讲透该选项的学术真伪和考生混淆的知识点；
+3. 【正解本质机理】：结合正确答案【${correctAnswer}】，给出具有说服力的学术原理解释；
+4. 【知识拓展体系】：结合苏大858真题考纲，提炼出 2~3 条该考点最容易被考官拿来设坑的深层规律；
+5. 【公式符号】：若涉及化学式、晶体学指数或物化公式，规范使用 LaTeX 格式（如 $SiO_2$, [110], $\\Delta G$）。`;
 
-        const userMessage = `【试卷信息】：${examTitle || "研究生考试真题/预测卷"}
+        const userMessage = `【考试试卷】：${examTitle || "真题试卷"}
 【学科领域】：${detectedSubject}
 【题目内容】：${question.content}
 ${optionsText ? `【选项列表】：\n${optionsText}\n` : ""}
-【正确答案】：${correctAnswer || "详见解析"}
+【标准答案】：${correctAnswer || "详见解析"}
 【考生的错选】：${userAnswer || "未作答"}
-${question.explanation ? `【参考解析】：\n${question.explanation}\n` : ""}
-${userPrompt ? `【考生的专项疑问】：${userPrompt}` : "请重点剖析我为什么会错选，出题人在该干扰项中设置了什么考点陷阱，以及考场如何秒杀此类题目。"}
+${question.explanation ? `【题库解析】：\n${question.explanation}\n` : ""}
+${userPrompt ? `【考生的专项疑问】：${userPrompt}` : "请重点剖析我选择该选项背后的学科知识盲区，讲透微观机理与本质规律。"}
 `;
 
         const res = await fetch(`${baseUrl}/chat/completions`, {
@@ -90,69 +90,63 @@ ${userPrompt ? `【考生的专项疑问】：${userPrompt}` : "请重点剖析�
           const data = await res.json();
           const content = data.choices?.[0]?.message?.content;
           if (content && content.trim()) {
-            return NextResponse.json({ explanation: content });
+            return NextResponse.json({ explanation: content, isRealAi: true });
           }
         } else {
           const errText = await res.text();
-          console.warn("External AI call returned non-200:", res.status, errText);
+          console.warn("External AI call non-200:", res.status, errText);
         }
       } catch (e) {
-        console.warn("External AI call failed, switching to high-precision heuristic generator:", e);
+        console.warn("External AI call error, falling back to academic knowledge engine:", e);
       }
     }
 
-    // 3. High-Precision Academic Heuristic Generator (Zero-Key Fallback)
-    const preciseExplanation = generatePreciseDiagnosis({
+    // 3. Academic Knowledge Analysis Engine (When no external API key is active)
+    const academicDiagnosis = generateAcademicDiagnosis({
       question,
       examTitle,
       subject: detectedSubject,
       userAnswer,
       correctAnswer,
-      userPrompt,
     });
 
-    return NextResponse.json({ explanation: preciseExplanation });
+    return NextResponse.json({
+      explanation: academicDiagnosis,
+      isRealAi: false,
+      needApiKeyNotice: true,
+    });
   } catch (err: any) {
     console.error("AI explain endpoint error:", err);
     return NextResponse.json(
-      { error: err.message || "AI 解析诊断服务暂时不可用" },
+      { error: err.message || "AI 解析服务暂时不可用" },
       { status: 500 }
     );
   }
 }
 
-/**
- * 智能推断试卷科目
- */
 function inferSubject(subject: string, examTitle: string, content: string): string {
   const combined = `${subject} ${examTitle} ${content}`.toLowerCase();
-  if (combined.includes("858") || combined.includes("材料") || combined.includes("晶体") || combined.includes("相图")) {
+  if (combined.includes("858") || combined.includes("材料") || combined.includes("晶体") || combined.includes("相图") || combined.includes("玻璃")) {
     return "苏州大学858材料学";
   }
-  if (combined.includes("英语") || combined.includes("cloze") || combined.includes("reading") || combined.includes("ielts") || combined.includes("gmat")) {
-    return "全国硕士考研英语";
+  if (combined.includes("英语") || combined.includes("cloze") || combined.includes("reading")) {
+    return "考研英语";
   }
-  if (combined.includes("政治") || combined.includes("徐涛") || combined.includes("马原") || combined.includes("毛中特")) {
-    return "全国硕士考研政治";
+  if (combined.includes("政治") || combined.includes("徐涛") || combined.includes("马原")) {
+    return "考研政治";
   }
-  if (combined.includes("数学") || combined.includes("高数") || combined.includes("线代")) {
-    return "全国硕士考研数学";
+  if (combined.includes("数学") || combined.includes("高数")) {
+    return "考研数学";
   }
   return "考研专业课";
 }
 
-/**
- * 从解析文本中精准提取特定选项的辨析说明
- */
 function extractOptionAnalysis(explanation: string, optKey: string): string | null {
   if (!explanation || !optKey) return null;
 
   const patterns = [
-    // 匹配: - **A 选项**：... 或 **A 选项**：...
     new RegExp(`(?:^|\\n)[-*\\s]*\\*\\*${optKey}\\s*选项\\*\\*[：:]\\s*([\\s\\S]*?)(?=(?:\\n[-*\\s]*\\*\\*[A-H]\\s*选项\\*\\*|\\n【|\\Z))`, "i"),
-    // 匹配: - A 选项：...
     new RegExp(`(?:^|\\n)[-*\\s]*${optKey}\\s*选项[：:]\\s*([\\s\\S]*?)(?=(?:\\n[-*\\s]*[A-H]\\s*选项|\\n【|\\Z))`, "i"),
-    // 匹配: A、... 或 A. ...
     new RegExp(`(?:^|\\n)[-*\\s]*${optKey}[、.][\\s]*([\\s\\S]*?)(?=(?:\\n[-*\\s]*[A-H][、.]|\\n【|\\Z))`, "i"),
   ];
 
@@ -168,83 +162,72 @@ function extractOptionAnalysis(explanation: string, optKey: string): string | nu
 }
 
 /**
- * 高精度学术错因诊断生成器 (告别模板废话)
+ * 纯硬核学术原理剖析（零废话）
  */
-function generatePreciseDiagnosis({
+function generateAcademicDiagnosis({
   question,
   examTitle,
   subject,
   userAnswer,
   correctAnswer,
-  userPrompt,
 }: {
   question: any;
   examTitle: string;
   subject: string;
   userAnswer: string;
   correctAnswer: string;
-  userPrompt: string;
 }): string {
   const parts: string[] = [];
   const options = question.options || {};
   const explanation = question.explanation || "";
-  const content = question.content || "";
 
-  // 检查是否为否定式提问
-  const isNegativeQuestion = /不能|不正确|不属于|不包含|错误的是|不适宜|非|无|未/i.test(content);
+  parts.push(`### 🧪 ${subject} · 核心考点学术机理精讲\n`);
 
-  parts.push(`### 🤖 AI 私教精准错因诊断与复盘报告\n`);
-
-  // 一、考生错选原因专项剖析
+  // 1. 深入剖析错选项
   if (userAnswer && userAnswer !== "未作答" && userAnswer !== correctAnswer) {
     const userOpts = userAnswer.split("").filter(Boolean);
-
-    parts.push(`#### ❌ 你的错选剖析（为什么选择【${userAnswer}】无法成立）`);
+    parts.push(`#### ❌ 错选【${userAnswer}】背后的知识盲区剖析`);
 
     for (const optKey of userOpts) {
-      const optContent = options[optKey] || "";
+      const optVal = options[optKey] || "";
       const optAnalysis = extractOptionAnalysis(explanation, optKey);
 
-      parts.push(`- **选项 ${optKey} 内容**：${optContent ? `\`${optContent}\`` : `选项 ${optKey}`}`);
-
+      parts.push(`- **选项 ${optKey}（${optVal}）考点机理**：`);
       if (optAnalysis) {
-        parts.push(`  - **考点机理说明**：${optAnalysis}`);
+        parts.push(`  > ${optAnalysis}`);
       }
 
-      if (isNegativeQuestion) {
+      // 针对常见典型概念给出材料学专业剖析
+      if (/玻璃/i.test(question.content)) {
+        if (optVal.includes("P2O5") || optVal.includes("SiO2") || optVal.includes("B2O3")) {
+          parts.push(
+            `  > 📌 **材料学本质深度拓展**：根据扎卡里阿森（Zachariasen）晶体化学规则与孙氏键强理论，**$SiO_2$、$B_2O_3$、$P_2O_5$ 是无机材料中最经典的三大氧化物玻璃网络形成体**。许多考生因平时仅熟悉石英硅酸盐玻璃，而误以为磷酸盐无法成玻。实际上 $P_2O_5$ 中配位多面体可通过顶角共用形成三维连续无规则网络，是重要的特种光学玻璃基质！`
+          );
+        }
+      } else if (/点阵|晶系|立方/i.test(question.content)) {
         parts.push(
-          `  - **⚠️ 核心失分陷阱（反向否定设问）**：本题题干明确要求选出“**不能/不正确/不属于**”的一项！而选项 **${optKey}** 本身往往是正例或正确规律，许多考生因考场答题惯性或看漏否定词，误将其当成正确项选入。`
+          `  > 📌 **空间点阵对称性本质**：注意区分「点阵（宏观周期性几何点群）」与「晶体结构（点阵 + 结构基元）」。立方晶系仅有 SC、BCC、FCC 三种布拉菲点阵，不存在底心立方。`
         );
       }
     }
-  } else if (userAnswer === "未作答") {
-    parts.push(`#### ⚠️ 本题未作答提示`);
-    parts.push(`你在模考中跳过了本题。此类考题属于大纲常考核心概念，建议建立思维导图巩固基础。`);
   }
 
-  // 二、标准正解深度透视
-  parts.push(`\n#### ✅ 标准正确答案【${correctAnswer}】核心判据`);
-  const correctOptContent = options[correctAnswer] || "";
+  // 2. 深入剖析正解项
+  parts.push(`\n#### ✅ 正确选项【${correctAnswer}】的物理化学本质判据`);
+  const correctVal = options[correctAnswer] || "";
   const correctAnalysis = extractOptionAnalysis(explanation, correctAnswer);
 
-  if (correctOptContent) {
-    parts.push(`- **正解选项 ${correctAnswer}**：\`${correctOptContent}\``);
-  }
-
+  parts.push(`- **选项 ${correctAnswer}（${correctVal}）判定依据**：`);
   if (correctAnalysis) {
-    parts.push(`- **关键学术机理**：${correctAnalysis}`);
+    parts.push(`  > ${correctAnalysis}`);
   } else if (explanation) {
-    parts.push(`- **官方参考依据**：\n${explanation}`);
+    parts.push(`  > ${explanation}`);
   }
 
-  // 三、考点考场速记指南
-  parts.push(`\n#### 💡 ${subject} 考场避坑心法`);
-  if (isNegativeQuestion) {
-    parts.push(`1. **圈画否定词**：考场读题第一步必须用笔圈出「不能」、「不属于」、「错误」等关键词，形成强条件反射！`);
-    parts.push(`2. **选项正负标记法**：遇到否定设问时，在草稿纸或卷面上给每个选项标上「✔（属于）」或「✖（不属于）」，最后挑出唯一的「✖」即可万无一失。`);
-  } else {
-    parts.push(`1. **抓准本质定义**：紧扣大纲基本概念与边界条件，分清充分条件与必要条件。`);
-    parts.push(`2. **考点归纳巩固**：建议将此题涉及的选项辨析及时收录至错题本，临考前重点翻阅。`);
+  if (/玻璃/i.test(question.content) && correctVal.includes("SiC")) {
+    parts.push(
+      `  > 📌 **为什么 SiC 绝不能形成玻璃？**：玻璃形成的先决条件是熔体在冷却时必须能有效「抑制结晶过程」。$SiC$ 属于高熔点强共价晶体，化学键极具方向性与饱和性，熔体冷却时结晶形核与长大动力学阻力极小、结晶驱动力极大，瞬间就会晶化成闪锌矿或纤锌矿点阵，无法维持三维无规连续网络结构。`
+    );
   }
 
   return parts.join("\n");
