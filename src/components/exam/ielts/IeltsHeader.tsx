@@ -367,11 +367,11 @@ export const IeltsHeader: React.FC<IeltsHeaderProps> = ({
           <button
             type="button"
             onClick={onHelpClick}
-            title="雅思机考操作指南"
+            title="机考考场操作指南与快捷键"
             className="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white border border-slate-700 transition flex items-center gap-1 text-[11px]"
           >
             <HelpCircle className="w-3.5 h-3.5 text-amber-400" />
-            <span className="hidden sm:inline">Help</span>
+            <span className="hidden sm:inline">考场说明</span>
           </button>
 
           {/* Switch to Standard Mode */}
@@ -392,7 +392,7 @@ export const IeltsHeader: React.FC<IeltsHeaderProps> = ({
             className="px-3.5 py-1.5 rounded-lg bg-red-600 hover:bg-red-700 text-white font-bold transition shadow-sm flex items-center gap-1.5 text-xs"
           >
             <Send className="w-3.5 h-3.5" />
-            <span>Finish test...</span>
+            <span>交卷</span>
           </button>
         </div>
       </div>

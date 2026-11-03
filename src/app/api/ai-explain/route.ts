@@ -38,7 +38,7 @@ export async function POST(req: NextRequest) {
       (baseUrl.includes("generativelanguage") ? "gemini-3.6-flash" : "gpt-4o-mini");
 
     // Infer subject if not explicitly passed
-    const detectedSubject = inferSubject(subject, examTitle, question.content);
+    const detectedSubject = inferSubject(subject, examTitle, question);
 
     // Format options string
     let optionsText = "";
@@ -51,14 +51,25 @@ export async function POST(req: NextRequest) {
     // 2. If valid API Key is present, invoke external LLM
     if (apiKey) {
       try {
-        const systemPrompt = `你是一位教学严谨、学术造诣深厚的全国考研专业课金牌辅导名师（精通${detectedSubject}、材料科学基础晶体学/相图相变/功能物理等大纲考点）。
-请针对考生在模考中做错的这道试题，进行有深度、有理论洞察力、直击物理与化学本质的学术级错因诊断。
+        let subjectExpertise = "各科目大纲考点与命题规律";
+        if (detectedSubject === "考研英语") {
+          subjectExpertise = "考研英语完形填空语境搭配、长难句语法解构、阅读理解逻辑架构与干扰项辨析";
+        } else if (detectedSubject === "苏州大学858材料学") {
+          subjectExpertise = "材料科学基础晶体学、位错缺陷、相图相变与材料物理化学理论本质";
+        } else if (detectedSubject === "考研政治") {
+          subjectExpertise = "考研政治马原辩证唯物主义、毛中特体系、史纲逻辑与时政命题陷阱";
+        } else if (detectedSubject === "考研数学") {
+          subjectExpertise = "高等数学微积分定理、线性代数矩阵变换、概率论与数理统计严格推导";
+        }
+
+        const systemPrompt = `你是一位教学严谨、造诣深厚的全国考研金牌名师（精通${detectedSubject}，深谙${subjectExpertise}）。
+请针对考生在模考中做错的这道试题，进行有深度、直击学科核心本质的错因诊断。
 回答准则：
-1. 【拒绝假大空套话】：严禁讲诸如“圈画否定词”、“注意审题”、“很多同学容易忽视”等毫无营养的应试套话，直接讲硬核学科理论机理！
-2. 【错选项深度剖析】：考生选了【${userAnswer}】，请从材料微观结构、热力学与动力学、结合键或缺陷反应本质上，讲透该选项的学术真伪和考生混淆的知识点；
-3. 【正解本质机理】：结合正确答案【${correctAnswer}】，给出具有说服力的学术原理解释；
-4. 【知识拓展体系】：结合苏大858真题考纲，提炼出 2~3 条该考点最容易被考官拿来设坑的深层规律；
-5. 【公式符号】：若涉及化学式、晶体学指数或物化公式，规范使用 LaTeX 格式（如 $SiO_2$, [110], $\\Delta G$）。`;
+1. 【拒绝假大空套话】：严禁讲毫无营养的假大空套话，必须立足于【${detectedSubject}】的真实学科知识点与出题逻辑！
+2. 【错选项深度剖析】：考生选了【${userAnswer}】，请分析该选项的命题陷阱及考生混淆的知识盲区；
+3. 【正解逻辑机理】：结合正确答案【${correctAnswer}】，给出令人信服的学科依据与推导/定位过程；
+4. 【提分避坑指南】：给出 2~3 条该考点真题常考的解题心法与避坑建议；
+5. 【格式规范】：排版清晰，专业规范。`;
 
         const userMessage = `【考试试卷】：${examTitle || "真题试卷"}
 【学科领域】：${detectedSubject}
@@ -67,7 +78,7 @@ ${optionsText ? `【选项列表】：\n${optionsText}\n` : ""}
 【标准答案】：${correctAnswer || "详见解析"}
 【考生的错选】：${userAnswer || "未作答"}
 ${question.explanation ? `【题库解析】：\n${question.explanation}\n` : ""}
-${userPrompt ? `【考生的专项疑问】：${userPrompt}` : "请重点剖析我选择该选项背后的学科知识盲区，讲透微观机理与本质规律。"}
+${userPrompt ? `【考生的专项疑问】：${userPrompt}` : "请重点剖析我选择该选项背后的学科知识盲区，讲透核心规律与解题本质。"}
 `;
 
         const res = await fetch(`${baseUrl}/chat/completions`, {
@@ -124,18 +135,51 @@ ${userPrompt ? `【考生的专项疑问】：${userPrompt}` : "请重点剖析�
   }
 }
 
-function inferSubject(subject: string, examTitle: string, content: string): string {
-  const combined = `${subject} ${examTitle} ${content}`.toLowerCase();
-  if (combined.includes("858") || combined.includes("材料") || combined.includes("晶体") || combined.includes("相图") || combined.includes("玻璃")) {
-    return "苏州大学858材料学";
-  }
-  if (combined.includes("英语") || combined.includes("cloze") || combined.includes("reading")) {
+function inferSubject(subject: string, examTitle: string, question: any): string {
+  const content = question?.content || "";
+  const passageTitle = question?.passageTitle || "";
+  const pId = question?.passageId || "";
+  const qId = question?.id || "";
+  const combined = `${subject} ${examTitle} ${content} ${passageTitle} ${pId} ${qId}`.toLowerCase();
+
+  if (
+    combined.includes("英语") ||
+    combined.includes("english") ||
+    combined.includes("cloze") ||
+    combined.includes("ielts") ||
+    combined.includes("gmat") ||
+    combined.includes("reading") ||
+    question?.isCloze ||
+    /^[A-Za-z0-9\s.,'’“”—\-–?:;!]+$/.test(content.slice(0, 50))
+  ) {
     return "考研英语";
   }
-  if (combined.includes("政治") || combined.includes("徐涛") || combined.includes("马原")) {
+  if (
+    combined.includes("858") ||
+    combined.includes("材料") ||
+    combined.includes("晶体") ||
+    combined.includes("相图") ||
+    combined.includes("玻璃") ||
+    combined.includes("苏州大学")
+  ) {
+    return "苏州大学858材料学";
+  }
+  if (
+    combined.includes("政治") ||
+    combined.includes("徐涛") ||
+    combined.includes("马原") ||
+    combined.includes("毛中特") ||
+    combined.includes("思修") ||
+    combined.includes("史纲")
+  ) {
     return "考研政治";
   }
-  if (combined.includes("数学") || combined.includes("高数")) {
+  if (
+    combined.includes("数学") ||
+    combined.includes("高数") ||
+    combined.includes("线代") ||
+    combined.includes("概率")
+  ) {
     return "考研数学";
   }
   return "考研专业课";
@@ -145,9 +189,18 @@ function extractOptionAnalysis(explanation: string, optKey: string): string | nu
   if (!explanation || !optKey) return null;
 
   const patterns = [
-    new RegExp(`(?:^|\\n)[-*\\s]*\\*\\*${optKey}\\s*选项\\*\\*[：:]\\s*([\\s\\S]*?)(?=(?:\\n[-*\\s]*\\*\\*[A-H]\\s*选项\\*\\*|\\n【|\\Z))`, "i"),
-    new RegExp(`(?:^|\\n)[-*\\s]*${optKey}\\s*选项[：:]\\s*([\\s\\S]*?)(?=(?:\\n[-*\\s]*[A-H]\\s*选项|\\n【|\\Z))`, "i"),
-    new RegExp(`(?:^|\\n)[-*\\s]*${optKey}[、.][\\s]*([\\s\\S]*?)(?=(?:\\n[-*\\s]*[A-H][、.]|\\n【|\\Z))`, "i"),
+    new RegExp(
+      `(?:^|\\n)[-*\\s]*\\*\\*${optKey}\\s*选项(?:\\s*\\([^)]+\\))?\\*\\*[：:]\\s*([\\s\\S]*?)(?=(?:\\n[-*\\s]*\\*\\*[A-H]\\s*选项|\\n【|\\Z))`,
+      "i"
+    ),
+    new RegExp(
+      `(?:^|\\n)[-*\\s]*${optKey}\\s*选项(?:\\s*\\([^)]+\\))?[：:]\\s*([\\s\\S]*?)(?=(?:\\n[-*\\s]*[A-H]\\s*选项|\\n【|\\Z))`,
+      "i"
+    ),
+    new RegExp(
+      `(?:^|\\n)[-*\\s]*${optKey}[、.][\\s]*([\\s\\S]*?)(?=(?:\\n[-*\\s]*[A-H][、.]|\\n【|\\Z))`,
+      "i"
+    ),
   ];
 
   for (const p of patterns) {
@@ -162,7 +215,7 @@ function extractOptionAnalysis(explanation: string, optKey: string): string | nu
 }
 
 /**
- * 纯硬核学术原理剖析（零废话）
+ * 学科专属深度原理剖析引擎
  */
 function generateAcademicDiagnosis({
   question,
@@ -181,12 +234,139 @@ function generateAcademicDiagnosis({
   const options = question.options || {};
   const explanation = question.explanation || "";
 
-  parts.push(`### 🧪 ${subject} · 核心考点学术机理精讲\n`);
+  // 1. 考研英语专属解析引擎
+  if (subject === "考研英语") {
+    parts.push(`### 📖 考研英语 · 核心语境与考点深度诊断\n`);
 
-  // 1. 深入剖析错选项
+    if (userAnswer && userAnswer !== "未作答" && userAnswer !== correctAnswer) {
+      parts.push(`#### ❌ 干扰项【${userAnswer}】失分原因剖析`);
+      const userOpts = userAnswer.split("").filter(Boolean);
+      for (const optKey of userOpts) {
+        const optVal = options[optKey] || "";
+        const optAnalysis = extractOptionAnalysis(explanation, optKey);
+        parts.push(`- **选项 ${optKey}（${optVal}）**：`);
+        if (optAnalysis) {
+          parts.push(`  > ${optAnalysis}`);
+        } else {
+          parts.push(
+            `  > ⚠️ **命题陷阱警示**：该选项属于考研高频干扰项。在文意语境中存在词义过度引申或主宾搭配不当，容易受中文母语思维惯性干扰。`
+          );
+        }
+      }
+    }
+
+    parts.push(`\n#### ✅ 标准答案【${correctAnswer}】的核心解题依据`);
+    const correctVal = options[correctAnswer] || "";
+    const correctAnalysis = extractOptionAnalysis(explanation, correctAnswer);
+    parts.push(`- **选项 ${correctAnswer}（${correctVal}）**：`);
+    if (correctAnalysis) {
+      parts.push(`  > ${correctAnalysis}`);
+    } else if (explanation) {
+      parts.push(`  > ${explanation}`);
+    } else {
+      parts.push(
+        `  > 📌 **正解关键**：符合真题篇章上下文的逻辑顺承关系与固定词汇搭配，准确表达作者主旨倾向。`
+      );
+    }
+
+    parts.push(`\n#### 💡 考研命题避坑规律`);
+    if (question.isCloze) {
+      parts.push(
+        `- **完形填空核心法则**：牢记「首句定基调」，关注空格前后的固定介词搭配与动宾呼应；遇到连词辨析时，先研判句子间的转折（However/While）、让步或因果逻辑。`
+      );
+    } else {
+      parts.push(
+        `- **阅读理解命题规律**：考研阅读干扰项通常具备「偷换概念、反向干扰、无中生有、张冠李戴」四大特征。做题时必须紧扣段落主题句与转折词后的核心论断，拒绝主观脑补。`
+      );
+    }
+
+    return parts.join("\n");
+  }
+
+  // 2. 考研政治专属解析引擎
+  if (subject === "考研政治") {
+    parts.push(`### 🚩 考研政治 · 核心考纲理论机理精析\n`);
+
+    if (userAnswer && userAnswer !== "未作答" && userAnswer !== correctAnswer) {
+      parts.push(`#### ❌ 干扰项【${userAnswer}】命题陷阱特征`);
+      const userOpts = userAnswer.split("").filter(Boolean);
+      for (const optKey of userOpts) {
+        const optVal = options[optKey] || "";
+        const optAnalysis = extractOptionAnalysis(explanation, optKey);
+        parts.push(`- **选项 ${optKey}（${optVal}）**：`);
+        if (optAnalysis) {
+          parts.push(`  > ${optAnalysis}`);
+        } else {
+          parts.push(
+            `  > ⚠️ **干扰特征**：政治选择题常见设错手段包括「偷换概念、绝对化表述（如彻底消除、完全决定）、以偏概全或因果倒置」。`
+          );
+        }
+      }
+    }
+
+    parts.push(`\n#### ✅ 正确选项【${correctAnswer}】权威理论依据`);
+    const correctVal = options[correctAnswer] || "";
+    const correctAnalysis = extractOptionAnalysis(explanation, correctAnswer);
+    parts.push(`- **选项 ${correctAnswer}（${correctVal}）**：`);
+    if (correctAnalysis) {
+      parts.push(`  > ${correctAnalysis}`);
+    } else if (explanation) {
+      parts.push(`  > ${explanation}`);
+    }
+
+    parts.push(`\n#### 💡 政治选择题提分要诀`);
+    parts.push(
+      `- **审题抓关键**：看清是单选还是多选，圈画限定词（如根本原因、首要任务、基本前提）；凡出现绝对化夸大词汇的选项通常优先排除。`
+    );
+
+    return parts.join("\n");
+  }
+
+  // 3. 考研数学专属解析引擎
+  if (subject === "考研数学") {
+    parts.push(`### 📐 考研数学 · 定理判据与计算误区诊断\n`);
+
+    if (userAnswer && userAnswer !== "未作答" && userAnswer !== correctAnswer) {
+      parts.push(`#### ❌ 错选【${userAnswer}】知识盲区剖析`);
+      const userOpts = userAnswer.split("").filter(Boolean);
+      for (const optKey of userOpts) {
+        const optVal = options[optKey] || "";
+        const optAnalysis = extractOptionAnalysis(explanation, optKey);
+        parts.push(`- **选项 ${optKey}（${optVal}）**：`);
+        if (optAnalysis) {
+          parts.push(`  > ${optAnalysis}`);
+        } else {
+          parts.push(
+            `  > ⚠️ **易错点**：往往因忽略定理适用的前置条件（如可导性、连续性、矩阵对称性或反常积分敛散性边界）而导致误选。`
+          );
+        }
+      }
+    }
+
+    parts.push(`\n#### ✅ 标准答案【${correctAnswer}】数学定理判据`);
+    const correctVal = options[correctAnswer] || "";
+    const correctAnalysis = extractOptionAnalysis(explanation, correctAnswer);
+    parts.push(`- **选项 ${correctAnswer}（${correctVal}）**：`);
+    if (correctAnalysis) {
+      parts.push(`  > ${correctAnalysis}`);
+    } else if (explanation) {
+      parts.push(`  > ${explanation}`);
+    }
+
+    parts.push(`\n#### 💡 考研数学真题避坑要点`);
+    parts.push(
+      `- **巧用反例法与特殊值法**：选择题若直接推导复杂，可尝试代入满足条件的简明函数（如 $f(x)=x$）或特殊矩阵排除错误项。`
+    );
+
+    return parts.join("\n");
+  }
+
+  // 4. 苏州大学858材料学专属解析引擎
+  parts.push(`### 🧪 858材料科学基础 · 微观机理与热力学诊断\n`);
+
   if (userAnswer && userAnswer !== "未作答" && userAnswer !== correctAnswer) {
     const userOpts = userAnswer.split("").filter(Boolean);
-    parts.push(`#### ❌ 错选【${userAnswer}】背后的知识盲区剖析`);
+    parts.push(`#### ❌ 错选【${userAnswer}】微观缺陷与相变机理剖析`);
 
     for (const optKey of userOpts) {
       const optVal = options[optKey] || "";
@@ -197,7 +377,6 @@ function generateAcademicDiagnosis({
         parts.push(`  > ${optAnalysis}`);
       }
 
-      // 针对常见典型概念给出材料学专业剖析
       if (/玻璃/i.test(question.content)) {
         if (optVal.includes("P2O5") || optVal.includes("SiO2") || optVal.includes("B2O3")) {
           parts.push(

@@ -181,7 +181,46 @@ export const IeltsPassagePane: React.FC<IeltsPassagePaneProps> = ({
   // Check if this passage contains any Cloze questions
   const isClozePassage = Boolean(
     questionsByNumber &&
-    Object.values(questionsByNumber).some((q) => q.isCloze)
+    Object.values(questionsByNumber).some(
+      (q) =>
+        q.isCloze &&
+        ((passageId && q.passageId === passageId) ||
+         (passageTitle && q.passageTitle === passageTitle) ||
+         (!q.passageId && !passageId && q.passageTitle === passageTitle))
+    )
+  );
+
+  // Helper to find question matching a blank number
+  const findQuestionForBlank = useCallback(
+    (blankNum: number): Question | undefined => {
+      if (!questionsByNumber) return undefined;
+      const all = Object.values(questionsByNumber);
+      // 1. By clozeBlankNumber matching this passage
+      const byCloze = all.find(
+        (q) =>
+          q.isCloze &&
+          q.clozeBlankNumber === blankNum &&
+          (!q.passageId || !passageId || q.passageId === passageId)
+      );
+      if (byCloze) return byCloze;
+
+      // 2. By originalNumber matching this passage
+      const byOrig = all.find(
+        (q) =>
+          q.originalNumber === blankNum &&
+          (!q.passageId || !passageId || q.passageId === passageId)
+      );
+      if (byOrig) return byOrig;
+
+      // 3. By direct number if belongs to this passage
+      const byNum = questionsByNumber[blankNum];
+      if (byNum && (!byNum.passageId || !passageId || byNum.passageId === passageId)) {
+        return byNum;
+      }
+
+      return undefined;
+    },
+    [questionsByNumber, passageId]
   );
 
   // Helper to render pure text with user highlights
@@ -257,7 +296,7 @@ export const IeltsPassagePane: React.FC<IeltsPassagePaneProps> = ({
       const blankNum = parseInt(rawNumStr, 10);
 
       // Verify if this corresponds to an existing question in the exam
-      const hasMatchingQuestion = Boolean(questionsByNumber && questionsByNumber[blankNum]);
+      const hasMatchingQuestion = Boolean(findQuestionForBlank(blankNum));
 
       if (hasMatchingQuestion) {
         segments.push({ isBlank: true, blankNum, text: m[0] });
@@ -278,14 +317,18 @@ export const IeltsPassagePane: React.FC<IeltsPassagePaneProps> = ({
     const segments = parseParagraphSegments(paraText);
 
     return segments.map((seg, sIdx) => {
-      if (!seg.isBlank || !seg.blankNum || !questionsByNumber || !questionsByNumber[seg.blankNum]) {
+      if (!seg.isBlank || !seg.blankNum) {
         return <React.Fragment key={sIdx}>{renderHighlightedChunk(seg.text)}</React.Fragment>;
       }
 
       const blankNum = seg.blankNum;
-      const question = questionsByNumber[blankNum];
+      const question = findQuestionForBlank(blankNum);
+      if (!question) {
+        return <React.Fragment key={sIdx}>{renderHighlightedChunk(seg.text)}</React.Fragment>;
+      }
+
       const userAnswer = answers ? answers[question.id] : undefined;
-      const isActive = currentQuestionNumber === blankNum;
+      const isActive = currentQuestionNumber === question.number;
       const answeredWord = userAnswer && question.options ? question.options[userAnswer as keyof typeof question.options] : null;
       const displayWord = answeredWord ? (answeredWord.length > 18 ? answeredWord.slice(0, 16) + "…" : answeredWord) : "";
 
@@ -296,15 +339,15 @@ export const IeltsPassagePane: React.FC<IeltsPassagePaneProps> = ({
           tabIndex={0}
           onClick={(e) => {
             e.stopPropagation();
-            onSelectQuestionNumber?.(blankNum);
+            onSelectQuestionNumber?.(question.number);
           }}
           onKeyDown={(e) => {
             if (e.key === "Enter" || e.key === " ") {
               e.preventDefault();
-              onSelectQuestionNumber?.(blankNum);
+              onSelectQuestionNumber?.(question.number);
             }
           }}
-          title={`第 ${blankNum} 空 · 点击切换作答${userAnswer ? `（当前已选: ${userAnswer}. ${answeredWord}）` : "（未作答，点击答题）"}`}
+          title={`第 ${blankNum} 空 (试卷第 ${question.number} 题) · 点击切换作答${userAnswer ? `（当前已选: ${userAnswer}. ${answeredWord}）` : "（未作答，点击答题）"}`}
           className={`inline-flex items-center gap-1.5 mx-1 px-2.5 py-0.5 rounded-lg font-sans text-xs select-none cursor-pointer transition-all duration-150 align-baseline ${
             isActive
               ? "ring-2 ring-blue-500 ring-offset-1 bg-blue-600 text-white font-bold shadow-md scale-105"
@@ -361,7 +404,7 @@ export const IeltsPassagePane: React.FC<IeltsPassagePaneProps> = ({
             </span>
           )}
           <span className="text-[11px] text-slate-400 font-mono hidden sm:inline">
-            (~{wordCount} words)
+            (约 {wordCount} 词)
           </span>
         </div>
 
@@ -438,7 +481,7 @@ export const IeltsPassagePane: React.FC<IeltsPassagePaneProps> = ({
             title="黄色高亮"
           >
             <span className="w-3 h-3 rounded-full bg-amber-400 inline-block" />
-            <span>Highlight</span>
+            <span>高亮</span>
           </button>
 
           <button
@@ -459,7 +502,7 @@ export const IeltsPassagePane: React.FC<IeltsPassagePaneProps> = ({
             title="添加笔记便签"
           >
             <StickyNote className="w-3.5 h-3.5" />
-            <span>Note</span>
+            <span>便签笔记</span>
           </button>
 
           <button

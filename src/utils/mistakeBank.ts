@@ -72,8 +72,9 @@ export function getMistakeBank(): MistakeItem[] {
     if (!raw) return [];
     const list: MistakeItem[] = JSON.parse(raw);
     if (!Array.isArray(list)) return [];
-    return list.map((item) => ({
+    return list.map((item, idx) => ({
       ...item,
+      id: item.id || `${item.examId || "exam"}_${item.question?.id || idx}`,
       subject: item.subject || inferSubject(item.examTitle, item.examId),
     }));
   } catch (e) {
@@ -96,7 +97,7 @@ function saveMistakeBank(items: MistakeItem[]): void {
 }
 
 /**
- * 考试交卷后，自动提取全部错题并加入/更新全局错题库
+ * 考试交卷后，自动提取真实做错的题目并加入/更新全局错题库（未作答的不算错题）
  */
 export function saveMistakesFromExamResult(result: ExamResult): void {
   if (!result || !result.questionDetails) return;
@@ -105,8 +106,14 @@ export function saveMistakesFromExamResult(result: ExamResult): void {
 
   let addedCount = 0;
   for (const detail of result.questionDetails) {
-    // 凡是未作对的题目（含错答与未答）均记录
-    if (!detail.isCorrect) {
+    // 严格过滤：仅记录考生真实作答且答错的题目（未作答的不算错题）
+    const isUnanswered =
+      detail.isUnanswered ||
+      !detail.userAnswer ||
+      detail.userAnswer === "未作答" ||
+      detail.userAnswer.trim().length === 0;
+
+    if (!detail.isCorrect && !isUnanswered) {
       const id = `${result.examId}_${detail.question.id}`;
       const existing = bankMap.get(id);
 
@@ -177,10 +184,13 @@ export function updateMistakeAiExplanation(id: string, aiExplanation: string): v
 }
 
 /**
- * 删除单道错题
+ * 删除单道错题（支持多种 ID 格式匹配）
  */
 export function deleteMistakeItem(id: string): void {
-  const bank = getMistakeBank().filter((m) => m.id !== id);
+  const bank = getMistakeBank().filter((m) => {
+    const fallbackId = `${m.examId}_${m.question?.id}`;
+    return m.id !== id && fallbackId !== id && m.question?.id !== id;
+  });
   saveMistakeBank(bank);
 }
 
@@ -189,6 +199,16 @@ export function deleteMistakeItem(id: string): void {
  */
 export function clearMasteredMistakes(): void {
   const bank = getMistakeBank().filter((m) => !m.mastered);
+  saveMistakeBank(bank);
+}
+
+/**
+ * 清理历史记录中未作答的题目（防止未作答题目残留）
+ */
+export function clearUnansweredMistakes(): void {
+  const bank = getMistakeBank().filter(
+    (m) => m.userAnswer && m.userAnswer !== "未作答" && m.userAnswer.trim().length > 0
+  );
   saveMistakeBank(bank);
 }
 

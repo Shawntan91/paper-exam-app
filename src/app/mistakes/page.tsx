@@ -15,6 +15,7 @@ import {
   updateMistakeAiExplanation,
   deleteMistakeItem,
   clearMasteredMistakes,
+  clearUnansweredMistakes,
   clearAllMistakes,
   inferSubject,
 } from "@/utils/mistakeBank";
@@ -65,6 +66,20 @@ export default function MistakesBankPage() {
   const [expandedAiIds, setExpandedAiIds] = useState<Record<string, boolean>>({});
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [savedNoteSuccessId, setSavedNoteSuccessId] = useState<string | null>(null);
+  const [toastMsg, setToastMsg] = useState<string | null>(null);
+
+  const showToast = (msg: string) => {
+    setToastMsg(msg);
+    setTimeout(() => setToastMsg(null), 2500);
+  };
+
+  const [confirmModal, setConfirmModal] = useState<{
+    title: string;
+    message: string;
+    confirmText?: string;
+    isDanger?: boolean;
+    onConfirm: () => void;
+  } | null>(null);
 
   // AI Tutor Modal state
   const [tutorOpen, setTutorOpen] = useState(false);
@@ -206,6 +221,13 @@ export default function MistakesBankPage() {
     return { total, mastered, unmastered, rate };
   }, [mistakes]);
 
+  // Check if there are unattempted/unanswered mistakes mistakenly recorded
+  const hasUnansweredMistakes = useMemo(() => {
+    return mistakes.some(
+      (m) => !m.userAnswer || m.userAnswer === "未作答" || m.userAnswer.trim().length === 0
+    );
+  }, [mistakes]);
+
   // Toggle Mastered
   const handleToggleMastered = (id: string) => {
     toggleMistakeMastered(id);
@@ -214,26 +236,57 @@ export default function MistakesBankPage() {
 
   // Delete
   const handleDelete = (id: string) => {
-    if (window.confirm("确定将这道错题从错题库中移除吗？")) {
-      deleteMistakeItem(id);
-      loadData();
-    }
+    deleteMistakeItem(id);
+    loadData();
+    showToast("✅ 已从错题库中移除该题");
   };
 
   // Clear Mastered
   const handleClearMastered = () => {
-    if (window.confirm("确定清理所有已攻克的题目吗？")) {
-      clearMasteredMistakes();
-      loadData();
-    }
+    setConfirmModal({
+      title: "清理已攻克题目",
+      message: "确定清理所有已攻克（已掌握）的错题吗？清理后这些题目将从当前错题库中移除。",
+      confirmText: "确认清理",
+      isDanger: false,
+      onConfirm: () => {
+        clearMasteredMistakes();
+        loadData();
+        showToast("✅ 已成功清理所有已攻克的错题");
+        setConfirmModal(null);
+      },
+    });
   };
 
   // Clear All
   const handleClearAll = () => {
-    if (window.confirm("确定要彻底清空错题库吗？此操作不可撤销。")) {
-      clearAllMistakes();
-      loadData();
-    }
+    setConfirmModal({
+      title: "清空整个错题库",
+      message: "确定要彻底清空全局错题库吗？所有科目的错题记录与复习笔记都将被清除，此操作不可撤销！",
+      confirmText: "确认彻底清空",
+      isDanger: true,
+      onConfirm: () => {
+        clearAllMistakes();
+        loadData();
+        showToast("✅ 错题库已彻底清空");
+        setConfirmModal(null);
+      },
+    });
+  };
+
+  // Clear Unanswered
+  const handleClearUnanswered = () => {
+    setConfirmModal({
+      title: "清理未作答题目",
+      message: "确定一键清理错题库中所有未作答的题目吗？真实错答的题目将完整保留不受影响。",
+      confirmText: "一键清理未答题",
+      isDanger: false,
+      onConfirm: () => {
+        clearUnansweredMistakes();
+        loadData();
+        showToast("✅ 已清理未作答题目");
+        setConfirmModal(null);
+      },
+    });
   };
 
   // Save Note
@@ -420,6 +473,16 @@ export default function MistakesBankPage() {
             </div>
 
             <div className="flex items-center gap-2">
+              {hasUnansweredMistakes && (
+                <button
+                  type="button"
+                  onClick={handleClearUnanswered}
+                  className="px-3 py-1.5 rounded-lg text-xs font-semibold text-amber-300 hover:text-amber-200 hover:bg-amber-500/20 transition cursor-pointer"
+                  title="一键清理历史模考中未作答而误记录的题目"
+                >
+                  清理未作答题目
+                </button>
+              )}
               {stats.mastered > 0 && (
                 <button
                   type="button"
@@ -1048,6 +1111,63 @@ export default function MistakesBankPage() {
         onNextQuestion={handleNextTutorQuestion}
         fromMistakes={true}
       />
+
+      {/* Custom Confirmation Modal (Replaces blocked window.confirm) */}
+      {confirmModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs animate-in fade-in duration-150">
+          <div className="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl border border-slate-200 animate-in zoom-in-95 duration-150 space-y-4">
+            <div className="flex items-center gap-3">
+              <div
+                className={`w-10 h-10 rounded-2xl flex items-center justify-center flex-shrink-0 ${
+                  confirmModal.isDanger
+                    ? "bg-red-100 text-red-600"
+                    : "bg-blue-100 text-blue-600"
+                }`}
+              >
+                {confirmModal.isDanger ? (
+                  <Trash2 className="w-5 h-5" />
+                ) : (
+                  <AlertCircle className="w-5 h-5" />
+                )}
+              </div>
+              <h3 className="text-base font-bold text-slate-800">
+                {confirmModal.title}
+              </h3>
+            </div>
+            <p className="text-xs text-slate-600 leading-relaxed">
+              {confirmModal.message}
+            </p>
+            <div className="flex items-center justify-end gap-2.5 pt-2">
+              <button
+                type="button"
+                onClick={() => setConfirmModal(null)}
+                className="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100 transition cursor-pointer"
+              >
+                取消
+              </button>
+              <button
+                type="button"
+                onClick={confirmModal.onConfirm}
+                className={`px-4 py-2 rounded-xl text-xs font-bold text-white transition shadow-sm cursor-pointer ${
+                  confirmModal.isDanger
+                    ? "bg-red-600 hover:bg-red-700"
+                    : "bg-blue-600 hover:bg-blue-700"
+                }`}
+              >
+                {confirmModal.confirmText || "确定"}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Floating Toast Notification */}
+      {toastMsg && (
+        <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 bg-slate-900/90 backdrop-blur-md text-white text-xs font-semibold rounded-2xl shadow-2xl border border-slate-700/60 flex items-center gap-2 animate-in fade-in slide-in-from-bottom-3 duration-200">
+          <Check className="w-4 h-4 text-emerald-400" />
+          <span>{toastMsg}</span>
+        </div>
+      )}
     </div>
   );
 }

@@ -107,7 +107,7 @@ export const ExamQuestionCard: React.FC<ExamQuestionCardProps> = ({
             {question.isCloze ? (
               <span className="px-2.5 py-0.5 bg-amber-100 text-amber-800 border border-amber-300 rounded-full text-xs font-bold flex items-center gap-1">
                 <span>📝 完形填空 · 第 {question.clozeBlankNumber || question.number} 空</span>
-                <span className="text-[10px] font-normal text-amber-700">(1分)</span>
+                <span className="text-[10px] font-normal text-amber-700">({question.points !== undefined ? question.points : 0.5}分)</span>
               </span>
             ) : isMulti ? (
               <span className="px-2.5 py-0.5 bg-purple-100 text-purple-800 border border-purple-200 rounded-full text-xs font-bold flex items-center gap-1">

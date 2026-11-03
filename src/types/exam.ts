@@ -48,7 +48,9 @@ export interface ExamResult {
   title: string;
   score: number;
   totalScore: number;
-  accuracyRate: number;
+  accuracyRate: number; // 作答正确率（答对题数 / 实际作答题数）
+  scoreRate?: number; // 试卷得分率（实际得分 / 试卷满分）
+  answeredAccuracyRate?: number; // 显式作答正确率
   totalQuestions: number;
   answeredCount: number;
   correctCount: number;

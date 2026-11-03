@@ -136,8 +136,8 @@ export default function UploadPage() {
               </div>
               <div>
                 <div className="text-xs font-bold text-indigo-900 flex items-center gap-1.5">
-                  <span>🇬🇧 2020~2026 考研英语（一）真题</span>
-                  <span className="px-1.5 py-0.2 bg-indigo-100 text-indigo-700 text-[10px] rounded font-medium">全7年·315题（含新题型）</span>
+                  <span>🇬🇧 2012~2026 考研英语（一）真题</span>
+                  <span className="px-1.5 py-0.2 bg-indigo-100 text-indigo-700 text-[10px] rounded font-medium">全15年·675题（含新题型）</span>
                 </div>
                 <p className="text-xs text-slate-600 mt-1">
                   含完形填空（20题）+ 4篇阅读理解（20题）+ Part B新题型（5题），客观题满分60分，官方标准答案。

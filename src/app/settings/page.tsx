@@ -145,11 +145,67 @@ function SettingsForm() {
       targetCount = Math.min(parseInt(selectedCountOption, 10), pool.length);
     }
 
-    if (shuffleQuestions || selectedCountOption !== "all") {
-      pool = pool.sort(() => Math.random() - 0.5);
-    }
+    // Store original number and cloze blank info before any potential shuffling
+    pool = pool.map((q) => ({
+      ...q,
+      originalNumber: q.originalNumber || q.number,
+      clozeBlankNumber:
+        q.clozeBlankNumber || (q.isCloze ? q.originalNumber || q.number : undefined),
+    }));
 
-    pool = pool.slice(0, targetCount);
+    if (shuffleQuestions || selectedCountOption !== "all") {
+      if (selectedCountOption !== "all") {
+        // Randomly pick targetCount questions
+        const shuffled = [...pool].sort(() => Math.random() - 0.5);
+        pool = shuffled.slice(0, targetCount);
+
+        // Keep passage-dependent questions (especially Cloze and Reading) in their natural sequential order!
+        pool.sort((a, b) => {
+          const aPass = a.passageId || (a.isCloze ? "cloze" : "");
+          const bPass = b.passageId || (b.isCloze ? "cloze" : "");
+          if (aPass && aPass === bPass) {
+            return (
+              (a.clozeBlankNumber || a.originalNumber || a.number) -
+              (b.clozeBlankNumber || b.originalNumber || b.number)
+            );
+          }
+          return (a.originalNumber || a.number) - (b.originalNumber || b.number);
+        });
+      } else if (shuffleQuestions) {
+        // Group questions by passage so passage questions stay together in sequential order
+        const passageGroups: Record<string, Question[]> = {};
+        const standalone: Question[] = [];
+
+        pool.forEach((q) => {
+          const passKey = q.passageId || (q.isCloze ? "cloze" : null);
+          if (passKey) {
+            if (!passageGroups[passKey]) passageGroups[passKey] = [];
+            passageGroups[passKey].push(q);
+          } else {
+            standalone.push(q);
+          }
+        });
+
+        // Ensure internal passage questions are sorted by original blank/question order
+        Object.values(passageGroups).forEach((grp) => {
+          grp.sort(
+            (a, b) =>
+              (a.clozeBlankNumber || a.originalNumber || a.number) -
+              (b.clozeBlankNumber || b.originalNumber || b.number)
+          );
+        });
+
+        // Shuffle passage blocks and standalone questions
+        const combinedBlocks: Question[][] = [
+          ...Object.values(passageGroups),
+          ...standalone.map((q) => [q]),
+        ].sort(() => Math.random() - 0.5);
+
+        pool = combinedBlocks.flat();
+      }
+    } else {
+      pool = pool.slice(0, targetCount);
+    }
 
     const finalQuestions: Question[] = pool.map((q, idx) => {
       let options = { ...q.options };
@@ -165,6 +221,9 @@ function SettingsForm() {
       }
       return {
         ...q,
+        originalNumber: q.originalNumber || q.number,
+        clozeBlankNumber:
+          q.clozeBlankNumber || (q.isCloze ? q.originalNumber || q.number : undefined),
         number: idx + 1,
         options,
       };
@@ -287,7 +346,7 @@ function SettingsForm() {
         <label className="block text-sm font-bold text-slate-800 mb-3">
           题目数量 <span className="text-xs font-normal text-slate-400">（题库总计 {rawQuestions.length} 题）</span>
         </label>
-        <div className="grid grid-cols-3 sm:grid-cols-6 gap-2.5 mb-3">
+        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-2.5 mb-3">
           {[
             { label: "全部", val: "all" },
             { label: "随机10题", val: "10" },
@@ -295,7 +354,12 @@ function SettingsForm() {
             { label: "随机30题", val: "30" },
             { label: "随机50题", val: "50" },
             { label: "自定义", val: "custom" },
-          ].map((item) => {
+          ]
+            .filter((item) => {
+              if (item.val === "all" || item.val === "custom") return true;
+              return parseInt(item.val, 10) < rawQuestions.length;
+            })
+            .map((item) => {
             const isSelected = selectedCountOption === item.val;
             return (
               <button

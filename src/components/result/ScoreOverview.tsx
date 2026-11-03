@@ -32,17 +32,23 @@ export const ScoreOverview: React.FC<ScoreOverviewProps> = ({ result }) => {
       {!isPracticeMode ? (
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 max-w-2xl mx-auto mb-8 text-center">
           <div className="bg-blue-50/60 border border-blue-100 rounded-2xl p-6">
-            <div className="text-xs uppercase font-bold text-blue-600 tracking-wider mb-1">得分</div>
+            <div className="text-xs uppercase font-bold text-blue-600 tracking-wider mb-1">试卷得分</div>
             <div className="text-4xl font-black text-blue-700 font-mono">
               {result.score}
               <span className="text-lg text-slate-400 font-normal"> / {result.totalScore}</span>
             </div>
+            <div className="text-[11px] text-blue-500 mt-1 font-medium">
+              得分率 {result.scoreRate !== undefined ? result.scoreRate : (result.totalScore > 0 ? Math.round((result.score / result.totalScore) * 100) : 0)}%
+            </div>
           </div>
 
           <div className="bg-emerald-50/60 border border-emerald-100 rounded-2xl p-6">
-            <div className="text-xs uppercase font-bold text-emerald-600 tracking-wider mb-1">正确率</div>
+            <div className="text-xs uppercase font-bold text-emerald-600 tracking-wider mb-1">作答正确率</div>
             <div className="text-4xl font-black text-emerald-700 font-mono">
               {result.accuracyRate}%
+            </div>
+            <div className="text-[11px] text-emerald-600 mt-1 font-medium">
+              答对 {result.correctCount} / 已答 {result.answeredCount} 题
             </div>
           </div>
 
@@ -50,6 +56,9 @@ export const ScoreOverview: React.FC<ScoreOverviewProps> = ({ result }) => {
             <div className="text-xs uppercase font-bold text-purple-600 tracking-wider mb-1">答题耗时</div>
             <div className="text-4xl font-black text-purple-700 font-mono">
               {formatTime(result.timeSpentSeconds)}
+            </div>
+            <div className="text-[11px] text-purple-500 mt-1 font-medium">
+              平均 {result.avgSecondsPerQuestion || 0} 秒/题
             </div>
           </div>
         </div>

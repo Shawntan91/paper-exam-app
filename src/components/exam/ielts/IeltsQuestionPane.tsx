@@ -142,7 +142,7 @@ export const IeltsQuestionPane: React.FC<IeltsQuestionPaneProps> = ({
               />
               <span className="flex items-center gap-1">
                 <Flag className={`w-3.5 h-3.5 ${isMarked ? "fill-amber-500 text-amber-500" : "text-slate-500"}`} />
-                <span>Review</span>
+                <span>标记复查</span>
               </span>
             </label>
           </div>
@@ -215,8 +215,8 @@ export const IeltsQuestionPane: React.FC<IeltsQuestionPaneProps> = ({
 
           {isMulti && (
             <div className="mt-4 text-xs text-purple-700 bg-purple-50/60 p-2.5 rounded-xl border border-purple-200 flex items-center justify-between">
-              <span>Selected: <strong>{selectedAnswer || "None"}</strong></span>
-              <span className="text-[11px] text-purple-500">You can select multiple options</span>
+              <span>当前已选：<strong>{selectedAnswer || "未选择"}</strong></span>
+              <span className="text-[11px] text-purple-500">本题为多选题，可选择多个选项</span>
             </div>
           )}
         </div>
@@ -235,7 +235,7 @@ export const IeltsQuestionPane: React.FC<IeltsQuestionPaneProps> = ({
           }`}
         >
           <ChevronLeft className="w-4 h-4" />
-          <span>Previous Question</span>
+          <span>上一题</span>
         </button>
 
         <button
@@ -243,7 +243,7 @@ export const IeltsQuestionPane: React.FC<IeltsQuestionPaneProps> = ({
           onClick={onNext}
           className="flex items-center gap-1.5 px-5 py-2 rounded-xl text-xs font-bold bg-slate-900 hover:bg-black text-white transition shadow-sm"
         >
-          <span>{isLast ? "Next / Review Test" : "Next Question"}</span>
+          <span>{isLast ? "检查并准备交卷" : "下一题"}</span>
           <ChevronRight className="w-4 h-4" />
         </button>
       </div>

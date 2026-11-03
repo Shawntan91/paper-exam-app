@@ -80,6 +80,7 @@ export const QuestionResultItem: React.FC<QuestionResultItemProps> = ({
   };
 
   const handleAiDiagnose = async () => {
+    if (isUnanswered || !userAnswer || userAnswer === "未作答") return;
     if (aiDiagnosis) {
       setShowDiagnosis(!showDiagnosis);
       return;
@@ -312,8 +313,8 @@ export const QuestionResultItem: React.FC<QuestionResultItemProps> = ({
               </div>
             )}
 
-            {/* AI 错因诊断触发按钮 */}
-            {!isCorrect && (
+            {/* AI 错因诊断触发按钮 (仅在真实作答且答错时展示，未作答题目不展示) */}
+            {!isCorrect && !isUnanswered && Boolean(userAnswer && userAnswer !== "未作答") && (
               <button
                 type="button"
                 onClick={handleAiDiagnose}

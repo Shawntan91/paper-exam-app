@@ -25,7 +25,13 @@ export const ExportMistakesButton: React.FC<ExportMistakesButtonProps> = ({
 }) => {
   const [open, setOpen] = useState(false);
   const [copied, setCopied] = useState(false);
+  const [toastMsg, setToastMsg] = useState<string | null>(null);
   const dropdownRef = useRef<HTMLDivElement>(null);
+
+  const showToast = (msg: string) => {
+    setToastMsg(msg);
+    setTimeout(() => setToastMsg(null), 2500);
+  };
 
   useEffect(() => {
     const handleClickOutside = (e: MouseEvent) => {
@@ -50,6 +56,7 @@ export const ExportMistakesButton: React.FC<ExportMistakesButtonProps> = ({
       const md = exportMistakesToMarkdown(items, title);
       await navigator.clipboard.writeText(md);
       setCopied(true);
+      showToast("✅ 已成功复制到剪贴板！");
       setTimeout(() => {
         setCopied(false);
         setOpen(false);
@@ -91,6 +98,7 @@ export const ExportMistakesButton: React.FC<ExportMistakesButtonProps> = ({
             type="button"
             onClick={() => {
               downloadMistakesAsWord(items, title);
+              showToast("🎉 已成功导出 Word 文档，请查看浏览器下载记录！");
               setOpen(false);
             }}
             className="w-full flex items-center gap-2.5 px-3 py-2 text-left text-xs text-slate-700 hover:bg-blue-50 hover:text-blue-700 rounded-xl transition cursor-pointer"
@@ -109,6 +117,7 @@ export const ExportMistakesButton: React.FC<ExportMistakesButtonProps> = ({
             type="button"
             onClick={() => {
               downloadMistakesAsMarkdown(items, title);
+              showToast("🎉 已成功导出 Markdown 文件，请查看浏览器下载记录！");
               setOpen(false);
             }}
             className="w-full flex items-center gap-2.5 px-3 py-2 text-left text-xs text-slate-700 hover:bg-indigo-50 hover:text-indigo-700 rounded-xl transition cursor-pointer"
@@ -127,6 +136,7 @@ export const ExportMistakesButton: React.FC<ExportMistakesButtonProps> = ({
             type="button"
             onClick={() => {
               printMistakes(items, title);
+              showToast("📄 正在调起系统打印 / 导出 PDF 预览窗口...");
               setOpen(false);
             }}
             className="w-full flex items-center gap-2.5 px-3 py-2 text-left text-xs text-slate-700 hover:bg-emerald-50 hover:text-emerald-700 rounded-xl transition cursor-pointer"
@@ -154,6 +164,14 @@ export const ExportMistakesButton: React.FC<ExportMistakesButtonProps> = ({
               <div className="text-[10px] text-slate-400">快速粘贴分享或存入备忘录</div>
             </div>
           </button>
+        </div>
+      )}
+
+      {/* Floating Toast Notification */}
+      {toastMsg && (
+        <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-[9999] px-4 py-2.5 bg-slate-900/90 backdrop-blur-md text-white text-xs font-semibold rounded-2xl shadow-2xl border border-slate-700/60 flex items-center gap-2 animate-in fade-in slide-in-from-bottom-3 duration-200 pointer-events-none">
+          <Check className="w-4 h-4 text-emerald-400" />
+          <span>{toastMsg}</span>
         </div>
       )}
     </div>

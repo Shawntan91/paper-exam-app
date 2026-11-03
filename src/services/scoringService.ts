@@ -82,7 +82,12 @@ export function calculateExamResult(exam: Exam): ExamResult {
     });
   }
 
-  const accuracyRate = totalMaxScore > 0 ? Math.round((earnedScore / totalMaxScore) * 100) : 0;
+  // 严格区分作答正确率（题数比例）与试卷得分率（分值比例）
+  const answeredAccuracyRate =
+    answeredCount > 0 ? Math.round((correctCount / answeredCount) * 100) : 0;
+  const scoreRate = totalMaxScore > 0 ? Math.round((earnedScore / totalMaxScore) * 100) : 0;
+  // 考生界面的正确率统一定义为作答正确率（如答10题对5题，正确率为 50%）
+  const accuracyRate = answeredAccuracyRate;
 
   const startTime = exam.startTime || Date.now();
   const submittedAt = exam.submittedAt || Date.now();
@@ -95,6 +100,8 @@ export function calculateExamResult(exam: Exam): ExamResult {
     score: exam.answerMode === "practice" ? 0 : earnedScore,
     totalScore: totalMaxScore,
     accuracyRate: exam.answerMode === "practice" ? 0 : accuracyRate,
+    scoreRate,
+    answeredAccuracyRate,
     totalQuestions,
     answeredCount,
     correctCount,
