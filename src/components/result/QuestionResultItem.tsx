@@ -5,6 +5,7 @@ import { QuestionDetailResult } from "@/types/exam";
 import { OptionKey } from "@/types/question";
 import MathText from "@/utils/katexRenderer";
 import { loadIeltsHighlights } from "@/utils/ieltsStorage";
+import { loadStoredAiConfig } from "@/types/aiConfig";
 import { CheckCircle2, XCircle, AlertCircle, Bot, Sparkles, BookOpen, ChevronDown, ChevronUp, Loader2 } from "lucide-react";
 
 interface QuestionResultItemProps {
@@ -35,6 +36,7 @@ export const QuestionResultItem: React.FC<QuestionResultItemProps> = ({
   // AI 错因诊断状态
   const [diagnosing, setDiagnosing] = useState(false);
   const [aiDiagnosis, setAiDiagnosis] = useState<string | null>(null);
+  const [showDiagnosis, setShowDiagnosis] = useState(true);
   const [diagnosisError, setDiagnosisError] = useState<string | null>(null);
 
   const userLetters = userAnswer.split("");
@@ -76,11 +78,15 @@ export const QuestionResultItem: React.FC<QuestionResultItemProps> = ({
   };
 
   const handleAiDiagnose = async () => {
-    if (aiDiagnosis) return;
+    if (aiDiagnosis) {
+      setShowDiagnosis(!showDiagnosis);
+      return;
+    }
     setDiagnosing(true);
     setDiagnosisError(null);
 
     try {
+      const userConfig = loadStoredAiConfig();
       const res = await fetch("/api/ai-explain", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -90,12 +96,14 @@ export const QuestionResultItem: React.FC<QuestionResultItemProps> = ({
           userAnswer: userAnswer || "未作答",
           correctAnswer: effectiveAnswer,
           userPrompt: `请特别分析考生选择 ${userAnswer} 的心理成因与出题者的干扰陷阱，并给出针对性提分建议。`,
+          userConfig: userConfig.apiKey ? userConfig : undefined,
         }),
       });
 
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "获取 AI 诊断失败");
       setAiDiagnosis(data.explanation);
+      setShowDiagnosis(true);
     } catch (err: any) {
       setDiagnosisError(err.message || "AI 诊断暂时不可用，请稍后重试");
     } finally {
@@ -318,7 +326,13 @@ export const QuestionResultItem: React.FC<QuestionResultItemProps> = ({
                 ) : (
                   <>
                     <Sparkles className="w-3.5 h-3.5 text-amber-300" />
-                    <span>{aiDiagnosis ? "已生成 AI 诊断" : "AI 诊断我的错选原因"}</span>
+                    <span>
+                      {aiDiagnosis
+                        ? showDiagnosis
+                          ? "收起错因诊断"
+                          : "查看错因诊断"
+                        : "✨ AI 诊断我的错选原因"}
+                    </span>
                   </>
                 )}
               </button>
@@ -327,11 +341,20 @@ export const QuestionResultItem: React.FC<QuestionResultItemProps> = ({
         </div>
 
         {/* AI 错因诊断内容卡片 */}
-        {aiDiagnosis && (
-          <div className="p-3.5 bg-gradient-to-br from-indigo-50/80 via-white to-purple-50/50 rounded-xl border border-indigo-200 text-slate-800 animate-in fade-in duration-200">
-            <div className="flex items-center gap-1.5 font-bold text-indigo-900 mb-1.5 text-xs">
-              <Sparkles className="w-4 h-4 text-purple-600" />
-              <span>AI 私教错因诊断与避坑指南</span>
+        {aiDiagnosis && showDiagnosis && (
+          <div className="p-4 bg-gradient-to-br from-indigo-50/90 via-white to-purple-50/60 rounded-xl border border-indigo-200 text-slate-800 animate-in fade-in duration-200 space-y-2">
+            <div className="flex items-center justify-between border-b border-indigo-100 pb-2">
+              <div className="flex items-center gap-1.5 font-bold text-indigo-900 text-xs">
+                <Sparkles className="w-4 h-4 text-purple-600" />
+                <span>AI 私教专属错因剖析与避坑指南</span>
+              </div>
+              <button
+                type="button"
+                onClick={() => setShowDiagnosis(false)}
+                className="text-[11px] text-slate-400 hover:text-slate-600 transition cursor-pointer"
+              >
+                收起
+              </button>
             </div>
             <div className="text-xs leading-relaxed text-slate-700 whitespace-pre-line">
               <MathText content={aiDiagnosis} />
