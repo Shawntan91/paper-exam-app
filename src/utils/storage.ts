@@ -407,21 +407,89 @@ export function getExamStatusSummary(examId: string): ExamStatusSummary {
 
         let isMatch = false;
 
-        // A. ID 子串包含匹配
-        if (
-          (pExamId && (pExamId.includes(targetClean) || targetClean.includes(pExamId.replace(/^ielts-/, "")))) ||
-          (key.toLowerCase().includes(targetClean))
+        // 严格区分考研英语一与考研英语二，防止跨科目串号覆盖
+        const isTargetE2 =
+          targetClean.includes("english2") ||
+          targetClean.includes("英语二") ||
+          targetClean.includes("英二") ||
+          /(?:^|[^a-z0-9])english[-_]2(?:[^0-9]|$)/i.test(targetClean);
+        const isTargetE1 =
+          !isTargetE2 &&
+          (targetClean.includes("kaoyan-english") ||
+            targetClean.includes("english1") ||
+            targetClean.includes("英语一") ||
+            targetClean.includes("英一"));
+
+        const isRecordE2 =
+          pExamId.includes("english2") ||
+          pTitle.includes("英语二") ||
+          pTitle.includes("英二") ||
+          key.includes("english2") ||
+          /(?:^|[^a-z0-9])english[-_]2(?:[^0-9]|$)/i.test(pExamId);
+        const isRecordE1 =
+          !isRecordE2 &&
+          (pExamId.includes("kaoyan-english") ||
+            pExamId.includes("english1") ||
+            pTitle.includes("英语一") ||
+            pTitle.includes("英一") ||
+            pTitle.includes("英语（一）") ||
+            pTitle.includes("英语(一)") ||
+            key.includes("kaoyan-english"));
+
+        // A. ID 精确匹配（严禁英语一与英语二混淆）
+        if (isTargetE1 && isRecordE2) {
+          // 绝对不能匹配
+        } else if (isTargetE2 && isRecordE1) {
+          // 绝对不能匹配
+        } else if (
+          (pExamId && (pExamId === targetClean || pExamId === `ielts-${targetClean}` || targetClean === pExamId.replace(/^ielts-/, ""))) ||
+          key.toLowerCase() === `${KEYS.RESULT_PREFIX}${targetClean}`.toLowerCase() ||
+          key.toLowerCase() === `${KEYS.RESULT_PREFIX}ielts-${targetClean}`.toLowerCase()
         ) {
           isMatch = true;
         }
 
-        // B. 考研英语历年真题（如 kaoyan-english-2020）
-        if (!isMatch && year && targetClean.includes("english")) {
-          if (
-            (pExamId.includes(year) || pTitle.includes(year) || key.includes(year)) &&
-            (pTitle.includes("英语") || pExamId.includes("english") || key.includes("english"))
-          ) {
-            isMatch = true;
+        // B. 考研英语历年真题（如 kaoyan-english-2012）与英语二互刷（english2-*）
+        if (!isMatch && year && (targetClean.includes("english") || isTargetE1 || isTargetE2)) {
+          if (isTargetE1 && !isRecordE2) {
+            // 英语一：年份严格匹配，且不能是纯完型/纯阅读等外来专项
+            const isRecordSpecialModule =
+              (pExamId.includes("cloze") || pExamId.includes("reading")) &&
+              !pExamId.includes("kaoyan-english");
+            if (
+              !isRecordSpecialModule &&
+              (pExamId.includes(year) || pTitle.includes(year) || key.includes(year)) &&
+              (pTitle.includes("英语") || pExamId.includes("english") || key.includes("english"))
+            ) {
+              isMatch = true;
+            }
+          } else if (isTargetE2 && isRecordE2) {
+            // 英语二：年份匹配且题型模块严格一致（完形 vs 阅读 vs 全卷）
+            const targetIsCloze = targetClean.includes("cloze");
+            const targetIsReading = targetClean.includes("reading");
+            const targetIsFull = targetClean.includes("full");
+
+            const recordIsCloze =
+              pExamId.includes("cloze") || pTitle.includes("完型") || pTitle.includes("完形");
+            const recordIsReading =
+              (pExamId.includes("reading") || pTitle.includes("阅读")) &&
+              !pTitle.includes("综合") &&
+              !pTitle.includes("套卷");
+            const recordIsFull =
+              pExamId.includes("full") || pTitle.includes("综合") || pTitle.includes("套卷");
+
+            let moduleMatch = false;
+            if (targetIsCloze && recordIsCloze) moduleMatch = true;
+            else if (targetIsReading && recordIsReading) moduleMatch = true;
+            else if (targetIsFull && recordIsFull) moduleMatch = true;
+            else if (!targetIsCloze && !targetIsReading && !targetIsFull) moduleMatch = true;
+
+            if (
+              moduleMatch &&
+              (pExamId.includes(year) || pTitle.includes(year) || key.includes(year))
+            ) {
+              isMatch = true;
+            }
           }
         }
 
@@ -530,14 +598,24 @@ export function getExamStatusSummary(examId: string): ExamStatusSummary {
     const raw = localStorage.getItem(KEYS.RECENTS);
     if (raw) {
       const recents: RecentExamItem[] = JSON.parse(raw);
-      const found = recents.find(
-        (r) =>
-          r.id === examId ||
-          r.id === `ielts-${examId}` ||
-          r.id === cleanId ||
-          r.id.endsWith(cleanId) ||
-          cleanId.endsWith(r.id)
-      );
+      const found = recents.find((r) => {
+        if (!r.id) return false;
+        if (r.id === examId || r.id === `ielts-${examId}` || r.id === cleanId) return true;
+        // 严格区分英语一与英语二，严禁相互串染
+        if (
+          cleanId.includes("kaoyan-english") &&
+          (r.id.includes("english2") || r.title?.includes("英语二") || r.title?.includes("英二"))
+        ) {
+          return false;
+        }
+        if (
+          cleanId.includes("english2") &&
+          (r.id.includes("kaoyan-english") || r.title?.includes("英语一") || r.title?.includes("英一"))
+        ) {
+          return false;
+        }
+        return r.id.endsWith(cleanId);
+      });
       if (found) {
         if (found.status === "submitted") {
           return {
