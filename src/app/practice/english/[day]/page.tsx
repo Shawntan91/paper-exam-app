@@ -163,7 +163,7 @@ export default function EnglishDayPracticePage() {
 
   const handleConfirmStartExam = (durationMinutes: number) => {
     if (!dayData) return;
-    const examId = `gmat-ielts-${dayData.day}-${Date.now().toString(36)}`;
+    const examId = `gmat-day-${dayData.day}`;
     const activeExam: Exam = {
       id: examId,
       title: `GMAT 考研英语双轨集训 · ${dayData.title}`,

@@ -581,12 +581,18 @@ export default function HomePage() {
     }
   };
 
+  // 统计各类试卷数量
+  const submittedCount = useMemo(() => recents.filter((r) => r.status === "submitted").length, [recents]);
+  const inProgressCount = useMemo(() => recents.filter((r) => r.status === "in_progress").length, [recents]);
+  const readyCount = useMemo(() => recents.filter((r) => r.status === "ready" || r.status === "draft").length, [recents]);
+
   // 过滤后的最近记录
   const filteredRecents = useMemo(() => {
     return recents.filter((item) => {
       // 状态过滤
       if (recentsFilterStatus === "in_progress" && item.status !== "in_progress") return false;
       if (recentsFilterStatus === "submitted" && item.status !== "submitted") return false;
+      if (recentsFilterStatus === "ready" && item.status !== "ready" && item.status !== "draft") return false;
 
       // 科目过滤
       if (recentsFilterSubject === "all") return true;
@@ -860,12 +866,15 @@ export default function HomePage() {
                 }`}
               >
                 <History className="w-4 h-4" />
-                <span>作答记录</span>
+                <span>作答与题库</span>
                 {recents.length > 0 && (
-                  <span className={`text-[10px] px-1.5 py-0.2 rounded-full ${
-                    currentTab === "recents" ? "bg-slate-700 text-white" : "bg-blue-100 text-blue-700 font-bold"
-                  }`}>
-                    {recents.length}
+                  <span
+                    className={`text-[10px] px-2 py-0.5 rounded-full font-bold ${
+                      currentTab === "recents" ? "bg-slate-700 text-white" : "bg-blue-100 text-blue-700"
+                    }`}
+                    title={`已交卷: ${submittedCount} 套 | 正在作答: ${inProgressCount} 套 | 题库待做: ${readyCount} 套`}
+                  >
+                    {submittedCount > 0 ? `已考 ${submittedCount} · 题库 ${recents.length}` : `题库 ${recents.length}`}
                   </span>
                 )}
               </button>
@@ -1040,7 +1049,7 @@ export default function HomePage() {
                         {isSubmitted ? (
                           <div className="grid grid-cols-2 gap-1 pt-2 border-t border-emerald-200/70 mt-1">
                             <Link
-                              href={`/result/${cardExamId}`}
+                              href={`/result/${badge?.summary?.resultExamId || cardExamId}`}
                               className="w-full py-1.5 px-1 bg-emerald-600 hover:bg-emerald-700 active:bg-emerald-800 text-white rounded-lg text-xs font-bold text-center transition flex items-center justify-center gap-0.5 cursor-pointer shadow-xs"
                               title="查看上次交卷成绩分析与错题"
                             >
@@ -1276,7 +1285,7 @@ export default function HomePage() {
                           {isSubmitted ? (
                             <div className="grid grid-cols-3 gap-1.5 pt-2 border-t border-emerald-200/70">
                               <Link
-                                href={`/result/${item.id}`}
+                                href={`/result/${badge?.summary?.resultExamId || item.id}`}
                                 className="py-1.5 px-1 bg-emerald-600 hover:bg-emerald-700 active:bg-emerald-800 text-white rounded-lg text-xs font-bold text-center transition flex items-center justify-center gap-0.5 cursor-pointer shadow-xs"
                                 title="查看成绩单与错题"
                               >
@@ -1405,7 +1414,7 @@ export default function HomePage() {
                     return (
                       <Link
                         key={dayNum}
-                        href={isSubmitted ? `/result/gmat-day-${dayNum}` : `/practice/english/${dayNum}`}
+                        href={isSubmitted ? `/result/${badge?.summary?.resultExamId || `gmat-day-${dayNum}`}` : `/practice/english/${dayNum}`}
                         className={`rounded-2xl border transition-all p-3 flex flex-col justify-between group ${
                           isSubmitted
                             ? "bg-gradient-to-b from-emerald-50/80 via-white to-emerald-50/30 border-emerald-300 ring-1 ring-emerald-300/60 shadow-xs"
@@ -1485,7 +1494,7 @@ export default function HomePage() {
                 return (
                   <Link
                     key={setNum}
-                    href={isSubmitted ? `/result/math2027-set-${setNum}` : isInProgress ? `/exam/math2027-set-${setNum}` : "/practice/math"}
+                    href={isSubmitted ? `/result/${badge?.summary?.resultExamId || `math2027-set-${setNum}`}` : isInProgress ? `/exam/math2027-set-${setNum}` : "/practice/math"}
                     className={`rounded-2xl border transition-all p-3 flex flex-col justify-between group ${
                       isSubmitted
                         ? "bg-gradient-to-b from-emerald-50/80 via-white to-emerald-50/30 border-emerald-300 ring-1 ring-emerald-300/60 shadow-xs"
@@ -1639,7 +1648,7 @@ export default function HomePage() {
                     {isSubmitted ? (
                       <div className="grid grid-cols-2 gap-1 pt-2 border-t border-emerald-200/70 mt-1">
                         <Link
-                          href={`/result/${cardExamId}`}
+                          href={`/result/${badge?.summary?.resultExamId || cardExamId}`}
                           className="w-full py-1.5 px-1 bg-emerald-600 hover:bg-emerald-700 active:bg-emerald-800 text-white rounded-lg text-xs font-bold text-center transition flex items-center justify-center gap-0.5 cursor-pointer shadow-xs"
                           title="查看该套政治卷成绩与错题"
                         >
@@ -1846,40 +1855,69 @@ export default function HomePage() {
                       <div className="flex items-center justify-between pt-3 border-t border-slate-100 gap-2">
                         <span className="text-[11px] text-slate-400 font-medium">共100题 · 满分200分</span>
                         <div className="flex items-center gap-2">
-                          <button
-                            type="button"
-                            onClick={() =>
-                              handleStartSuda858(
-                                examId,
-                                "苏州大学858材料学100道预测选择题（深度解析版）",
-                                "depth",
-                                "exam"
-                              )
-                            }
-                            disabled={isLoading}
-                            className={`px-4 py-1.5 ${
-                              isUnlocked
-                                ? "bg-teal-600 hover:bg-teal-700 text-white"
-                                : "bg-amber-500 hover:bg-amber-600 text-white"
-                            } rounded-xl text-xs font-bold transition flex items-center gap-1 cursor-pointer`}
-                          >
-                            {isLoading ? "加载中..." : isUnlocked ? "开始模考" : "解锁开考"}
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() =>
-                              handleStartSuda858(
-                                examId,
-                                "苏州大学858材料学100道预测选择题（深度解析版）",
-                                "depth",
-                                "review"
-                              )
-                            }
-                            disabled={isLoading}
-                            className="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-medium transition cursor-pointer"
-                          >
-                            全卷审题
-                          </button>
+                          {badge?.type === "submitted" ? (
+                            <>
+                              <Link
+                                href={`/result/${badge?.summary?.resultExamId || examId}`}
+                                className="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold transition flex items-center gap-1 shadow-xs cursor-pointer"
+                              >
+                                <FileCheck2 className="w-3.5 h-3.5" />
+                                <span>看成绩</span>
+                              </Link>
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  handleStartSuda858(
+                                    examId,
+                                    "苏州大学858材料学100道预测选择题（深度解析版）",
+                                    "depth",
+                                    "exam"
+                                  )
+                                }
+                                disabled={isLoading}
+                                className="px-2.5 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-semibold transition cursor-pointer"
+                              >
+                                重测
+                              </button>
+                            </>
+                          ) : (
+                            <>
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  handleStartSuda858(
+                                    examId,
+                                    "苏州大学858材料学100道预测选择题（深度解析版）",
+                                    "depth",
+                                    "exam"
+                                  )
+                                }
+                                disabled={isLoading}
+                                className={`px-4 py-1.5 ${
+                                  isUnlocked
+                                    ? "bg-teal-600 hover:bg-teal-700 text-white"
+                                    : "bg-amber-500 hover:bg-amber-600 text-white"
+                                } rounded-xl text-xs font-bold transition flex items-center gap-1 cursor-pointer`}
+                              >
+                                {isLoading ? "加载中..." : isUnlocked ? "开始模考" : "解锁开考"}
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  handleStartSuda858(
+                                    examId,
+                                    "苏州大学858材料学100道预测选择题（深度解析版）",
+                                    "depth",
+                                    "review"
+                                  )
+                                }
+                                disabled={isLoading}
+                                className="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-medium transition cursor-pointer"
+                              >
+                                全卷审题
+                              </button>
+                            </>
+                          )}
                         </div>
                       </div>
                     </div>
@@ -1928,40 +1966,69 @@ export default function HomePage() {
                       <div className="flex items-center justify-between pt-3 border-t border-slate-100 gap-2">
                         <span className="text-[11px] text-slate-400 font-medium">共100题 · 满分200分</span>
                         <div className="flex items-center gap-2">
-                          <button
-                            type="button"
-                            onClick={() =>
-                              handleStartSuda858(
-                                examId,
-                                "苏州大学858材料学100道预测选择题（2027版·四源综合）",
-                                "2027",
-                                "exam"
-                              )
-                            }
-                            disabled={isLoading}
-                            className={`px-4 py-1.5 ${
-                              isUnlocked
-                                ? "bg-teal-600 hover:bg-teal-700 text-white"
-                                : "bg-amber-500 hover:bg-amber-600 text-white"
-                            } rounded-xl text-xs font-bold transition flex items-center gap-1 cursor-pointer`}
-                          >
-                            {isLoading ? "加载中..." : isUnlocked ? "开始模考" : "解锁开考"}
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() =>
-                              handleStartSuda858(
-                                examId,
-                                "苏州大学858材料学100道预测选择题（2027版·四源综合）",
-                                "2027",
-                                "review"
-                              )
-                            }
-                            disabled={isLoading}
-                            className="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-medium transition cursor-pointer"
-                          >
-                            全卷审题
-                          </button>
+                          {badge?.type === "submitted" ? (
+                            <>
+                              <Link
+                                href={`/result/${badge?.summary?.resultExamId || examId}`}
+                                className="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold transition flex items-center gap-1 shadow-xs cursor-pointer"
+                              >
+                                <FileCheck2 className="w-3.5 h-3.5" />
+                                <span>看成绩</span>
+                              </Link>
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  handleStartSuda858(
+                                    examId,
+                                    "苏州大学858材料学100道预测选择题（2027版·四源综合）",
+                                    "2027",
+                                    "exam"
+                                  )
+                                }
+                                disabled={isLoading}
+                                className="px-2.5 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-semibold transition cursor-pointer"
+                              >
+                                重测
+                              </button>
+                            </>
+                          ) : (
+                            <>
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  handleStartSuda858(
+                                    examId,
+                                    "苏州大学858材料学100道预测选择题（2027版·四源综合）",
+                                    "2027",
+                                    "exam"
+                                  )
+                                }
+                                disabled={isLoading}
+                                className={`px-4 py-1.5 ${
+                                  isUnlocked
+                                    ? "bg-teal-600 hover:bg-teal-700 text-white"
+                                    : "bg-amber-500 hover:bg-amber-600 text-white"
+                                } rounded-xl text-xs font-bold transition flex items-center gap-1 cursor-pointer`}
+                              >
+                                {isLoading ? "加载中..." : isUnlocked ? "开始模考" : "解锁开考"}
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  handleStartSuda858(
+                                    examId,
+                                    "苏州大学858材料学100道预测选择题（2027版·四源综合）",
+                                    "2027",
+                                    "review"
+                                  )
+                                }
+                                disabled={isLoading}
+                                className="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-medium transition cursor-pointer"
+                              >
+                                全卷审题
+                              </button>
+                            </>
+                          )}
                         </div>
                       </div>
                     </div>
@@ -2057,7 +2124,7 @@ export default function HomePage() {
                           {isSubmitted ? (
                             <>
                               <Link
-                                href={`/result/${examId}`}
+                                href={`/result/${badge?.summary?.resultExamId || examId}`}
                                 className="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold transition flex items-center gap-1 shadow-xs cursor-pointer"
                                 title="查看该场考试作答报告与错题"
                               >
@@ -2228,7 +2295,7 @@ export default function HomePage() {
                       {isSubmitted ? (
                         <div className="grid grid-cols-2 gap-1.5 pt-2 border-t border-emerald-200/70">
                           <Link
-                            href={`/result/${examId}`}
+                            href={`/result/${badge?.summary?.resultExamId || examId}`}
                             className="w-full py-1.5 px-1 bg-emerald-600 hover:bg-emerald-700 active:bg-emerald-800 text-white rounded-lg text-xs font-bold text-center transition flex items-center justify-center gap-0.5 cursor-pointer shadow-xs"
                             title="查看已完成考试成绩报告与错题"
                           >
@@ -2343,11 +2410,11 @@ export default function HomePage() {
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-slate-100">
                 <div>
                   <h3 className="text-lg font-bold text-slate-900 flex items-center gap-2">
-                    <History className="w-5 h-5 text-slate-600" />
-                    <span>历史作答记录与我的题库</span>
+                    <History className="w-5 h-5 text-indigo-600" />
+                    <span>我的题库与历史作答记录</span>
                   </h3>
                   <p className="text-xs text-slate-500 mt-1">
-                    集中查看已交卷试卷的得分报告与错题分析，或继续进行中未提交的考试。
+                    集中查看已交卷试卷的得分报告与错题分析，继续进行中未提交的考试，或立即开考已存题库。
                   </p>
                 </div>
 
@@ -2375,6 +2442,22 @@ export default function HomePage() {
                 </div>
               </div>
 
+              {/* Status Overview Cards */}
+              <div className="grid grid-cols-3 gap-2.5 pt-4 pb-2 border-b border-slate-100 text-center">
+                <div className="p-2.5 rounded-xl bg-emerald-50/70 border border-emerald-100">
+                  <div className="text-[11px] font-bold text-emerald-800">✅ 已交卷完成</div>
+                  <div className="text-base sm:text-lg font-black text-emerald-700 mt-0.5">{submittedCount} <span className="text-xs font-normal">套</span></div>
+                </div>
+                <div className="p-2.5 rounded-xl bg-blue-50/70 border border-blue-100">
+                  <div className="text-[11px] font-bold text-blue-800">⏳ 正在作答中</div>
+                  <div className="text-base sm:text-lg font-black text-blue-700 mt-0.5">{inProgressCount} <span className="text-xs font-normal">套</span></div>
+                </div>
+                <div className="p-2.5 rounded-xl bg-slate-100/70 border border-slate-200">
+                  <div className="text-[11px] font-bold text-slate-700">📁 题库待开考</div>
+                  <div className="text-base sm:text-lg font-black text-slate-800 mt-0.5">{readyCount} <span className="text-xs font-normal">套</span></div>
+                </div>
+              </div>
+
               {/* Filtering Pills */}
               <div className="flex flex-wrap items-center justify-between gap-3 pt-4">
                 {/* Subject filters */}
@@ -2393,7 +2476,7 @@ export default function HomePage() {
                       onClick={() => setRecentsFilterSubject(sub.id)}
                       className={`px-3 py-1 rounded-xl text-xs font-bold transition cursor-pointer ${
                         recentsFilterSubject === sub.id
-                          ? "bg-slate-900 text-white"
+                          ? "bg-slate-900 text-white shadow-xs"
                           : "bg-slate-100 text-slate-600 hover:bg-slate-200"
                       }`}
                     >
@@ -2403,20 +2486,21 @@ export default function HomePage() {
                 </div>
 
                 {/* Status filters */}
-                <div className="flex items-center gap-1.5">
+                <div className="flex items-center gap-1.5 flex-wrap">
                   <span className="text-xs text-slate-400 font-bold mr-1">状态:</span>
                   {[
-                    { id: "all", label: "全部" },
-                    { id: "in_progress", label: "仅答题中" },
-                    { id: "submitted", label: "仅已交卷" },
+                    { id: "all", label: `全部 (${recents.length})` },
+                    { id: "submitted", label: `已交卷 (${submittedCount})` },
+                    { id: "in_progress", label: `答题中 (${inProgressCount})` },
+                    { id: "ready", label: `题库待做 (${readyCount})` },
                   ].map((st) => (
                     <button
                       key={st.id}
                       type="button"
                       onClick={() => setRecentsFilterStatus(st.id)}
-                      className={`px-2.5 py-1 rounded-xl text-xs font-medium transition cursor-pointer ${
+                      className={`px-2.5 py-1 rounded-xl text-xs font-bold transition cursor-pointer ${
                         recentsFilterStatus === st.id
-                          ? "bg-blue-600 text-white font-bold"
+                          ? "bg-indigo-600 text-white shadow-xs"
                           : "bg-slate-100 text-slate-600 hover:bg-slate-200"
                       }`}
                     >
@@ -2433,22 +2517,33 @@ export default function HomePage() {
                 {filteredRecents.map((item) => (
                   <div
                     key={item.id}
-                    className="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 flex items-center justify-between gap-4 hover:border-slate-300 transition shadow-sm"
+                    className={`rounded-2xl border p-4 sm:p-5 flex items-center justify-between gap-4 transition shadow-xs ${
+                      item.status === "submitted"
+                        ? "bg-gradient-to-r from-emerald-50/50 via-white to-white border-emerald-200 hover:border-emerald-300"
+                        : item.status === "in_progress"
+                        ? "bg-gradient-to-r from-blue-50/50 via-white to-white border-blue-200 hover:border-blue-300"
+                        : "bg-white border-slate-200 hover:border-slate-300"
+                    }`}
                   >
                     <div className="min-w-0 flex-1">
                       <div className="flex items-center gap-2 mb-1.5 flex-wrap">
                         <span className="font-bold text-sm text-slate-900 truncate">
                           {item.title}
                         </span>
-                        {item.status === "in_progress" ? (
+                        {item.status === "submitted" ? (
+                          <span className="px-2 py-0.5 rounded-md text-[10px] font-bold bg-emerald-100/90 text-emerald-800 border border-emerald-300 flex items-center gap-1 shadow-2xs">
+                            <Check className="w-3 h-3 text-emerald-600" />
+                            <span>已交卷 {item.score !== undefined ? `· ${item.score}分` : ""}</span>
+                          </span>
+                        ) : item.status === "in_progress" ? (
                           <span className="px-2 py-0.5 rounded-md text-[10px] font-bold bg-blue-50 text-blue-700 border border-blue-200 flex items-center gap-1">
                             <Clock className="w-3 h-3 animate-pulse" />
-                            <span>作答中</span>
+                            <span>答题中</span>
                           </span>
                         ) : (
-                          <span className="px-2 py-0.5 rounded-md text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 flex items-center gap-1">
-                            <Check className="w-3 h-3" />
-                            <span>已交卷</span>
+                          <span className="px-2 py-0.5 rounded-md text-[10px] font-bold bg-slate-100 text-slate-600 border border-slate-200 flex items-center gap-1">
+                            <BookOpen className="w-3 h-3 text-slate-400" />
+                            <span>题库已存 · 未作答</span>
                           </span>
                         )}
                       </div>
@@ -2460,7 +2555,7 @@ export default function HomePage() {
                         {item.score !== undefined && (
                           <>
                             <span>·</span>
-                            <span className="text-blue-600 font-bold">
+                            <span className="text-emerald-700 font-bold">
                               得分: {item.score}分
                             </span>
                           </>
@@ -2470,19 +2565,35 @@ export default function HomePage() {
 
                     <div className="flex items-center gap-2">
                       {item.status === "submitted" ? (
+                        <>
+                          <Link
+                            href={`/result/${item.id}`}
+                            className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition shadow-xs cursor-pointer"
+                          >
+                            <FileCheck2 className="w-3.5 h-3.5" />
+                            <span>成绩报告</span>
+                          </Link>
+                          <Link
+                            href={`/exam/${item.id}`}
+                            className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition cursor-pointer"
+                          >
+                            <span>重测</span>
+                          </Link>
+                        </>
+                      ) : item.status === "in_progress" ? (
                         <Link
-                          href={`/result/${item.id}`}
-                          className="inline-flex items-center gap-1 px-3.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition"
+                          href={`/exam/${item.id}`}
+                          className="inline-flex items-center gap-1 px-3.5 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold transition shadow-xs cursor-pointer"
                         >
-                          <span>成绩报告</span>
+                          <span>继续答题</span>
                           <ChevronRight className="w-3.5 h-3.5" />
                         </Link>
                       ) : (
                         <Link
                           href={`/exam/${item.id}`}
-                          className="inline-flex items-center gap-1 px-3.5 py-1.5 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-700 text-xs font-bold transition border border-blue-200"
+                          className="inline-flex items-center gap-1 px-3.5 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold transition shadow-xs cursor-pointer"
                         >
-                          <span>继续答题</span>
+                          <span>立即开考</span>
                           <ChevronRight className="w-3.5 h-3.5" />
                         </Link>
                       )}

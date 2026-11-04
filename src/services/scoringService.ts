@@ -109,6 +109,7 @@ export function calculateExamResult(exam: Exam): ExamResult {
     unansweredCount,
     timeSpentSeconds,
     avgSecondsPerQuestion,
+    submittedAt,
     answerMode: exam.answerMode,
     singleChoiceScore,
     singleChoiceTotal,

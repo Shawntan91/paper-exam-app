@@ -129,10 +129,7 @@ export default function English2MutualPracticePage() {
         return;
       }
 
-      const examId =
-        mode === "ielts"
-          ? `ielts-eng2-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`
-          : `exam-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`;
+      const examId = mode === "ielts" ? `ielts-${examData.id}` : examData.id;
 
       const durationMinutes =
         Math.round(examData.duration / 60) ||

@@ -58,6 +58,7 @@ export interface ExamResult {
   unansweredCount: number;
   timeSpentSeconds: number;
   avgSecondsPerQuestion: number;
+  submittedAt?: number;
   answerMode: AnswerMode;
   singleChoiceScore?: number;
   singleChoiceTotal?: number;

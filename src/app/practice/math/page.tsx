@@ -92,7 +92,7 @@ export default function MathPracticePage() {
   };
 
   const handleStartExam = (set: MathSet) => {
-    const examId = `exam-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`;
+    const examId = set.id || `math2027-set-${set.set}`;
     const durationMinutes = set.durationMinutes || 55;
     const activeExam: Exam = {
       id: examId,

@@ -269,12 +269,17 @@ export default function UploadPage() {
                       {item.score !== undefined ? (
                         <>
                           <span>·</span>
-                          <span className="text-blue-600 font-bold">已考: {item.score}分</span>
+                          <span className="text-emerald-600 font-bold">已考: {item.score}分</span>
+                        </>
+                      ) : item.status === "in_progress" ? (
+                        <>
+                          <span>·</span>
+                          <span className="text-blue-600 font-medium">答题中</span>
                         </>
                       ) : (
                         <>
                           <span>·</span>
-                          <span className="text-amber-600">未完成答题</span>
+                          <span className="text-slate-400">题库待开考</span>
                         </>
                       )}
                     </div>

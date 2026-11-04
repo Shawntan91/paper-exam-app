@@ -314,21 +314,26 @@ export interface ExamStatusSummary {
   timeSpentSeconds?: number;
   submittedAt?: number;
   label: string;
+  resultExamId?: string;
 }
 
 /**
- * 查询指定试卷的综合状态（支持跨存储穿透查询已交卷、得分、正确率与答题中进度）
+ * 查询指定试卷的综合状态（支持跨存储全域穿透查询已交卷、得分、正确率与答题中进度）
  */
 export function getExamStatusSummary(examId: string): ExamStatusSummary {
   if (typeof window === "undefined") {
     return { status: "unattempted", label: "未作答" };
   }
 
-  // 1. 查询已交卷成绩单（localStorage 与 sessionStorage）
+  const cleanId = examId.replace(/^ielts-/, "");
+
+  // 1. 精确与常见衍生 Key 查询已交卷成绩单（localStorage 与 sessionStorage）
   const candidateKeys = [
     `${KEYS.RESULT_PREFIX}${examId}`,
     `${KEYS.RESULT_PREFIX}ielts-${examId}`,
-    `${KEYS.RESULT_PREFIX}${examId.replace(/^ielts-/, "")}`,
+    `${KEYS.RESULT_PREFIX}${cleanId}`,
+    `${KEYS.RESULT_PREFIX}exam-${cleanId}`,
+    `${KEYS.RESULT_PREFIX}${cleanId.replace(/^exam-/, "")}`,
   ];
 
   for (const k of candidateKeys) {
@@ -349,49 +354,216 @@ export function getExamStatusSummary(examId: string): ExamStatusSummary {
             answeredCount: parsed.answeredCount,
             totalQuestions: parsed.totalQuestions,
             timeSpentSeconds: parsed.timeSpentSeconds,
-            submittedAt: parsed.timeSpentSeconds,
+            submittedAt: parsed.submittedAt,
             label: `已考 ${score}分${acc !== undefined ? ` (${acc}%)` : ""}`,
+            resultExamId: parsed.examId || k.replace(KEYS.RESULT_PREFIX, ""),
           };
         }
       }
     } catch {}
   }
 
-  // 2. 查询最近考试记录
+  // 2. 内存结果缓存查询
+  if (memoryResultStore.has(examId) || memoryResultStore.has(cleanId)) {
+    const res = memoryResultStore.get(examId) || memoryResultStore.get(cleanId);
+    if (res) {
+      const score = res.score ?? 0;
+      const acc = res.accuracyRate ?? res.answeredAccuracyRate;
+      return {
+        status: "submitted",
+        score,
+        totalScore: res.totalScore ?? 100,
+        accuracyRate: acc,
+        scoreRate: res.scoreRate,
+        answeredCount: res.answeredCount,
+        totalQuestions: res.totalQuestions,
+        timeSpentSeconds: res.timeSpentSeconds,
+        submittedAt: res.submittedAt,
+        label: `已考 ${score}分${acc !== undefined ? ` (${acc}%)` : ""}`,
+        resultExamId: res.examId,
+      };
+    }
+  }
+
+  // 3. 全局扫描 localStorage 中的 paper_result_* 键
+  // 兼容用户曾以随机 ID、雅思前缀或不同名称提交过的该套试卷
   try {
-    const recents = getRecentExams();
-    const cleanId = examId.replace(/^ielts-/, "");
-    const found = recents.find(
-      (r) =>
-        r.id === examId ||
-        r.id === `ielts-${examId}` ||
-        r.id === cleanId ||
-        r.id.endsWith(cleanId)
-    );
-    if (found) {
-      if (found.status === "submitted") {
-        return {
-          status: "submitted",
-          score: found.score,
-          totalQuestions: found.questionCount,
-          label: found.score !== undefined ? `已考 ${found.score}分` : "已交卷",
-        };
-      }
-      if (found.status === "in_progress") {
-        return {
-          status: "in_progress",
-          totalQuestions: found.questionCount,
-          label: "答题中",
-        };
+    const yearMatch = examId.match(/(\d{4})/);
+    const year = yearMatch ? yearMatch[1] : null;
+
+    for (let i = 0; i < localStorage.length; i++) {
+      const key = localStorage.key(i);
+      if (!key || !key.startsWith(KEYS.RESULT_PREFIX)) continue;
+
+      try {
+        const raw = localStorage.getItem(key);
+        if (!raw) continue;
+        const parsed: ExamResult = JSON.parse(raw);
+        if (!parsed) continue;
+
+        const pExamId = (parsed.examId || "").toLowerCase();
+        const pTitle = (parsed.title || "").toLowerCase();
+        const targetClean = cleanId.toLowerCase();
+
+        let isMatch = false;
+
+        // A. ID 子串包含匹配
+        if (
+          (pExamId && (pExamId.includes(targetClean) || targetClean.includes(pExamId.replace(/^ielts-/, "")))) ||
+          (key.toLowerCase().includes(targetClean))
+        ) {
+          isMatch = true;
+        }
+
+        // B. 考研英语历年真题（如 kaoyan-english-2020）
+        if (!isMatch && year && targetClean.includes("english")) {
+          if (
+            (pExamId.includes(year) || pTitle.includes(year) || key.includes(year)) &&
+            (pTitle.includes("英语") || pExamId.includes("english") || key.includes("english"))
+          ) {
+            isMatch = true;
+          }
+        }
+
+        // C. 苏州大学858材料学（预测卷与真题）
+        if (!isMatch && targetClean.includes("suda858")) {
+          if (targetClean.includes("sprint-")) {
+            const sprintNum = targetClean.split("sprint-")[1];
+            const chineseNum = ["", "一", "二", "三", "四", "五", "六"][parseInt(sprintNum, 10)] || "";
+            if (
+              pExamId.includes(`sprint-${sprintNum}`) ||
+              key.includes(`sprint-${sprintNum}`) ||
+              (pTitle.includes("冲刺") && (pTitle.includes(chineseNum) || pTitle.includes(sprintNum)))
+            ) {
+              isMatch = true;
+            }
+          } else if (targetClean.includes("real-")) {
+            const realYear = targetClean.split("real-")[1];
+            if (pExamId.includes(realYear) || pTitle.includes(realYear) || key.includes(realYear)) {
+              isMatch = true;
+            }
+          } else if (targetClean.includes("mock-depth") && (pExamId.includes("mock-depth") || pTitle.includes("深度"))) {
+            isMatch = true;
+          } else if (targetClean.includes("mock-2027") && (pExamId.includes("mock-2027") || pTitle.includes("四大源头"))) {
+            isMatch = true;
+          }
+        }
+
+        // D. 考研数学模拟题（如 math2027-set-1）
+        if (!isMatch && targetClean.includes("math")) {
+          const matchSet = targetClean.match(/set-(\d+)/);
+          if (matchSet) {
+            const sNum = matchSet[1];
+            if (
+              pExamId.includes(`set-${sNum}`) ||
+              key.includes(`set-${sNum}`) ||
+              pTitle.includes(`第 ${sNum} 套`) ||
+              pTitle.includes(`第${sNum}套`) ||
+              pTitle.includes(`SET-${sNum.padStart(2, "0")}`)
+            ) {
+              isMatch = true;
+            }
+          }
+        }
+
+        // E. 徐涛政治模拟题（如 xutao-set-1）
+        if (!isMatch && targetClean.includes("xutao")) {
+          const matchSet = targetClean.match(/set-(\d+)/);
+          if (matchSet) {
+            const sNum = matchSet[1];
+            const chineseNums = ["", "一", "二", "三", "四", "五", "六", "七", "八", "九", "十"];
+            const cNum = chineseNums[parseInt(sNum, 10)] || "";
+            if (
+              pExamId.includes(`set-${sNum}`) ||
+              key.includes(`set-${sNum}`) ||
+              (pTitle.includes("徐涛") && (pTitle.includes(`第${cNum}套`) || pTitle.includes(`第 ${sNum} 套`) || pTitle.includes(`第${sNum}套`)))
+            ) {
+              isMatch = true;
+            }
+          }
+        }
+
+        // F. GMAT 双轨训练（如 gmat-day-1）
+        if (!isMatch && targetClean.includes("gmat")) {
+          const matchDay = targetClean.match(/day-(\d+)/);
+          if (matchDay) {
+            const dNum = matchDay[1];
+            const padNum = dNum.padStart(2, "0");
+            if (
+              pExamId.includes(`day-${dNum}`) ||
+              pExamId.includes(`day-${padNum}`) ||
+              key.includes(`day-${dNum}`) ||
+              pTitle.includes(`第${padNum}天`) ||
+              pTitle.includes(`第${dNum}天`) ||
+              pTitle.includes(`Day ${dNum}`) ||
+              pTitle.includes(`Day ${padNum}`)
+            ) {
+              isMatch = true;
+            }
+          }
+        }
+
+        if (isMatch && (parsed.score !== undefined || parsed.questionDetails?.length)) {
+          const score = parsed.score ?? 0;
+          const totalScore = parsed.totalScore ?? 100;
+          const acc = parsed.accuracyRate ?? parsed.answeredAccuracyRate;
+          return {
+            status: "submitted",
+            score,
+            totalScore,
+            accuracyRate: acc,
+            scoreRate: parsed.scoreRate,
+            answeredCount: parsed.answeredCount,
+            totalQuestions: parsed.totalQuestions,
+            timeSpentSeconds: parsed.timeSpentSeconds,
+            submittedAt: parsed.submittedAt,
+            label: `已考 ${score}分${acc !== undefined ? ` (${acc}%)` : ""}`,
+            resultExamId: parsed.examId || key.replace(KEYS.RESULT_PREFIX, ""),
+          };
+        }
+      } catch {}
+    }
+  } catch {}
+
+  // 4. 查询最近考试记录列表
+  try {
+    const raw = localStorage.getItem(KEYS.RECENTS);
+    if (raw) {
+      const recents: RecentExamItem[] = JSON.parse(raw);
+      const found = recents.find(
+        (r) =>
+          r.id === examId ||
+          r.id === `ielts-${examId}` ||
+          r.id === cleanId ||
+          r.id.endsWith(cleanId) ||
+          cleanId.endsWith(r.id)
+      );
+      if (found) {
+        if (found.status === "submitted") {
+          return {
+            status: "submitted",
+            score: found.score,
+            totalQuestions: found.questionCount,
+            label: found.score !== undefined ? `已考 ${found.score}分` : "已交卷",
+            resultExamId: found.id,
+          };
+        }
+        if (found.status === "in_progress") {
+          return {
+            status: "in_progress",
+            totalQuestions: found.questionCount,
+            label: "答题中",
+          };
+        }
       }
     }
   } catch {}
 
-  // 3. 查询进行中的活跃考试
+  // 5. 查询进行中的活跃考试（paper_exam_*）
   const activeKeys = [
     `${KEYS.EXAM_PREFIX}${examId}`,
     `${KEYS.EXAM_PREFIX}ielts-${examId}`,
-    `${KEYS.EXAM_PREFIX}${examId.replace(/^ielts-/, "")}`,
+    `${KEYS.EXAM_PREFIX}${cleanId}`,
   ];
   for (const k of activeKeys) {
     try {
@@ -419,7 +591,33 @@ export function getRecentExams(): RecentExamItem[] {
   if (typeof window === "undefined") return [];
   try {
     const raw = localStorage.getItem(KEYS.RECENTS);
-    return raw ? JSON.parse(raw) : [];
+    let items: RecentExamItem[] = raw ? JSON.parse(raw) : [];
+    // 自动自愈与纠偏：如果列表中的项处于 ready 或 draft，但实际上用户曾提交过成绩单，自动提升为 submitted
+    let mutated = false;
+    items = items.map((item) => {
+      if (item.status === "ready" || item.status === "draft") {
+        const summary = getExamStatusSummary(item.id);
+        if (summary.status === "submitted") {
+          mutated = true;
+          return {
+            ...item,
+            status: "submitted" as const,
+            score: summary.score,
+          };
+        } else if (summary.status === "in_progress") {
+          mutated = true;
+          return {
+            ...item,
+            status: "in_progress" as const,
+          };
+        }
+      }
+      return item;
+    });
+    if (mutated) {
+      safeSetLocalStorage(KEYS.RECENTS, JSON.stringify(items));
+    }
+    return items;
   } catch (e) {
     return [];
   }
@@ -585,6 +783,10 @@ export function importExamToRecents(examData: {
 }): void {
   if (typeof window === "undefined") return;
   try {
+    const summary = getExamStatusSummary(examData.id);
+    const isSubmitted = summary.status === "submitted";
+    const isInProgress = !isSubmitted && summary.status === "in_progress";
+
     const exam: Exam = {
       id: examData.id,
       title: examData.title,
@@ -594,17 +796,24 @@ export function importExamToRecents(examData: {
       answers: {},
       markedQuestions: [],
       currentQuestion: 0,
-      status: "ready",
+      status: isSubmitted ? "submitted" : isInProgress ? "in_progress" : "ready",
       answerMode: examData.answerMode || "official",
     };
     memoryExamStore.set(exam.id, exam);
-    safeSetLocalStorage(`${KEYS.EXAM_PREFIX}${exam.id}`, JSON.stringify(exam));
+    
+    // Only set blank exam if no active/submitted exam is in localStorage
+    const existingRaw = localStorage.getItem(`${KEYS.EXAM_PREFIX}${exam.id}`);
+    if (!existingRaw) {
+      safeSetLocalStorage(`${KEYS.EXAM_PREFIX}${exam.id}`, JSON.stringify(exam));
+    }
+
     updateRecentExam({
       id: exam.id,
       title: exam.title,
       questionCount: exam.questions.length,
       updatedAt: Date.now(),
-      status: "ready",
+      status: isSubmitted ? "submitted" : isInProgress ? "in_progress" : "ready",
+      score: isSubmitted ? summary.score : undefined,
       fileName: exam.originalFileName,
     });
   } catch (e) {
@@ -617,43 +826,81 @@ export function importBatchExamsToRecents(
 ): void {
   if (typeof window === "undefined") return;
   try {
-    // 1. Process each exam individually so failures never abort remaining items
-    for (const item of examsData) {
-      const exam: Exam = {
-        id: item.id,
-        title: item.title,
-        originalFileName: item.title,
-        questions: item.questions,
-        duration: 40 * 60,
-        answers: {},
-        markedQuestions: [],
-        currentQuestion: 0,
-        status: "ready",
-        answerMode: "official",
-      };
-      // Keep in memory store
-      memoryExamStore.set(item.id, exam);
-      // Attempt to save to localStorage safely
-      try {
-        safeSetLocalStorage(`${KEYS.EXAM_PREFIX}${exam.id}`, JSON.stringify(exam));
-      } catch {}
+    const currentRecents = getRecentExams();
+    const existingMap = new Map<string, RecentExamItem>();
+    for (const r of currentRecents) {
+      existingMap.set(r.id, r);
     }
 
-    // 2. Always persist the full list of recents (e.g. 2012~2026 all 15 years)
-    const currentRecents = getRecentExams();
-    const newItems: RecentExamItem[] = examsData.map((item) => ({
-      id: item.id,
-      title: item.title,
-      questionCount: item.questions.length,
-      updatedAt: Date.now(),
-      status: "ready",
-      fileName: item.title,
-    }));
-    const merged = [
-      ...newItems,
-      ...currentRecents.filter((r) => !examsData.some((n) => n.id === r.id)),
-    ];
-    safeSetLocalStorage(KEYS.RECENTS, JSON.stringify(merged.slice(0, 30)));
+    const merged: RecentExamItem[] = [];
+
+    for (const item of examsData) {
+      const summary = getExamStatusSummary(item.id);
+      const existing = existingMap.get(item.id);
+
+      const isSubmitted = existing?.status === "submitted" || summary.status === "submitted";
+      const isInProgress = !isSubmitted && (existing?.status === "in_progress" || summary.status === "in_progress");
+
+      if (isSubmitted) {
+        merged.push({
+          id: item.id,
+          title: item.title,
+          questionCount: item.questions.length,
+          updatedAt: existing?.updatedAt || Date.now(),
+          status: "submitted",
+          score: existing?.score ?? summary.score,
+          fileName: item.title,
+        });
+      } else if (isInProgress) {
+        merged.push({
+          id: item.id,
+          title: item.title,
+          questionCount: item.questions.length,
+          updatedAt: existing?.updatedAt || Date.now(),
+          status: "in_progress",
+          fileName: item.title,
+        });
+      } else {
+        merged.push({
+          id: item.id,
+          title: item.title,
+          questionCount: item.questions.length,
+          updatedAt: Date.now(),
+          status: "ready",
+          fileName: item.title,
+        });
+
+        // 仅在本地尚无试卷副本时写入待开考模板，避免冲刷作答记录
+        try {
+          const raw = localStorage.getItem(`${KEYS.EXAM_PREFIX}${item.id}`);
+          if (!raw) {
+            const exam: Exam = {
+              id: item.id,
+              title: item.title,
+              originalFileName: item.title,
+              questions: item.questions,
+              duration: 40 * 60,
+              answers: {},
+              markedQuestions: [],
+              currentQuestion: 0,
+              status: "ready",
+              answerMode: "official",
+            };
+            memoryExamStore.set(item.id, exam);
+            safeSetLocalStorage(`${KEYS.EXAM_PREFIX}${exam.id}`, JSON.stringify(exam));
+          }
+        } catch {}
+      }
+
+      existingMap.delete(item.id);
+    }
+
+    // 保留用户上传或作答的其他试卷（如苏大858、自定义上传卷等）
+    for (const remaining of existingMap.values()) {
+      merged.push(remaining);
+    }
+
+    safeSetLocalStorage(KEYS.RECENTS, JSON.stringify(merged.slice(0, 50)));
   } catch (e) {
     console.error("Failed to import batch exams", e);
   }
