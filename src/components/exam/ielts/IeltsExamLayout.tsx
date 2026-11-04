@@ -53,7 +53,17 @@ export const IeltsExamLayout: React.FC<IeltsExamLayoutProps> = ({
   const [fontSize, setFontSize] = useState<IeltsFontSize>(() => loadIeltsFontSize());
 
   // Splitter ratio (percentage of left pane, default 50%)
-  const [leftPercent, setLeftPercent] = useState<number>(50);
+  const [leftPercent, setLeftPercent] = useState<number>(() => {
+    if (typeof window === "undefined") return 50;
+    try {
+      const saved = localStorage.getItem("paper_ielts_split_percent");
+      if (saved) {
+        const parsed = parseFloat(saved);
+        if (parsed >= 20 && parsed <= 80) return parsed;
+      }
+    } catch {}
+    return 50;
+  });
   const [isDragging, setIsDragging] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
 
@@ -149,27 +159,45 @@ export const IeltsExamLayout: React.FC<IeltsExamLayoutProps> = ({
   };
 
   // Splitter dragging logic
-  const handleMouseDown = () => {
+  const handleMouseDown = (e: React.MouseEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
     setIsDragging(true);
+    window.getSelection()?.removeAllRanges();
+    document.body.style.cursor = "col-resize";
+    document.body.style.userSelect = "none";
   };
 
   const handleTouchStart = () => {
     setIsDragging(true);
+    window.getSelection()?.removeAllRanges();
   };
 
   useEffect(() => {
+    let animFrameId: number | null = null;
+
     const handleMove = (clientX: number) => {
       if (!isDragging || !containerRef.current) return;
-      const rect = containerRef.current.getBoundingClientRect();
-      const currentWidth = rect.width;
-      const relativeX = clientX - rect.left;
-      const pct = (relativeX / currentWidth) * 100;
-      // Clamp between 25% and 75%
-      const clamped = Math.max(25, Math.min(75, pct));
-      setLeftPercent(clamped);
+      if (animFrameId) cancelAnimationFrame(animFrameId);
+
+      animFrameId = requestAnimationFrame(() => {
+        if (!containerRef.current) return;
+        const rect = containerRef.current.getBoundingClientRect();
+        const currentWidth = rect.width;
+        if (currentWidth <= 0) return;
+        const relativeX = clientX - rect.left;
+        const pct = (relativeX / currentWidth) * 100;
+        // Clamp between 20% and 80% with 1-decimal precision
+        const clamped = Math.max(20, Math.min(80, Math.round(pct * 10) / 10));
+        setLeftPercent(clamped);
+        try {
+          localStorage.setItem("paper_ielts_split_percent", clamped.toString());
+        } catch {}
+      });
     };
 
     const handleMouseMove = (e: MouseEvent) => {
+      e.preventDefault();
       handleMove(e.clientX);
     };
 
@@ -180,15 +208,19 @@ export const IeltsExamLayout: React.FC<IeltsExamLayoutProps> = ({
     };
 
     const handleStopDrag = () => {
+      if (animFrameId) cancelAnimationFrame(animFrameId);
       setIsDragging(false);
+      document.body.style.cursor = "";
+      document.body.style.userSelect = "";
+      window.getSelection()?.removeAllRanges();
     };
 
     if (isDragging) {
       document.body.style.cursor = "col-resize";
       document.body.style.userSelect = "none";
-      window.addEventListener("mousemove", handleMouseMove);
+      window.addEventListener("mousemove", handleMouseMove, { passive: false });
       window.addEventListener("mouseup", handleStopDrag);
-      window.addEventListener("touchmove", handleTouchMove);
+      window.addEventListener("touchmove", handleTouchMove, { passive: true });
       window.addEventListener("touchend", handleStopDrag);
     } else {
       document.body.style.cursor = "";
@@ -196,6 +228,7 @@ export const IeltsExamLayout: React.FC<IeltsExamLayoutProps> = ({
     }
 
     return () => {
+      if (animFrameId) cancelAnimationFrame(animFrameId);
       window.removeEventListener("mousemove", handleMouseMove);
       window.removeEventListener("mouseup", handleStopDrag);
       window.removeEventListener("touchmove", handleTouchMove);
@@ -206,6 +239,9 @@ export const IeltsExamLayout: React.FC<IeltsExamLayoutProps> = ({
   // Reset splitter to 50% on double click
   const handleSplitterDoubleClick = () => {
     setLeftPercent(50);
+    try {
+      localStorage.setItem("paper_ielts_split_percent", "50");
+    } catch {}
   };
 
   // Keyboard navigation shortcuts (Alt+P, Alt+N, Alt+R)
@@ -282,12 +318,24 @@ export const IeltsExamLayout: React.FC<IeltsExamLayoutProps> = ({
       {/* 2. Main Resizable 2-Pane Split Body */}
       <div
         ref={containerRef}
-        className="flex-1 flex flex-col md:flex-row overflow-hidden relative"
+        className={`flex-1 flex flex-col md:flex-row overflow-hidden relative ${
+          isDragging ? "select-none cursor-col-resize" : ""
+        }`}
       >
+        {/* 全屏透明拖拽遮罩：拖动时完全拦截鼠标事件，杜绝意外划词高亮、选项点选与拖拽丢失 */}
+        {isDragging && (
+          <div
+            className="fixed inset-0 z-50 cursor-col-resize select-none"
+            style={{ userSelect: "none" }}
+          />
+        )}
+
         {/* Left Pane: Reading Passage with Highlight & Note Tools */}
         <div
           style={{ width: `${leftPercent}%` }}
-          className="h-full hidden md:block overflow-hidden relative"
+          className={`h-full hidden md:block overflow-hidden relative flex-shrink-0 ${
+            isDragging ? "pointer-events-none select-none" : ""
+          }`}
         >
           <IeltsPassagePane
             passageId={activeGroup.passageId}
@@ -313,15 +361,24 @@ export const IeltsExamLayout: React.FC<IeltsExamLayoutProps> = ({
           onTouchStart={handleTouchStart}
           onDoubleClick={handleSplitterDoubleClick}
           title="按住鼠标左右拖拽调节文章与题目宽度，双击恢复 50%:50%"
-          className="w-2 hidden md:flex items-center justify-center bg-slate-300 hover:bg-blue-500 cursor-col-resize z-20 transition-colors group flex-shrink-0"
+          className={`w-2.5 hidden md:flex items-center justify-center cursor-col-resize z-30 transition-colors group flex-shrink-0 select-none relative ${
+            isDragging
+              ? "bg-blue-600 ring-2 ring-blue-400"
+              : "bg-slate-300 hover:bg-blue-500"
+          }`}
         >
-          <div className="w-1 h-8 rounded-full bg-slate-400 group-hover:bg-white transition-colors" />
+          <div
+            className={`w-1 h-8 rounded-full transition-colors ${
+              isDragging ? "bg-white" : "bg-slate-400 group-hover:bg-white"
+            }`}
+          />
         </div>
 
         {/* Right Pane: Question Card & Options */}
         <div
-          style={{ width: `${100 - leftPercent}%` }}
-          className="flex-1 h-full overflow-hidden"
+          className={`flex-1 min-w-0 h-full overflow-hidden ${
+            isDragging ? "pointer-events-none select-none" : ""
+          }`}
         >
           {currentQ ? (
             <IeltsQuestionPane

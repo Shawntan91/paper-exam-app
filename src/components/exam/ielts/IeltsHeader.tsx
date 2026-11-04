@@ -94,12 +94,12 @@ export const IeltsHeader: React.FC<IeltsHeaderProps> = ({
   const isDanger = remaining <= 300;
 
   return (
-    <header className="w-full bg-slate-900 text-white border-b border-slate-800 select-none shadow-md z-30">
-      <div className="max-w-[1920px] mx-auto px-3 sm:px-5 h-14 flex items-center justify-between gap-3 text-xs">
+    <header className="w-full bg-slate-900 text-white border-b border-slate-800 select-none shadow-md z-30 flex-shrink-0">
+      <div className="max-w-[1920px] mx-auto px-3 sm:px-5 h-14 flex items-center justify-between gap-3 text-xs overflow-hidden">
         {/* Left: Brand & Candidate Info */}
-        <div className="flex items-center gap-3 sm:gap-5 min-w-0">
+        <div className="flex items-center gap-3 sm:gap-4 min-w-0 flex-shrink">
           <div className="flex items-center gap-2 flex-shrink-0">
-            <span className="px-2 py-0.5 bg-red-600 text-white font-extrabold text-[12px] tracking-wider rounded font-mono shadow-sm">
+            <span className="px-2 py-0.5 bg-red-600 text-white font-extrabold text-[12px] tracking-wider rounded font-mono shadow-sm flex-shrink-0">
               {title.includes("GMAT")
                 ? "GMAT 英语"
                 : title.includes("英语") || title.includes("English") || title.includes("考研")
@@ -112,19 +112,19 @@ export const IeltsHeader: React.FC<IeltsHeaderProps> = ({
                 ? "考研数学"
                 : "全真机考"}
             </span>
-            <span className="font-semibold text-slate-200 hidden md:inline text-xs truncate max-w-[320px]">
+            <span className="font-semibold text-slate-200 hidden md:inline text-xs truncate max-w-[180px] lg:max-w-[260px] whitespace-nowrap">
               {title || "全真机考模拟试卷"}
             </span>
           </div>
 
-          <div className="hidden lg:flex items-center gap-2 text-slate-400 text-[11px] border-l border-slate-800 pl-4">
+          <div className="hidden xl:flex items-center gap-2 text-slate-400 text-[11px] border-l border-slate-800 pl-3.5 whitespace-nowrap flex-shrink-0">
             <span>考生: <strong>在线考生</strong></span>
             <span className="text-slate-600">|</span>
             <span>准考证: <strong className="font-mono text-slate-300">202684102</strong></span>
             {activePassageTitle && (
               <>
                 <span className="text-slate-600">|</span>
-                <span className="text-amber-400 font-medium">{activePassageTitle}</span>
+                <span className="text-amber-400 font-medium truncate max-w-[160px]">{activePassageTitle}</span>
               </>
             )}
             <span className="text-slate-600">|</span>
