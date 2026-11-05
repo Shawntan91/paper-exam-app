@@ -7,7 +7,7 @@ import Header from "@/components/common/Header";
 import ExamDurationModal from "@/components/exam/ExamDurationModal";
 import { Question } from "@/types/question";
 import { Exam } from "@/types/exam";
-import { saveActiveExam } from "@/utils/storage";
+import { saveActiveExam, getExamStatusSummary } from "@/utils/storage";
 import {
   calculateSetProgressStats,
   selectNextQuestion,
@@ -216,10 +216,17 @@ export default function EnglishPracticeIndexPage() {
                 progressRate: 0,
               };
 
+              const examSummary = getExamStatusSummary(`gmat-day-${d.day}`);
+              const isExamSubmitted = examSummary.status === "submitted";
+
               return (
                 <div
                   key={d.id}
-                  className="bg-white rounded-3xl p-6 border border-slate-200/80 shadow-sm hover:shadow-md transition-all flex flex-col justify-between group"
+                  className={`bg-white rounded-3xl p-6 border shadow-sm hover:shadow-md transition-all flex flex-col justify-between group ${
+                    isExamSubmitted || stat.completed > 0
+                      ? "border-emerald-300 ring-1 ring-emerald-300/50"
+                      : "border-slate-200/80"
+                  }`}
                 >
                   <div>
                     {/* Badge */}
@@ -227,9 +234,16 @@ export default function EnglishPracticeIndexPage() {
                       <span className="px-3 py-1 rounded-xl bg-emerald-50 text-emerald-700 font-extrabold text-xs">
                         Day {d.day.toString().padStart(2, "0")} / 23 份
                       </span>
-                      <span className="text-xs font-semibold text-slate-400">
-                        {d.questionCount} 道精选题目
-                      </span>
+                      {isExamSubmitted ? (
+                        <span className="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[11px] font-bold border border-emerald-300 flex items-center gap-1 shadow-2xs">
+                          <CheckCircle2 className="w-3 h-3 text-emerald-600" />
+                          <span>{examSummary.label}</span>
+                        </span>
+                      ) : (
+                        <span className="text-xs font-semibold text-slate-400">
+                          {d.questionCount} 道精选题目
+                        </span>
+                      )}
                     </div>
 
                     {/* Title */}
@@ -279,21 +293,34 @@ export default function EnglishPracticeIndexPage() {
                   </div>
 
                   {/* Action Buttons */}
-                  <div className="grid grid-cols-2 gap-2 mt-2">
+                  <div className={`grid gap-2 mt-2 ${isExamSubmitted ? "grid-cols-3" : "grid-cols-2"}`}>
                     <Link
                       href={`/practice/english/${d.day}`}
-                      className="py-2.5 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition-colors flex items-center justify-center space-x-1"
+                      className="py-2.5 px-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition-colors flex items-center justify-center space-x-1"
                     >
                       <BookOpen className="w-3.5 h-3.5 text-slate-500" />
                       <span>每日刷题</span>
                     </Link>
+                    {isExamSubmitted && (
+                      <Link
+                        href={`/result/${examSummary.resultExamId || `gmat-day-${d.day}`}`}
+                        className="py-2.5 px-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition-colors shadow-sm flex items-center justify-center space-x-1"
+                      >
+                        <FileCheck2 className="w-3.5 h-3.5" />
+                        <span>看成绩</span>
+                      </Link>
+                    )}
                     <button
                       type="button"
                       onClick={() => handleStartIeltsExam(d)}
-                      className="py-2.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition-colors shadow-sm shadow-emerald-600/20 flex items-center justify-center space-x-1 cursor-pointer"
+                      className={`py-2.5 px-2 rounded-xl text-xs font-bold transition-colors shadow-sm flex items-center justify-center space-x-1 cursor-pointer ${
+                        isExamSubmitted
+                          ? "bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200"
+                          : "bg-emerald-600 hover:bg-emerald-700 text-white shadow-emerald-600/20"
+                      }`}
                     >
-                      <Columns className="w-3.5 h-3.5 text-white" />
-                      <span>雅思机考</span>
+                      <Columns className="w-3.5 h-3.5" />
+                      <span>{isExamSubmitted ? "重考" : "雅思机考"}</span>
                     </button>
                   </div>
                 </div>

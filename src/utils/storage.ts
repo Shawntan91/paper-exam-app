@@ -551,22 +551,46 @@ export function getExamStatusSummary(examId: string): ExamStatusSummary {
           }
         }
 
-        // F. GMAT 双轨训练（如 gmat-day-1）
-        if (!isMatch && targetClean.includes("gmat")) {
-          const matchDay = targetClean.match(/day-(\d+)/);
+        // F. GMAT 双轨训练（如 gmat-day-1, gmat-day-19, english-day-19, gmat-ielts-19-*）
+        if (!isMatch && (targetClean.includes("gmat") || targetClean.includes("english-day"))) {
+          const matchDay = targetClean.match(/(?:day|ielts)[-_]?(\d+)/i) || targetClean.match(/(\d+)/);
           if (matchDay) {
-            const dNum = matchDay[1];
+            const targetDay = parseInt(matchDay[1], 10);
+            const dNum = targetDay.toString();
             const padNum = dNum.padStart(2, "0");
-            if (
-              pExamId.includes(`day-${dNum}`) ||
-              pExamId.includes(`day-${padNum}`) ||
-              key.includes(`day-${dNum}`) ||
-              pTitle.includes(`第${padNum}天`) ||
-              pTitle.includes(`第${dNum}天`) ||
-              pTitle.includes(`Day ${dNum}`) ||
-              pTitle.includes(`Day ${padNum}`)
-            ) {
-              isMatch = true;
+
+            const isGmatRecord =
+              pExamId.includes("gmat") ||
+              pExamId.includes("english-day") ||
+              pTitle.includes("gmat") ||
+              pTitle.includes("双轨") ||
+              key.includes("gmat") ||
+              key.includes("english-day");
+
+            if (isGmatRecord) {
+              const dayPatterns = [
+                /(?:ielts|day|english-day)[-_]0*(\d+)\b/i,
+                /day\s*0*(\d+)\b/i,
+                /第\s*0*(\d+)\s*[份天套]/i,
+              ];
+
+              for (const pat of dayPatterns) {
+                const mId = pExamId.match(pat);
+                if (mId && parseInt(mId[1], 10) === targetDay) {
+                  isMatch = true;
+                  break;
+                }
+                const mKey = key.toLowerCase().match(pat);
+                if (mKey && parseInt(mKey[1], 10) === targetDay) {
+                  isMatch = true;
+                  break;
+                }
+                const mTitle = pTitle.match(pat);
+                if (mTitle && parseInt(mTitle[1], 10) === targetDay) {
+                  isMatch = true;
+                  break;
+                }
+              }
             }
           }
         }
@@ -614,6 +638,30 @@ export function getExamStatusSummary(examId: string): ExamStatusSummary {
         ) {
           return false;
         }
+        // GMAT 智能穿透匹配（兼容 gmat-day-19 与 gmat-ielts-19-xxx, english-day-19 等）
+        if (cleanId.includes("gmat") || cleanId.includes("english-day")) {
+          const matchTarget = cleanId.match(/(?:day|ielts)[-_]?(\d+)/i) || cleanId.match(/(\d+)/);
+          if (matchTarget) {
+            const tDay = parseInt(matchTarget[1], 10);
+            const rIdLower = (r.id || "").toLowerCase();
+            const rTitleLower = (r.title || "").toLowerCase();
+            const isGmat =
+              rIdLower.includes("gmat") ||
+              rIdLower.includes("english-day") ||
+              rTitleLower.includes("gmat") ||
+              rTitleLower.includes("双轨");
+            if (isGmat) {
+              const matchRec =
+                rIdLower.match(/(?:day|ielts)[-_]?(\d+)/i) ||
+                rTitleLower.match(/day\s*(\d+)/i) ||
+                rTitleLower.match(/第\s*(\d+)\s*[份天]/);
+              if (matchRec && parseInt(matchRec[1], 10) === tDay) {
+                return true;
+              }
+            }
+          }
+        }
+
         return r.id.endsWith(cleanId);
       });
       if (found) {
@@ -660,6 +708,66 @@ export function getExamStatusSummary(examId: string): ExamStatusSummary {
         }
       }
     } catch {}
+  }
+
+  // 6. GMAT 每日单题刷题进度兜底（paper_question_progress）
+  if (cleanId.includes("gmat") || cleanId.includes("english-day")) {
+    const matchDay = cleanId.match(/(?:day|ielts)[-_]?(\d+)/i) || cleanId.match(/(\d+)/);
+    if (matchDay) {
+      try {
+        const targetDay = parseInt(matchDay[1], 10);
+        const dNum = targetDay.toString();
+        const padNum = dNum.padStart(2, "0");
+        const rawProg = localStorage.getItem("paper_question_progress");
+        if (rawProg) {
+          const progressMap = JSON.parse(rawProg);
+          if (progressMap && typeof progressMap === "object") {
+            const prefix1 = `english-day-${dNum}-`;
+            const prefix2 = `english-day-${padNum}-`;
+            let answered = 0;
+            let correct = 0;
+            for (const [qid, p] of Object.entries<any>(progressMap)) {
+              if (
+                (qid.startsWith(prefix1) ||
+                  qid.startsWith(prefix2) ||
+                  p?.setId === `english-day-${dNum}` ||
+                  p?.setId === `english-day-${padNum}`) &&
+                p &&
+                p.attemptCount > 0
+              ) {
+                answered++;
+                if (p.correctCount > 0 || p.lastResult) correct++;
+              }
+            }
+
+            if (answered > 0) {
+              const totalQ = 8;
+              const acc = Math.round((correct / answered) * 100);
+              if (answered >= totalQ) {
+                return {
+                  status: "submitted",
+                  score: Math.round((correct / totalQ) * 20 * 10) / 10,
+                  totalScore: 20,
+                  accuracyRate: acc,
+                  answeredCount: answered,
+                  totalQuestions: totalQ,
+                  label: `已练完 8题 (${acc}%)`,
+                  resultExamId: `practice/english/${targetDay}`,
+                };
+              } else {
+                return {
+                  status: "in_progress",
+                  answeredCount: answered,
+                  totalQuestions: totalQ,
+                  label: `练题中 (${answered}/8)`,
+                  resultExamId: `practice/english/${targetDay}`,
+                };
+              }
+            }
+          }
+        }
+      } catch {}
+    }
   }
 
   return { status: "unattempted", label: "未作答" };

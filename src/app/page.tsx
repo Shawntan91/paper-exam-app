@@ -1411,11 +1411,17 @@ export default function HomePage() {
                     const badge = getExamBadgeStatus(`gmat-day-${dayNum}`);
                     const isSubmitted = badge?.type === "submitted";
                     const isInProgress = badge?.type === "in_progress";
+                    const resultId = badge?.summary?.resultExamId || `gmat-day-${dayNum}`;
+                    const targetHref = isSubmitted
+                      ? resultId.startsWith("practice")
+                        ? `/${resultId}`
+                        : `/result/${resultId}`
+                      : `/practice/english/${dayNum}`;
+
                     return (
-                      <Link
+                      <div
                         key={dayNum}
-                        href={isSubmitted ? `/result/${badge?.summary?.resultExamId || `gmat-day-${dayNum}`}` : `/practice/english/${dayNum}`}
-                        className={`rounded-2xl border transition-all p-3 flex flex-col justify-between group ${
+                        className={`rounded-2xl border transition-all p-3 flex flex-col justify-between group relative ${
                           isSubmitted
                             ? "bg-gradient-to-b from-emerald-50/80 via-white to-emerald-50/30 border-emerald-300 ring-1 ring-emerald-300/60 shadow-xs"
                             : isInProgress
@@ -1424,24 +1430,93 @@ export default function HomePage() {
                         }`}
                       >
                         <div>
-                          <div className="flex items-center justify-between mb-1">
+                          <div className="flex items-center justify-between mb-1.5">
                             <span className="text-xs font-black text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200/50">
                               Day {dayNum.toString().padStart(2, "0")}
                             </span>
-                            {badge && (
-                              <span className="text-[9px] font-bold text-emerald-700 bg-emerald-50 px-1 py-0.2 rounded border border-emerald-200">
-                                {badge.label}
+
+                            {isSubmitted ? (
+                              <span className="text-[10px] px-2 py-0.5 rounded-full font-bold bg-emerald-100 text-emerald-800 border border-emerald-300 flex items-center gap-1 shadow-2xs">
+                                <CheckCircle2 className="w-3 h-3 text-emerald-600" />
+                                <span>{badge.label}</span>
+                              </span>
+                            ) : isInProgress ? (
+                              <span className="text-[10px] px-2 py-0.5 rounded-full font-bold bg-blue-100 text-blue-800 border border-blue-300 flex items-center gap-1">
+                                <span className="w-1.5 h-1.5 rounded-full bg-blue-500 animate-pulse" />
+                                <span>{badge.label}</span>
+                              </span>
+                            ) : (
+                              <span className="text-[9px] text-emerald-600 bg-emerald-50 px-1 py-0.2 rounded font-bold border border-emerald-200/60">
+                                免费
                               </span>
                             )}
                           </div>
-                          <div className="text-xs font-bold text-slate-800 line-clamp-1 group-hover:text-emerald-700 transition">
+
+                          <div className="text-xs font-bold text-slate-800 line-clamp-1 mb-1 group-hover:text-emerald-700 transition">
                             第 {dayNum} 份训练
                           </div>
-                          <div className="text-[10px] text-slate-400 mt-1">
-                            {isSubmitted ? "✅ 已完成 · 查看报告" : isInProgress ? "⏳ 作答中" : "8题·20分"}
+                          <div className="text-[10px] text-slate-400 mb-2 flex items-center gap-1 flex-wrap">
+                            <span>8题</span>
+                            <span>·</span>
+                            <span>20分</span>
+                            <span>·</span>
+                            <span className="text-emerald-700 font-medium">逻辑+阅读</span>
                           </div>
                         </div>
-                      </Link>
+
+                        {/* Action buttons */}
+                        {isSubmitted ? (
+                          <div className="grid grid-cols-2 gap-1 pt-2 border-t border-emerald-200/70 mt-1">
+                            <Link
+                              href={targetHref}
+                              className="w-full py-1.5 px-1 bg-emerald-600 hover:bg-emerald-700 active:bg-emerald-800 text-white rounded-lg text-xs font-bold text-center transition flex items-center justify-center gap-0.5 cursor-pointer shadow-xs"
+                              title="查看上次交卷成绩分析与错题"
+                            >
+                              <FileCheck2 className="w-3 h-3" />
+                              <span>看成绩</span>
+                            </Link>
+                            <Link
+                              href={`/practice/english/${dayNum}`}
+                              className="w-full py-1.5 px-1 bg-white hover:bg-slate-100 active:bg-slate-200 text-slate-700 border border-slate-200 rounded-lg text-xs font-semibold text-center transition flex items-center justify-center gap-0.5 cursor-pointer"
+                              title="重新练习这套题"
+                            >
+                              <span>再练</span>
+                            </Link>
+                          </div>
+                        ) : isInProgress ? (
+                          <div className="grid grid-cols-2 gap-1 pt-2 border-t border-blue-200/70 mt-1">
+                            <Link
+                              href={`/exam/${badge?.summary?.resultExamId || `gmat-day-${dayNum}`}`}
+                              className="w-full py-1.5 px-1 bg-blue-600 hover:bg-blue-700 active:bg-blue-800 text-white rounded-lg text-xs font-bold text-center transition flex items-center justify-center gap-0.5 cursor-pointer shadow-xs"
+                            >
+                              <span>继续答题</span>
+                              <ChevronRight className="w-3 h-3" />
+                            </Link>
+                            <Link
+                              href={`/practice/english/${dayNum}`}
+                              className="w-full py-1.5 px-1 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg text-xs font-medium text-center transition cursor-pointer flex items-center justify-center"
+                            >
+                              练题
+                            </Link>
+                          </div>
+                        ) : (
+                          <div className="grid grid-cols-2 gap-1 pt-2 border-t border-slate-100 mt-1">
+                            <Link
+                              href={`/practice/english/${dayNum}`}
+                              className="w-full py-1.5 px-1 bg-emerald-600 hover:bg-emerald-700 active:bg-emerald-800 text-white rounded-lg text-xs font-bold text-center transition flex items-center justify-center gap-0.5 cursor-pointer shadow-xs"
+                            >
+                              <span>练题</span>
+                              <ChevronRight className="w-3 h-3" />
+                            </Link>
+                            <Link
+                              href={`/practice/english/${dayNum}`}
+                              className="w-full py-1.5 px-1 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg text-xs font-medium text-center transition cursor-pointer flex items-center justify-center"
+                            >
+                              模考
+                            </Link>
+                          </div>
+                        )}
+                      </div>
                     );
                   })}
                 </div>
