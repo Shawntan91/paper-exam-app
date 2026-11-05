@@ -275,6 +275,408 @@ export function saveExamResult(result: ExamResult): void {
   }
 }
 
+export type ExamSubjectCategory =
+  | "english1"
+  | "english2"
+  | "gmat"
+  | "suda858"
+  | "math"
+  | "xutao"
+  | "other";
+
+/**
+ * 严格识别试卷或成绩记录所属的学科大类，作为跨科目防火墙，杜绝任何跨学科分数串号
+ */
+export function detectSubjectCategory(
+  id?: string,
+  title?: string,
+  storageKey?: string
+): ExamSubjectCategory {
+  const s = `${id || ""} ${title || ""} ${storageKey || ""}`.toLowerCase();
+  const titleClean = (title || "").trim().toLowerCase();
+
+  // 1. 苏州大学 858 材料学
+  if (
+    s.includes("suda858") ||
+    s.includes("858") ||
+    s.includes("材料学") ||
+    s.includes("材料科学")
+  ) {
+    return "suda858";
+  }
+
+  // 2. 考研数学
+  if (
+    s.includes("math2027") ||
+    s.includes("math-") ||
+    s.includes("考研数学") ||
+    s.includes("数学（") ||
+    s.includes("数学(") ||
+    s.includes("数学一") ||
+    s.includes("数学二") ||
+    s.includes("数学三")
+  ) {
+    return "math";
+  }
+
+  // 3. 徐涛考研政治
+  if (
+    s.includes("xutao") ||
+    s.includes("徐涛") ||
+    s.includes("考研政治") ||
+    s.includes("政治")
+  ) {
+    return "xutao";
+  }
+
+  // 4. GMAT 23天双轨集训
+  if (
+    s.includes("gmat") ||
+    s.includes("english-day") ||
+    s.includes("双轨") ||
+    /^day\s*0*\d+\s*[｜|]/i.test(titleClean) ||
+    /\bday\s*0*\d+\s*[｜|]/i.test(s)
+  ) {
+    return "gmat";
+  }
+
+  // 5. 考研英语（二）
+  if (
+    s.includes("english2") ||
+    s.includes("英语二") ||
+    s.includes("英二") ||
+    s.includes("英语（二）") ||
+    s.includes("英语(二)") ||
+    /(?:^|[^a-z0-9])english[-_]2(?:[^0-9]|$)/i.test(s)
+  ) {
+    return "english2";
+  }
+
+  // 6. 考研英语（一）
+  if (
+    s.includes("kaoyan-english") ||
+    s.includes("english1") ||
+    s.includes("英语一") ||
+    s.includes("英一") ||
+    s.includes("英语（一）") ||
+    s.includes("英语(一)") ||
+    /(?:^|[^a-z0-9])english[-_]1(?:[^0-9]|$)/i.test(s) ||
+    s.includes("考研英语")
+  ) {
+    return "english1";
+  }
+
+  return "other";
+}
+
+/**
+ * 严格判定某条存储的 ExamResult 是否属于目标 examId
+ */
+function doesResultMatchTarget(
+  examId: string,
+  parsed: ExamResult,
+  storageKey?: string
+): boolean {
+  if (!parsed || (parsed.score === undefined && !parsed.questionDetails?.length)) {
+    return false;
+  }
+
+  const targetCat = detectSubjectCategory(examId);
+  const recordCat = detectSubjectCategory(parsed.examId, parsed.title, storageKey);
+
+  // 第一道防线：学科大类防火墙，不同科目绝对不允许匹配
+  if (targetCat !== "other" && recordCat !== targetCat) {
+    return false;
+  }
+  if (targetCat === "other" && recordCat !== "other") {
+    return false;
+  }
+
+  const cleanTarget = examId.replace(/^ielts-/, "").toLowerCase();
+  const pExamId = (parsed.examId || "").replace(/^ielts-/, "").toLowerCase();
+  const pTitle = (parsed.title || "").toLowerCase();
+  const cleanKey = (storageKey || "")
+    .replace(KEYS.RESULT_PREFIX, "")
+    .replace(/^ielts-/, "")
+    .toLowerCase();
+
+  // A. 同科目下的精确 ID 匹配
+  if (
+    (pExamId && (pExamId === cleanTarget || pExamId === `exam-${cleanTarget}` || cleanTarget === pExamId.replace(/^exam-/, ""))) ||
+    (cleanKey && (cleanKey === cleanTarget || cleanKey === `exam-${cleanTarget}` || cleanTarget === cleanKey.replace(/^exam-/, "")))
+  ) {
+    return true;
+  }
+
+  // B. 考研英语（一）历年真题（如 kaoyan-english-2012）
+  if (targetCat === "english1") {
+    const yearMatch = cleanTarget.match(/(20\d{2})/);
+    if (yearMatch) {
+      const year = yearMatch[1];
+      const yearRegex = new RegExp(`(?:^|[^0-9])${year}(?:[^0-9]|$)`);
+      const isSpecialSingleModule =
+        (pExamId.includes("cloze") || pExamId.includes("reading") || pExamId.includes("sample")) &&
+        !pExamId.includes("kaoyan-english");
+      if (
+        !isSpecialSingleModule &&
+        (yearRegex.test(pExamId) || yearRegex.test(pTitle) || yearRegex.test(cleanKey))
+      ) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  // C. 考研英语（二）专项与套卷（如 english2-cloze-2010, english2-reading-2018, english2-full-2020）
+  if (targetCat === "english2") {
+    const yearMatch = cleanTarget.match(/(20\d{2})/);
+    if (yearMatch) {
+      const year = yearMatch[1];
+      const yearRegex = new RegExp(`(?:^|[^0-9])${year}(?:[^0-9]|$)`);
+
+      const targetIsCloze = cleanTarget.includes("cloze");
+      const targetIsReading = cleanTarget.includes("reading");
+      const targetIsFull = cleanTarget.includes("full");
+
+      const recordIsCloze =
+        pExamId.includes("cloze") ||
+        cleanKey.includes("cloze") ||
+        pTitle.includes("完型") ||
+        pTitle.includes("完形");
+      const recordIsReading =
+        (pExamId.includes("reading") || cleanKey.includes("reading") || pTitle.includes("阅读")) &&
+        !pTitle.includes("综合") &&
+        !pTitle.includes("套卷") &&
+        !pTitle.includes("全套");
+      const recordIsFull =
+        pExamId.includes("full") ||
+        cleanKey.includes("full") ||
+        pTitle.includes("综合") ||
+        pTitle.includes("套卷") ||
+        pTitle.includes("全套");
+
+      let moduleMatch = false;
+      if (targetIsCloze && recordIsCloze) moduleMatch = true;
+      else if (targetIsReading && recordIsReading) moduleMatch = true;
+      else if (targetIsFull && recordIsFull) moduleMatch = true;
+      else if (!targetIsCloze && !targetIsReading && !targetIsFull) moduleMatch = true;
+
+      if (
+        moduleMatch &&
+        (yearRegex.test(pExamId) || yearRegex.test(pTitle) || yearRegex.test(cleanKey))
+      ) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  // D. 苏州大学 858 材料学（预测卷、历年真题、百题模拟）
+  if (targetCat === "suda858") {
+    if (cleanTarget.includes("sprint-")) {
+      const mSprint = cleanTarget.match(/sprint[-_]?0*(\d+)/i);
+      if (mSprint) {
+        const sNum = parseInt(mSprint[1], 10);
+        const chineseNum = ["", "一", "二", "三", "四", "五", "六"][sNum] || "";
+        const sprintRegex = new RegExp(`sprint[-_]?0*${sNum}(?:[^0-9]|$)`, "i");
+        const isRealRecord = pExamId.includes("real-") || cleanKey.includes("real-");
+        if (!isRealRecord) {
+          if (
+            sprintRegex.test(pExamId) ||
+            sprintRegex.test(cleanKey) ||
+            (pTitle.includes("冲刺") &&
+              ((chineseNum && (pTitle.includes(`（${chineseNum}）`) || pTitle.includes(`(${chineseNum})`))) ||
+                new RegExp(`(?:^|[^0-9])0*${sNum}(?:[^0-9]|$)`).test(pTitle)))
+          ) {
+            return true;
+          }
+        }
+      }
+      return false;
+    }
+
+    if (cleanTarget.includes("real-")) {
+      const mReal = cleanTarget.match(/real[-_]?(\d{4})/i);
+      if (mReal) {
+        const realYear = mReal[1];
+        const yearRegex = new RegExp(`(?:^|[^0-9])${realYear}(?:[^0-9]|$)`);
+        const isNotRealPaper =
+          pExamId.includes("sprint-") ||
+          cleanKey.includes("sprint-") ||
+          pTitle.includes("冲刺") ||
+          pExamId.includes("mock-") ||
+          cleanKey.includes("mock-") ||
+          pTitle.includes("预测");
+        if (
+          !isNotRealPaper &&
+          (yearRegex.test(pExamId) || yearRegex.test(pTitle) || yearRegex.test(cleanKey))
+        ) {
+          return true;
+        }
+      }
+      return false;
+    }
+
+    if (cleanTarget.includes("mock-depth")) {
+      return (
+        pExamId.includes("mock-depth") ||
+        cleanKey.includes("mock-depth") ||
+        pTitle.includes("深度解析")
+      );
+    }
+
+    if (cleanTarget.includes("mock-2027")) {
+      return (
+        pExamId.includes("mock-2027") ||
+        cleanKey.includes("mock-2027") ||
+        pTitle.includes("四源综合") ||
+        pTitle.includes("四大源头")
+      );
+    }
+
+    return false;
+  }
+
+  // E. 考研数学 2027 特训卷（如 math2027-set-1 / math2027-set-01）
+  if (targetCat === "math") {
+    const matchSet = cleanTarget.match(/set[-_]?0*(\d+)\b/i);
+    if (matchSet) {
+      const sNum = parseInt(matchSet[1], 10);
+      const chineseNums = ["", "一", "二", "三", "四", "五", "六", "七", "八", "九", "十"];
+      const cNum = chineseNums[sNum] || "";
+      const setRegex = new RegExp(`set[-_]?0*${sNum}(?:[^0-9]|$)`, "i");
+      if (
+        setRegex.test(pExamId) ||
+        setRegex.test(cleanKey) ||
+        (cNum && pTitle.includes(`第${cNum}套`)) ||
+        new RegExp(`第\\s*0*${sNum}\\s*套`).test(pTitle)
+      ) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  // F. 徐涛政治模拟卷（如 xutao-set-1）
+  if (targetCat === "xutao") {
+    const matchSet = cleanTarget.match(/set[-_]?0*(\d+)\b/i);
+    if (matchSet) {
+      const sNum = parseInt(matchSet[1], 10);
+      const chineseNums = ["", "一", "二", "三", "四", "五", "六", "七", "八", "九", "十"];
+      const cNum = chineseNums[sNum] || "";
+      const setRegex = new RegExp(`set[-_]?0*${sNum}(?:[^0-9]|$)`, "i");
+      if (
+        setRegex.test(pExamId) ||
+        setRegex.test(cleanKey) ||
+        (cNum && pTitle.includes(`第${cNum}套`)) ||
+        new RegExp(`第\\s*0*${sNum}\\s*套`).test(pTitle)
+      ) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  // G. GMAT 23天双轨集训（如 gmat-day-19, english-day-19, gmat-ielts-19-*）
+  if (targetCat === "gmat") {
+    const matchDay =
+      cleanTarget.match(/(?:day|ielts)[-_]?0*(\d+)\b/i) || cleanTarget.match(/0*(\d+)/);
+    if (matchDay) {
+      const targetDay = parseInt(matchDay[1], 10);
+      const dayPatterns = [
+        /(?:ielts|day|english-day)[-_]0*(\d+)\b/i,
+        /day\s*0*(\d+)\b/i,
+        /第\s*0*(\d+)\s*[份天套]/i,
+      ];
+      for (const pat of dayPatterns) {
+        const mId = pExamId.match(pat);
+        if (mId && parseInt(mId[1], 10) === targetDay) return true;
+        const mKey = cleanKey.match(pat);
+        if (mKey && parseInt(mKey[1], 10) === targetDay) return true;
+        const mTitle = pTitle.match(pat);
+        if (mTitle && parseInt(mTitle[1], 10) === targetDay) return true;
+      }
+    }
+    return false;
+  }
+
+  return false;
+}
+
+/**
+ * 查找经过学科隔离与题号校验的真实已交卷成绩单
+ */
+export function findVerifiedExamResult(
+  examId: string
+): { result: ExamResult; resultExamId: string } | null {
+  if (typeof window === "undefined" || !examId) return null;
+
+  const cleanId = examId.replace(/^ielts-/, "");
+  const candidateKeys = [
+    `${KEYS.RESULT_PREFIX}${examId}`,
+    `${KEYS.RESULT_PREFIX}ielts-${examId}`,
+    `${KEYS.RESULT_PREFIX}${cleanId}`,
+    `${KEYS.RESULT_PREFIX}exam-${cleanId}`,
+    `${KEYS.RESULT_PREFIX}${cleanId.replace(/^exam-/, "")}`,
+  ];
+
+  // 1. 精确候选 Key 检查（仍需通过学科防火墙校验）
+  for (const k of candidateKeys) {
+    try {
+      const raw = localStorage.getItem(k) || sessionStorage.getItem(k);
+      if (raw) {
+        const parsed: ExamResult = JSON.parse(raw);
+        if (doesResultMatchTarget(examId, parsed, k)) {
+          return {
+            result: parsed,
+            resultExamId: k.replace(KEYS.RESULT_PREFIX, ""),
+          };
+        }
+      }
+    } catch {}
+  }
+
+  // 2. 内存缓存检查
+  if (memoryResultStore.has(examId) || memoryResultStore.has(cleanId)) {
+    const res = memoryResultStore.get(examId) || memoryResultStore.get(cleanId);
+    if (res && doesResultMatchTarget(examId, res, res.examId)) {
+      return {
+        result: res,
+        resultExamId: res.examId || examId,
+      };
+    }
+  }
+
+  // 3. 全局扫描 localStorage 中的 paper_result_* 键（若存在多次作答，取最新提交的一份）
+  let bestMatch: { result: ExamResult; resultExamId: string } | null = null;
+  try {
+    for (let i = 0; i < localStorage.length; i++) {
+      const key = localStorage.key(i);
+      if (!key || !key.startsWith(KEYS.RESULT_PREFIX)) continue;
+
+      try {
+        const raw = localStorage.getItem(key);
+        if (!raw) continue;
+        const parsed: ExamResult = JSON.parse(raw);
+        if (doesResultMatchTarget(examId, parsed, key)) {
+          const candidateId = key.replace(KEYS.RESULT_PREFIX, "");
+          if (
+            !bestMatch ||
+            (parsed.submittedAt || 0) >= (bestMatch.result.submittedAt || 0)
+          ) {
+            bestMatch = {
+              result: parsed,
+              resultExamId: candidateId,
+            };
+          }
+        }
+      } catch {}
+    }
+  } catch {}
+
+  return bestMatch;
+}
+
 export function loadExamResult(id: string): ExamResult | null {
   if (typeof window === "undefined") return null;
   if (memoryResultStore.has(id)) {
@@ -300,6 +702,11 @@ export function loadExamResult(id: string): ExamResult | null {
   } catch (e) {
     console.error("Failed to load exam result from sessionStorage", e);
   }
+  // 穿透查询经过严格学科校验的成绩单（例如通过 gmat-day-19 或 math2027-set-1 访问）
+  const verified = findVerifiedExamResult(id);
+  if (verified) {
+    return verified.result;
+  }
   return null;
 }
 
@@ -318,7 +725,7 @@ export interface ExamStatusSummary {
 }
 
 /**
- * 查询指定试卷的综合状态（支持跨存储全域穿透查询已交卷、得分、正确率与答题中进度）
+ * 查询指定试卷的综合状态（支持跨存储全域穿透查询已交卷、得分、正确率与答题中进度，带严格学科隔离）
  */
 export function getExamStatusSummary(examId: string): ExamStatusSummary {
   if (typeof window === "undefined") {
@@ -326,392 +733,32 @@ export function getExamStatusSummary(examId: string): ExamStatusSummary {
   }
 
   const cleanId = examId.replace(/^ielts-/, "");
+  const targetCat = detectSubjectCategory(examId);
 
-  // 1. 精确与常见衍生 Key 查询已交卷成绩单（localStorage 与 sessionStorage）
-  const candidateKeys = [
-    `${KEYS.RESULT_PREFIX}${examId}`,
-    `${KEYS.RESULT_PREFIX}ielts-${examId}`,
-    `${KEYS.RESULT_PREFIX}${cleanId}`,
-    `${KEYS.RESULT_PREFIX}exam-${cleanId}`,
-    `${KEYS.RESULT_PREFIX}${cleanId.replace(/^exam-/, "")}`,
-  ];
-
-  for (const k of candidateKeys) {
-    try {
-      const raw = localStorage.getItem(k) || sessionStorage.getItem(k);
-      if (raw) {
-        const parsed: ExamResult = JSON.parse(raw);
-        if (parsed && (parsed.score !== undefined || parsed.questionDetails?.length)) {
-          const score = parsed.score ?? 0;
-          const totalScore = parsed.totalScore ?? 100;
-          const acc = parsed.accuracyRate ?? parsed.answeredAccuracyRate;
-          return {
-            status: "submitted",
-            score,
-            totalScore,
-            accuracyRate: acc,
-            scoreRate: parsed.scoreRate,
-            answeredCount: parsed.answeredCount,
-            totalQuestions: parsed.totalQuestions,
-            timeSpentSeconds: parsed.timeSpentSeconds,
-            submittedAt: parsed.submittedAt,
-            label: `已考 ${score}分${acc !== undefined ? ` (${acc}%)` : ""}`,
-            resultExamId: parsed.examId || k.replace(KEYS.RESULT_PREFIX, ""),
-          };
-        }
-      }
-    } catch {}
+  // 1~3. 查询经过严格学科校验的真实成绩单（localStorage / sessionStorage / memory）
+  const verified = findVerifiedExamResult(examId);
+  if (verified) {
+    const parsed = verified.result;
+    const score = parsed.score ?? 0;
+    const totalScore = parsed.totalScore ?? 100;
+    const acc = parsed.accuracyRate ?? parsed.answeredAccuracyRate;
+    return {
+      status: "submitted",
+      score,
+      totalScore,
+      accuracyRate: acc,
+      scoreRate: parsed.scoreRate,
+      answeredCount: parsed.answeredCount,
+      totalQuestions: parsed.totalQuestions,
+      timeSpentSeconds: parsed.timeSpentSeconds,
+      submittedAt: parsed.submittedAt,
+      label: `已考 ${score}分${acc !== undefined ? ` (${acc}%)` : ""}`,
+      resultExamId: verified.resultExamId,
+    };
   }
 
-  // 2. 内存结果缓存查询
-  if (memoryResultStore.has(examId) || memoryResultStore.has(cleanId)) {
-    const res = memoryResultStore.get(examId) || memoryResultStore.get(cleanId);
-    if (res) {
-      const score = res.score ?? 0;
-      const acc = res.accuracyRate ?? res.answeredAccuracyRate;
-      return {
-        status: "submitted",
-        score,
-        totalScore: res.totalScore ?? 100,
-        accuracyRate: acc,
-        scoreRate: res.scoreRate,
-        answeredCount: res.answeredCount,
-        totalQuestions: res.totalQuestions,
-        timeSpentSeconds: res.timeSpentSeconds,
-        submittedAt: res.submittedAt,
-        label: `已考 ${score}分${acc !== undefined ? ` (${acc}%)` : ""}`,
-        resultExamId: res.examId,
-      };
-    }
-  }
-
-  // 3. 全局扫描 localStorage 中的 paper_result_* 键
-  // 兼容用户曾以随机 ID、雅思前缀或不同名称提交过的该套试卷
-  try {
-    const yearMatch = examId.match(/(\d{4})/);
-    const year = yearMatch ? yearMatch[1] : null;
-
-    for (let i = 0; i < localStorage.length; i++) {
-      const key = localStorage.key(i);
-      if (!key || !key.startsWith(KEYS.RESULT_PREFIX)) continue;
-
-      try {
-        const raw = localStorage.getItem(key);
-        if (!raw) continue;
-        const parsed: ExamResult = JSON.parse(raw);
-        if (!parsed) continue;
-
-        const pExamId = (parsed.examId || "").toLowerCase();
-        const pTitle = (parsed.title || "").toLowerCase();
-        const targetClean = cleanId.toLowerCase();
-
-        let isMatch = false;
-
-        // 严格区分考研英语一与考研英语二，防止跨科目串号覆盖
-        const isTargetE2 =
-          targetClean.includes("english2") ||
-          targetClean.includes("英语二") ||
-          targetClean.includes("英二") ||
-          /(?:^|[^a-z0-9])english[-_]2(?:[^0-9]|$)/i.test(targetClean);
-        const isTargetE1 =
-          !isTargetE2 &&
-          (targetClean.includes("kaoyan-english") ||
-            targetClean.includes("english1") ||
-            targetClean.includes("英语一") ||
-            targetClean.includes("英一"));
-
-        const isRecordE2 =
-          pExamId.includes("english2") ||
-          pTitle.includes("英语二") ||
-          pTitle.includes("英二") ||
-          key.includes("english2") ||
-          /(?:^|[^a-z0-9])english[-_]2(?:[^0-9]|$)/i.test(pExamId);
-        const isRecordE1 =
-          !isRecordE2 &&
-          (pExamId.includes("kaoyan-english") ||
-            pExamId.includes("english1") ||
-            pTitle.includes("英语一") ||
-            pTitle.includes("英一") ||
-            pTitle.includes("英语（一）") ||
-            pTitle.includes("英语(一)") ||
-            key.includes("kaoyan-english"));
-
-        // A. ID 精确匹配（严禁英语一与英语二混淆）
-        if (isTargetE1 && isRecordE2) {
-          // 绝对不能匹配
-        } else if (isTargetE2 && isRecordE1) {
-          // 绝对不能匹配
-        } else if (
-          (pExamId && (pExamId === targetClean || pExamId === `ielts-${targetClean}` || targetClean === pExamId.replace(/^ielts-/, ""))) ||
-          key.toLowerCase() === `${KEYS.RESULT_PREFIX}${targetClean}`.toLowerCase() ||
-          key.toLowerCase() === `${KEYS.RESULT_PREFIX}ielts-${targetClean}`.toLowerCase()
-        ) {
-          isMatch = true;
-        }
-
-        // B. 考研英语历年真题（如 kaoyan-english-2012）与英语二互刷（english2-*）
-        if (!isMatch && year && (targetClean.includes("english") || isTargetE1 || isTargetE2)) {
-          if (isTargetE1 && !isRecordE2) {
-            // 英语一：年份严格匹配，且不能是纯完型/纯阅读等外来专项
-            const isRecordSpecialModule =
-              (pExamId.includes("cloze") || pExamId.includes("reading")) &&
-              !pExamId.includes("kaoyan-english");
-            if (
-              !isRecordSpecialModule &&
-              (pExamId.includes(year) || pTitle.includes(year) || key.includes(year)) &&
-              (pTitle.includes("英语") || pExamId.includes("english") || key.includes("english"))
-            ) {
-              isMatch = true;
-            }
-          } else if (isTargetE2 && isRecordE2) {
-            // 英语二：年份匹配且题型模块严格一致（完形 vs 阅读 vs 全卷）
-            const targetIsCloze = targetClean.includes("cloze");
-            const targetIsReading = targetClean.includes("reading");
-            const targetIsFull = targetClean.includes("full");
-
-            const recordIsCloze =
-              pExamId.includes("cloze") || pTitle.includes("完型") || pTitle.includes("完形");
-            const recordIsReading =
-              (pExamId.includes("reading") || pTitle.includes("阅读")) &&
-              !pTitle.includes("综合") &&
-              !pTitle.includes("套卷");
-            const recordIsFull =
-              pExamId.includes("full") || pTitle.includes("综合") || pTitle.includes("套卷");
-
-            let moduleMatch = false;
-            if (targetIsCloze && recordIsCloze) moduleMatch = true;
-            else if (targetIsReading && recordIsReading) moduleMatch = true;
-            else if (targetIsFull && recordIsFull) moduleMatch = true;
-            else if (!targetIsCloze && !targetIsReading && !targetIsFull) moduleMatch = true;
-
-            if (
-              moduleMatch &&
-              (pExamId.includes(year) || pTitle.includes(year) || key.includes(year))
-            ) {
-              isMatch = true;
-            }
-          }
-        }
-
-        // C. 苏州大学858材料学（预测卷与真题）
-        if (!isMatch && targetClean.includes("suda858")) {
-          if (targetClean.includes("sprint-")) {
-            const sprintNum = targetClean.split("sprint-")[1];
-            const chineseNum = ["", "一", "二", "三", "四", "五", "六"][parseInt(sprintNum, 10)] || "";
-            if (
-              pExamId.includes(`sprint-${sprintNum}`) ||
-              key.includes(`sprint-${sprintNum}`) ||
-              (pTitle.includes("冲刺") && (pTitle.includes(chineseNum) || pTitle.includes(sprintNum)))
-            ) {
-              isMatch = true;
-            }
-          } else if (targetClean.includes("real-")) {
-            const realYear = targetClean.split("real-")[1];
-            if (pExamId.includes(realYear) || pTitle.includes(realYear) || key.includes(realYear)) {
-              isMatch = true;
-            }
-          } else if (targetClean.includes("mock-depth") && (pExamId.includes("mock-depth") || pTitle.includes("深度"))) {
-            isMatch = true;
-          } else if (targetClean.includes("mock-2027") && (pExamId.includes("mock-2027") || pTitle.includes("四大源头"))) {
-            isMatch = true;
-          }
-        }
-
-        // D. 考研数学模拟题（如 math2027-set-1）
-        if (!isMatch && targetClean.includes("math")) {
-          const matchSet = targetClean.match(/set-(\d+)/);
-          if (matchSet) {
-            const sNum = matchSet[1];
-            if (
-              pExamId.includes(`set-${sNum}`) ||
-              key.includes(`set-${sNum}`) ||
-              pTitle.includes(`第 ${sNum} 套`) ||
-              pTitle.includes(`第${sNum}套`) ||
-              pTitle.includes(`SET-${sNum.padStart(2, "0")}`)
-            ) {
-              isMatch = true;
-            }
-          }
-        }
-
-        // E. 徐涛政治模拟题（如 xutao-set-1）
-        if (!isMatch && targetClean.includes("xutao")) {
-          const matchSet = targetClean.match(/set-(\d+)/);
-          if (matchSet) {
-            const sNum = matchSet[1];
-            const chineseNums = ["", "一", "二", "三", "四", "五", "六", "七", "八", "九", "十"];
-            const cNum = chineseNums[parseInt(sNum, 10)] || "";
-            if (
-              pExamId.includes(`set-${sNum}`) ||
-              key.includes(`set-${sNum}`) ||
-              (pTitle.includes("徐涛") && (pTitle.includes(`第${cNum}套`) || pTitle.includes(`第 ${sNum} 套`) || pTitle.includes(`第${sNum}套`)))
-            ) {
-              isMatch = true;
-            }
-          }
-        }
-
-        // F. GMAT 双轨训练（如 gmat-day-1, gmat-day-19, english-day-19, gmat-ielts-19-*）
-        if (!isMatch && (targetClean.includes("gmat") || targetClean.includes("english-day"))) {
-          const matchDay = targetClean.match(/(?:day|ielts)[-_]?(\d+)/i) || targetClean.match(/(\d+)/);
-          if (matchDay) {
-            const targetDay = parseInt(matchDay[1], 10);
-            const dNum = targetDay.toString();
-            const padNum = dNum.padStart(2, "0");
-
-            const isGmatRecord =
-              pExamId.includes("gmat") ||
-              pExamId.includes("english-day") ||
-              pTitle.includes("gmat") ||
-              pTitle.includes("双轨") ||
-              key.includes("gmat") ||
-              key.includes("english-day");
-
-            if (isGmatRecord) {
-              const dayPatterns = [
-                /(?:ielts|day|english-day)[-_]0*(\d+)\b/i,
-                /day\s*0*(\d+)\b/i,
-                /第\s*0*(\d+)\s*[份天套]/i,
-              ];
-
-              for (const pat of dayPatterns) {
-                const mId = pExamId.match(pat);
-                if (mId && parseInt(mId[1], 10) === targetDay) {
-                  isMatch = true;
-                  break;
-                }
-                const mKey = key.toLowerCase().match(pat);
-                if (mKey && parseInt(mKey[1], 10) === targetDay) {
-                  isMatch = true;
-                  break;
-                }
-                const mTitle = pTitle.match(pat);
-                if (mTitle && parseInt(mTitle[1], 10) === targetDay) {
-                  isMatch = true;
-                  break;
-                }
-              }
-            }
-          }
-        }
-
-        if (isMatch && (parsed.score !== undefined || parsed.questionDetails?.length)) {
-          const score = parsed.score ?? 0;
-          const totalScore = parsed.totalScore ?? 100;
-          const acc = parsed.accuracyRate ?? parsed.answeredAccuracyRate;
-          return {
-            status: "submitted",
-            score,
-            totalScore,
-            accuracyRate: acc,
-            scoreRate: parsed.scoreRate,
-            answeredCount: parsed.answeredCount,
-            totalQuestions: parsed.totalQuestions,
-            timeSpentSeconds: parsed.timeSpentSeconds,
-            submittedAt: parsed.submittedAt,
-            label: `已考 ${score}分${acc !== undefined ? ` (${acc}%)` : ""}`,
-            resultExamId: parsed.examId || key.replace(KEYS.RESULT_PREFIX, ""),
-          };
-        }
-      } catch {}
-    }
-  } catch {}
-
-  // 4. 查询最近考试记录列表
-  try {
-    const raw = localStorage.getItem(KEYS.RECENTS);
-    if (raw) {
-      const recents: RecentExamItem[] = JSON.parse(raw);
-      const found = recents.find((r) => {
-        if (!r.id) return false;
-        if (r.id === examId || r.id === `ielts-${examId}` || r.id === cleanId) return true;
-        // 严格区分英语一与英语二，严禁相互串染
-        if (
-          cleanId.includes("kaoyan-english") &&
-          (r.id.includes("english2") || r.title?.includes("英语二") || r.title?.includes("英二"))
-        ) {
-          return false;
-        }
-        if (
-          cleanId.includes("english2") &&
-          (r.id.includes("kaoyan-english") || r.title?.includes("英语一") || r.title?.includes("英一"))
-        ) {
-          return false;
-        }
-        // GMAT 智能穿透匹配（兼容 gmat-day-19 与 gmat-ielts-19-xxx, english-day-19 等）
-        if (cleanId.includes("gmat") || cleanId.includes("english-day")) {
-          const matchTarget = cleanId.match(/(?:day|ielts)[-_]?(\d+)/i) || cleanId.match(/(\d+)/);
-          if (matchTarget) {
-            const tDay = parseInt(matchTarget[1], 10);
-            const rIdLower = (r.id || "").toLowerCase();
-            const rTitleLower = (r.title || "").toLowerCase();
-            const isGmat =
-              rIdLower.includes("gmat") ||
-              rIdLower.includes("english-day") ||
-              rTitleLower.includes("gmat") ||
-              rTitleLower.includes("双轨");
-            if (isGmat) {
-              const matchRec =
-                rIdLower.match(/(?:day|ielts)[-_]?(\d+)/i) ||
-                rTitleLower.match(/day\s*(\d+)/i) ||
-                rTitleLower.match(/第\s*(\d+)\s*[份天]/);
-              if (matchRec && parseInt(matchRec[1], 10) === tDay) {
-                return true;
-              }
-            }
-          }
-        }
-
-        return r.id.endsWith(cleanId);
-      });
-      if (found) {
-        if (found.status === "submitted") {
-          return {
-            status: "submitted",
-            score: found.score,
-            totalQuestions: found.questionCount,
-            label: found.score !== undefined ? `已考 ${found.score}分` : "已交卷",
-            resultExamId: found.id,
-          };
-        }
-        if (found.status === "in_progress") {
-          return {
-            status: "in_progress",
-            totalQuestions: found.questionCount,
-            label: "答题中",
-          };
-        }
-      }
-    }
-  } catch {}
-
-  // 5. 查询进行中的活跃考试（paper_exam_*）
-  const activeKeys = [
-    `${KEYS.EXAM_PREFIX}${examId}`,
-    `${KEYS.EXAM_PREFIX}ielts-${examId}`,
-    `${KEYS.EXAM_PREFIX}${cleanId}`,
-  ];
-  for (const k of activeKeys) {
-    try {
-      const raw = localStorage.getItem(k);
-      if (raw) {
-        const parsed: Exam = JSON.parse(raw);
-        if (parsed && parsed.status === "in_progress") {
-          const answered = Object.keys(parsed.answers || {}).length;
-          const total = parsed.questions?.length || 0;
-          return {
-            status: "in_progress",
-            answeredCount: answered,
-            totalQuestions: total,
-            label: answered > 0 ? `答题中 (${answered}/${total})` : "答题中",
-          };
-        }
-      }
-    } catch {}
-  }
-
-  // 6. GMAT 每日单题刷题进度兜底（paper_question_progress）
-  if (cleanId.includes("gmat") || cleanId.includes("english-day")) {
+  // 4. GMAT 每日单题刷题进度兜底（paper_question_progress）
+  if (targetCat === "gmat") {
     const matchDay = cleanId.match(/(?:day|ielts)[-_]?(\d+)/i) || cleanId.match(/(\d+)/);
     if (matchDay) {
       try {
@@ -770,6 +817,68 @@ export function getExamStatusSummary(examId: string): ExamStatusSummary {
     }
   }
 
+  // 5. 查询进行中的活跃考试（paper_exam_*）
+  const activeKeys = [
+    `${KEYS.EXAM_PREFIX}${examId}`,
+    `${KEYS.EXAM_PREFIX}ielts-${examId}`,
+    `${KEYS.EXAM_PREFIX}${cleanId}`,
+  ];
+  for (const k of activeKeys) {
+    try {
+      const raw = localStorage.getItem(k);
+      if (raw) {
+        const parsed: Exam = JSON.parse(raw);
+        if (parsed && parsed.status === "in_progress") {
+          const recCat = detectSubjectCategory(parsed.id, parsed.title, k);
+          if (targetCat === "other" || recCat === targetCat) {
+            const answered = Object.keys(parsed.answers || {}).length;
+            const total = parsed.questions?.length || 0;
+            return {
+              status: "in_progress",
+              answeredCount: answered,
+              totalQuestions: total,
+              label: answered > 0 ? `答题中 (${answered}/${total})` : "答题中",
+            };
+          }
+        }
+      }
+    } catch {}
+  }
+
+  // 6. 查询最近考试记录列表（仅当学科严格匹配时参考 in_progress，内置题库绝不盲信无成绩单的 submitted 状态）
+  try {
+    const raw = localStorage.getItem(KEYS.RECENTS);
+    if (raw) {
+      const recents: RecentExamItem[] = JSON.parse(raw);
+      const found = recents.find((r) => {
+        if (!r.id) return false;
+        const rCat = detectSubjectCategory(r.id, r.title);
+        if (targetCat !== "other" && rCat !== targetCat) return false;
+        if (targetCat === "other" && rCat !== "other") return false;
+        return r.id === examId || r.id === `ielts-${examId}` || r.id === cleanId;
+      });
+      if (found) {
+        if (found.status === "in_progress") {
+          return {
+            status: "in_progress",
+            totalQuestions: found.questionCount,
+            label: "答题中",
+          };
+        }
+        // 对于用户自定义上传的非内置科目试卷，若 recent 中记录了 submitted 则兜底显示
+        if (targetCat === "other" && found.status === "submitted") {
+          return {
+            status: "submitted",
+            score: found.score,
+            totalQuestions: found.questionCount,
+            label: found.score !== undefined ? `已考 ${found.score}分` : "已交卷",
+            resultExamId: found.id,
+          };
+        }
+      }
+    }
+  } catch {}
+
   return { status: "unattempted", label: "未作答" };
 }
 
@@ -778,11 +887,38 @@ export function getRecentExams(): RecentExamItem[] {
   try {
     const raw = localStorage.getItem(KEYS.RECENTS);
     let items: RecentExamItem[] = raw ? JSON.parse(raw) : [];
-    // 自动自愈与纠偏：如果列表中的项处于 ready 或 draft，但实际上用户曾提交过成绩单，自动提升为 submitted
+    // 自动自愈与纠偏：
+    // 1) 如果早期版本因跨科目串号把未考的内置试卷误标为 submitted，自动将其还原为 ready 并清除错误分数；
+    // 2) 如果列表中的项处于 ready 或 draft，但实际上存在真实成绩单，自动提升为 submitted。
     let mutated = false;
     items = items.map((item) => {
-      if (item.status === "ready" || item.status === "draft") {
-        const summary = getExamStatusSummary(item.id);
+      const itemCat = detectSubjectCategory(item.id, item.title);
+      const summary = getExamStatusSummary(item.id);
+
+      if (item.status === "submitted") {
+        if (itemCat !== "other" && summary.status !== "submitted") {
+          // 清除因旧版跨科目匹配污染导致的虚假已交卷状态
+          mutated = true;
+          const healed: RecentExamItem = {
+            ...item,
+            status: summary.status === "in_progress" ? "in_progress" : "ready",
+          };
+          delete healed.score;
+          return healed;
+        }
+        if (
+          summary.status === "submitted" &&
+          summary.score !== undefined &&
+          item.score !== summary.score
+        ) {
+          // 修正曾被其他科目覆盖的错误分数
+          mutated = true;
+          return {
+            ...item,
+            score: summary.score,
+          };
+        }
+      } else if (item.status === "ready" || item.status === "draft") {
         if (summary.status === "submitted") {
           mutated = true;
           return {

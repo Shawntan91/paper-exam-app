@@ -51,7 +51,13 @@ export default function ResultPage() {
           try {
             let freshQuestions: Question[] = [];
             const yearMatch = examId.match(/(\d{4})/);
-            if (examId.includes("english") && yearMatch) {
+            if (examId.includes("english2")) {
+              const res = await fetch(`/api/english2-mutual?id=${examId.replace(/^ielts-/, "")}`);
+              if (res.ok) {
+                const data = await res.json();
+                freshQuestions = data.questions || [];
+              }
+            } else if (examId.includes("english") && yearMatch) {
               const res = await fetch(`/api/english?year=${yearMatch[1]}`);
               if (res.ok) {
                 const data = await res.json();
@@ -65,12 +71,6 @@ export default function ResultPage() {
               }
             } else if (examId.includes("xutao")) {
               const res = await fetch(`/api/xutao?id=${examId}`);
-              if (res.ok) {
-                const data = await res.json();
-                freshQuestions = data.questions || [];
-              }
-            } else if (examId.includes("english2")) {
-              const res = await fetch(`/api/english2-mutual?id=${examId.replace(/^ielts-/, "")}`);
               if (res.ok) {
                 const data = await res.json();
                 freshQuestions = data.questions || [];
