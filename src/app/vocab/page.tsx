@@ -334,44 +334,44 @@ export default function VocabPage() {
         {/* Top Control Bar: Modes & Filters */}
         <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4 mb-6">
           {/* Mode Switcher */}
-          <div className="inline-flex rounded-xl bg-slate-200/80 p-1 self-start">
+          <div className="w-full sm:w-auto grid grid-cols-3 sm:inline-flex rounded-xl bg-slate-200/80 p-1 text-center shrink-0">
             <button
               onClick={() => setMode("card")}
-              className={`px-4 py-2 rounded-lg text-xs font-bold transition flex items-center gap-1.5 ${
+              className={`px-2 sm:px-4 py-2 rounded-lg text-xs font-bold transition flex items-center justify-center gap-1 sm:gap-1.5 ${
                 mode === "card"
                   ? "bg-white text-blue-700 shadow-xs"
                   : "text-slate-600 hover:text-slate-900"
               }`}
             >
-              <RotateCw className="w-3.5 h-3.5" />
+              <RotateCw className="w-3.5 h-3.5 shrink-0" />
               <span>卡片记忆</span>
             </button>
             <button
               onClick={() => setMode("spelling")}
-              className={`px-4 py-2 rounded-lg text-xs font-bold transition flex items-center gap-1.5 ${
+              className={`px-2 sm:px-4 py-2 rounded-lg text-xs font-bold transition flex items-center justify-center gap-1 sm:gap-1.5 ${
                 mode === "spelling"
                   ? "bg-white text-blue-700 shadow-xs"
                   : "text-slate-600 hover:text-slate-900"
               }`}
             >
-              <Flame className="w-3.5 h-3.5" />
+              <Flame className="w-3.5 h-3.5 shrink-0" />
               <span>拼写默写</span>
             </button>
             <button
               onClick={() => setMode("list")}
-              className={`px-4 py-2 rounded-lg text-xs font-bold transition flex items-center gap-1.5 ${
+              className={`px-2 sm:px-4 py-2 rounded-lg text-xs font-bold transition flex items-center justify-center gap-1 sm:gap-1.5 ${
                 mode === "list"
                   ? "bg-white text-blue-700 shadow-xs"
                   : "text-slate-600 hover:text-slate-900"
               }`}
             >
-              <BookOpen className="w-3.5 h-3.5" />
-              <span>词表总览 ({filteredWords.length})</span>
+              <BookOpen className="w-3.5 h-3.5 shrink-0" />
+              <span>词表 ({filteredWords.length})</span>
             </button>
           </div>
 
           {/* Category Filter Pills */}
-          <div className="flex items-center gap-1.5 overflow-x-auto pb-1 sm:pb-0 text-xs">
+          <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1 sm:pb-0 text-xs w-full sm:w-auto -mx-1 px-1">
             <button
               onClick={() => setCategoryFilter("all")}
               className={`px-3 py-1.5 rounded-full font-medium transition whitespace-nowrap ${
@@ -589,27 +589,27 @@ export default function VocabPage() {
 
                 {/* Rating Buttons */}
                 {isFlipped ? (
-                  <div className="grid grid-cols-3 gap-3 mt-5">
+                  <div className="grid grid-cols-3 gap-2 sm:gap-3 mt-5">
                     <button
                       onClick={() => handleGrade("unknown")}
-                      className="py-3 px-4 rounded-2xl bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-700 font-bold text-xs sm:text-sm transition flex items-center justify-center gap-1.5 shadow-xs"
+                      className="py-3 px-2 sm:px-4 rounded-2xl bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-700 font-bold text-xs sm:text-sm transition flex items-center justify-center gap-1 sm:gap-1.5 shadow-xs"
                     >
-                      <XCircle className="w-4 h-4 text-rose-500" />
-                      <span>不认识 (1)</span>
+                      <XCircle className="w-4 h-4 text-rose-500 shrink-0" />
+                      <span>不认识 <span className="hidden sm:inline">(1)</span></span>
                     </button>
                     <button
                       onClick={() => handleGrade("fuzzy")}
-                      className="py-3 px-4 rounded-2xl bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-800 font-bold text-xs sm:text-sm transition flex items-center justify-center gap-1.5 shadow-xs"
+                      className="py-3 px-2 sm:px-4 rounded-2xl bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-800 font-bold text-xs sm:text-sm transition flex items-center justify-center gap-1 sm:gap-1.5 shadow-xs"
                     >
-                      <AlertCircle className="w-4 h-4 text-amber-600" />
-                      <span>模糊 (2)</span>
+                      <AlertCircle className="w-4 h-4 text-amber-600 shrink-0" />
+                      <span>模糊 <span className="hidden sm:inline">(2)</span></span>
                     </button>
                     <button
                       onClick={() => handleGrade("mastered")}
-                      className="py-3 px-4 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs sm:text-sm transition flex items-center justify-center gap-1.5 shadow-md shadow-emerald-600/20"
+                      className="py-3 px-2 sm:px-4 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs sm:text-sm transition flex items-center justify-center gap-1 sm:gap-1.5 shadow-md shadow-emerald-600/20"
                     >
-                      <CheckCircle2 className="w-4 h-4" />
-                      <span>认识 (3)</span>
+                      <CheckCircle2 className="w-4 h-4 shrink-0" />
+                      <span>认识 <span className="hidden sm:inline">(3)</span></span>
                     </button>
                   </div>
                 ) : (
@@ -779,22 +779,24 @@ export default function VocabPage() {
               </div>
 
               {/* Status Filter */}
-              <div className="flex items-center gap-2 text-xs">
-                <SlidersHorizontal className="w-3.5 h-3.5 text-slate-400" />
-                <select
-                  value={statusFilter}
-                  onChange={(e) => setStatusFilter(e.target.value as StatusFilter)}
-                  className="px-3 py-2 rounded-xl border border-slate-200 text-xs bg-white text-slate-700 focus:outline-none"
-                >
-                  <option value="all">掌握状态: 全部</option>
-                  <option value="mastered">✅ 已掌握</option>
-                  <option value="fuzzy">⚠️ 模糊</option>
-                  <option value="unknown">❌ 未掌握</option>
-                  <option value="unstudied">⚪ 待学新词</option>
-                </select>
+              <div className="flex flex-wrap items-center justify-between sm:justify-start gap-2 text-xs">
+                <div className="flex items-center gap-2">
+                  <SlidersHorizontal className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                  <select
+                    value={statusFilter}
+                    onChange={(e) => setStatusFilter(e.target.value as StatusFilter)}
+                    className="px-3 py-2 rounded-xl border border-slate-200 text-xs bg-white text-slate-700 focus:outline-none"
+                  >
+                    <option value="all">掌握状态: 全部</option>
+                    <option value="mastered">✅ 已掌握</option>
+                    <option value="fuzzy">⚠️ 模糊</option>
+                    <option value="unknown">❌ 未掌握</option>
+                    <option value="unstudied">⚪ 待学新词</option>
+                  </select>
+                </div>
 
                 {/* Export Dropdown buttons */}
-                <div className="flex items-center gap-1.5 ml-2 border-l border-slate-200 pl-3">
+                <div className="flex items-center gap-1.5 ml-auto sm:ml-2 sm:border-l sm:border-slate-200 sm:pl-3">
                   <span className="text-[11px] text-slate-400 hidden sm:inline">导出:</span>
                   <button
                     onClick={() => handleExport("anki")}

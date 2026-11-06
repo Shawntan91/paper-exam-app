@@ -15,11 +15,11 @@ export const ScoreOverview: React.FC<ScoreOverviewProps> = ({ result }) => {
   const isAiMode = result.answerMode === "ai";
 
   return (
-    <div className="bg-white rounded-3xl border border-slate-200 p-8 shadow-sm mb-8">
+    <div className="bg-white rounded-3xl border border-slate-200 p-5 sm:p-8 shadow-sm mb-8">
       {/* Title */}
-      <div className="text-center mb-8">
-        <h2 className="text-2xl font-black text-slate-900 mb-2">{result.title}</h2>
-        <p className="text-sm text-slate-500">
+      <div className="text-center mb-6 sm:mb-8">
+        <h2 className="text-xl sm:text-2xl font-black text-slate-900 mb-2">{result.title}</h2>
+        <p className="text-xs sm:text-sm text-slate-500">
           {isPracticeMode
             ? "考试已完成（纯练习模式）"
             : isAiMode
@@ -30,21 +30,21 @@ export const ScoreOverview: React.FC<ScoreOverviewProps> = ({ result }) => {
 
       {/* Main Score Display */}
       {!isPracticeMode ? (
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 max-w-2xl mx-auto mb-8 text-center">
-          <div className="bg-blue-50/60 border border-blue-100 rounded-2xl p-6">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-6 max-w-2xl mx-auto mb-6 sm:mb-8 text-center">
+          <div className="bg-blue-50/60 border border-blue-100 rounded-2xl p-4 sm:p-6">
             <div className="text-xs uppercase font-bold text-blue-600 tracking-wider mb-1">试卷得分</div>
-            <div className="text-4xl font-black text-blue-700 font-mono">
+            <div className="text-3xl sm:text-4xl font-black text-blue-700 font-mono">
               {result.score}
-              <span className="text-lg text-slate-400 font-normal"> / {result.totalScore}</span>
+              <span className="text-base sm:text-lg text-slate-400 font-normal"> / {result.totalScore}</span>
             </div>
             <div className="text-[11px] text-blue-500 mt-1 font-medium">
               得分率 {result.scoreRate !== undefined ? result.scoreRate : (result.totalScore > 0 ? Math.round((result.score / result.totalScore) * 100) : 0)}%
             </div>
           </div>
 
-          <div className="bg-emerald-50/60 border border-emerald-100 rounded-2xl p-6">
+          <div className="bg-emerald-50/60 border border-emerald-100 rounded-2xl p-4 sm:p-6">
             <div className="text-xs uppercase font-bold text-emerald-600 tracking-wider mb-1">作答正确率</div>
-            <div className="text-4xl font-black text-emerald-700 font-mono">
+            <div className="text-3xl sm:text-4xl font-black text-emerald-700 font-mono">
               {result.accuracyRate}%
             </div>
             <div className="text-[11px] text-emerald-600 mt-1 font-medium">
@@ -52,9 +52,9 @@ export const ScoreOverview: React.FC<ScoreOverviewProps> = ({ result }) => {
             </div>
           </div>
 
-          <div className="bg-purple-50/60 border border-purple-100 rounded-2xl p-6">
+          <div className="bg-purple-50/60 border border-purple-100 rounded-2xl p-4 sm:p-6">
             <div className="text-xs uppercase font-bold text-purple-600 tracking-wider mb-1">答题耗时</div>
-            <div className="text-4xl font-black text-purple-700 font-mono">
+            <div className="text-3xl sm:text-4xl font-black text-purple-700 font-mono">
               {formatTime(result.timeSpentSeconds)}
             </div>
             <div className="text-[11px] text-purple-500 mt-1 font-medium">
@@ -63,9 +63,9 @@ export const ScoreOverview: React.FC<ScoreOverviewProps> = ({ result }) => {
           </div>
         </div>
       ) : (
-        <div className="max-w-md mx-auto mb-8 p-6 bg-slate-50 rounded-2xl border border-slate-200 text-center">
+        <div className="max-w-md mx-auto mb-6 sm:mb-8 p-5 sm:p-6 bg-slate-50 rounded-2xl border border-slate-200 text-center">
           <div className="text-xs uppercase font-bold text-slate-500 tracking-wider mb-1">答题耗时</div>
-          <div className="text-4xl font-black text-slate-800 font-mono mb-2">
+          <div className="text-3xl sm:text-4xl font-black text-slate-800 font-mono mb-2">
             {formatTime(result.timeSpentSeconds)}
           </div>
           <p className="text-xs text-slate-500">仅练习模式不计算得分与正确率</p>
@@ -91,36 +91,36 @@ export const ScoreOverview: React.FC<ScoreOverviewProps> = ({ result }) => {
       )}
 
       {/* Statistics Breakdown */}
-      <div className="grid grid-cols-2 sm:grid-cols-5 gap-3 max-w-3xl mx-auto p-4 bg-slate-50 rounded-2xl border border-slate-100 text-center mb-8 text-sm">
+      <div className="grid grid-cols-3 sm:grid-cols-5 gap-2 sm:gap-3 max-w-3xl mx-auto p-3 sm:p-4 bg-slate-50 rounded-2xl border border-slate-100 text-center mb-6 sm:mb-8 text-sm">
         <div>
-          <div className="text-xs text-slate-400 mb-1">总题数</div>
-          <div className="font-bold text-slate-800 text-lg">{result.totalQuestions}</div>
+          <div className="text-[11px] sm:text-xs text-slate-400 mb-1">总题数</div>
+          <div className="font-bold text-slate-800 text-base sm:text-lg">{result.totalQuestions}</div>
         </div>
         <div>
-          <div className="text-xs text-slate-400 mb-1">已作答</div>
-          <div className="font-bold text-blue-600 text-lg">{result.answeredCount}</div>
+          <div className="text-[11px] sm:text-xs text-slate-400 mb-1">已作答</div>
+          <div className="font-bold text-blue-600 text-base sm:text-lg">{result.answeredCount}</div>
         </div>
         <div>
-          <div className="text-xs text-slate-400 mb-1">正确</div>
-          <div className="font-bold text-emerald-600 text-lg">
+          <div className="text-[11px] sm:text-xs text-slate-400 mb-1">正确</div>
+          <div className="font-bold text-emerald-600 text-base sm:text-lg">
             {isPracticeMode ? "-" : result.correctCount}
           </div>
         </div>
         <div>
-          <div className="text-xs text-slate-400 mb-1">错误</div>
-          <div className="font-bold text-red-600 text-lg">
+          <div className="text-[11px] sm:text-xs text-slate-400 mb-1">错误</div>
+          <div className="font-bold text-red-600 text-base sm:text-lg">
             {isPracticeMode ? "-" : result.wrongCount}
           </div>
         </div>
-        <div>
-          <div className="text-xs text-slate-400 mb-1">未作答</div>
-          <div className="font-bold text-amber-600 text-lg">{result.unansweredCount}</div>
+        <div className="col-span-2 sm:col-span-1">
+          <div className="text-[11px] sm:text-xs text-slate-400 mb-1">未作答</div>
+          <div className="font-bold text-amber-600 text-base sm:text-lg">{result.unansweredCount}</div>
         </div>
       </div>
 
       {/* AI Disclaimer Notice */}
       {isAiMode && (
-        <div className="max-w-2xl mx-auto mb-8 p-4 bg-amber-50 border border-amber-200 rounded-2xl flex items-start gap-3 text-amber-900 text-xs leading-relaxed">
+        <div className="max-w-2xl mx-auto mb-6 sm:mb-8 p-4 bg-amber-50 border border-amber-200 rounded-2xl flex items-start gap-3 text-amber-900 text-xs leading-relaxed">
           <AlertCircle className="w-5 h-5 text-amber-600 flex-shrink-0 mt-0.5" />
           <div>
             <span className="font-bold">AI 参考答案评分免责声明：</span>
@@ -130,11 +130,11 @@ export const ScoreOverview: React.FC<ScoreOverviewProps> = ({ result }) => {
       )}
 
       {/* Actions */}
-      <div className="flex flex-wrap items-center justify-center gap-4">
+      <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-3 sm:gap-4">
         {result.wrongCount > 0 && !isPracticeMode && (
           <Link
             href={`/wrong/${result.examId}`}
-            className="flex items-center gap-2 px-6 py-3 bg-red-600 hover:bg-red-700 text-white font-semibold rounded-2xl shadow-sm transition"
+            className="flex items-center justify-center gap-2 px-6 py-3 bg-red-600 hover:bg-red-700 text-white font-semibold rounded-2xl shadow-sm transition text-center"
           >
             <BookOpen className="w-4 h-4" />
             <span>查看错题解析（{result.wrongCount} 题）</span>
@@ -143,7 +143,7 @@ export const ScoreOverview: React.FC<ScoreOverviewProps> = ({ result }) => {
 
         <Link
           href={`/settings?examId=${result.examId}`}
-          className="flex items-center gap-2 px-6 py-3 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold rounded-2xl transition"
+          className="flex items-center justify-center gap-2 px-6 py-3 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold rounded-2xl transition text-center"
         >
           <RotateCcw className="w-4 h-4" />
           <span>再练一次</span>
@@ -151,7 +151,7 @@ export const ScoreOverview: React.FC<ScoreOverviewProps> = ({ result }) => {
 
         <Link
           href="/"
-          className="flex items-center gap-2 px-6 py-3 border border-slate-300 hover:border-slate-400 text-slate-700 font-semibold rounded-2xl transition"
+          className="flex items-center justify-center gap-2 px-6 py-3 border border-slate-300 hover:border-slate-400 text-slate-700 font-semibold rounded-2xl transition text-center"
         >
           <span>返回首页</span>
         </Link>

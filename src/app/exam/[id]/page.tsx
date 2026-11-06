@@ -30,6 +30,7 @@ export default function ExamRoomPage() {
   const [loadingServerExam, setLoadingServerExam] = useState(false);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [showStandardTimeAdjust, setShowStandardTimeAdjust] = useState(false);
+  const [showMobileNavigator, setShowMobileNavigator] = useState(false);
 
   const examRef = useRef<Exam | null>(null);
   examRef.current = exam;
@@ -352,6 +353,7 @@ export default function ExamRoomPage() {
     (idx: number) => {
       if (!exam) return;
       setCurrentIndex(idx);
+      setShowMobileNavigator(false);
       const updatedExam: Exam = {
         ...exam,
         currentQuestion: idx,
@@ -439,27 +441,29 @@ export default function ExamRoomPage() {
         <>
           {/* Top Exam Header */}
           <header className="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200 shadow-sm">
-            <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
-              <div className="flex items-center gap-3 min-w-0">
-                <span className="w-8 h-8 rounded-lg bg-blue-600 text-white font-bold flex items-center justify-center text-xs flex-shrink-0">
+            <div className="max-w-7xl mx-auto px-3 sm:px-6 h-14 sm:h-16 flex items-center justify-between gap-2 sm:gap-4">
+              <div className="flex items-center gap-2 sm:gap-3 min-w-0">
+                <span className="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-blue-600 text-white font-bold flex items-center justify-center text-xs flex-shrink-0">
                   考
                 </span>
                 <div className="min-w-0">
-                  <h2 className="text-base font-bold text-slate-900 truncate">{exam.title}</h2>
-                  <div className="text-[11px] text-slate-400 flex items-center gap-2">
-                    <span>
-                      已答：{answeredCount} / {exam.questions.length}
+                  <h2 className="text-sm sm:text-base font-bold text-slate-900 truncate max-w-[130px] xs:max-w-[180px] sm:max-w-none">
+                    {exam.title}
+                  </h2>
+                  <div className="text-[11px] text-slate-400 flex items-center gap-1.5 sm:gap-2">
+                    <span className="font-semibold text-blue-600 sm:text-slate-500">
+                      已答 {answeredCount} / {exam.questions.length}
                     </span>
-                    <span>·</span>
-                    <span>
+                    <span className="hidden sm:inline">·</span>
+                    <span className="hidden sm:inline">
                       {exam.answerMode === "official"
                         ? "官方答案模式"
                         : exam.answerMode === "ai"
                         ? "AI 判分模式"
                         : "练习模式"}
                     </span>
-                    <span>·</span>
-                    <span className="inline-flex items-center gap-1 text-emerald-600 font-medium bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200">
+                    <span className="hidden md:inline">·</span>
+                    <span className="hidden md:inline-flex items-center gap-1 text-emerald-600 font-medium bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200">
                       <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
                       <span>选项实时记忆中</span>
                     </span>
@@ -467,12 +471,12 @@ export default function ExamRoomPage() {
                 </div>
               </div>
 
-              <div className="flex items-center gap-3">
+              <div className="flex items-center gap-2 sm:gap-3 flex-shrink-0">
                 {hasPassages && (
                   <button
                     type="button"
                     onClick={() => setLayoutMode("ielts")}
-                    className="flex items-center gap-1.5 px-3 py-1.5 bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 text-xs font-bold rounded-xl transition shadow-xs"
+                    className="hidden md:flex items-center gap-1.5 px-3 py-1.5 bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 text-xs font-bold rounded-xl transition shadow-xs"
                     title="切换为 1:1 雅思机考分屏模考界面"
                   >
                     <Columns className="w-3.5 h-3.5" />
@@ -480,7 +484,7 @@ export default function ExamRoomPage() {
                   </button>
                 )}
 
-                <div className="relative flex items-center gap-1.5">
+                <div className="relative flex items-center gap-1 sm:gap-1.5">
                   <Timer
                     startTime={exam.startTime || Date.now()}
                     durationSeconds={exam.duration}
@@ -490,9 +494,9 @@ export default function ExamRoomPage() {
                     type="button"
                     onClick={() => setShowStandardTimeAdjust(!showStandardTimeAdjust)}
                     title="调整或延长考试时间"
-                    className="p-1.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-500 hover:text-slate-800 transition cursor-pointer"
+                    className="p-1 sm:p-1.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-500 hover:text-slate-800 transition cursor-pointer"
                   >
-                    <Clock className="w-4 h-4 text-blue-600" />
+                    <Clock className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-blue-600" />
                   </button>
 
                   {showStandardTimeAdjust && (
@@ -556,7 +560,7 @@ export default function ExamRoomPage() {
                 <button
                   type="button"
                   onClick={() => setShowSubmitConfirm(true)}
-                  className="flex items-center gap-1.5 px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold rounded-xl shadow-sm transition"
+                  className="flex items-center gap-1 sm:gap-1.5 px-3 sm:px-4 py-1.5 sm:py-2 bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold rounded-xl shadow-sm transition"
                 >
                   <Send className="w-3.5 h-3.5" />
                   <span>交卷</span>
@@ -566,7 +570,7 @@ export default function ExamRoomPage() {
           </header>
 
           {/* Main Exam View Area */}
-          <main className="flex-1 max-w-7xl mx-auto w-full px-4 sm:px-6 py-6 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          <main className="flex-1 max-w-7xl mx-auto w-full px-3 sm:px-6 py-4 sm:py-6 pb-20 lg:pb-6 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
             {/* Question Card */}
             <div className="lg:col-span-8 w-full">
               {currentQ ? (
@@ -590,8 +594,8 @@ export default function ExamRoomPage() {
               )}
             </div>
 
-            {/* Question Navigator Palette */}
-            <div className="lg:col-span-4 w-full">
+            {/* Desktop Question Navigator Palette */}
+            <div className="hidden lg:block lg:col-span-4 w-full sticky top-24">
               <QuestionNavigator
                 questions={exam.questions}
                 currentIndex={currentIndex}
@@ -601,6 +605,76 @@ export default function ExamRoomPage() {
               />
             </div>
           </main>
+
+          {/* Mobile Bottom Floating Action Bar (< lg) */}
+          <div className="lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/95 backdrop-blur-md border-t border-slate-200 px-3 py-2 flex items-center justify-between gap-2 shadow-lg">
+            <button
+              type="button"
+              onClick={handlePrev}
+              disabled={currentIndex === 0}
+              className={`px-3 py-2 rounded-xl text-xs font-bold transition flex items-center gap-1 ${
+                currentIndex === 0
+                  ? "text-slate-300 cursor-not-allowed"
+                  : "bg-slate-100 text-slate-700 active:bg-slate-200"
+              }`}
+            >
+              上一题
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setShowMobileNavigator(true)}
+              className="px-3.5 py-2 bg-blue-50 active:bg-blue-100 text-blue-700 border border-blue-200 rounded-xl text-xs font-bold flex items-center gap-1.5 shadow-2xs"
+            >
+              <span>📋 答题卡 ({answeredCount}/{exam.questions.length})</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={handleNext}
+              className="px-3.5 py-2 rounded-xl text-xs font-bold bg-blue-600 active:bg-blue-700 text-white transition shadow-xs flex items-center gap-1"
+            >
+              <span>{currentIndex === exam.questions.length - 1 ? "交卷" : "下一题"}</span>
+            </button>
+          </div>
+
+          {/* Mobile Question Navigator Bottom Sheet Modal */}
+          {showMobileNavigator && (
+            <div
+              className="lg:hidden fixed inset-0 z-50 flex flex-col justify-end bg-slate-900/60 backdrop-blur-sm animate-in fade-in duration-150"
+              onClick={() => setShowMobileNavigator(false)}
+            >
+              <div
+                className="bg-white rounded-t-3xl border-t border-slate-200 p-4 max-h-[80vh] flex flex-col shadow-2xl animate-in slide-in-from-bottom duration-200"
+                onClick={(e) => e.stopPropagation()}
+              >
+                <div className="flex items-center justify-between pb-3 mb-2 border-b border-slate-100">
+                  <div className="flex items-center gap-2">
+                    <span className="font-bold text-slate-900 text-sm">📋 考试答题卡</span>
+                    <span className="text-xs text-blue-600 font-semibold bg-blue-50 px-2 py-0.5 rounded-full border border-blue-200">
+                      已答 {answeredCount} / {exam.questions.length}
+                    </span>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setShowMobileNavigator(false)}
+                    className="p-1 rounded-full bg-slate-100 text-slate-500 hover:text-slate-800"
+                  >
+                    ✕
+                  </button>
+                </div>
+                <div className="overflow-y-auto max-h-[60vh] pb-4">
+                  <QuestionNavigator
+                    questions={exam.questions}
+                    currentIndex={currentIndex}
+                    answers={exam.answers}
+                    markedQuestions={exam.markedQuestions}
+                    onSelect={handleSelectQuestionIndex}
+                  />
+                </div>
+              </div>
+            </div>
+          )}
         </>
       )}
 

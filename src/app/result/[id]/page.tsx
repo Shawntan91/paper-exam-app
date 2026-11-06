@@ -325,11 +325,11 @@ export default function ResultPage() {
           </div>
 
           {/* In-page Filter Pills (原地过滤胶囊) */}
-          <div className="flex items-center gap-2 p-1.5 bg-slate-200/80 rounded-2xl w-fit flex-wrap">
+          <div className="flex items-center gap-2 p-1.5 bg-slate-200/80 rounded-2xl w-full sm:w-fit overflow-x-auto no-scrollbar flex-nowrap sm:flex-wrap">
             <button
               type="button"
               onClick={() => setFilterMode("all")}
-              className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition cursor-pointer ${
+              className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition cursor-pointer shrink-0 ${
                 filterMode === "all"
                   ? "bg-white text-slate-900 shadow-sm"
                   : "text-slate-600 hover:text-slate-900"
@@ -341,7 +341,7 @@ export default function ResultPage() {
             <button
               type="button"
               onClick={() => setFilterMode("wrong")}
-              className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition cursor-pointer flex items-center gap-1 ${
+              className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition cursor-pointer flex items-center gap-1 shrink-0 ${
                 filterMode === "wrong"
                   ? "bg-red-600 text-white shadow-sm"
                   : "text-red-600 hover:bg-red-50"
@@ -355,7 +355,7 @@ export default function ResultPage() {
               <button
                 type="button"
                 onClick={() => setFilterMode("unanswered")}
-                className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition cursor-pointer flex items-center gap-1 ${
+                className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition cursor-pointer flex items-center gap-1 shrink-0 ${
                   filterMode === "unanswered"
                     ? "bg-amber-500 text-white shadow-sm"
                     : "text-amber-700 hover:bg-amber-50"
@@ -369,7 +369,7 @@ export default function ResultPage() {
             <button
               type="button"
               onClick={() => setFilterMode("correct")}
-              className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition cursor-pointer flex items-center gap-1 ${
+              className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition cursor-pointer flex items-center gap-1 shrink-0 ${
                 filterMode === "correct"
                   ? "bg-emerald-600 text-white shadow-sm"
                   : "text-emerald-700 hover:bg-emerald-50"

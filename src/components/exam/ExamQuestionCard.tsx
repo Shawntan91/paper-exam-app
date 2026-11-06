@@ -60,11 +60,11 @@ export const ExamQuestionCard: React.FC<ExamQuestionCardProps> = ({
   };
 
   return (
-    <div className="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-sm flex flex-col justify-between min-h-[500px]">
+    <div className="bg-white rounded-2xl border border-slate-200 p-4 sm:p-6 md:p-8 shadow-sm flex flex-col justify-between min-h-[420px] sm:min-h-[500px]">
       <div>
         {/* English Reading Passage section if present */}
         {question.passageContent && (
-          <div className="mb-6 bg-slate-50 border border-slate-200 rounded-2xl p-5">
+          <div className="mb-4 sm:mb-6 bg-slate-50 border border-slate-200 rounded-2xl p-3.5 sm:p-5">
             <div className="flex items-center justify-between mb-2">
               <div className="flex items-center gap-2 text-sm font-bold text-slate-800">
                 <BookOpen className="w-4 h-4 text-blue-600" />
@@ -81,10 +81,10 @@ export const ExamQuestionCard: React.FC<ExamQuestionCardProps> = ({
             </div>
 
             {expandPassage && (
-              <div className="mt-3 pt-3 border-t border-slate-200 text-sm text-slate-800 font-serif leading-relaxed max-h-96 overflow-y-auto pr-2 bg-white/80 p-5 rounded-2xl border border-slate-200 shadow-inner space-y-4">
+              <div className="mt-3 pt-3 border-t border-slate-200 text-xs sm:text-sm text-slate-800 font-serif leading-relaxed max-h-72 sm:max-h-96 overflow-y-auto pr-1 sm:pr-2 bg-white/80 p-3.5 sm:p-5 rounded-2xl border border-slate-200 shadow-inner space-y-3 sm:space-y-4">
                 {question.passageContent.split(/\n\s*\n/).map((para, idx) => (
-                  <div key={idx} className="flex items-start gap-2.5">
-                    <span className="inline-block px-1.5 py-0.5 bg-blue-50 text-blue-700 font-sans font-bold text-xs rounded border border-blue-200 flex-shrink-0 select-none mt-0.5 shadow-2xs">
+                  <div key={idx} className="flex items-start gap-2 sm:gap-2.5">
+                    <span className="inline-block px-1.5 py-0.5 bg-blue-50 text-blue-700 font-sans font-bold text-[10px] sm:text-xs rounded border border-blue-200 flex-shrink-0 select-none mt-0.5 shadow-2xs">
                       [{String.fromCharCode(65 + idx)}]
                     </span>
                     <p className="flex-1 text-justify leading-relaxed">
@@ -98,24 +98,24 @@ export const ExamQuestionCard: React.FC<ExamQuestionCardProps> = ({
         )}
 
         {/* Header with question number, type tag and mark button */}
-        <div className="flex items-center justify-between mb-6 pb-4 border-b border-slate-100">
-          <div className="flex items-center gap-3">
-            <span className="px-3 py-1 bg-blue-50 text-blue-700 font-bold rounded-lg text-sm">
+        <div className="flex items-center justify-between mb-4 sm:mb-6 pb-3 sm:pb-4 border-b border-slate-100 gap-2 flex-wrap sm:flex-nowrap">
+          <div className="flex items-center gap-2 sm:gap-3 flex-wrap">
+            <span className="px-2.5 sm:px-3 py-1 bg-blue-50 text-blue-700 font-bold rounded-lg text-xs sm:text-sm">
               第 {question.number} 题
             </span>
 
             {question.isCloze ? (
-              <span className="px-2.5 py-0.5 bg-amber-100 text-amber-800 border border-amber-300 rounded-full text-xs font-bold flex items-center gap-1">
+              <span className="px-2.5 py-0.5 bg-amber-100 text-amber-800 border border-amber-300 rounded-full text-[11px] sm:text-xs font-bold flex items-center gap-1">
                 <span>📝 完形填空 · 第 {question.clozeBlankNumber || question.number} 空</span>
                 <span className="text-[10px] font-normal text-amber-700">({question.points !== undefined ? question.points : 0.5}分)</span>
               </span>
             ) : isMulti ? (
-              <span className="px-2.5 py-0.5 bg-purple-100 text-purple-800 border border-purple-200 rounded-full text-xs font-bold flex items-center gap-1">
+              <span className="px-2.5 py-0.5 bg-purple-100 text-purple-800 border border-purple-200 rounded-full text-[11px] sm:text-xs font-bold flex items-center gap-1">
                 <span>多项选择题</span>
                 <span className="text-[10px] font-medium text-purple-700">(2分 · 可多选)</span>
               </span>
             ) : (
-              <span className="px-2.5 py-0.5 bg-slate-100 text-slate-700 border border-slate-200 rounded-full text-xs font-medium flex items-center gap-1">
+              <span className="px-2.5 py-0.5 bg-slate-100 text-slate-700 border border-slate-200 rounded-full text-[11px] sm:text-xs font-medium flex items-center gap-1">
                 <span>单项选择题</span>
                 <span className="text-[10px] text-slate-500">(1分 · 4选1)</span>
               </span>
@@ -126,7 +126,7 @@ export const ExamQuestionCard: React.FC<ExamQuestionCardProps> = ({
             <button
               type="button"
               onClick={onToggleMark}
-              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition ${
+              className={`flex items-center gap-1.5 px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-lg text-xs font-medium transition ${
                 isMarked
                   ? "bg-amber-100 text-amber-800 border border-amber-300"
                   : "text-slate-500 hover:text-slate-800 hover:bg-slate-100"
@@ -139,23 +139,23 @@ export const ExamQuestionCard: React.FC<ExamQuestionCardProps> = ({
         </div>
 
         {/* Question Stem */}
-        <div className="text-lg text-slate-900 leading-relaxed mb-6 font-normal">
+        <div className="text-base sm:text-lg text-slate-900 leading-relaxed mb-5 sm:mb-6 font-normal">
           <MathText content={question.content} />
         </div>
 
         {/* Question Image if present */}
         {question.image && (
-          <div className="my-5 p-3 bg-slate-50 border border-slate-200 rounded-xl inline-block max-w-full">
+          <div className="my-4 sm:my-5 p-2 sm:p-3 bg-slate-50 border border-slate-200 rounded-xl inline-block max-w-full">
             <img
               src={question.image}
               alt={`第 ${question.number} 题插图`}
-              className="max-h-64 max-w-full rounded object-contain"
+              className="max-h-56 sm:max-h-64 max-w-full rounded object-contain"
             />
           </div>
         )}
 
         {/* Options */}
-        <div className="space-y-3 pt-2">
+        <div className="space-y-2.5 sm:space-y-3 pt-1">
           {optionKeys.map((key) => {
             const optText = question.options[key];
             if (!optText && key !== "A" && key !== "B") return null;
@@ -167,7 +167,7 @@ export const ExamQuestionCard: React.FC<ExamQuestionCardProps> = ({
                 key={key}
                 type="button"
                 onClick={() => handleOptionClick(key)}
-                className={`w-full text-left p-4 rounded-xl border flex items-start gap-4 transition group ${
+                className={`w-full text-left p-3 sm:p-4 rounded-xl border flex items-start gap-3 sm:gap-4 transition group ${
                   isSelected
                     ? isMulti
                       ? "border-purple-600 bg-purple-50/70 text-purple-900 shadow-sm"
@@ -176,7 +176,7 @@ export const ExamQuestionCard: React.FC<ExamQuestionCardProps> = ({
                 }`}
               >
                 <div
-                  className={`w-7 h-7 flex items-center justify-center font-bold text-sm flex-shrink-0 transition ${
+                  className={`w-6 h-6 sm:w-7 sm:h-7 flex items-center justify-center font-bold text-xs sm:text-sm flex-shrink-0 transition ${
                     isMulti ? "rounded-lg" : "rounded-full"
                   } ${
                     isSelected
@@ -186,9 +186,9 @@ export const ExamQuestionCard: React.FC<ExamQuestionCardProps> = ({
                       : "bg-white border border-slate-300 text-slate-600 group-hover:border-blue-400 group-hover:text-blue-600"
                   }`}
                 >
-                  {isSelected && isMulti ? <Check className="w-4 h-4 stroke-[3]" /> : key}
+                  {isSelected && isMulti ? <Check className="w-3.5 h-3.5 stroke-[3]" /> : key}
                 </div>
-                <div className="flex-1 pt-0.5 text-base leading-relaxed">
+                <div className="flex-1 pt-0.5 text-sm sm:text-base leading-relaxed">
                   <MathText content={optText || "(无内容)"} />
                 </div>
               </button>

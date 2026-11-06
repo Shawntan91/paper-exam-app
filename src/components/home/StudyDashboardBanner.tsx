@@ -96,7 +96,7 @@ export const StudyDashboardBanner: React.FC = () => {
     <section className="mb-8">
       <div className="bg-white/95 backdrop-blur-md rounded-3xl border border-slate-200/90 shadow-sm overflow-hidden transition-all">
         {/* Top Gradient Banner / Header */}
-        <div className="p-5 sm:p-6 bg-gradient-to-r from-indigo-50/80 via-white to-pink-50/60 border-b border-slate-100">
+        <div className="p-4 sm:p-6 bg-gradient-to-r from-indigo-50/80 via-white to-pink-50/60 border-b border-slate-100">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
             {/* 1. 考研倒计时看板 (5 Cols) */}
             <div className="lg:col-span-5 flex items-center justify-between sm:justify-start gap-4 sm:gap-5 border-b lg:border-b-0 lg:border-r border-slate-200/80 pb-5 lg:pb-0 lg:pr-6">
@@ -244,7 +244,7 @@ export const StudyDashboardBanner: React.FC = () => {
         </div>
 
         {/* Bottom: 35-Day Learning Heatmap (GitHub 잔디/打卡草坪) */}
-        <div className="p-5 sm:p-6 bg-slate-50/50">
+        <div className="p-4 sm:p-6 bg-slate-50/50">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-3">
             <div className="flex items-center gap-2">
               <Calendar className="w-4 h-4 text-emerald-600" />
@@ -270,7 +270,7 @@ export const StudyDashboardBanner: React.FC = () => {
 
           {/* Heatmap Grid (35 Blocks) */}
           <div className="relative">
-            <div className="grid grid-cols-7 sm:grid-cols-7 md:grid-cols-7 lg:grid-cols-7 gap-1.5 sm:gap-2">
+            <div className="grid grid-cols-7 sm:grid-cols-7 md:grid-cols-7 lg:grid-cols-7 gap-1 sm:gap-2">
               {heatmap.map((item, idx) => {
                 const isToday = idx === heatmap.length - 1;
                 // 色块等级映射
@@ -285,7 +285,7 @@ export const StudyDashboardBanner: React.FC = () => {
                     key={item.date}
                     onMouseEnter={() => setHoveredDay(item)}
                     onMouseLeave={() => setHoveredDay(null)}
-                    className={`relative rounded-xl border border-transparent p-2 text-center transition-all cursor-pointer select-none flex flex-col justify-between h-14 sm:h-16 group ${bgClass} ${
+                    className={`relative rounded-lg sm:rounded-xl border border-transparent p-1 sm:p-2 text-center transition-all cursor-pointer select-none flex flex-col justify-between h-12 sm:h-16 group ${bgClass} ${
                       isToday ? "ring-2 ring-indigo-500/80 shadow-md scale-102" : ""
                     }`}
                   >
