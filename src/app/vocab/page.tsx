@@ -25,6 +25,7 @@ import {
   getShuffledWords,
   getVocabTarget,
   saveVocabTarget,
+  getTodayKnownWordCount,
 } from "@/utils/vocabStorage";
 import {
   Volume2,
@@ -88,6 +89,7 @@ export default function VocabPage() {
   const [dailyTarget, setDailyTarget] = useState<number>(20);
   const [showTargetModal, setShowTargetModal] = useState(false);
   const [newTargetInput, setNewTargetInput] = useState<number>(20);
+  const [todayKnownCount, setTodayKnownCount] = useState<number>(0);
 
   // 今日任务队列状态
   const [dailyQueue, setDailyQueue] = useState<DailyQueueData>({
@@ -125,6 +127,7 @@ export default function VocabPage() {
     setRecords(getVocabRecords());
     setFavorites(getFavoriteWords());
     setStats(getVocabStats(ALL_WORDS));
+    setTodayKnownCount(getTodayKnownWordCount());
     const target = getVocabTarget();
     setDailyTarget(target);
     setNewTargetInput(target);
@@ -510,8 +513,11 @@ export default function VocabPage() {
               <Calendar className="w-3.5 h-3.5 shrink-0 text-amber-500" />
               <span>今日任务</span>
               {!dailyQueue.completed && dailyQueue.queue.length > 0 && (
-                <span className="hidden sm:inline-block ml-0.5 px-1.5 py-0.2 rounded-full text-[10px] bg-indigo-100 text-indigo-700 font-mono">
-                  {dailyQueue.queue.length - dailyQueue.position}
+                <span
+                  title={`今日队列待学 ${Math.max(0, dailyQueue.queue.length - dailyQueue.position)} 词`}
+                  className="hidden sm:inline-block ml-0.5 px-1.5 py-0.2 rounded-full text-[10px] bg-indigo-100 text-indigo-700 font-mono"
+                >
+                  待学 {Math.max(0, dailyQueue.queue.length - dailyQueue.position)}
                 </span>
               )}
             </button>
@@ -684,7 +690,10 @@ export default function VocabPage() {
                 <div className="flex items-center justify-between text-xs text-slate-500 mb-3 px-1">
                   <div className="flex items-center gap-2">
                     <span className="font-bold text-slate-900 font-mono">
-                      今日进度: {dailyQueue.position + 1} / {dailyQueue.queue.length}
+                      今日队列: 第 {Math.min(dailyQueue.position + 1, dailyQueue.queue.length)} / 共 {dailyQueue.queue.length} 词
+                    </span>
+                    <span className="text-[11px] text-slate-500 font-mono hidden sm:inline">
+                      (今日已背 {todayKnownCount} / 目标 {dailyQueue.dailyTarget} 词)
                     </span>
                     {dailyQueue.position < dailyQueue.reviewCount ? (
                       <span className="px-2 py-0.5 rounded-full bg-blue-100 text-blue-800 text-[10px] font-bold">

@@ -249,7 +249,7 @@ export const StudyDashboardBanner: React.FC = () => {
             <div className="flex items-center gap-2">
               <Calendar className="w-4 h-4 text-emerald-600" />
               <h4 className="text-xs sm:text-sm font-bold text-slate-900">
-                最近 5 周学习热力图 (35天打卡残迪)
+                最近 5 周学习热力图 (35天打卡记录)
               </h4>
               <span className="text-[11px] text-slate-400">
                 做题、背词自动点亮格子

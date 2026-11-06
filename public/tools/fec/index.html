@@ -2503,13 +2503,20 @@ var PhaseMath = (function () {
   // 通用杠杆定律包装（支持 wt.% 与 at.% 换算说明）
   function computeLeverRule(C0, C1, C2, name1, name2, unitOpt) {
     unitOpt = unitOpt || {};
-    var lv = PD.lever(C0, C1, C2, name1, name2);
+    // 严格统一精度：使用页面展示的成分数值进行杠杆定律计算与公式代入，确保学生复算结果 100% 严丝合缝
+    var sC0 = PD.fmtC(C0), sC1 = PD.fmtC(C1), sC2 = PD.fmtC(C2);
+    var nC0 = parseFloat(sC0), nC1 = parseFloat(sC1), nC2 = parseFloat(sC2);
+    var useRounded = isFinite(nC0) && isFinite(nC1) && isFinite(nC2);
+    var lv = useRounded ? PD.lever(nC0, nC1, nC2, name1, name2) : PD.lever(C0, C1, C2, name1, name2);
     if (!lv.ok) {
-      return {
-        success: false,
-        ok: false,
-        error: lv.error
-      };
+      lv = PD.lever(C0, C1, C2, name1, name2);
+      if (!lv.ok) {
+        return {
+          success: false,
+          ok: false,
+          error: lv.error
+        };
+      }
     }
     var res = {
       success: true,
@@ -3038,7 +3045,7 @@ var Calculators = (function () {
       html.push('</div>');
     }
 
-    // 1. 已知条件与计算对象卡片
+    // 1. 已知条件与计算对象卡片 (①②③)
     html.push('<div class="card" style="background:#f8fafc; padding:12px; margin-bottom:12px;">');
     html.push('  <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(180px, 1fr)); gap:8px; font-size:12.5px;">');
     html.push('    <div><strong>① 题目已知条件：</strong>C₀ = ' + PD.fmtC(calc.C0) + ' ' + unitStr + (contextInfo.T !== undefined ? ('，T = ' + contextInfo.T + ' ℃') : '') + '</div>');
@@ -3050,24 +3057,13 @@ var Calculators = (function () {
     }
     html.push('</div>');
 
-    // 2. 核心计算结果突出展示（同时展示百分数与小数）
-    html.push('<div class="result-box">');
-    html.push('  <div class="result-title">⑥ 两相平衡杠杆定律计算结果</div>');
-    html.push('  <div style="display:flex; justify-content:space-around; margin:10px 0; text-align:center; flex-wrap:wrap; gap:12px;">');
-    html.push('    <div>');
-    html.push('      <div style="font-size:12.5px; color:#1e293b; font-weight:600;">左端相：' + calc.name1 + ' (成分 ' + PD.fmtC(calc.C1) + ')</div>');
-    html.push('      <div class="result-value">' + calc.w1_pct.toFixed(2) + '%</div>');
-    html.push('      <div style="font-size:12px; color:#475569;">小数表示：<strong>' + calc.w1.toFixed(4) + '</strong></div>');
-    html.push('    </div>');
-    html.push('    <div style="border-left:1px solid #86efac;"></div>');
-    html.push('    <div>');
-    html.push('      <div style="font-size:12.5px; color:#1e293b; font-weight:600;">右端相：' + calc.name2 + ' (成分 ' + PD.fmtC(calc.C2) + ')</div>');
-    html.push('      <div class="result-value">' + calc.w2_pct.toFixed(2) + '%</div>');
-    html.push('      <div style="font-size:12px; color:#475569;">小数表示：<strong>' + calc.w2.toFixed(4) + '</strong></div>');
-    html.push('    </div>');
-    html.push('  </div>');
-    html.push('  <div style="font-size:12px; color:#166534; text-align:right; border-top:1px solid #bbf7d0; padding-top:6px;">');
-    html.push('    <strong>⑦ 归一化校验：</strong>W(' + calc.name1 + ') + W(' + calc.name2 + ') = ' + calc.w1.toFixed(4) + ' + ' + calc.w2.toFixed(4) + ' = <strong>' + (calc.w1 + calc.w2).toFixed(4) + ' (' + calc.checkSum + ')</strong> ✓');
+    // 2. 公式适用条件与数值代入过程 (④⑤)
+    html.push('<div class="math-card" style="margin-bottom:12px;">');
+    html.push('  <div style="font-weight:700; font-size:13px; color:#1e293b; margin-bottom:6px;">④ 公式及适用条件 & ⑤ 数值代入过程：</div>');
+    html.push('  <div style="font-size:12px; color:#475569; margin-bottom:8px; font-family:sans-serif;">适用条件：定温定压下处于两相平衡区，总成分 C₀ 位于两相平衡成分 [' + PD.fmtC(calc.C1) + ', ' + PD.fmtC(calc.C2) + '] 之间。</div>');
+    html.push('  <div style="font-size:13.5px; line-height:1.9;">');
+    html.push('    <div>• <strong>' + calc.fL + '</strong> = ' + calc.sL + ' = <strong>' + calc.w1.toFixed(4) + ' (' + calc.w1_pct.toFixed(2) + '%)</strong></div>');
+    html.push('    <div>• <strong>' + calc.fR + '</strong> = ' + calc.sR + ' = <strong>' + calc.w2.toFixed(4) + ' (' + calc.w2_pct.toFixed(2) + '%)</strong></div>');
     html.push('  </div>');
     html.push('</div>');
 
@@ -3091,17 +3087,28 @@ var Calculators = (function () {
     html.push('  </div>');
     html.push('</div>');
 
-    // 4. 公式适用条件与数值代入过程
-    html.push('<div class="math-card">');
-    html.push('  <div style="font-weight:700; font-size:13px; color:#1e293b; margin-bottom:6px;">④ 公式及适用条件 & ⑤ 数值代入过程：</div>');
-    html.push('  <div style="font-size:12px; color:#475569; margin-bottom:8px; font-family:sans-serif;">适用条件：定温定压下处于两相平衡区，总成分 C₀ 位于两相平衡成分 [' + PD.fmtC(calc.C1) + ', ' + PD.fmtC(calc.C2) + '] 之间。</div>');
-    html.push('  <div style="font-size:13.5px; line-height:1.9;">');
-    html.push('    <div>• <strong>' + calc.fL + '</strong> = ' + calc.sL + ' = <strong>' + calc.w1.toFixed(4) + ' (' + calc.w1_pct.toFixed(2) + '%)</strong></div>');
-    html.push('    <div>• <strong>' + calc.fR + '</strong> = ' + calc.sR + ' = <strong>' + calc.w2.toFixed(4) + ' (' + calc.w2_pct.toFixed(2) + '%)</strong></div>');
+    // 4. 核心计算结果展示 (⑥⑦)
+    html.push('<div class="result-box">');
+    html.push('  <div class="result-title">⑥ 两相平衡杠杆定律计算结果</div>');
+    html.push('  <div style="display:flex; justify-content:space-around; margin:10px 0; text-align:center; flex-wrap:wrap; gap:12px;">');
+    html.push('    <div>');
+    html.push('      <div style="font-size:12.5px; color:#1e293b; font-weight:600;">左端相：' + calc.name1 + ' (成分 ' + PD.fmtC(calc.C1) + ')</div>');
+    html.push('      <div class="result-value">' + calc.w1_pct.toFixed(2) + '%</div>');
+    html.push('      <div style="font-size:12px; color:#475569;">小数表示：<strong>' + calc.w1.toFixed(4) + '</strong></div>');
+    html.push('    </div>');
+    html.push('    <div style="border-left:1px solid #86efac;"></div>');
+    html.push('    <div>');
+    html.push('      <div style="font-size:12.5px; color:#1e293b; font-weight:600;">右端相：' + calc.name2 + ' (成分 ' + PD.fmtC(calc.C2) + ')</div>');
+    html.push('      <div class="result-value">' + calc.w2_pct.toFixed(2) + '%</div>');
+    html.push('      <div style="font-size:12px; color:#475569;">小数表示：<strong>' + calc.w2.toFixed(4) + '</strong></div>');
+    html.push('    </div>');
+    html.push('  </div>');
+    html.push('  <div style="font-size:12px; color:#166534; text-align:right; border-top:1px solid #bbf7d0; padding-top:6px;">');
+    html.push('    <strong>⑦ 归一化校验：</strong>W(' + calc.name1 + ') + W(' + calc.name2 + ') = ' + calc.w1.toFixed(4) + ' + ' + calc.w2.toFixed(4) + ' = <strong>' + (calc.w1 + calc.w2).toFixed(4) + ' (' + calc.checkSum + ')</strong> ✓');
     html.push('  </div>');
     html.push('</div>');
 
-    // 5. 常见错误提醒
+    // 5. 常见错误提醒 (⑧)
     html.push('<div class="alert alert-info" style="margin-top:10px;">');
     html.push('  <span>💡</span>');
     html.push('  <div><strong>⑧ 常见错误提醒：</strong>（1）切勿将分子写反（求左端相必须用右端相成分减总成分 C₂ − C₀，即“对侧力臂/全长”）；（2）切勿将质量百分数（%）与小数混用；（3）在单相区或三相恒温反应线上不可直接机械套用普通两相杠杆公式。</div>');

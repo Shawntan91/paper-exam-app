@@ -143,7 +143,7 @@ export default function MistakesBankPage() {
   // Subject statistics
   const subjectStats = useMemo(() => {
     const counts: Record<string, number> = {
-      all: mistakes.length,
+      all: 0,
       "858材料学": 0,
       "考研英语": 0,
       "考研政治": 0,
@@ -151,6 +151,10 @@ export default function MistakesBankPage() {
       "综合与其他": 0,
     };
     mistakes.forEach((m) => {
+      if (activeTab === "unmastered" && m.mastered) return;
+      if (activeTab === "mastered" && !m.mastered) return;
+
+      counts.all++;
       const sub = m.subject || inferSubject(m.examTitle, m.examId);
       if (counts[sub] !== undefined) {
         counts[sub]++;
@@ -159,7 +163,7 @@ export default function MistakesBankPage() {
       }
     });
     return counts;
-  }, [mistakes]);
+  }, [mistakes, activeTab]);
 
   // Unique exams list (filtered by selectedSubject if subject selected)
   const examTitles = useMemo(() => {
@@ -241,18 +245,10 @@ export default function MistakesBankPage() {
     );
   }, [mistakes]);
 
-  // Toggle Mastered with instant optimistic update
+  // Toggle Mastered with instant reload
   const handleToggleMastered = (id: string) => {
     toggleMistakeMastered(id);
-    setMistakes((prev) =>
-      prev.map((m) => {
-        const fallbackId = `${m.examId}_${m.question?.id}`;
-        if (m.id === id || fallbackId === id || m.question?.id === id) {
-          return { ...m, mastered: !m.mastered, lastReviewedAt: Date.now() };
-        }
-        return m;
-      })
-    );
+    loadData();
   };
 
   // Delete

@@ -259,10 +259,17 @@ export function recordExamSubmission(result: ExamResult): void {
     const subj = detectSubject(result.title || result.examId);
     const prevSubj = prev.subjectStats?.[subj] || { questions: 0, correct: 0, timeSeconds: 0 };
 
+    // 严谨统计：只将考生真实作答的题目计入“今日做题量”（未作答不计入做题数）
+    const answeredCount =
+      result.answeredCount !== undefined
+        ? result.answeredCount
+        : (result.questionDetails?.filter((d) => !d.isUnanswered && d.userAnswer && d.userAnswer !== "未作答").length ?? (result.totalQuestions || 0));
+    const qCount = Math.max(0, answeredCount);
+
     const updatedSubjectStats = {
       ...(prev.subjectStats || {}),
       [subj]: {
-        questions: prevSubj.questions + (result.totalQuestions || 0),
+        questions: prevSubj.questions + qCount,
         correct: prevSubj.correct + (result.correctCount || 0),
         timeSeconds: prevSubj.timeSeconds + (result.timeSpentSeconds || 0),
       },
@@ -270,7 +277,7 @@ export function recordExamSubmission(result: ExamResult): void {
 
     all[todayStr] = {
       ...prev,
-      questionsCount: prev.questionsCount + (result.totalQuestions || 0),
+      questionsCount: prev.questionsCount + qCount,
       correctCount: prev.correctCount + (result.correctCount || 0),
       timeSpentSeconds: prev.timeSpentSeconds + (result.timeSpentSeconds || 0),
       examsCompleted: prev.examsCompleted + 1,
@@ -425,7 +432,7 @@ export function getStreakDays(): number {
 }
 
 /**
- * 获取最近 N 天（默认 35 天 · 5 周）的残迪热力图数据
+ * 获取最近 N 天（默认 35 天 · 5 周）的打卡热力图数据
  */
 export function getHeatmapData(days = 35): HeatmapDayItem[] {
   const records = getDailyRecords();
@@ -673,7 +680,11 @@ export function autoBackfillFromHistory(): Record<string, DailyStudyRecord> {
         }
 
         const res = loadExamResult(item.id);
-        const qCount = res?.totalQuestions || item.questionCount || 20;
+        const qCount =
+          res?.answeredCount ??
+          (res?.questionDetails
+            ? res.questionDetails.filter((d) => !d.isUnanswered && d.userAnswer && d.userAnswer !== "未作答").length
+            : item.questionCount || 20);
         const cCount = res?.correctCount || Math.round(qCount * 0.7);
         const timeSec = res?.timeSpentSeconds || qCount * 90;
         const subj = detectSubject(item.title);

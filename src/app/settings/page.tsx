@@ -98,10 +98,42 @@ function SettingsForm() {
         if (typeof saved.autoSubmit === "boolean") setAutoSubmit(saved.autoSubmit);
         if (typeof saved.shuffleQuestions === "boolean") setShuffleQuestions(saved.shuffleQuestions);
         if (typeof saved.shuffleOptions === "boolean") setShuffleOptions(saved.shuffleOptions);
-        setHasLoadedSavedOptions(true);
       }
     }
+    setHasLoadedSavedOptions(true);
   }, [examIdParam, router]);
+
+  // 实时自动持久化用户选项（只要开启了“记忆我选项”，用户任何点击调整立即自动保存，刷新不丢失）
+  useEffect(() => {
+    if (!hasLoadedSavedOptions) return;
+    if (rememberOptions) {
+      saveUserExamOptions({
+        selectedCountOption,
+        customCount,
+        selectedDurationOption,
+        customDuration,
+        allowPrev,
+        allowMark,
+        autoSubmit,
+        shuffleQuestions,
+        shuffleOptions,
+        answerMode,
+      });
+    }
+  }, [
+    hasLoadedSavedOptions,
+    rememberOptions,
+    selectedCountOption,
+    customCount,
+    selectedDurationOption,
+    customDuration,
+    allowPrev,
+    allowMark,
+    autoSubmit,
+    shuffleQuestions,
+    shuffleOptions,
+    answerMode,
+  ]);
 
   const handleResetToDefaults = () => {
     setSelectedCountOption(DEFAULT_USER_EXAM_OPTIONS.selectedCountOption);
@@ -232,7 +264,11 @@ function SettingsForm() {
     const durationMinutes =
       selectedDurationOption === -1 ? Math.max(1, customDuration) : selectedDurationOption;
 
-    const examId = `exam-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`;
+    const draftExam = loadDraftExam();
+    const examId =
+      examIdParam ||
+      (draftExam?.id && !draftExam.id.startsWith("exam-") ? draftExam.id : null) ||
+      `exam-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`;
 
     // Save user exam options if remember options is enabled
     if (rememberOptions) {

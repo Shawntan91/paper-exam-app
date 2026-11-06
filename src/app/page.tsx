@@ -124,9 +124,19 @@ export default function HomePage() {
       }
     };
 
+    const handleRecentsChange = () => {
+      setRecents(getRecentExams());
+    };
+
     window.addEventListener("vip-status-changed" as any, handleVipChange);
+    window.addEventListener("paper-recent-exams-changed" as any, handleRecentsChange);
+    window.addEventListener("storage", handleRecentsChange);
+    window.addEventListener("focus", handleRecentsChange);
     return () => {
       window.removeEventListener("vip-status-changed" as any, handleVipChange);
+      window.removeEventListener("paper-recent-exams-changed" as any, handleRecentsChange);
+      window.removeEventListener("storage", handleRecentsChange);
+      window.removeEventListener("focus", handleRecentsChange);
     };
   }, []);
 
@@ -939,8 +949,8 @@ export default function HomePage() {
             {/* Sub-tab 1: 英语一真题 (15年) */}
             {englishSubTab === "english1" && (
               <div className="bg-gradient-to-br from-indigo-50/60 via-white to-blue-50/40 border-2 border-indigo-200/90 rounded-3xl p-6 sm:p-7 shadow-sm">
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6 pb-5 border-b border-indigo-100">
-                  <div>
+                <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 mb-6 pb-5 border-b border-indigo-100">
+                  <div className="min-w-0 flex-1">
                     <div className="flex items-center gap-2 mb-2 flex-wrap">
                       <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-indigo-600 text-white text-[11px] font-bold tracking-wide shadow-sm">
                         <Globe className="w-3.5 h-3.5" />
@@ -959,7 +969,7 @@ export default function HomePage() {
                     </p>
                   </div>
 
-                  <div className="flex items-center gap-2.5 flex-shrink-0">
+                  <div className="flex items-center gap-2.5 shrink-0 self-start lg:self-center">
                     <button
                       type="button"
                       onClick={handleImportAllEnglish}
@@ -1131,8 +1141,8 @@ export default function HomePage() {
             {/* Sub-tab 2: 英语二精选互刷 (15套·260题) */}
             {englishSubTab === "english2" && (
               <div className="bg-gradient-to-br from-blue-50/80 via-white to-purple-50/40 border-2 border-blue-200/90 rounded-3xl p-6 sm:p-7 shadow-sm">
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6 pb-5 border-b border-blue-100">
-                  <div>
+                <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 mb-6 pb-5 border-b border-blue-100">
+                  <div className="min-w-0 flex-1">
                     <div className="flex items-center gap-2 mb-2 flex-wrap">
                       <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-blue-600 text-white text-[11px] font-bold tracking-wide shadow-sm">
                         <Shuffle className="w-3.5 h-3.5" />
@@ -1151,7 +1161,7 @@ export default function HomePage() {
                     </p>
                   </div>
 
-                  <div className="flex items-center gap-2.5 flex-shrink-0">
+                  <div className="flex items-center gap-2.5 shrink-0 self-start lg:self-center">
                     <button
                       type="button"
                       onClick={handleImportAllEnglish2}
@@ -1393,7 +1403,7 @@ export default function HomePage() {
                     </p>
                   </div>
 
-                  <div className="flex items-center gap-2.5 flex-shrink-0">
+                  <div className="flex items-center gap-2.5 shrink-0 self-start lg:self-center">
                     <Link
                       href="/practice/english"
                       className="inline-flex items-center gap-2 px-5 py-2.5 bg-emerald-600 hover:bg-emerald-700 active:bg-emerald-800 text-white rounded-xl text-xs sm:text-sm font-bold transition shadow-sm hover:shadow cursor-pointer"
@@ -1548,7 +1558,7 @@ export default function HomePage() {
                 </p>
               </div>
 
-              <div className="flex items-center gap-2.5 flex-shrink-0">
+              <div className="flex items-center gap-2.5 shrink-0 self-start lg:self-center">
                 <Link
                   href="/practice/math"
                   className="inline-flex items-center gap-2 px-5 py-2.5 bg-blue-600 hover:bg-blue-700 active:bg-blue-800 text-white rounded-xl text-xs sm:text-sm font-bold transition shadow-sm hover:shadow cursor-pointer"
@@ -1614,8 +1624,8 @@ export default function HomePage() {
         {/* -------------------- TAB CONTENT 3: 考研政治 -------------------- */}
         {currentTab === "politics" && (
           <div className="bg-gradient-to-br from-red-50 via-white to-amber-50/40 border-2 border-red-200/90 rounded-3xl p-6 sm:p-7 shadow-sm">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6 pb-5 border-b border-red-100">
-              <div>
+            <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 mb-6 pb-5 border-b border-red-100">
+              <div className="min-w-0 flex-1">
                 <div className="flex items-center gap-2 mb-2 flex-wrap">
                   <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-red-600 text-white text-[11px] font-bold tracking-wide shadow-sm">
                     <Flame className="w-3.5 h-3.5" />
@@ -1634,7 +1644,7 @@ export default function HomePage() {
                 </p>
               </div>
 
-              <div className="flex items-center gap-2.5 flex-shrink-0">
+              <div className="flex items-center gap-2.5 shrink-0 self-start lg:self-center">
                 <button
                   type="button"
                   onClick={handleImportAllXuTao}
@@ -1804,8 +1814,8 @@ export default function HomePage() {
         {/* -------------------- TAB CONTENT 4: 858 材料学 -------------------- */}
         {currentTab === "suda858" && (
           <div className="bg-gradient-to-br from-emerald-50/70 via-white to-teal-50/40 border-2 border-emerald-200/90 rounded-3xl p-6 sm:p-7 shadow-sm space-y-6">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-emerald-100">
-              <div>
+            <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-5 border-b border-emerald-100">
+              <div className="min-w-0 flex-1">
                 <div className="flex items-center gap-2 mb-2 flex-wrap">
                   <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-emerald-600 text-white text-[11px] font-bold tracking-wide shadow-sm">
                     <Atom className="w-3.5 h-3.5" />
@@ -1824,7 +1834,7 @@ export default function HomePage() {
                 </p>
               </div>
 
-              <div className="flex items-center gap-2.5 flex-shrink-0">
+              <div className="flex items-center gap-2.5 shrink-0 self-start lg:self-center">
                 <button
                   type="button"
                   onClick={handleImportAllSuda858}
@@ -1859,7 +1869,7 @@ export default function HomePage() {
                   </p>
                 </div>
 
-                <div className="flex items-center gap-2.5 flex-shrink-0">
+                <div className="flex items-center gap-2.5 shrink-0 self-start lg:self-center">
                   <Link
                     href="/fec"
                     className="inline-flex items-center gap-2 px-5 py-3 bg-gradient-to-r from-emerald-500 to-teal-400 hover:from-emerald-400 hover:to-teal-300 text-slate-950 rounded-2xl text-xs sm:text-sm font-black transition shadow-md hover:shadow-lg cursor-pointer"

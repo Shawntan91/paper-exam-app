@@ -476,11 +476,11 @@ export default function ExamRoomPage() {
                   <button
                     type="button"
                     onClick={() => setLayoutMode("ielts")}
-                    className="hidden md:flex items-center gap-1.5 px-3 py-1.5 bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 text-xs font-bold rounded-xl transition shadow-xs"
+                    className="inline-flex items-center gap-1 sm:gap-1.5 px-2 sm:px-3 py-1.5 bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 text-xs font-bold rounded-xl transition shadow-xs"
                     title="切换为 1:1 雅思机考分屏模考界面"
                   >
                     <Columns className="w-3.5 h-3.5" />
-                    <span>雅思机考分屏</span>
+                    <span className="hidden sm:inline">雅思机考分屏</span>
                   </button>
                 )}
 

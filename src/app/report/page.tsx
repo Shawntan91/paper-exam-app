@@ -43,8 +43,24 @@ export default function StudyReportPage() {
     setReport(data);
     setStreak(getStreakDays());
     setDaysUntil(getDaysUntilExam());
-    // 默认高亮今天或最后一天
-    setSelectedDayIndex(data.dailyMetrics.length - 1);
+
+    // 默认高亮今天（如果在所选周内）或最近有做题/背词数据的一天，避免默认选中未来无数据的周日
+    const today = new Date();
+    const todayStr = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}-${String(today.getDate()).padStart(2, "0")}`;
+    const todayIdx = data.dailyMetrics.findIndex((d) => d.dateStr === todayStr);
+
+    if (weekOffset === 0 && todayIdx !== -1) {
+      setSelectedDayIndex(todayIdx);
+    } else {
+      let lastActiveIdx = -1;
+      for (let i = data.dailyMetrics.length - 1; i >= 0; i--) {
+        if (data.dailyMetrics[i].questions > 0 || data.dailyMetrics[i].timeMinutes > 0) {
+          lastActiveIdx = i;
+          break;
+        }
+      }
+      setSelectedDayIndex(lastActiveIdx !== -1 ? lastActiveIdx : (todayIdx !== -1 ? todayIdx : data.dailyMetrics.length - 1));
+    }
   }, [weekOffset]);
 
   if (!report) {
@@ -223,6 +239,9 @@ export default function StudyReportPage() {
             <div className="text-[11px] text-slate-400 mt-2">
               正确 <strong className="text-emerald-600 font-bold font-mono">{report.totalCorrect}</strong> 题 · 
               错误 <strong className="text-rose-500 font-bold font-mono">{report.totalQuestions - report.totalCorrect}</strong> 题
+              {report.examsCompleted > 0 && (
+                <span> · 含 <strong className="text-indigo-600 font-bold font-mono">{report.examsCompleted}</strong> 套模考整卷</span>
+              )}
             </div>
           </div>
 
@@ -261,14 +280,14 @@ export default function StudyReportPage() {
                 <BookOpen className="w-4 h-4 text-pink-500" />
                 <span>核心词汇</span>
               </span>
-              <span className="text-[10px] text-slate-400 font-mono">1000高频词</span>
+              <span className="text-[10px] text-slate-400 font-mono">1308考研核心词</span>
             </div>
             <div className="text-2xl sm:text-3xl font-black text-slate-900 font-mono">
               {report.totalVocab}
               <span className="text-xs font-normal text-slate-500 ml-1">词</span>
             </div>
             <div className="text-[11px] text-slate-400 mt-2">
-              完成 <strong className="text-indigo-600 font-bold font-mono">{report.examsCompleted}</strong> 套模考整卷
+              本周背诵 <strong className="text-pink-600 font-bold font-mono">{report.totalVocab}</strong> 词 · 目标 1308 核心词库
             </div>
           </div>
         </div>

@@ -389,10 +389,10 @@ export const IeltsHeader: React.FC<IeltsHeaderProps> = ({
             type="button"
             onClick={onToggleLayout}
             title="切换到经典卡片答题模式"
-            className="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white border border-slate-700 transition hidden md:inline-flex items-center gap-1 text-[11px]"
+            className="px-2 sm:px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white border border-slate-700 transition inline-flex items-center gap-1 text-[11px]"
           >
             <LayoutGrid className="w-3.5 h-3.5 text-blue-400" />
-            <span>卡片模式</span>
+            <span className="hidden sm:inline">卡片模式</span>
           </button>
 
           {/* Finish Test (Submit) */}

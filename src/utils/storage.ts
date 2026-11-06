@@ -381,6 +381,22 @@ function doesResultMatchTarget(
     return false;
   }
 
+  const cleanTarget = examId.replace(/^ielts-/, "").toLowerCase();
+  const pExamId = (parsed.examId || "").replace(/^ielts-/, "").toLowerCase();
+  const pTitle = (parsed.title || "").toLowerCase();
+  const cleanKey = (storageKey || "")
+    .replace(KEYS.RESULT_PREFIX, "")
+    .replace(/^ielts-/, "")
+    .toLowerCase();
+
+  // 0. 精准主键直通：ID 或存储 Key 完全相等的同源试卷记录，无论分类标签均应严格匹配
+  if (
+    (pExamId && (pExamId === cleanTarget || pExamId === `exam-${cleanTarget}` || cleanTarget === pExamId.replace(/^exam-/, ""))) ||
+    (cleanKey && (cleanKey === cleanTarget || cleanKey === `exam-${cleanTarget}` || cleanTarget === cleanKey.replace(/^exam-/, "")))
+  ) {
+    return true;
+  }
+
   const targetCat = detectSubjectCategory(examId);
   const recordCat = detectSubjectCategory(parsed.examId, parsed.title, storageKey);
 
@@ -390,22 +406,6 @@ function doesResultMatchTarget(
   }
   if (targetCat === "other" && recordCat !== "other") {
     return false;
-  }
-
-  const cleanTarget = examId.replace(/^ielts-/, "").toLowerCase();
-  const pExamId = (parsed.examId || "").replace(/^ielts-/, "").toLowerCase();
-  const pTitle = (parsed.title || "").toLowerCase();
-  const cleanKey = (storageKey || "")
-    .replace(KEYS.RESULT_PREFIX, "")
-    .replace(/^ielts-/, "")
-    .toLowerCase();
-
-  // A. 同科目下的精确 ID 匹配
-  if (
-    (pExamId && (pExamId === cleanTarget || pExamId === `exam-${cleanTarget}` || cleanTarget === pExamId.replace(/^exam-/, ""))) ||
-    (cleanKey && (cleanKey === cleanTarget || cleanKey === `exam-${cleanTarget}` || cleanTarget === cleanKey.replace(/^exam-/, "")))
-  ) {
-    return true;
   }
 
   // B. 考研英语（一）历年真题（如 kaoyan-english-2012）
@@ -620,17 +620,29 @@ export function findVerifiedExamResult(
     `${KEYS.RESULT_PREFIX}${cleanId.replace(/^exam-/, "")}`,
   ];
 
-  // 1. 精确候选 Key 检查（仍需通过学科防火墙校验）
+  let bestMatch: { result: ExamResult; resultExamId: string } | null = null;
+
+  const updateBest = (res: ExamResult, idKey: string) => {
+    if (!res) return;
+    if (
+      !bestMatch ||
+      (res.submittedAt || 0) >= (bestMatch.result.submittedAt || 0)
+    ) {
+      bestMatch = {
+        result: res,
+        resultExamId: idKey,
+      };
+    }
+  };
+
+  // 1. 精确候选 Key 检查（通过学科防火墙校验，优先记录最新成绩）
   for (const k of candidateKeys) {
     try {
       const raw = localStorage.getItem(k) || sessionStorage.getItem(k);
       if (raw) {
         const parsed: ExamResult = JSON.parse(raw);
         if (doesResultMatchTarget(examId, parsed, k)) {
-          return {
-            result: parsed,
-            resultExamId: k.replace(KEYS.RESULT_PREFIX, ""),
-          };
+          updateBest(parsed, k.replace(KEYS.RESULT_PREFIX, ""));
         }
       }
     } catch {}
@@ -640,15 +652,11 @@ export function findVerifiedExamResult(
   if (memoryResultStore.has(examId) || memoryResultStore.has(cleanId)) {
     const res = memoryResultStore.get(examId) || memoryResultStore.get(cleanId);
     if (res && doesResultMatchTarget(examId, res, res.examId)) {
-      return {
-        result: res,
-        resultExamId: res.examId || examId,
-      };
+      updateBest(res, res.examId || examId);
     }
   }
 
-  // 3. 全局扫描 localStorage 中的 paper_result_* 键（若存在多次作答，取最新提交的一份）
-  let bestMatch: { result: ExamResult; resultExamId: string } | null = null;
+  // 3. 全局扫描 localStorage 中的 paper_result_* 键（若存在多次重考，取最新提交的一份）
   try {
     for (let i = 0; i < localStorage.length; i++) {
       const key = localStorage.key(i);
@@ -660,15 +668,7 @@ export function findVerifiedExamResult(
         const parsed: ExamResult = JSON.parse(raw);
         if (doesResultMatchTarget(examId, parsed, key)) {
           const candidateId = key.replace(KEYS.RESULT_PREFIX, "");
-          if (
-            !bestMatch ||
-            (parsed.submittedAt || 0) >= (bestMatch.result.submittedAt || 0)
-          ) {
-            bestMatch = {
-              result: parsed,
-              resultExamId: candidateId,
-            };
-          }
+          updateBest(parsed, candidateId);
         }
       } catch {}
     }
@@ -949,13 +949,15 @@ export function deleteRecentExam(id: string): void {
   if (typeof window === "undefined") return;
   try {
     const recents = getRecentExams().filter((r) => r.id !== id);
-    localStorage.setItem(KEYS.RECENTS, JSON.stringify(recents));
+    safeSetLocalStorage(KEYS.RECENTS, JSON.stringify(recents));
     localStorage.removeItem(`${KEYS.EXAM_PREFIX}${id}`);
     localStorage.removeItem(`${KEYS.RESULT_PREFIX}${id}`);
+    memoryResultStore.delete(id);
     if (localStorage.getItem(KEYS.CURRENT_EXAM) === id) {
       localStorage.removeItem(KEYS.CURRENT_EXAM);
     }
     deleteUploadHistoryItem(id);
+    window.dispatchEvent(new CustomEvent("paper-recent-exams-changed", { detail: { id, deleted: true } }));
   } catch (e) {
     console.error("Failed to delete recent exam", e);
   }
@@ -968,10 +970,12 @@ export function clearAllRecentExams(): void {
     for (const r of recents) {
       localStorage.removeItem(`${KEYS.EXAM_PREFIX}${r.id}`);
       localStorage.removeItem(`${KEYS.RESULT_PREFIX}${r.id}`);
+      memoryResultStore.delete(r.id);
     }
     localStorage.removeItem(KEYS.RECENTS);
     localStorage.removeItem(KEYS.CURRENT_EXAM);
     clearUploadHistory();
+    window.dispatchEvent(new CustomEvent("paper-recent-exams-changed", { detail: { cleared: true } }));
   } catch (e) {
     console.error("Failed to clear all recent exams", e);
   }
@@ -980,9 +984,25 @@ export function clearAllRecentExams(): void {
 function updateRecentExam(item: RecentExamItem): void {
   if (typeof window === "undefined") return;
   try {
-    const recents = getRecentExams().filter((r) => r.id !== item.id);
+    const itemCat = detectSubjectCategory(item.id, item.title);
+    const recents = getRecentExams().filter((r) => {
+      if (r.id === item.id) return false;
+      // 相同试卷去重：同科目且标题完全一致，或主键同根（避免重考产生同名重复孤儿记录）
+      if (
+        itemCat !== "other" &&
+        r.title &&
+        item.title &&
+        r.title.trim() === item.title.trim() &&
+        detectSubjectCategory(r.id, r.title) === itemCat
+      ) {
+        return false;
+      }
+      return true;
+    });
     recents.unshift(item);
     safeSetLocalStorage(KEYS.RECENTS, JSON.stringify(recents.slice(0, 30)));
+    // 派发全局事件通知首页及其他视图同步更新
+    window.dispatchEvent(new CustomEvent("paper-recent-exams-changed", { detail: item }));
   } catch (e) {
     console.error("Failed to update recent exam item", e);
   }

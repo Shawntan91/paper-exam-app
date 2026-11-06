@@ -308,7 +308,7 @@ export default function ResultPage() {
                   items={convertQuestionDetailsToMistakes(
                     result.examId,
                     result.title,
-                    result.questionDetails.filter((d) => !d.isCorrect)
+                    result.questionDetails.filter((d) => !d.isCorrect && !d.isUnanswered && d.userAnswer && d.userAnswer !== "未作答")
                   )}
                   title={`考卷错题 - ${result.title}`}
                 />
