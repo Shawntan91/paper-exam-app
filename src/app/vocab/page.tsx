@@ -49,6 +49,11 @@ export default function VocabPage() {
   const [page, setPage] = useState(1);
   const pageSize = 30;
 
+  // Category counts
+  const polymeaningCount = useMemo(() => ALL_WORDS.filter((w) => w.category === "polymeaning").length, []);
+  const academicCount = useMemo(() => ALL_WORDS.filter((w) => w.category === "academic").length, []);
+  const coreCount = useMemo(() => ALL_WORDS.filter((w) => w.category === "core").length, []);
+
   // LocalStorage-synced records & favorites
   const [records, setRecords] = useState(getVocabRecords());
   const [favorites, setFavorites] = useState<string[]>([]);
@@ -222,7 +227,7 @@ export default function VocabPage() {
       blob = new Blob([JSON.stringify(dataToExport, null, 2)], {
         type: "application/json;charset=utf-8",
       });
-      filename = "考研英语一真题1000核心词.json";
+      filename = `考研英语一真题${ALL_WORDS.length}核心词.json`;
     } else if (type === "csv") {
       let csv = "\uFEFF单词,音标,词性及释义,真题例句,考察年份,类别\n";
       dataToExport.forEach((w) => {
@@ -231,7 +236,7 @@ export default function VocabPage() {
         csv += `${w.word},"${w.phonetic}",${cleanMeaning},${cleanExample},"${w.exam_years}",${w.category}\n`;
       });
       blob = new Blob([csv], { type: "text/csv;charset=utf-8" });
-      filename = "考研英语一真题1000核心词.csv";
+      filename = `考研英语一真题${ALL_WORDS.length}核心词.csv`;
     } else {
       // Anki format: Front \t Back
       let anki = "";
@@ -241,7 +246,7 @@ export default function VocabPage() {
         anki += `${front}\t${back}\n`;
       });
       blob = new Blob([anki], { type: "text/plain;charset=utf-8" });
-      filename = "考研英语一真题1000核心词_Anki.txt";
+      filename = `考研英语一真题${ALL_WORDS.length}核心词_Anki.txt`;
     }
 
     const url = URL.createObjectURL(blob);
@@ -255,7 +260,7 @@ export default function VocabPage() {
 
   // Reset all study progress
   const handleResetProgress = () => {
-    if (confirm("确定要重置全部 1000 词的学习进度吗？此操作不可撤销。")) {
+    if (confirm(`确定要重置全部 ${ALL_WORDS.length} 词的学习进度吗？此操作不可撤销。`)) {
       clearAllVocabRecords();
       showToast("学习进度已重置");
     }
@@ -265,7 +270,7 @@ export default function VocabPage() {
     <div className="min-h-screen bg-slate-50 flex flex-col font-sans">
       <Header
         title="在线选择题考试系统"
-        subtitle="2012-2026 考研英语一真题 1000 高频词库 & 熟词僻义"
+        subtitle={`2010-2026 考研英语真题 ${ALL_WORDS.length} 高频与翻译重难点词库`}
       />
 
       {/* Toast Notification */}
@@ -283,14 +288,14 @@ export default function VocabPage() {
             <div>
               <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/15 backdrop-blur text-blue-100 text-xs font-semibold mb-3">
                 <Sparkles className="w-3.5 h-3.5 text-amber-300" />
-                <span>2012–2026 考研英语（一）官方真题语料提取</span>
+                <span>2010–2026 考研英语（一）官方阅读与翻译真题语料</span>
               </div>
               <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight">
-                考研真题精选 1000 高频词库
+                考研真题核心词库 ({ALL_WORDS.length} 词)
               </h1>
               <p className="text-blue-100 text-sm mt-2 max-w-2xl leading-relaxed">
-                全面涵盖 <span className="text-amber-300 font-bold">75 个考研核心熟词僻义</span>
-                、各学科专业学术词汇与高频考点词。配带历年考场真题原句、英美标准真人发音与艾宾浩斯间隔记忆。
+                全面涵盖 <span className="text-amber-300 font-bold">{polymeaningCount} 个考研核心熟词僻义</span>
+                、<span className="text-purple-300 font-bold">{academicCount} 个学术概念与翻译真题难词</span>及高频核心考点词。配带历年考场真题原句、英美标准真人发音与艾宾浩斯间隔记忆。
               </p>
             </div>
 
@@ -375,7 +380,7 @@ export default function VocabPage() {
                   : "bg-white text-slate-600 border border-slate-200 hover:bg-slate-50"
               }`}
             >
-              全部 (1000)
+              全部 ({ALL_WORDS.length})
             </button>
             <button
               onClick={() => setCategoryFilter("polymeaning")}
@@ -385,7 +390,7 @@ export default function VocabPage() {
                   : "bg-amber-50 text-amber-800 border border-amber-200 hover:bg-amber-100"
               }`}
             >
-              🎯 熟词僻义 (75)
+              🎯 熟词僻义 ({polymeaningCount})
             </button>
             <button
               onClick={() => setCategoryFilter("academic")}
@@ -395,7 +400,7 @@ export default function VocabPage() {
                   : "bg-purple-50 text-purple-800 border border-purple-200 hover:bg-purple-100"
               }`}
             >
-              🏛️ 学科专业 (25)
+              🏛️ 学术概念 ({academicCount})
             </button>
             <button
               onClick={() => setCategoryFilter("core")}
@@ -405,7 +410,7 @@ export default function VocabPage() {
                   : "bg-white text-slate-600 border border-slate-200 hover:bg-slate-50"
               }`}
             >
-              🔥 高频核心
+              🔥 高频核心 ({coreCount})
             </button>
             <button
               onClick={() => setCategoryFilter("favorite")}
@@ -768,7 +773,7 @@ export default function VocabPage() {
                   type="text"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  placeholder="在 1000 词库中搜索英文或中文…"
+                  placeholder={`在 ${ALL_WORDS.length} 词库中搜索英文或中文…`}
                   className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 text-xs focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500"
                 />
               </div>
