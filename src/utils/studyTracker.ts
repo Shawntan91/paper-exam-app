@@ -195,17 +195,27 @@ function saveDailyRecords(records: Record<string, DailyStudyRecord>): void {
 export function getDailyRecord(dateStr?: string): DailyStudyRecord {
   const dateKey = dateStr || formatLocalDate(new Date());
   const all = getDailyRecords();
-  return (
-    all[dateKey] || {
-      date: dateKey,
-      questionsCount: 0,
-      correctCount: 0,
-      timeSpentSeconds: 0,
-      vocabCount: 0,
-      examsCompleted: 0,
-      subjectStats: {},
-    }
-  );
+  const rec = all[dateKey] || {
+    date: dateKey,
+    questionsCount: 0,
+    correctCount: 0,
+    timeSpentSeconds: 0,
+    vocabCount: 0,
+    examsCompleted: 0,
+    subjectStats: {},
+  };
+
+  // 保证今日背词准确去重统计（当天首次认识的词才计入，重复标记不重复加）
+  if (!dateStr || dateStr === formatLocalDate(new Date())) {
+    try {
+      const { getTodayKnownWordCount } = require("./vocabStorage");
+      if (typeof getTodayKnownWordCount === "function") {
+        rec.vocabCount = getTodayKnownWordCount(dateKey);
+      }
+    } catch {}
+  }
+
+  return rec;
 }
 
 /**
@@ -274,9 +284,16 @@ export function recordExamSubmission(result: ExamResult): void {
 }
 
 /**
- * 记录一次词汇学习行为
+ * 记录一次词汇学习行为（自动去重并更新时长）
  */
 export function recordVocabActivity(count = 1): void {
+  syncVocabActivityForToday();
+}
+
+/**
+ * 准确同步今日去重背词数量至学习记录
+ */
+export function syncVocabActivityForToday(): void {
   if (typeof window === "undefined") return;
   try {
     const todayStr = formatLocalDate(new Date());
@@ -291,16 +308,24 @@ export function recordVocabActivity(count = 1): void {
       subjectStats: {},
     };
 
+    let actualCount = prev.vocabCount;
+    try {
+      const { getTodayKnownWordCount } = require("./vocabStorage");
+      if (typeof getTodayKnownWordCount === "function") {
+        actualCount = getTodayKnownWordCount(todayStr);
+      }
+    } catch {}
+
     all[todayStr] = {
       ...prev,
-      vocabCount: prev.vocabCount + count,
-      // 词汇背诵按每词平均 30 秒折算学习时长
-      timeSpentSeconds: prev.timeSpentSeconds + count * 30,
+      vocabCount: actualCount,
+      // 保证至少有对应词汇时长（每词 30 秒）
+      timeSpentSeconds: Math.max(prev.timeSpentSeconds, actualCount * 30),
     };
 
     saveDailyRecords(all);
   } catch (e) {
-    console.error("Failed to record vocab activity", e);
+    console.error("Failed to sync vocab activity", e);
   }
 }
 

@@ -274,9 +274,15 @@ export async function restoreFromBackup(
             if (!cur) {
               currentVocab[word] = imp;
             } else {
-              // 保留掌握度更高状态或更新的时间
+              // 保留掌握度更高状态与 SM-2 进度
               currentVocab[word] = {
                 status: imp.status === "mastered" || cur.status === "mastered" ? "mastered" : imp.status,
+                ease: Math.max(cur.ease || 2.5, imp.ease || 2.5),
+                interval: Math.max(cur.interval || 0, imp.interval || 0),
+                reps: Math.max(cur.reps || 0, imp.reps || 0),
+                nextReview: imp.nextReview || cur.nextReview || null,
+                firstKnownDate: cur.firstKnownDate || imp.firstKnownDate || null,
+                lastReviewed: imp.lastReviewed || cur.lastReviewed || null,
                 updatedAt: Math.max(cur.updatedAt || 0, imp.updatedAt || 0),
                 reviewCount: Math.max(cur.reviewCount || 0, imp.reviewCount || 0),
               };
