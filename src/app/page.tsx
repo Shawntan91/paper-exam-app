@@ -80,6 +80,24 @@ export default function HomePage() {
   const [activationModalOpen, setActivationModalOpen] = useState(false);
   const [activationTargetTitle, setActivationTargetTitle] = useState<string | undefined>();
   const [showBackupModal, setShowBackupModal] = useState(false);
+  const [retakeModal, setRetakeModal] = useState<{
+    isOpen: boolean;
+    title: string;
+    details?: string;
+    onConfirm: () => void;
+  } | null>(null);
+
+  const confirmRetakeExam = (title: string, details: string, action: () => void) => {
+    setRetakeModal({
+      isOpen: true,
+      title,
+      details,
+      onConfirm: () => {
+        setRetakeModal(null);
+        action();
+      },
+    });
+  };
 
   const showToast = (msg: string) => {
     setToastMsg(msg);
@@ -1068,7 +1086,13 @@ export default function HomePage() {
                             </Link>
                             <button
                               type="button"
-                              onClick={() => handleStartEnglish(year, "exam")}
+                              onClick={() =>
+                                confirmRetakeExam(
+                                  `${year}年考研英语（一）全国统考真题`,
+                                  `该卷上次提交成绩将重置覆盖`,
+                                  () => handleStartEnglish(year, "exam")
+                                )
+                              }
                               disabled={isLoading}
                               className="w-full py-1.5 px-1 bg-white hover:bg-slate-100 active:bg-slate-200 text-slate-700 border border-slate-200 rounded-lg text-xs font-semibold text-center transition flex items-center justify-center gap-0.5 cursor-pointer"
                               title="重新作答此套试卷"
@@ -1304,7 +1328,13 @@ export default function HomePage() {
                               </Link>
                               <button
                                 type="button"
-                                onClick={() => handleStartEnglish2(item, "ielts")}
+                                onClick={() =>
+                                  confirmRetakeExam(
+                                    `2026考研英语二联考模拟 · ${item.title}`,
+                                    `该卷上次提交成绩将重置覆盖`,
+                                    () => handleStartEnglish2(item, "ielts")
+                                  )
+                                }
                                 disabled={isLoading}
                                 className="py-1.5 px-1 bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 rounded-lg text-xs font-bold text-center transition cursor-pointer"
                                 title="机考重测"
@@ -1742,7 +1772,13 @@ export default function HomePage() {
                         </Link>
                         <button
                           type="button"
-                          onClick={() => handleStartXutao(setNum, "exam")}
+                          onClick={() =>
+                            confirmRetakeExam(
+                              `2026徐涛考研政治冲刺模考 · 第 ${setNum} 套`,
+                              `该卷上次提交成绩将重置覆盖`,
+                              () => handleStartXutao(setNum, "exam")
+                            )
+                          }
                           disabled={isLoading}
                           className="w-full py-1.5 px-1 bg-white hover:bg-slate-100 active:bg-slate-200 text-slate-700 border border-slate-200 rounded-lg text-xs font-semibold text-center transition flex items-center justify-center gap-0.5 cursor-pointer"
                         >
@@ -1952,11 +1988,16 @@ export default function HomePage() {
                               <button
                                 type="button"
                                 onClick={() =>
-                                  handleStartSuda858(
-                                    examId,
+                                  confirmRetakeExam(
                                     "苏州大学858材料学100道预测选择题（深度解析版）",
-                                    "depth",
-                                    "exam"
+                                    "该卷上次提交成绩将重置覆盖",
+                                    () =>
+                                      handleStartSuda858(
+                                        examId,
+                                        "苏州大学858材料学100道预测选择题（深度解析版）",
+                                        "depth",
+                                        "exam"
+                                      )
                                   )
                                 }
                                 disabled={isLoading}
@@ -2063,11 +2104,16 @@ export default function HomePage() {
                               <button
                                 type="button"
                                 onClick={() =>
-                                  handleStartSuda858(
-                                    examId,
+                                  confirmRetakeExam(
                                     "苏州大学858材料学100道预测选择题（2027版·四源综合）",
-                                    "2027",
-                                    "exam"
+                                    "该卷上次提交成绩将重置覆盖",
+                                    () =>
+                                      handleStartSuda858(
+                                        examId,
+                                        "苏州大学858材料学100道预测选择题（2027版·四源综合）",
+                                        "2027",
+                                        "exam"
+                                      )
                                   )
                                 }
                                 disabled={isLoading}
@@ -2219,11 +2265,16 @@ export default function HomePage() {
                               <button
                                 type="button"
                                 onClick={() =>
-                                  handleStartSuda858(
-                                    examId,
+                                  confirmRetakeExam(
                                     `苏州大学858材料学2027考研冲刺预测卷（${item.char}）`,
-                                    examId,
-                                    "exam"
+                                    "该卷上次提交成绩将重置覆盖",
+                                    () =>
+                                      handleStartSuda858(
+                                        examId,
+                                        `苏州大学858材料学2027考研冲刺预测卷（${item.char}）`,
+                                        examId,
+                                        "exam"
+                                      )
                                   )
                                 }
                                 disabled={isLoading}
@@ -2390,11 +2441,16 @@ export default function HomePage() {
                           <button
                             type="button"
                             onClick={() =>
-                              handleStartSuda858(
-                                examId,
+                              confirmRetakeExam(
                                 `苏州大学858材料学${item.year}年考研真题选择题`,
-                                item.year,
-                                "exam"
+                                "该卷上次提交成绩将重置覆盖",
+                                () =>
+                                  handleStartSuda858(
+                                    examId,
+                                    `苏州大学858材料学${item.year}年考研真题选择题`,
+                                    item.year,
+                                    "exam"
+                                  )
                               )
                             }
                             disabled={isLoading}
@@ -2658,12 +2714,19 @@ export default function HomePage() {
                             <FileCheck2 className="w-3.5 h-3.5" />
                             <span>成绩报告</span>
                           </Link>
-                          <Link
-                            href={`/exam/${item.id}`}
+                          <button
+                            type="button"
+                            onClick={() =>
+                              confirmRetakeExam(
+                                item.title,
+                                "该卷上次提交成绩将重置覆盖并重新开考",
+                                () => router.push(`/exam/${item.id}`)
+                              )
+                            }
                             className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition cursor-pointer"
                           >
                             <span>重测</span>
-                          </Link>
+                          </button>
                         </>
                       ) : item.status === "in_progress" ? (
                         <Link
@@ -2711,6 +2774,51 @@ export default function HomePage() {
       <footer className="py-6 border-t border-slate-200 bg-white text-center text-xs text-slate-400 mt-12">
         在线选择题智能模考系统 · 单选/多选 · 英语完形动态填词 · 雅思双栏分屏 · 错题3次掌握 · 真实时钟防休眠
       </footer>
+
+      {/* Retake Confirmation Modal */}
+      {retakeModal && retakeModal.isOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs animate-in fade-in duration-150">
+          <div className="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl border border-slate-200 animate-in zoom-in-95 duration-150 space-y-4">
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 rounded-2xl bg-amber-100 text-amber-700 flex items-center justify-center flex-shrink-0">
+                <RotateCcw className="w-5 h-5" />
+              </div>
+              <h3 className="text-base font-bold text-slate-800">
+                确认重新模考此试卷？
+              </h3>
+            </div>
+            <div className="space-y-2 text-xs text-slate-600 leading-relaxed">
+              <p>
+                即将重测：<strong className="text-slate-900 font-bold">{retakeModal.title}</strong>
+              </p>
+              {retakeModal.details && (
+                <div className="p-2.5 rounded-xl bg-slate-50 border border-slate-100 text-[11px] text-slate-500 font-mono">
+                  {retakeModal.details}
+                </div>
+              )}
+              <p className="text-amber-700 bg-amber-50 p-2.5 rounded-xl border border-amber-200/60">
+                ⚠️ 注意：该试卷上次考试记录与成绩将被重置覆盖并重新开始答题；<strong>已收录到错题本的错题将完全保留</strong>。
+              </p>
+            </div>
+            <div className="flex items-center justify-end gap-2.5 pt-2">
+              <button
+                type="button"
+                onClick={() => setRetakeModal(null)}
+                className="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100 transition cursor-pointer"
+              >
+                取消
+              </button>
+              <button
+                type="button"
+                onClick={retakeModal.onConfirm}
+                className="px-4 py-2 rounded-xl text-xs font-bold text-white bg-blue-600 hover:bg-blue-700 transition shadow-sm cursor-pointer"
+              >
+                确认重测
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Activation Modal */}
       <ActivationModal

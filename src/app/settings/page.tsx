@@ -89,9 +89,27 @@ function SettingsForm() {
     if (shouldRemember) {
       const saved = loadUserExamOptions();
       if (saved) {
-        if (saved.selectedCountOption) setSelectedCountOption(saved.selectedCountOption);
+        const DURATION_PRESETS = [10, 20, 30, 60, 90, 120, 180];
+        const COUNT_PRESETS = ["all", "10", "20", "30"];
+
+        if (saved.selectedCountOption) {
+          if (COUNT_PRESETS.includes(saved.selectedCountOption) || saved.selectedCountOption === "custom") {
+            setSelectedCountOption(saved.selectedCountOption);
+          } else {
+            setSelectedCountOption("all");
+          }
+        }
         if (typeof saved.customCount === "number") setCustomCount(Math.min(saved.customCount, questionsToUse.length));
-        if (typeof saved.selectedDurationOption === "number") setSelectedDurationOption(saved.selectedDurationOption);
+
+        if (typeof saved.selectedDurationOption === "number") {
+          if (DURATION_PRESETS.includes(saved.selectedDurationOption) || saved.selectedDurationOption === -1) {
+            setSelectedDurationOption(saved.selectedDurationOption);
+          } else {
+            // 若之前保存为自定义分钟数，规范化映射为 -1 并回填自定义输入框，避免多项同时高亮或无高亮
+            setSelectedDurationOption(-1);
+            setCustomDuration(saved.selectedDurationOption);
+          }
+        }
         if (typeof saved.customDuration === "number") setCustomDuration(saved.customDuration);
         if (typeof saved.allowPrev === "boolean") setAllowPrev(saved.allowPrev);
         if (typeof saved.allowMark === "boolean") setAllowMark(saved.allowMark);
@@ -422,7 +440,11 @@ function SettingsForm() {
               min={1}
               max={rawQuestions.length}
               value={customCount}
-              onChange={(e) => setCustomCount(Number(e.target.value))}
+              onFocus={() => setSelectedCountOption("custom")}
+              onChange={(e) => {
+                setSelectedCountOption("custom");
+                setCustomCount(Math.min(rawQuestions.length, Math.max(1, Number(e.target.value) || 1)));
+              }}
               className="w-24 px-3 py-1.5 border border-slate-300 rounded-lg text-sm"
             />
             <span className="text-xs text-slate-400">（不超过 {rawQuestions.length} 题）</span>
@@ -473,7 +495,11 @@ function SettingsForm() {
               min={1}
               max={600}
               value={customDuration}
-              onChange={(e) => setCustomDuration(Number(e.target.value))}
+              onFocus={() => setSelectedDurationOption(-1)}
+              onChange={(e) => {
+                setSelectedDurationOption(-1);
+                setCustomDuration(Math.max(1, Number(e.target.value) || 1));
+              }}
               className="w-24 px-3 py-1.5 border border-slate-300 rounded-lg text-sm"
             />
             <span className="text-xs text-slate-400">分钟</span>

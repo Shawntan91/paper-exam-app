@@ -36,15 +36,7 @@ export const ExamDurationModal: React.FC<ExamDurationModalProps> = ({
 
   if (!isOpen) return null;
 
-  const presets = [
-    {
-      minutes: recommendedMinutes,
-      label: `${recommendedMinutes} 分钟`,
-      tag: "推荐",
-      tagColor: "bg-emerald-100 text-emerald-700 border-emerald-300",
-      desc: `每题约 2.5 分钟，适合仿真冲刺`,
-      icon: <Sparkles className="w-4 h-4 text-emerald-600" />,
-    },
+  const standardPresets = [
     {
       minutes: 15,
       label: "15 分钟",
@@ -79,10 +71,35 @@ export const ExamDurationModal: React.FC<ExamDurationModalProps> = ({
     },
   ];
 
+  // 严格去重：若 recommendedMinutes 与预设重合，直接升级该预设为推荐项，杜绝重复出现导致双高亮
+  const matchingStandard = standardPresets.find((p) => p.minutes === recommendedMinutes);
+  const presets = matchingStandard
+    ? standardPresets.map((p) =>
+        p.minutes === recommendedMinutes
+          ? {
+              ...p,
+              tag: "推荐",
+              tagColor: "bg-emerald-100 text-emerald-700 border-emerald-300",
+              desc: `每题约 2.5 分钟，适合仿真冲刺 (${recommendedMinutes}分钟)`,
+              icon: <Sparkles className="w-4 h-4 text-emerald-600" />,
+            }
+          : p
+      )
+    : [
+        {
+          minutes: recommendedMinutes,
+          label: `${recommendedMinutes} 分钟`,
+          tag: "推荐",
+          tagColor: "bg-emerald-100 text-emerald-700 border-emerald-300",
+          desc: `每题约 2.5 分钟，适合仿真冲刺`,
+          icon: <Sparkles className="w-4 h-4 text-emerald-600" />,
+        },
+        ...standardPresets,
+      ];
+
   const handleSelectPreset = (m: number) => {
     setSelectedMinutes(m);
     setIsCustom(false);
-    setCustomValue(m.toString());
   };
 
   const handleCustomChange = (val: string) => {

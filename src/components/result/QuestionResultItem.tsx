@@ -96,6 +96,7 @@ export const QuestionResultItem: React.FC<QuestionResultItemProps> = ({
         body: JSON.stringify({
           question,
           examTitle: examTitle || "考试真题",
+          subject: (question as any).subject || "",
           userAnswer: userAnswer || "未作答",
           correctAnswer: effectiveAnswer,
           userPrompt: `请特别分析考生选择 ${userAnswer} 的心理成因与出题者的干扰陷阱，并给出针对性提分建议。`,

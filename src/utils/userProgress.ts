@@ -84,6 +84,7 @@ export function recordQuestionAttempt(params: {
   question?: Question;
   examTitle?: string;
   userId?: string;
+  isTutorPractice?: boolean;
 }): UserQuestionProgress {
   const {
     questionId,
@@ -94,48 +95,65 @@ export function recordQuestionAttempt(params: {
     question,
     examTitle = setId,
     userId = DEFAULT_USER_ID,
+    isTutorPractice = false,
   } = params;
 
   const all = getAllQuestionProgress();
-  const prev = all[questionId] || {
-    userId,
-    questionId,
-    subject,
-    setId,
-    attemptCount: 0,
-    correctCount: 0,
-    wrongCount: 0,
-    lastAnswer: "",
-    lastResult: false,
-    lastAttemptAt: 0,
-    status: "UNATTEMPTED" as QuestionStatus,
-    consecutiveCorrect: 0,
-  };
+  let prev = all[questionId];
+
+  if (!prev) {
+    let initialConsecutive = 0;
+    let initialStatus: QuestionStatus = "UNATTEMPTED";
+    if (typeof window !== "undefined") {
+      try {
+        const raw = localStorage.getItem("paper_mistake_bank");
+        if (raw) {
+          const list = JSON.parse(raw);
+          const m = list.find(
+            (item: any) =>
+              item.id === `${setId}_${questionId}` ||
+              item.question?.id === questionId
+          );
+          if (m) {
+            initialConsecutive = m.consecutiveCorrect || 0;
+            initialStatus = m.mastered ? "MASTERED" : "WRONG";
+          }
+        }
+      } catch (e) {}
+    }
+    prev = {
+      userId,
+      questionId,
+      subject,
+      setId,
+      attemptCount: 0,
+      correctCount: 0,
+      wrongCount: 0,
+      lastAnswer: "",
+      lastResult: false,
+      lastAttemptAt: 0,
+      status: initialStatus,
+      consecutiveCorrect: initialConsecutive,
+    };
+  }
 
   const attemptCount = prev.attemptCount + 1;
   const correctCount = isCorrect ? prev.correctCount + 1 : prev.correctCount;
   const wrongCount = !isCorrect ? prev.wrongCount + 1 : prev.wrongCount;
 
-  let consecutiveCorrect = isCorrect ? prev.consecutiveCorrect + 1 : 0;
+  // 连对更新语义：答对即 +1；答错不扣减、不清零（沿用现有“连对”语义）
+  let consecutiveCorrect = isCorrect ? prev.consecutiveCorrect + 1 : prev.consecutiveCorrect;
   let status: QuestionStatus = prev.status;
 
   if (!isCorrect) {
     status = "WRONG";
   } else {
-    if (prev.status === "WRONG") {
-      // 错题复习模式
-      if (consecutiveCorrect >= 3) {
-        status = "MASTERED"; // 连续正确3次，真正掌握！
-      } else {
-        status = "WRONG"; // 仍在强化期
-      }
+    if (consecutiveCorrect >= 3) {
+      status = "MASTERED"; // 连续正确3次，真正掌握！
+    } else if (prev.status === "WRONG") {
+      status = "WRONG"; // 仍在强化期
     } else {
-      // 首次答对或非错题
-      if (consecutiveCorrect >= 3) {
-        status = "MASTERED";
-      } else {
-        status = "CORRECT";
-      }
+      status = "CORRECT";
     }
   }
 
@@ -163,7 +181,7 @@ export function recordQuestionAttempt(params: {
 
   // 同步更新全局错题库 paper_mistake_bank
   if (typeof window !== "undefined") {
-    syncMistakeBankWithProgress(updated, question, examTitle);
+    syncMistakeBankWithProgress(updated, question, examTitle, { isTutorPractice });
   }
 
   return updated;
@@ -175,7 +193,8 @@ export function recordQuestionAttempt(params: {
 function syncMistakeBankWithProgress(
   progress: UserQuestionProgress,
   question?: Question,
-  examTitle?: string
+  examTitle?: string,
+  options?: { isTutorPractice?: boolean }
 ) {
   try {
     const raw = localStorage.getItem("paper_mistake_bank");
@@ -183,39 +202,42 @@ function syncMistakeBankWithProgress(
     if (!Array.isArray(list)) list = [];
 
     const mistakeId = `${progress.setId}_${progress.questionId}`;
-    const idx = list.findIndex((m) => m.id === mistakeId || m.question?.id === progress.questionId);
+    const idx = list.findIndex(
+      (m) => m.id === mistakeId || m.question?.id === progress.questionId
+    );
 
-    if (progress.status === "MASTERED") {
-      // 连续3次正确，标记掌握并从待强化中移除
-      if (idx !== -1) {
+    if (idx !== -1) {
+      // 题目已在错题库：两处 AI 提问入口（顶栏与单题）共用相同的连对更新
+      list[idx].consecutiveCorrect = progress.consecutiveCorrect;
+      list[idx].lastReviewedAt = Date.now();
+
+      if (progress.status === "MASTERED" || progress.consecutiveCorrect >= 3) {
         list[idx].mastered = true;
-        list[idx].consecutiveCorrect = progress.consecutiveCorrect;
-        list[idx].lastReviewedAt = Date.now();
-        localStorage.setItem("paper_mistake_bank", JSON.stringify(list));
-        window.dispatchEvent(new Event("mistake-bank-changed"));
-      }
-    } else if (progress.status === "WRONG") {
-      // 做错或未达3次正确，确保在错题库且 mastered = false
-      if (idx !== -1) {
+      } else if (!progress.lastResult) {
         list[idx].mastered = false;
-        list[idx].userAnswer = progress.lastAnswer;
-        list[idx].consecutiveCorrect = progress.consecutiveCorrect;
-        list[idx].lastReviewedAt = Date.now();
-      } else if (question) {
-        list.unshift({
-          id: mistakeId,
-          examId: progress.setId,
-          examTitle: examTitle || progress.setId,
-          subject: progress.subject,
-          question,
-          userAnswer: progress.lastAnswer,
-          correctAnswer: question.officialAnswer || "",
-          recordedAt: Date.now(),
-          mastered: false,
-          consecutiveCorrect: progress.consecutiveCorrect,
-          lastReviewedAt: Date.now(),
-        });
       }
+
+      // 绝不篡改错题记录里的“你的作答”：AI 对话是只读问答练习，严禁覆盖考试提交时的用户真实作答！
+      if (!options?.isTutorPractice && (!list[idx].userAnswer || list[idx].userAnswer === "未作答")) {
+        list[idx].userAnswer = progress.lastAnswer;
+      }
+
+      localStorage.setItem("paper_mistake_bank", JSON.stringify(list));
+      window.dispatchEvent(new Event("mistake-bank-changed"));
+    } else if (progress.status === "WRONG" && question && !options?.isTutorPractice) {
+      list.unshift({
+        id: mistakeId,
+        examId: progress.setId,
+        examTitle: examTitle || progress.setId,
+        subject: progress.subject,
+        question,
+        userAnswer: progress.lastAnswer,
+        correctAnswer: question.officialAnswer || "",
+        recordedAt: Date.now(),
+        mastered: false,
+        consecutiveCorrect: progress.consecutiveCorrect,
+        lastReviewedAt: Date.now(),
+      });
       localStorage.setItem("paper_mistake_bank", JSON.stringify(list));
       window.dispatchEvent(new Event("mistake-bank-changed"));
     }

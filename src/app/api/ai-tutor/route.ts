@@ -276,6 +276,15 @@ function generateHeuristicTutorReply(params: {
   const { question, userAnswer, subject, action } = params;
   const official = (question.officialAnswer || "").trim().toUpperCase();
 
+  // Helper to parse letter sets (supporting "ABC", "A, B, C", "选ABC", "A、B、C", etc.)
+  const parseLetters = (str: string): string[] => {
+    if (!str) return [];
+    return Array.from(new Set(str.toUpperCase().replace(/[^A-E]/g, "").split(""))).sort();
+  };
+
+  const officialLetters = parseLetters(official);
+  const isMulti = officialLetters.length > 1 || question.type === "multiple_choice";
+
   if (action === "init") {
     let optPreview = "";
     if (question.options) {
@@ -285,8 +294,14 @@ function generateHeuristicTutorReply(params: {
         .join("");
     }
 
+    const formatHint = isMulti
+      ? "（💡 提示：本题为多选题，直接输入选项字母即可，如 ABC，顺序与分隔符不限）"
+      : "（💡 提示：直接输入选项字母即可，如 B 或 选B）";
+
+    const questionTypeLabel = question.questionType || (isMulti ? "多选题" : question.type === "fill_in_blank" ? "填空题" : "单选题");
+
     return {
-      reply: `你好！我是你的考研【${subject}】AI 强化私教 🎓\n\n我们现在来重点突破这道高频核心题。请不要看解析，独立思考并给出你的判断：\n\n📌 **题目**：\n${question.content}${optPreview ? `\n\n${optPreview}` : ""}\n\n请直接回复你的答案选项或解题思路，我会为你逐步拆解点拨！`,
+      reply: `你好！我是你的考研【${subject}】AI 强化私教 🎓\n\n我们现在来重点突破这道高频核心题。请不要看解析，独立思考并给出你的判断：\n\n📌 **题目【${questionTypeLabel}】**：\n${question.content}${optPreview ? `\n\n${optPreview}` : ""}\n\n请直接回复你的答案选项或解题思路，我会为你逐步拆解点拨！\n${formatHint}`,
       isCorrect: null,
       isMastered: null,
       needFollowUp: true,
@@ -294,21 +309,56 @@ function generateHeuristicTutorReply(params: {
   }
 
   // Evaluate userAnswer
-  const ans = (userAnswer || "").trim().toUpperCase();
-  const matchedLetter = ans.match(/\b([A-E])\b/)?.[1] || (ans.length === 1 && "ABCDE".includes(ans) ? ans : null);
-  const isMatch = matchedLetter ? matchedLetter === official : false;
+  const ans = (userAnswer || "").trim();
+  const userLetters = parseLetters(ans);
 
-  if (isMatch || ans.includes(`选${official}`) || ans.includes(`答案是${official}`) || ans.includes(`答案为${official}`)) {
+  let isMatch = false;
+  if (officialLetters.length > 0) {
+    if (isMulti) {
+      isMatch =
+        userLetters.length === officialLetters.length &&
+        userLetters.every((l, idx) => l === officialLetters[idx]);
+    } else {
+      isMatch = userLetters.length === 1 && userLetters[0] === officialLetters[0];
+    }
+  } else {
+    isMatch = ans.toLowerCase() === official.toLowerCase();
+  }
+
+  if (isMatch) {
+    const displayAnswer = officialLetters.length > 0 ? officialLetters.join("") : official;
     return {
-      reply: `🎉 **回答完全正确！选择 [${official}] 非常准确！**\n\n💡 **核心破题要点**：\n${question.explanation ? question.explanation.slice(0, 260) : "本题紧扣核心考点，抓住了题干核心逻辑与约束条件，成功排除了干扰项。"}\n\n你对此题的解题逻辑非常清晰！如果是错题复习，在错题库中连续答对 3 次即可彻底攻克并移出。准备好挑战下一题了吗？`,
+      reply: `🎉 **回答完全正确！选择 [${displayAnswer}] 非常准确！**\n\n💡 **核心破题要点**：\n${question.explanation ? question.explanation.slice(0, 280) : "本题紧扣核心考点，抓住了题干核心逻辑与约束条件，成功排除了干扰项。"}\n\n你对此题的解题逻辑非常清晰！如果是错题复习，在错题库中连续答对 3 次即可彻底攻克并移出。准备好挑战下一题了吗？`,
       isCorrect: true,
       isMastered: false,
       needFollowUp: false,
     };
   } else {
-    // Answer was incorrect
+    // Answer was incorrect - give specific feedback on wrong / missed options
+    const extraLetters = userLetters.filter((l) => !officialLetters.includes(l));
+    const missedLetters = officialLetters.filter((l) => !userLetters.includes(l));
+    let specificDetail = "";
+
+    if (isMulti) {
+      if (extraLetters.length > 0 && missedLetters.length > 0) {
+        specificDetail = `⚠️ **错因诊断**：你多选了干扰项 **[${extraLetters.join("、")}]**，且少选了正确项 **[${missedLetters.join("、")}]**。`;
+      } else if (extraLetters.length > 0) {
+        specificDetail = `⚠️ **错因诊断**：你多选了干扰项 **[${extraLetters.join("、")}]**；正确选项你已经全部圈出，请再仔细审视该干扰项是否有绝对化或概念偷换。`;
+      } else if (missedLetters.length > 0) {
+        specificDetail = `⚠️ **错因诊断**：你挑选的选项都是正确的，但还少选了 **[${missedLetters.join("、")}]**，请重新比对题干的全面限定条件。`;
+      } else {
+        specificDetail = `⚠️ **作答提示**：未能识别到有效选项字母，直接输入选项即可（如 ${officialLetters.join("")}，顺序不限）。`;
+      }
+    } else {
+      if (userLetters.length > 0) {
+        specificDetail = `⚠️ **错因诊断**：你选错了 **[${userLetters.join("")}]**，该选项属于命题高频干扰项，请重新比对题干约束。`;
+      } else {
+        specificDetail = `⚠️ **作答提示**：未能识别到有效选项字母，请输入如 A/B/C/D。`;
+      }
+    }
+
     return {
-      reply: `🤔 **再仔细斟酌一下，你的答案还有偏差哦。**\n\n💡 **老师给你的思考线索**：\n1. 注意关注题干中的核心关键词与逻辑主线，避免落入出题人的偷换概念或过度推断陷阱；\n2. ${question.explanation ? `提示：${question.explanation.slice(0, 150)}...` : "仔细比对各个选项之间的细微差别，思考哪个选项与题干前提关联最紧密。"}\n\n请再审视一遍题目，重新告诉我你的新判断或疑问吧！`,
+      reply: `🤔 **再仔细斟酌一下，你的答案还有偏差哦。**\n\n${specificDetail}\n\n💡 **老师给你的思考线索**：\n1. 注意关注题干中的核心关键词与逻辑主线，避免落入出题人的偷换概念或过度推断陷阱；\n2. ${question.explanation ? `提示：${question.explanation.slice(0, 160)}...` : "仔细比对各个选项之间的细微差别，思考哪个选项与题干前提关联最紧密。"}\n\n请再审视一遍题目，重新告诉我你的新判断或疑问吧！`,
       isCorrect: false,
       isMastered: false,
       needFollowUp: true,

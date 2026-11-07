@@ -63,7 +63,7 @@ export function inferSubject(examTitle?: string, examId?: string): string {
 }
 
 /**
- * 获取全局错题库所有题目
+ * 获取全局错题库所有题目（自动进行数据校验与被篡改格式清洗）
  */
 export function getMistakeBank(): MistakeItem[] {
   if (typeof window === "undefined") return [];
@@ -72,11 +72,49 @@ export function getMistakeBank(): MistakeItem[] {
     if (!raw) return [];
     const list: MistakeItem[] = JSON.parse(raw);
     if (!Array.isArray(list)) return [];
-    return list.map((item, idx) => ({
-      ...item,
-      id: item.id || `${item.examId || "exam"}_${item.question?.id || idx}`,
-      subject: item.subject || inferSubject(item.examTitle, item.examId),
-    }));
+
+    let hasCleaned = false;
+    const cleanedList = list.map((item, idx) => {
+      let ans = item.userAnswer || "";
+
+      // 自动清洗曾被旧版 AI 对话篡改的 "选ABC" 或 "选B" 前缀
+      if (typeof ans === "string" && (ans.startsWith("选") || /^选\s*[A-E]+/i.test(ans))) {
+        let restored = false;
+        try {
+          const resRaw =
+            localStorage.getItem(`paper_result_${item.examId}`) ||
+            sessionStorage.getItem(`paper_result_${item.examId}`);
+          if (resRaw) {
+            const parsedRes = JSON.parse(resRaw);
+            const detail = parsedRes.questionDetails?.find(
+              (d: any) => d.question?.id === item.question?.id
+            );
+            if (detail && detail.userAnswer && !detail.userAnswer.startsWith("选")) {
+              ans = detail.userAnswer;
+              restored = true;
+            }
+          }
+        } catch (e) {}
+
+        if (!restored) {
+          ans = ans.replace(/^选\s*/, "").trim();
+        }
+        hasCleaned = true;
+      }
+
+      return {
+        ...item,
+        id: item.id || `${item.examId || "exam"}_${item.question?.id || idx}`,
+        subject: item.subject || inferSubject(item.examTitle, item.examId),
+        userAnswer: ans,
+      };
+    });
+
+    if (hasCleaned) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(cleanedList));
+    }
+
+    return cleanedList;
   } catch (e) {
     console.error("Failed to load mistake bank", e);
     return [];
@@ -134,6 +172,7 @@ export function saveMistakesFromExamResult(result: ExamResult): void {
         correctAnswer: effectiveCorrect,
         recordedAt: existing ? existing.recordedAt : Date.now(),
         mastered: false, // 再次答错则重新标记为未掌握
+        consecutiveCorrect: existing?.consecutiveCorrect || 0,
         notes: existing?.notes || "",
         aiExplanation: existing?.aiExplanation || "",
         tags: existing?.tags || [],

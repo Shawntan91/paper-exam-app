@@ -258,6 +258,7 @@ export default function AiTutorModal({
           setId: setId || question.id.split("-q")[0] || "custom",
           question,
           examTitle,
+          isTutorPractice: true,
         });
 
         setProgress(updated);
@@ -435,7 +436,7 @@ export default function AiTutorModal({
                   <span>复习题源信息</span>
                 </span>
                 <span className="text-xs font-semibold px-2 py-0.5 rounded bg-slate-100 text-slate-600">
-                  {question.questionType || (question.type === "fill_in_blank" ? "填空题" : "单选题")}
+                  {question.questionType || (question.type === "multiple_choice" ? "多选题" : question.type === "fill_in_blank" ? "填空题" : question.isCloze ? "完形填空" : "单选题")}
                 </span>
               </div>
 
@@ -549,7 +550,11 @@ export default function AiTutorModal({
                     type="text"
                     value={inputMessage}
                     onChange={(e) => setInputMessage(e.target.value)}
-                    placeholder="输入你的答案或思路（如选C，理由是...）"
+                    placeholder={
+                      question.type === "multiple_choice"
+                        ? "输入你的选项（如 ABC，顺序与分隔符不限）或解题思路"
+                        : "输入你的答案或思路（如选B，理由是...）"
+                    }
                     disabled={loading}
                     className="flex-1 px-4 py-2.5 sm:py-3 rounded-xl border border-slate-200 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 bg-slate-50/50"
                   />

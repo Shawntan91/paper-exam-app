@@ -55,9 +55,11 @@ export function calculateExamResult(exam: Exam): ExamResult {
     }
 
     // Question points:
-    // Single choice defaults to 1 point, multiple choice defaults to 2 points
+    // Cloze defaults to 0.5 point (20 questions = 10 points), single choice defaults to 1 point, multiple choice defaults to 2 points
     const isMulti = q.type === "multiple_choice";
-    const maxPoints = q.points !== undefined ? q.points : (isMulti ? 2 : 1);
+    const isCloze = Boolean(q.isCloze || (exam.title && exam.title.includes("完形")));
+    const defaultPoints = isCloze ? 0.5 : isMulti ? 2 : 1;
+    const maxPoints = q.points !== undefined ? q.points : defaultPoints;
     const pointsEarned = isCorrect ? maxPoints : 0;
 
     totalMaxScore += maxPoints;

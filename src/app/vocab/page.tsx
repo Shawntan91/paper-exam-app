@@ -204,7 +204,8 @@ export default function VocabPage() {
     setSpellFeedback("idle");
 
     if (mode === "today") {
-      const q = getDailyQueue(ALL_WORDS, categoryFilter, dailyTarget);
+      // 今日任务队列以全量任务为基准，各筛选标签仅过滤展示视图，不重写清空主队列
+      const q = getDailyQueue(ALL_WORDS, "all", dailyTarget);
       setDailyQueue(q);
     } else if (mode === "card" || mode === "spelling") {
       const saved = getVocabPosition(mode, categoryFilter);
@@ -229,11 +230,21 @@ export default function VocabPage() {
       if (dailyQueue.completed || dailyQueue.position >= dailyQueue.queue.length) {
         return null;
       }
-      const wordStr = dailyQueue.queue[dailyQueue.position];
-      return wordMap.get(wordStr) || null;
+      if (categoryFilter === "all") {
+        const wordStr = dailyQueue.queue[dailyQueue.position];
+        return wordMap.get(wordStr) || null;
+      }
+      // 筛选仅过滤展示视图：在未完成队列中寻找符合筛选条件的下一个词
+      const remainingWords = dailyQueue.queue.slice(dailyQueue.position);
+      const matchWord = remainingWords.find((w) => {
+        if (categoryFilter === "favorite") return favorites.includes(w);
+        const obj = wordMap.get(w);
+        return obj ? obj.category === categoryFilter : false;
+      });
+      return matchWord ? wordMap.get(matchWord) || null : null;
     }
     return currentCardWords[cardIndex] || null;
-  }, [mode, dailyQueue, currentCardWords, cardIndex, wordMap]);
+  }, [mode, dailyQueue, currentCardWords, cardIndex, wordMap, categoryFilter, favorites]);
 
   // 翻转卡片自动发音
   useEffect(() => {
@@ -251,7 +262,17 @@ export default function VocabPage() {
 
     // 2. 根据模式推进
     if (mode === "today") {
-      const updatedQueue = advanceDailyQueue(dailyQueue, quality, currentCard.word);
+      let activeQueue = dailyQueue;
+      if (dailyQueue.queue[dailyQueue.position] !== currentCard.word) {
+        const targetIdx = dailyQueue.queue.indexOf(currentCard.word, dailyQueue.position);
+        if (targetIdx > dailyQueue.position) {
+          const newQ = [...dailyQueue.queue];
+          const [pulled] = newQ.splice(targetIdx, 1);
+          newQ.splice(dailyQueue.position, 0, pulled);
+          activeQueue = { ...dailyQueue, queue: newQ };
+        }
+      }
+      const updatedQueue = advanceDailyQueue(activeQueue, quality, currentCard.word);
       setDailyQueue(updatedQueue);
       setIsFlipped(false);
       if (updatedQueue.completed) {
@@ -615,7 +636,7 @@ export default function VocabPage() {
         {/* ----------------- MODE 1: 今日任务 (TODAY TASK QUEUE) ----------------- */}
         {mode === "today" && (
           <div className="max-w-xl mx-auto">
-            {dailyQueue.completed || !currentCard ? (
+            {dailyQueue.completed && dailyQueue.queue.length > 0 ? (
               /* 今日任务达成完成态卡片 */
               <div className="bg-white rounded-3xl border border-slate-200 shadow-xl p-8 sm:p-10 text-center animate-in zoom-in-95 duration-200">
                 <div className="w-16 h-16 rounded-2xl bg-gradient-to-tr from-amber-400 to-orange-500 text-white flex items-center justify-center mx-auto mb-4 shadow-lg shadow-amber-500/25">
@@ -680,6 +701,38 @@ export default function VocabPage() {
                   >
                     <BookOpen className="w-4 h-4 text-blue-600" />
                     <span>查阅完整词表</span>
+                  </button>
+                </div>
+              </div>
+            ) : !currentCard ? (
+              /* 当前筛选下今日任务无待学词 */
+              <div className="bg-white rounded-3xl border border-slate-200 shadow-xl p-8 sm:p-10 text-center animate-in zoom-in-95 duration-200">
+                <div className="w-14 h-14 rounded-2xl bg-amber-50 text-amber-500 border border-amber-200 flex items-center justify-center mx-auto mb-4">
+                  <Star className="w-7 h-7 fill-current" />
+                </div>
+                <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-100 text-slate-700 text-xs font-bold mb-3">
+                  <span>筛选提示</span>
+                </div>
+                <h3 className="text-xl font-black text-slate-900 tracking-tight">
+                  该筛选下今日任务暂无待学单词
+                </h3>
+                <p className="text-xs sm:text-sm text-slate-500 mt-2 max-w-md mx-auto leading-relaxed">
+                  当前筛选【{categoryFilter === "favorite" ? "已收藏" : categoryFilter === "core" ? "高频核心" : categoryFilter === "polymeaning" ? "熟词僻义" : "学术概念"}】在今日任务中已无待学词。整条任务队列仍有 {Math.max(0, dailyQueue.queue.length - dailyQueue.position)} 词待学习。
+                </p>
+                <div className="mt-6 flex flex-col sm:flex-row items-center justify-center gap-3">
+                  <button
+                    type="button"
+                    onClick={() => setCategoryFilter("all")}
+                    className="w-full sm:w-auto px-6 py-2.5 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs sm:text-sm transition shadow-md shadow-blue-500/20 cursor-pointer"
+                  >
+                    切回全部继续背词 ({Math.min(dailyQueue.position + 1, dailyQueue.queue.length)} / {dailyQueue.queue.length})
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setMode("list")}
+                    className="w-full sm:w-auto px-5 py-2.5 rounded-2xl border border-slate-200 hover:bg-slate-50 text-slate-700 font-bold text-xs sm:text-sm transition cursor-pointer"
+                  >
+                    前往词表模式查看
                   </button>
                 </div>
               </div>

@@ -515,9 +515,9 @@ export function getWeeklyReport(weekOffset = 0): WeeklyReportData {
   sunday.setDate(sunday.getDate() + 6);
   const sundayStr = formatLocalDate(sunday);
 
-  // 星期标签
+  // 星期标签（全站统一使用中文星期：周一至周日）
   const dayNames = ["周一", "周二", "周三", "周四", "周五", "周六", "周日"];
-  const dayShorts = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+  const dayShorts = ["周一", "周二", "周三", "周四", "周五", "周六", "周日"];
 
   let totalQuestions = 0;
   let totalCorrect = 0;

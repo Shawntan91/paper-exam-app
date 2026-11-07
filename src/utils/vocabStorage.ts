@@ -446,8 +446,8 @@ export function getDailyQueue(
       const raw = localStorage.getItem(VOCAB_DAILY_QUEUE_KEY);
       if (raw) {
         const data: DailyQueueData = JSON.parse(raw);
-        // 如果是当天的队列且筛选一致，则直接恢复该队列
-        if (data.date === todayStr && data.filter === filter && Array.isArray(data.queue)) {
+        // 如果是当天的有效队列，保持主任务队列，避免因筛选切换或空筛选覆盖已存进度
+        if (data.date === todayStr && Array.isArray(data.queue) && data.queue.length > 0) {
           return data;
         }
       }
@@ -458,9 +458,14 @@ export function getDailyQueue(
   const records = getVocabRecords();
   const dueReviewItems: { word: string; nextReview: string }[] = [];
   const unstudiedWords: string[] = [];
+  const favList = filter === "favorite" ? getFavoriteWords() : [];
 
   for (const item of allWords) {
-    if (filter !== "all" && item.category !== filter) continue;
+    if (filter === "favorite") {
+      if (!favList.includes(item.word)) continue;
+    } else if (filter !== "all" && item.category !== filter) {
+      continue;
+    }
     const r = records[item.word];
     if (r && r.status) {
       if (r.nextReview && r.nextReview <= todayStr) {
@@ -486,7 +491,8 @@ export function getDailyQueue(
     reviewCount: reviewQueue.length,
     newCount: newWordsQueue.length,
     dailyTarget: targetCount,
-    completed: fullQueue.length === 0,
+    // 任务是否完成：仅当有词且全部被评价完时才为 true，空队列绝不触发完成
+    completed: false,
     historyToday: {
       learnedNew: 0,
       reviewedDue: 0,
