@@ -12,6 +12,7 @@ import QuestionNavigator from "@/components/exam/QuestionNavigator";
 import ResumeExamModal from "@/components/exam/ResumeExamModal";
 import IeltsExamLayout from "@/components/exam/ielts/IeltsExamLayout";
 import { calculateExamResult } from "@/services/scoringService";
+import { recordExamSubmission } from "@/utils/studyTracker";
 import { Send, CheckCircle2, AlertCircle, BookOpen, Loader2, Columns, Clock } from "lucide-react";
 import Link from "next/link";
 
@@ -85,6 +86,7 @@ export default function ExamRoomPage() {
       const examResult = calculateExamResult(finalExam);
       saveActiveExam(finalExam);
       saveExamResult(examResult);
+      recordExamSubmission(examResult);
 
       router.replace(`/result/${finalExam.id}`);
     } catch (e) {

@@ -41,7 +41,17 @@ export function calculateExamResult(exam: Exam): ExamResult {
       effectiveAnswer = (q.verifiedAnswer || q.aiAnswer) || undefined;
     }
 
+    // Question points:
+    // Cloze defaults to 0.5 point (20 questions = 10 points), single choice defaults to 1 point, multiple choice defaults to 2 points
+    const isMulti = q.type === "multiple_choice";
+    const isCloze = Boolean(q.isCloze || (exam.title && exam.title.includes("完形")));
+    const defaultPoints = isCloze ? 0.5 : isMulti ? 2 : 1;
+    const maxPoints = q.points !== undefined ? q.points : defaultPoints;
+
     let isCorrect = false;
+    let isPartial = false;
+    let pointsEarned = 0;
+
     if (exam.answerMode !== "practice" && effectiveAnswer) {
       const canonUser = canonicalAnswer(userAns);
       const canonTarget = canonicalAnswer(effectiveAnswer);
@@ -49,18 +59,21 @@ export function calculateExamResult(exam: Exam): ExamResult {
 
       if (isCorrect) {
         correctCount++;
+        pointsEarned = maxPoints;
       } else if (isAnswered) {
+        // 考研多选漏选部分分规则：用户选项为官方答案真子集且无任何错选，得部分分（如2分题得1分）
+        if (isMulti && canonUser.length > 0) {
+          const userLetters = canonUser.split("");
+          const targetLetters = canonTarget.split("");
+          const hasNoWrong = userLetters.every((c) => targetLetters.includes(c));
+          if (hasNoWrong && userLetters.length < targetLetters.length) {
+            isPartial = true;
+            pointsEarned = Math.round((maxPoints / 2) * 10) / 10;
+          }
+        }
         wrongCount++;
       }
     }
-
-    // Question points:
-    // Cloze defaults to 0.5 point (20 questions = 10 points), single choice defaults to 1 point, multiple choice defaults to 2 points
-    const isMulti = q.type === "multiple_choice";
-    const isCloze = Boolean(q.isCloze || (exam.title && exam.title.includes("完形")));
-    const defaultPoints = isCloze ? 0.5 : isMulti ? 2 : 1;
-    const maxPoints = q.points !== undefined ? q.points : defaultPoints;
-    const pointsEarned = isCorrect ? maxPoints : 0;
 
     totalMaxScore += maxPoints;
     earnedScore += pointsEarned;
@@ -78,6 +91,7 @@ export function calculateExamResult(exam: Exam): ExamResult {
       userAnswer: userAns ? canonicalAnswer(userAns) : undefined,
       effectiveAnswer: effectiveAnswer ? canonicalAnswer(effectiveAnswer) : undefined,
       isCorrect,
+      isPartial,
       isUnanswered: !isAnswered,
       pointsEarned,
       maxPoints,

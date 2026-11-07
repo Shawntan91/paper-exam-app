@@ -80,6 +80,8 @@ export default function HomePage() {
   const [activationModalOpen, setActivationModalOpen] = useState(false);
   const [activationTargetTitle, setActivationTargetTitle] = useState<string | undefined>();
   const [showBackupModal, setShowBackupModal] = useState(false);
+  const [deleteConfirmItem, setDeleteConfirmItem] = useState<{ id: string; title: string } | null>(null);
+  const [showClearAllConfirm, setShowClearAllConfirm] = useState(false);
   const [retakeModal, setRetakeModal] = useState<{
     isOpen: boolean;
     title: string;
@@ -669,7 +671,7 @@ export default function HomePage() {
         <div className="text-center max-w-2xl mx-auto mb-8">
           <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-blue-50 border border-blue-200 text-blue-700 text-xs font-semibold mb-5">
             <Sparkles className="w-3.5 h-3.5 text-blue-600" />
-            <span>AI 大模型高精度识别 · 完形空格动态填词 · 雅思双栏分屏 · 错题3次掌握</span>
+            <span>AI 大模型高精度识别 · 完形空格动态填词 · 标准双栏分屏 · 错题3次掌握</span>
           </div>
 
           <h2 className="text-3xl sm:text-4xl font-extrabold text-slate-900 tracking-tight leading-tight mb-3">
@@ -1181,7 +1183,7 @@ export default function HomePage() {
                       <span>英语（二）历年精选真题专项互刷题库</span>
                     </h3>
                     <p className="text-xs sm:text-sm text-slate-600 mt-1.5 leading-relaxed">
-                      精选收录 2010~2024 年英语二高价值真题：完形填空精练（7套·140题）+ 传统阅读4篇（6套·120题）+ 完整套卷模拟（2套·80题）。支持雅思双栏分屏模考！
+                      精选收录 2010~2024 年英语二高价值真题：完形填空精练（7套·140题）+ 传统阅读4篇（6套·120题）+ 完整套卷模拟（2套·80题）。支持全真双栏分屏模考！
                     </p>
                   </div>
 
@@ -1388,9 +1390,9 @@ export default function HomePage() {
                                 onClick={() => handleStartEnglish2(item, "ielts")}
                                 disabled={isLoading}
                                 className="py-1.5 px-1 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 rounded-lg text-xs font-bold text-center transition cursor-pointer"
-                                title="以雅思全真双栏分屏界面模考"
+                                title="以全真双栏分屏界面模考"
                               >
-                                雅思机考
+                                机考分屏
                               </button>
 
                               <button
@@ -1429,7 +1431,7 @@ export default function HomePage() {
                       <span>GMAT 逻辑 × 阅读 · 考研英语一双轨集训（23 份独立训练单元）</span>
                     </h3>
                     <p className="text-xs sm:text-sm text-slate-600 mt-1.5 leading-relaxed">
-                      严格划分为 23 份独立单元，完整保留逻辑题型（削弱、加强、假设、解释、评价）与阅读精读篇章，支持雅思分屏与错题3次掌握！
+                      严格划分为 23 份独立单元，完整保留逻辑题型（削弱、加强、假设、解释、评价）与阅读精读篇章，支持双栏分屏与错题3次掌握！
                     </p>
                   </div>
 
@@ -2573,7 +2575,7 @@ export default function HomePage() {
                   {recents.length > 0 && (
                     <button
                       type="button"
-                      onClick={handleClearAll}
+                      onClick={() => setShowClearAllConfirm(true)}
                       className="text-xs text-slate-400 hover:text-red-600 flex items-center gap-1.5 transition px-3 py-1.5 rounded-xl hover:bg-red-50 border border-slate-200 cursor-pointer w-fit"
                     >
                       <Trash2 className="w-3.5 h-3.5" />
@@ -2748,7 +2750,7 @@ export default function HomePage() {
 
                       <button
                         type="button"
-                        onClick={() => handleDeleteItem(item.id, item.title)}
+                        onClick={() => setDeleteConfirmItem({ id: item.id, title: item.title })}
                         className="p-2 rounded-xl text-slate-300 hover:text-red-600 hover:bg-red-50 transition cursor-pointer"
                         title="删除此试卷记录"
                       >
@@ -2772,8 +2774,93 @@ export default function HomePage() {
       </main>
 
       <footer className="py-6 border-t border-slate-200 bg-white text-center text-xs text-slate-400 mt-12">
-        在线选择题智能模考系统 · 单选/多选 · 英语完形动态填词 · 雅思双栏分屏 · 错题3次掌握 · 真实时钟防休眠
+        在线选择题智能模考系统 · 单选/多选 · 英语完形动态填词 · 标准双栏分屏 · 错题3次掌握 · 真实时钟防休眠
       </footer>
+
+      {/* Delete Single Exam Confirmation Modal */}
+      {deleteConfirmItem && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs animate-in fade-in duration-150">
+          <div className="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl border border-slate-200 animate-in zoom-in-95 duration-150 space-y-4">
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 rounded-2xl bg-rose-100 text-rose-700 flex items-center justify-center flex-shrink-0">
+                <Trash2 className="w-5 h-5" />
+              </div>
+              <h3 className="text-base font-bold text-slate-800">
+                确认删除此试卷记录？
+              </h3>
+            </div>
+            <div className="space-y-2 text-xs text-slate-600 leading-relaxed">
+              <p>
+                即将删除试卷：<strong className="text-slate-900 font-bold">《{deleteConfirmItem.title}》</strong>
+              </p>
+              <p className="text-rose-700 bg-rose-50 p-2.5 rounded-xl border border-rose-200/60">
+                ⚠️ 注意：该试卷的成绩单与答卷缓存将被清理；<strong>错题本中的错题记录将继续完整保留</strong>。
+              </p>
+            </div>
+            <div className="flex items-center justify-end gap-2.5 pt-2">
+              <button
+                type="button"
+                onClick={() => setDeleteConfirmItem(null)}
+                className="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100 transition cursor-pointer"
+              >
+                取消
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  handleDeleteItem(deleteConfirmItem.id, deleteConfirmItem.title);
+                  setDeleteConfirmItem(null);
+                }}
+                className="px-4 py-2 rounded-xl text-xs font-bold text-white bg-rose-600 hover:bg-rose-700 transition shadow-sm cursor-pointer"
+              >
+                确认删除
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Clear All Confirmation Modal */}
+      {showClearAllConfirm && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs animate-in fade-in duration-150">
+          <div className="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl border border-slate-200 animate-in zoom-in-95 duration-150 space-y-4">
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 rounded-2xl bg-rose-100 text-rose-700 flex items-center justify-center flex-shrink-0">
+                <Trash2 className="w-5 h-5" />
+              </div>
+              <h3 className="text-base font-bold text-slate-800">
+                确认清空全部记录？
+              </h3>
+            </div>
+            <div className="space-y-2 text-xs text-slate-600 leading-relaxed">
+              <p className="text-rose-700 bg-rose-50 p-2.5 rounded-xl border border-rose-200/60">
+                ⚠️ 确定要清空所有试卷记录和答卷缓存吗？此操作不可逆。错题本与词汇数据不受影响。
+              </p>
+            </div>
+            <div className="flex items-center justify-end gap-2.5 pt-2">
+              <button
+                type="button"
+                onClick={() => setShowClearAllConfirm(false)}
+                className="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100 transition cursor-pointer"
+              >
+                取消
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  clearAllRecentExams();
+                  setRecents([]);
+                  setShowClearAllConfirm(false);
+                  showToast("已清空所有试卷记录");
+                }}
+                className="px-4 py-2 rounded-xl text-xs font-bold text-white bg-rose-600 hover:bg-rose-700 transition shadow-sm cursor-pointer"
+              >
+                确认清空
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Retake Confirmation Modal */}
       {retakeModal && retakeModal.isOpen && (

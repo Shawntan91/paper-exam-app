@@ -144,7 +144,7 @@ export const ExamDurationModal: React.FC<ExamDurationModalProps> = ({
         {/* Paper Info Pill */}
         <div className="bg-slate-50 border border-slate-200/80 rounded-xl px-3.5 py-2 mb-4 flex items-center justify-between text-xs text-slate-600">
           <span>题目数量：<strong className="text-slate-900">{questionCount}</strong> 道题目</span>
-          <span className="text-blue-600 font-medium">雅思全真机考双栏界面</span>
+          <span className="text-blue-600 font-medium">全真机考双栏分屏界面</span>
         </div>
 
         {/* Presets List */}

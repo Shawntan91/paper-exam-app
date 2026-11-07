@@ -109,7 +109,7 @@ export const StudyDashboardBanner: React.FC = () => {
                     <span className="text-xl sm:text-2xl font-black font-mono leading-none mt-0.5">
                       {daysUntil >= 0 ? `D-${daysUntil}` : `+${Math.abs(daysUntil)}`}
                     </span>
-                    <span className="text-[9px] opacity-80 mt-0.5">DAYS</span>
+                    <span className="text-[9px] opacity-80 mt-0.5">天</span>
                   </div>
                 </div>
 
@@ -258,13 +258,13 @@ export const StudyDashboardBanner: React.FC = () => {
 
             {/* 颜色标尺与图例 */}
             <div className="flex items-center gap-1.5 text-[10px] text-slate-400 self-end sm:self-auto">
-              <span>Less</span>
+              <span>少</span>
               <span className="w-3 h-3 rounded-xs bg-slate-200" />
               <span className="w-3 h-3 rounded-xs bg-emerald-200" />
               <span className="w-3 h-3 rounded-xs bg-emerald-300" />
               <span className="w-3 h-3 rounded-xs bg-emerald-400" />
               <span className="w-3 h-3 rounded-xs bg-emerald-600" />
-              <span>More</span>
+              <span>多</span>
             </div>
           </div>
 

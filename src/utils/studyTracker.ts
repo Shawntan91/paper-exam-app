@@ -266,12 +266,14 @@ export function recordExamSubmission(result: ExamResult): void {
         : (result.questionDetails?.filter((d) => !d.isUnanswered && d.userAnswer && d.userAnswer !== "未作答").length ?? (result.totalQuestions || 0));
     const qCount = Math.max(0, answeredCount);
 
+    const validTimeSec = Math.max(result.timeSpentSeconds || 0, qCount > 0 ? 30 : 0);
+
     const updatedSubjectStats = {
       ...(prev.subjectStats || {}),
       [subj]: {
         questions: prevSubj.questions + qCount,
         correct: prevSubj.correct + (result.correctCount || 0),
-        timeSeconds: prevSubj.timeSeconds + (result.timeSpentSeconds || 0),
+        timeSeconds: prevSubj.timeSeconds + validTimeSec,
       },
     };
 
@@ -279,7 +281,7 @@ export function recordExamSubmission(result: ExamResult): void {
       ...prev,
       questionsCount: prev.questionsCount + qCount,
       correctCount: prev.correctCount + (result.correctCount || 0),
-      timeSpentSeconds: prev.timeSpentSeconds + (result.timeSpentSeconds || 0),
+      timeSpentSeconds: prev.timeSpentSeconds + validTimeSec,
       examsCompleted: prev.examsCompleted + 1,
       subjectStats: updatedSubjectStats,
     };
@@ -759,4 +761,13 @@ export function autoBackfillFromHistory(): Record<string, DailyStudyRecord> {
   }
 
   return records;
+}
+
+// 全局监听试卷提交事件，彻底避免模块间循环依赖导致的回调失效
+if (typeof window !== "undefined") {
+  window.addEventListener("paper-exam-submitted", (e: any) => {
+    if (e?.detail) {
+      recordExamSubmission(e.detail);
+    }
+  });
 }

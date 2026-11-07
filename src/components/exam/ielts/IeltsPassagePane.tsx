@@ -519,7 +519,7 @@ export const IeltsPassagePane: React.FC<IeltsPassagePaneProps> = ({
             <div className="flex items-center justify-between mb-3">
               <div className="flex items-center gap-2 text-sm font-bold text-slate-900">
                 <StickyNote className="w-4 h-4 text-amber-600" />
-                <span>雅思做题便签笔记（Note）</span>
+                <span>做题便签笔记（Note）</span>
               </div>
               <button
                 type="button"

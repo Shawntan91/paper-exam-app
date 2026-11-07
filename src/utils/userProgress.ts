@@ -211,9 +211,9 @@ function syncMistakeBankWithProgress(
       list[idx].consecutiveCorrect = progress.consecutiveCorrect;
       list[idx].lastReviewedAt = Date.now();
 
-      if (progress.status === "MASTERED" || progress.consecutiveCorrect >= 3) {
+      if (progress.consecutiveCorrect >= 3) {
         list[idx].mastered = true;
-      } else if (!progress.lastResult) {
+      } else {
         list[idx].mastered = false;
       }
 

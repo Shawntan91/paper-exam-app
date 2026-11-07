@@ -107,10 +107,17 @@ export default function ReviewPage() {
 
   const singleQuestions = questions.filter((q) => q.type !== "multiple_choice");
   const multiQuestions = questions.filter((q) => q.type === "multiple_choice");
-  const totalMaxScore = questions.reduce(
-    (acc, q) => acc + (q.points !== undefined ? q.points : q.type === "multiple_choice" ? 2 : 1),
+  const singleTotalScore = singleQuestions.reduce(
+    (acc, q) => acc + (q.points !== undefined ? q.points : 1),
     0
   );
+  const multiTotalScore = multiQuestions.reduce(
+    (acc, q) => acc + (q.points !== undefined ? q.points : 2),
+    0
+  );
+  const totalMaxScore = singleTotalScore + multiTotalScore;
+  const singlePerPt = singleQuestions.length > 0 ? (singleTotalScore / singleQuestions.length).toString() : "1";
+  const multiPerPt = multiQuestions.length > 0 ? (multiTotalScore / multiQuestions.length).toString() : "2";
 
   return (
     <div className="flex-1 flex flex-col bg-slate-50">
@@ -179,13 +186,13 @@ export default function ReviewPage() {
                   共提取 <strong className="text-blue-600 text-sm">{questions.length}</strong> 道选择题
                   {multiQuestions.length > 0 ? (
                     <span className="text-slate-600 ml-1.5 font-medium">
-                      （单选 <strong className="text-blue-600">{singleQuestions.length}</strong> 题/各1分，
-                      多选 <strong className="text-purple-600">{multiQuestions.length}</strong> 题/各2分，
+                      （单选 <strong className="text-blue-600">{singleQuestions.length}</strong> 题/各{singlePerPt}分，
+                      多选 <strong className="text-purple-600">{multiQuestions.length}</strong> 题/各{multiPerPt}分，
                       总分 <strong className="text-slate-900">{totalMaxScore}</strong> 分）
                     </span>
                   ) : (
                     <span className="text-slate-600 ml-1.5 font-medium">
-                      （单选 {singleQuestions.length} 题/各1分，总分 {totalMaxScore} 分）
+                      （单选 {singleQuestions.length} 题/各{singlePerPt}分，总分 {totalMaxScore} 分）
                     </span>
                   )}
                   {warningCount > 0 && (

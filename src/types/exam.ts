@@ -38,6 +38,7 @@ export interface QuestionDetailResult {
   userAnswer?: string;
   effectiveAnswer?: string;
   isCorrect: boolean;
+  isPartial?: boolean;
   isUnanswered: boolean;
   pointsEarned?: number;
   maxPoints?: number;

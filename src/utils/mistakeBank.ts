@@ -198,6 +198,13 @@ export function toggleMistakeMastered(id: string): boolean {
   });
   if (!item) return false;
   item.mastered = !item.mastered;
+  if (item.mastered) {
+    // 手动标记为已攻克时，连对同步设为3，保证状态与展示完全统一
+    item.consecutiveCorrect = Math.max(item.consecutiveCorrect || 0, 3);
+  } else {
+    // 重新标记为未攻克时，连对重置为0
+    item.consecutiveCorrect = 0;
+  }
   item.lastReviewedAt = Date.now();
   saveMistakeBank(bank);
   return item.mastered;

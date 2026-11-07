@@ -264,11 +264,16 @@ export function saveExamResult(result: ExamResult): void {
       console.error("Failed to sync to mistake bank", err);
     }
     // 自动同步至学习打卡与周报追踪
+    if (typeof window !== "undefined") {
+      window.dispatchEvent(new CustomEvent("paper-exam-submitted", { detail: result }));
+    }
     try {
-      const { recordExamSubmission } = require("./studyTracker");
-      recordExamSubmission(result);
+      const tracker = require("./studyTracker");
+      if (tracker && typeof tracker.recordExamSubmission === "function") {
+        tracker.recordExamSubmission(result);
+      }
     } catch (err) {
-      console.error("Failed to sync to studyTracker", err);
+      console.warn("Failed to sync to studyTracker directly, event dispatched", err);
     }
   } catch (e) {
     console.error("Failed to save exam result", e);
@@ -950,13 +955,63 @@ export function deleteRecentExam(id: string): void {
   try {
     const recents = getRecentExams().filter((r) => r.id !== id);
     safeSetLocalStorage(KEYS.RECENTS, JSON.stringify(recents));
-    localStorage.removeItem(`${KEYS.EXAM_PREFIX}${id}`);
-    localStorage.removeItem(`${KEYS.RESULT_PREFIX}${id}`);
-    memoryResultStore.delete(id);
-    if (localStorage.getItem(KEYS.CURRENT_EXAM) === id) {
+
+    const cleanId = id.replace(/^ielts-/, "");
+    const keysToDelete = [
+      id,
+      cleanId,
+      `ielts-${id}`,
+      `ielts-${cleanId}`,
+      `exam-${cleanId}`,
+      cleanId.replace(/^exam-/, ""),
+    ];
+
+    for (const k of keysToDelete) {
+      localStorage.removeItem(`${KEYS.EXAM_PREFIX}${k}`);
+      localStorage.removeItem(`${KEYS.RESULT_PREFIX}${k}`);
+      try {
+        sessionStorage.removeItem(`${KEYS.EXAM_PREFIX}${k}`);
+        sessionStorage.removeItem(`${KEYS.RESULT_PREFIX}${k}`);
+      } catch {}
+      memoryResultStore.delete(k);
+    }
+
+    // 严密清理：扫描 localStorage 与 sessionStorage，将所有以 paper_result_ 开头且其内部 examId 匹配目标的主题记录彻底删除
+    const scanAndPurge = (storage: Storage) => {
+      const keysToRemove: string[] = [];
+      for (let i = 0; i < storage.length; i++) {
+        const k = storage.key(i);
+        if (k && k.startsWith(KEYS.RESULT_PREFIX)) {
+          try {
+            const raw = storage.getItem(k);
+            if (raw) {
+              const parsed: ExamResult = JSON.parse(raw);
+              if (
+                parsed.examId === id ||
+                parsed.examId === cleanId ||
+                parsed.examId === `ielts-${cleanId}` ||
+                k === `${KEYS.RESULT_PREFIX}${id}` ||
+                k === `${KEYS.RESULT_PREFIX}${cleanId}`
+              ) {
+                keysToRemove.push(k);
+              }
+            }
+          } catch {}
+        }
+      }
+      keysToRemove.forEach((k) => storage.removeItem(k));
+    };
+
+    scanAndPurge(localStorage);
+    try {
+      scanAndPurge(sessionStorage);
+    } catch {}
+
+    if (localStorage.getItem(KEYS.CURRENT_EXAM) === id || localStorage.getItem(KEYS.CURRENT_EXAM) === cleanId) {
       localStorage.removeItem(KEYS.CURRENT_EXAM);
     }
     deleteUploadHistoryItem(id);
+    deleteUploadHistoryItem(cleanId);
     window.dispatchEvent(new CustomEvent("paper-recent-exams-changed", { detail: { id, deleted: true } }));
   } catch (e) {
     console.error("Failed to delete recent exam", e);
@@ -966,12 +1021,23 @@ export function deleteRecentExam(id: string): void {
 export function clearAllRecentExams(): void {
   if (typeof window === "undefined") return;
   try {
-    const recents = getRecentExams();
-    for (const r of recents) {
-      localStorage.removeItem(`${KEYS.EXAM_PREFIX}${r.id}`);
-      localStorage.removeItem(`${KEYS.RESULT_PREFIX}${r.id}`);
-      memoryResultStore.delete(r.id);
-    }
+    const purgeAllPrefixes = (storage: Storage) => {
+      const toRemove: string[] = [];
+      for (let i = 0; i < storage.length; i++) {
+        const k = storage.key(i);
+        if (k && (k.startsWith(KEYS.EXAM_PREFIX) || k.startsWith(KEYS.RESULT_PREFIX))) {
+          toRemove.push(k);
+        }
+      }
+      toRemove.forEach((k) => storage.removeItem(k));
+    };
+
+    purgeAllPrefixes(localStorage);
+    try {
+      purgeAllPrefixes(sessionStorage);
+    } catch {}
+
+    memoryResultStore.clear();
     localStorage.removeItem(KEYS.RECENTS);
     localStorage.removeItem(KEYS.CURRENT_EXAM);
     clearUploadHistory();

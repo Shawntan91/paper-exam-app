@@ -132,7 +132,7 @@ export const QuestionResultItem: React.FC<QuestionResultItemProps> = ({
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-1.5 font-bold text-slate-700">
               <BookOpen className="w-3.5 h-3.5 text-red-600" />
-              <span>雅思机考对应原文：{question.passageTitle || "Passage"}</span>
+              <span>真题篇章对应原文：{question.passageTitle || "篇章阅读"}</span>
               {highlights.length > 0 && (
                 <span className="text-[10px] px-1.5 py-0.2 bg-amber-100 text-amber-800 rounded-full font-normal">
                   含做题高亮
@@ -195,6 +195,14 @@ export const QuestionResultItem: React.FC<QuestionResultItemProps> = ({
               <span>回答正确</span>
               <span className="text-emerald-800 bg-emerald-100/80 px-1.5 py-0.2 rounded font-mono text-[11px]">
                 +{detail.pointsEarned ?? (isMulti ? 2 : 1)}分
+              </span>
+            </span>
+          ) : detail.isPartial || (detail.pointsEarned !== undefined && detail.pointsEarned > 0) ? (
+            <span className="flex items-center gap-1.5 text-xs font-bold text-amber-800 bg-amber-50 px-3 py-1 rounded-full border border-amber-300">
+              <AlertCircle className="w-4 h-4 text-amber-600" />
+              <span>多选漏选 (得部分分)</span>
+              <span className="text-amber-900 bg-amber-100 px-1.5 py-0.2 rounded font-mono text-[11px]">
+                +{detail.pointsEarned}分
               </span>
             </span>
           ) : isUnanswered ? (

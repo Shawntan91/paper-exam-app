@@ -338,7 +338,7 @@ function generateAcademicDiagnosis({
       parts.push(`#### ❌ 错选干扰项【${wrongSelected.join("、")}】失分原因剖析`);
       for (const optKey of wrongSelected) {
         const optVal = options[optKey];
-        const optTitle = optVal ? `- **选项 ${optKey}（${optVal}）**：` : `- **选项 ${optKey}**：`;
+        const optTitle = optVal ? `- **选项 ${optKey}（${optVal}）**` : `- **选项 ${optKey}**`;
         parts.push(optTitle);
 
         const optAnalysis = extractOptionAnalysis(explanation, optKey);
@@ -348,23 +348,23 @@ function generateAcademicDiagnosis({
           // 学科专属避坑提示
           if (subject === "考研政治") {
             parts.push(
-              `  > ⚠️ **命题陷阱警示**：该选项属于考研政治常见干扰设错。通常采用「偷换概念、夸大作用、绝对化表述（如彻底、完全、消除）或将充分条件说成必要条件」，违背考纲唯物辩证法或唯物史观客观规律。`
+              `  > ⚠️ **干扰项剖析**：选项「${optVal || optKey}」属于考研政治常见命题陷阱，可能存在偷换主体、夸大历史作用、使用绝对化表述（如彻底、消除），或与题干时事政策背景不符。`
             );
           } else if (subject === "考研英语") {
             parts.push(
-              `  > ⚠️ **命题陷阱警示**：该选项属于高频混淆项，在篇章语境中存在概念过度外延、褒贬色彩倒置或主谓宾语义搭配不当，易受中文直译母语思维惯性误导。`
+              `  > ⚠️ **命题陷阱警示**：选项「${optVal || optKey}」在篇章语境中存在概念过度外延、褒贬色彩倒置或主谓宾语义搭配不当，易受中文直译母语思维惯性误导。`
             );
           } else if (subject === "考研数学") {
             parts.push(
-              `  > ⚠️ **易错点警示**：往往因忽略定理成立的前置充分必要条件（如函数的连续性、可微性，或矩阵正定、对称前提），或因代数符号失误导致误选。`
+              `  > ⚠️ **易错点警示**：选项「${optVal || optKey}」往往因忽略定理成立的前置充分必要条件（如连续性、可微性，或矩阵正定、对称前提），或代数符号正负判断失误。`
             );
           } else if (subject === "苏州大学858材料学") {
             parts.push(
-              `  > ⚠️ **微观机理警示**：该选项混淆了关键相变机理或晶体结构特征，不符合热力学吉布斯自由能判据或相图杠杆定律。`
+              `  > ⚠️ **微观机理警示**：选项「${optVal || optKey}」混淆了关键相变机理或晶体结构特征，不符合热力学自由能判据或微观组织构效规律。`
             );
           } else {
             parts.push(
-              `  > ⚠️ **命题陷阱警示**：该选项为命题人设置的典型干扰项，概念边界模糊，与题干限定的特定时空范围或逻辑前提相悖。`
+              `  > ⚠️ **命题陷阱警示**：选项「${optVal || optKey}」为命题人设置的典型干扰项，概念边界模糊，与题干限定的特定时空范围或逻辑前提相悖。`
             );
           }
         }
@@ -377,7 +377,7 @@ function generateAcademicDiagnosis({
       parts.push(`#### ⚠️ 遗漏正选项【${missedOptions.join("、")}】考点未识别提示`);
       for (const optKey of missedOptions) {
         const optVal = options[optKey];
-        const optTitle = optVal ? `- **选项 ${optKey}（${optVal}）**：` : `- **选项 ${optKey}**：`;
+        const optTitle = optVal ? `- **选项 ${optKey}（${optVal}）**` : `- **选项 ${optKey}**`;
         parts.push(optTitle);
 
         const optAnalysis = extractOptionAnalysis(explanation, optKey);
@@ -386,11 +386,11 @@ function generateAcademicDiagnosis({
         } else {
           if (subject === "考研政治") {
             parts.push(
-              `  > 📌 **正解考点**：该选项表述精准符合考纲核心原理，切中题干设问指向，属于必须选取的科学论断。`
+              `  > 📌 **漏选考点**：选项「${optVal || optKey}」准确切中题干设问指向，表述精准符合考纲核心原理与党中央重要战略部署，属于必选的科学论断。`
             );
           } else {
             parts.push(
-              `  > 📌 **正解考点**：该选项切中题干核心逻辑，符合官方考纲与参考答案设定的正向考察意图。`
+              `  > 📌 **正解考点**：选项「${optVal || optKey}」切中题干核心逻辑，符合官方考纲与参考答案设定的正向考察意图。`
             );
           }
         }
@@ -409,7 +409,7 @@ function generateAcademicDiagnosis({
   if (correctKeys.length > 0) {
     for (const optKey of correctKeys) {
       const optVal = options[optKey];
-      const optTitle = optVal ? `- **选项 ${optKey}（${optVal}）**：` : `- **选项 ${optKey}**：`;
+      const optTitle = optVal ? `- **选项 ${optKey}（${optVal}）**` : `- **选项 ${optKey}**`;
       parts.push(optTitle);
 
       const optAnalysis = extractOptionAnalysis(explanation, optKey);
@@ -417,15 +417,15 @@ function generateAcademicDiagnosis({
         parts.push(`  > ${optAnalysis}`);
       } else {
         if (subject === "考研政治") {
-          parts.push(`  > 📌 **理论依据**：完全符合马克思主义哲学原理、毛中特或时政考纲既定论断，表述严谨科学。`);
+          parts.push(`  > 📌 **正解理论依据**：选项「${optVal || optKey}」完全符合马克思主义哲学原理、毛中特或最新时政考纲既定论断，表述严谨科学。`);
         } else if (subject === "考研英语") {
-          parts.push(`  > 📌 **语境搭配**：符合真题篇章上下文的逻辑顺承关系与地道英文词汇搭配，准确传达作者主旨。`);
+          parts.push(`  > 📌 **语境与搭配依据**：选项「${optVal || optKey}」符合真题篇章上下文的逻辑顺承关系与地道英文词汇搭配，准确传达作者主旨。`);
         } else if (subject === "考研数学") {
-          parts.push(`  > 📌 **定理判据**：由数学定理严格推导成立，无边界反例，结论严谨完备。`);
+          parts.push(`  > 📌 **定理判据**：选项「${optVal || optKey}」由数学定理严格推导成立，无边界反例，结论严谨完备。`);
         } else if (subject === "苏州大学858材料学") {
-          parts.push(`  > 📌 **物理化学机理**：符合晶体结构对称性、缺陷热力学或相图平衡转变法则。`);
+          parts.push(`  > 📌 **物理化学机理**：选项「${optVal || optKey}」符合晶体微观结构对称性、缺陷热力学或相图平衡转变法则。`);
         } else {
-          parts.push(`  > 📌 **正解关键**：符合学科大纲核心知识体系与命题立意要求。`);
+          parts.push(`  > 📌 **正解关键**：选项「${optVal || optKey}」符合学科大纲核心知识体系与命题立意要求。`);
         }
       }
     }
@@ -458,13 +458,30 @@ function generateAcademicDiagnosis({
       `- **巧用反例法与特殊值法**：选择题若直接推导复杂，可尝试代入满足条件的简明函数（如 $f(x)=x$）或特殊对称矩阵排除错误项，省时且不易出错。`
     );
   } else if (subject === "苏州大学858材料学") {
-    if (/玻璃/i.test(question.content)) {
+    const content = question.content || "";
+    if (/固溶|强化|位错|晶界|塑性|变形/i.test(content)) {
+      parts.push(
+        `- **强化机理与微观缺陷要诀**：固溶强化主要源于溶质原子引起的晶格畸变及其与位错的交互作用（弹性、电学、模量气团锁定），阻碍位错滑移运动，从而提高强度与硬度；细晶强化则是唯一能同时提升强度和韧性的机制。`
+      );
+    } else if (/键合|电负性|离子键|共价键|范德华/i.test(content)) {
+      parts.push(
+        `- **化学键与原子结合能要诀**：离子键无饱和性与方向性，依靠库仑静电引力结合；共价键由共用电子对构成，具有显著的方向性与饱和性；两元素电负性差值越大，离子键比例越高。`
+      );
+    } else if (/配位数|密排|晶胞|点阵|晶体结构|滑移/i.test(content)) {
+      parts.push(
+        `- **晶体结构与点阵审题要点**：严格区分「空间点阵（几何点抽象）」与「晶体结构（点阵 + 结构基元）」；立方晶系仅有 SC、BCC、FCC 三种布拉菲点阵，不存在底心立方；FCC 与 HCP 配位数均为 12，BCC 为 8。`
+      );
+    } else if (/相图|相律|共晶|形核|过冷/i.test(content)) {
+      parts.push(
+        `- **相平衡与相变热力学要诀**：恒压相律 $f = C - P + 1$；结晶热力学驱动力随过冷度增大而增加；二元相图两相区任意合金成分的平衡相相对质量分数严格遵循杠杆定律。`
+      );
+    } else if (/玻璃/i.test(content)) {
       parts.push(
         `- **氧化物玻璃形成体要诀**：根据扎卡里阿森（Zachariasen）规则，$SiO_2$、$B_2O_3$、$P_2O_5$ 是经典网络形成体；$SiC$ 等强共价高熔点晶体由于形核驱动力极大，冷却时瞬间结晶，绝不可能形成玻璃。`
       );
     } else {
       parts.push(
-        `- **858 审题要点**：严格区分「空间点阵（几何几何点抽象）」与「晶体结构（点阵 + 结构基元）」；立方晶系仅有 SC、BCC、FCC 三种布拉菲点阵，不存在底心立方。`
+        `- **858 核心机理心法**：紧扣微观组织结构与宏观力学/物理性能之间的内在构效关系，紧抓热力学平衡判据与动力学扩散机制进行因果推演。`
       );
     }
   } else {
@@ -473,12 +490,11 @@ function generateAcademicDiagnosis({
     );
   }
 
-  // 6. 严密模板空槽清洗过滤（确保绝无（）、（……）或悬空冒号）
+  // 6. 严密模板空槽清洗过滤（确保绝无（）、（……）等空白占位）
   let resultText = parts.join("\n");
   resultText = resultText.replace(/（\s*）/g, "");
   resultText = resultText.replace(/（\s*……\s*）/g, "");
   resultText = resultText.replace(/\(\s*\)/g, "");
-  resultText = resultText.replace(/([：:])\s*$/gm, "$1 详见解析说明");
 
   return resultText;
 }

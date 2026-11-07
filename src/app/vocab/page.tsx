@@ -109,6 +109,12 @@ export default function VocabPage() {
   const [isFlipped, setIsFlipped] = useState(false);
   const [autoSpeak, setAutoSpeak] = useState(true);
   const [isRandomMode, setIsRandomMode] = useState(false);
+  const [expandedExamples, setExpandedExamples] = useState<Record<string, boolean>>({});
+  const [spellingSource, setSpellingSource] = useState<"today" | "all">("today");
+
+  const toggleExampleExpand = (word: string) => {
+    setExpandedExamples((prev) => ({ ...prev, [word]: !prev[word] }));
+  };
 
   // 拼写默写模式状态
   const [spellInput, setSpellInput] = useState("");
@@ -177,8 +183,8 @@ export default function VocabPage() {
         if (!record || record.status !== statusFilter) return false;
       }
 
-      // 关键词搜索
-      if (searchQuery.trim()) {
+      // 关键词搜索（仅在词表模式下生效，避免切到默写或刷词卡片模式时因残留关键字导致队列异常）
+      if (mode === "list" && searchQuery.trim()) {
         const q = searchQuery.trim().toLowerCase();
         const matchWord = item.word.toLowerCase().includes(q);
         const matchMeaning = item.meaning.toLowerCase().includes(q);
@@ -187,15 +193,21 @@ export default function VocabPage() {
 
       return true;
     });
-  }, [categoryFilter, statusFilter, searchQuery, favorites, records]);
+  }, [categoryFilter, statusFilter, searchQuery, favorites, records, mode]);
 
-  // 卡片/默写展示列表（支持洗牌顺序持久化）
+  // 卡片/默写展示列表（默写模式优先使用今日任务队列，支持洗牌顺序持久化）
   const currentCardWords = useMemo(() => {
+    if (mode === "spelling" && spellingSource === "today" && dailyQueue.queue.length > 0) {
+      const todayWords = dailyQueue.queue
+        .map((w) => wordMap.get(w))
+        .filter(Boolean) as VocabWord[];
+      if (todayWords.length > 0) return todayWords;
+    }
     if (isRandomMode && (mode === "card" || mode === "spelling")) {
       return getShuffledWords(baseFilteredWords, categoryFilter);
     }
     return baseFilteredWords;
-  }, [baseFilteredWords, isRandomMode, mode, categoryFilter]);
+  }, [baseFilteredWords, isRandomMode, mode, categoryFilter, spellingSource, dailyQueue.queue, wordMap]);
 
   // 断点恢复：切换模式或筛选时恢复对应断点位置 (5.3)
   useEffect(() => {
@@ -1171,6 +1183,44 @@ export default function VocabPage() {
         {/* ----------------- MODE 3: 拼写默写测试 (SPELLING TEST) ----------------- */}
         {mode === "spelling" && (
           <div className="max-w-xl mx-auto">
+            {/* 默写词库队列切换 */}
+            {dailyQueue.queue.length > 0 && (
+              <div className="flex items-center justify-center gap-2 mb-4">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSpellingSource("today");
+                    setCardIndex(0);
+                    setSpellFeedback("idle");
+                    setSpellInput("");
+                  }}
+                  className={`px-3 py-1.5 rounded-full text-xs font-bold transition cursor-pointer ${
+                    spellingSource === "today"
+                      ? "bg-indigo-600 text-white shadow-xs"
+                      : "bg-white text-slate-600 border border-slate-200 hover:bg-slate-50"
+                  }`}
+                >
+                  📅 今日任务词 ({dailyQueue.queue.length})
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSpellingSource("all");
+                    setCardIndex(0);
+                    setSpellFeedback("idle");
+                    setSpellInput("");
+                  }}
+                  className={`px-3 py-1.5 rounded-full text-xs font-bold transition cursor-pointer ${
+                    spellingSource === "all"
+                      ? "bg-indigo-600 text-white shadow-xs"
+                      : "bg-white text-slate-600 border border-slate-200 hover:bg-slate-50"
+                  }`}
+                >
+                  📚 分类词库 ({baseFilteredWords.length})
+                </button>
+              </div>
+            )}
+
             {currentCard ? (
               <div className="bg-white rounded-3xl border border-slate-200 shadow-xl shadow-slate-200/50 p-8 sm:p-10">
                 <div className="flex items-center justify-between text-xs text-slate-400 mb-6">
@@ -1368,9 +1418,26 @@ export default function VocabPage() {
                           </p>
 
                           {item.example && (
-                            <p className="text-xs text-slate-400 italic mt-1 truncate">
-                              &ldquo;{item.example}&rdquo;
-                            </p>
+                            <div className="mt-1">
+                              <p
+                                onClick={() => toggleExampleExpand(item.word)}
+                                className={`text-xs text-slate-500 italic cursor-pointer transition ${
+                                  expandedExamples[item.word] ? "whitespace-normal break-words" : "line-clamp-1"
+                                }`}
+                                title="点击展开/收起例句全文"
+                              >
+                                &ldquo;{item.example}&rdquo;
+                              </p>
+                              {item.example.length > 50 && (
+                                <button
+                                  type="button"
+                                  onClick={() => toggleExampleExpand(item.word)}
+                                  className="text-[10px] text-blue-500 hover:text-blue-700 font-medium select-none mt-0.5 cursor-pointer"
+                                >
+                                  {expandedExamples[item.word] ? "收起全文" : "展开全文"}
+                                </button>
+                              )}
+                            </div>
                           )}
                         </div>
 

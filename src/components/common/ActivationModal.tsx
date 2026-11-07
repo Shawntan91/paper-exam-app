@@ -81,7 +81,7 @@ export const ActivationModal: React.FC<ActivationModalProps> = ({
                 《<strong className="text-slate-800">{targetTitle}</strong>》为群友/班级专享题库，请输入卡密兑换码一键解锁全部试卷与解析。
               </span>
             ) : (
-              "输入班级/社群专属卡密，即可永久解锁 2012~2026 全年英语真题与徐涛政治全套模拟卷！"
+              "输入班级/社群专属卡密，即可解锁考研英语真题题库、徐涛政治核心模拟卷与专业课题库的完整特权！"
             )}
           </p>
         </div>

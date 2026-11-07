@@ -907,21 +907,46 @@ export default function MistakesBankPage() {
                             <Lightbulb className="w-3 h-3 text-purple-600" />
                             <span>核心考点剖析</span>
                           </button>
-                          {item.userAnswer && item.userAnswer !== "未作答" && (
-                            <button
-                              type="button"
-                              onClick={() =>
-                                handleAskAi(
-                                  item,
-                                  `我当时选了【${item.userAnswer}】，请详细指出我为什么会选错，这个干扰项的命题陷阱在哪里？`
-                                )
-                              }
-                              disabled={isAiLoading}
-                              className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-red-100/70 hover:bg-red-200 text-red-800 text-[11px] font-medium transition cursor-pointer disabled:opacity-50"
-                            >
-                              <span>❌ 诊断为何选【{item.userAnswer}】错误</span>
-                            </button>
-                          )}
+                          {item.userAnswer && item.userAnswer !== "未作答" && (() => {
+                            const uKeys = Array.from(new Set((item.userAnswer || "").toUpperCase().replace(/[^A-E]/g, "").split("")));
+                            const cKeys = Array.from(new Set((item.correctAnswer || "").toUpperCase().replace(/[^A-E]/g, "").split("")));
+                            const isPureSubset = uKeys.length > 0 && uKeys.length < cKeys.length && uKeys.every((k) => cKeys.includes(k));
+                            const missedLetters = cKeys.filter((k) => !uKeys.includes(k));
+
+                            if (isPureSubset) {
+                              return (
+                                <button
+                                  type="button"
+                                  onClick={() =>
+                                    handleAskAi(
+                                      item,
+                                      `我当时选了【${item.userAnswer}】，未选任何错误项，但遗漏了正确选项【${missedLetters.join("、")}】。请重点诊断我漏选的原因，以及多选审题要点。`
+                                    )
+                                  }
+                                  disabled={isAiLoading}
+                                  className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-100/70 hover:bg-amber-200 text-amber-800 text-[11px] font-medium transition cursor-pointer disabled:opacity-50"
+                                >
+                                  <span>⚠️ 诊断多选漏选【{missedLetters.join("、")}】与考点</span>
+                                </button>
+                              );
+                            }
+
+                            return (
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  handleAskAi(
+                                    item,
+                                    `我当时选了【${item.userAnswer}】，请详细指出我为什么会选错，这个干扰项的命题陷阱在哪里？`
+                                  )
+                                }
+                                disabled={isAiLoading}
+                                className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-red-100/70 hover:bg-red-200 text-red-800 text-[11px] font-medium transition cursor-pointer disabled:opacity-50"
+                              >
+                                <span>❌ 诊断为何选【{item.userAnswer}】错误</span>
+                              </button>
+                            );
+                          })()}
                           <button
                             type="button"
                             onClick={() => handleAskAi(item, "请传授考场上快速秒杀此类题型的技巧或避坑口诀")}
