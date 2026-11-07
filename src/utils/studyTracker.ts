@@ -601,7 +601,7 @@ export function autoBackfillFromHistory(): Record<string, DailyStudyRecord> {
     // 1. 汇总当前真实存在的已交卷试卷（按 examId 去重）
     const recents = getRecentExams();
     const countedExamIds = new Set<string>();
-    const datesWithSubmittedExam = new Set<string>();
+    const dayAnsweredQIds = new Map<string, Set<string>>();
 
     recents.forEach((item) => {
       if (item.status === "submitted" && item.updatedAt) {
@@ -613,7 +613,8 @@ export function autoBackfillFromHistory(): Record<string, DailyStudyRecord> {
 
         const ts = res.submittedAt || item.updatedAt;
         const dateStr = formatLocalDate(new Date(ts));
-        datesWithSubmittedExam.add(dateStr);
+        if (!dayAnsweredQIds.has(dateStr)) dayAnsweredQIds.set(dateStr, new Set());
+        const dayQSet = dayAnsweredQIds.get(dateStr)!;
 
         if (!records[dateStr]) {
           records[dateStr] = {
@@ -627,23 +628,28 @@ export function autoBackfillFromHistory(): Record<string, DailyStudyRecord> {
           };
         }
 
+        const validAnsweredDetails = (res.questionDetails || []).filter(
+          (d) => !d.isUnanswered && d.userAnswer && d.userAnswer !== "未作答"
+        );
         const answeredCount =
           res.answeredCount !== undefined
             ? res.answeredCount
-            : res.questionDetails
-            ? res.questionDetails.filter(
-                (d) => !d.isUnanswered && d.userAnswer && d.userAnswer !== "未作答"
-              ).length
-            : 0;
+            : validAnsweredDetails.length;
         const qCount = Math.max(0, answeredCount);
         const cCount = qCount > 0 ? Math.max(0, res.correctCount || 0) : 0;
         const timeSec = qCount > 0 ? Math.max(0, res.timeSpentSeconds || 0) : 0;
         const subj = detectSubject(res.title || item.title || item.id);
 
+        validAnsweredDetails.forEach((d) => {
+          if (d.question?.id) dayQSet.add(d.question.id);
+        });
+
         records[dateStr].questionsCount += qCount;
         records[dateStr].correctCount += cCount;
         records[dateStr].timeSpentSeconds += timeSec;
-        records[dateStr].examsCompleted += 1;
+        if (qCount > 0) {
+          records[dateStr].examsCompleted += 1;
+        }
 
         if (!records[dateStr].subjectStats) records[dateStr].subjectStats = {};
         const prevS = records[dateStr].subjectStats![subj] || {
@@ -702,12 +708,18 @@ export function autoBackfillFromHistory(): Record<string, DailyStudyRecord> {
       }
     } catch {}
 
-    // 3. 汇总独立单题练习进度（仅当当天没有整卷交卷覆盖时补充计入）
+    // 3. 汇总独立单题练习进度（基于题号与整卷严格去重，避免数字在交卷与练习间漂移）
     const progress = getAllQuestionProgress();
-    Object.values(progress).forEach((p) => {
+    Object.entries(progress).forEach(([qid, p]) => {
       if (p.lastAttemptAt && p.attemptCount > 0) {
         const dateStr = formatLocalDate(new Date(p.lastAttemptAt));
-        if (datesWithSubmittedExam.has(dateStr)) return;
+        if (!dayAnsweredQIds.has(dateStr)) dayAnsweredQIds.set(dateStr, new Set());
+        const dayQSet = dayAnsweredQIds.get(dateStr)!;
+
+        // 如果当天在整卷里已经作答过该题，直接跳过不重复计入
+        if (dayQSet.has(qid)) return;
+        dayQSet.add(qid);
+
         if (!records[dateStr]) {
           records[dateStr] = {
             date: dateStr,

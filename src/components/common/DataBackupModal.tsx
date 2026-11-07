@@ -117,6 +117,15 @@ export const DataBackupModal: React.FC<DataBackupModalProps> = ({
       return;
     }
 
+    if (restoreMode === "replace") {
+      const confirmed = window.confirm(
+        "⚠️ 危险操作确认：\n\n【全量清空覆盖】将清空当前设备上的全部学习记录、未作答会话及错题本，并完全替换为备份文件的内容。\n\n确定要继续执行全量覆盖吗？此操作不可逆！"
+      );
+      if (!confirmed) {
+        return;
+      }
+    }
+
     setImportLoading(true);
     setErrorMsg(null);
 

@@ -416,6 +416,9 @@ export function detectSubjectCategory(
     s.includes("英语（一）") ||
     s.includes("英语(一)") ||
     /(?:^|[^a-z0-9])english[-_]1(?:[^0-9]|$)/i.test(s) ||
+    /(?:^|[^a-z0-9])eng[-_](?:20\d{2})\b/i.test(s) ||
+    s.startsWith("eng-") ||
+    s.startsWith("eng_") ||
     s.includes("考研英语")
   ) {
     return "english1";
@@ -1127,7 +1130,30 @@ export function getRecentExams(): RecentExamItem[] {
     if (mutated) {
       safeSetLocalStorage(KEYS.RECENTS, JSON.stringify(items));
     }
-    return items;
+
+    // 终极严格去重：相同 ID 或同科目同标题的试卷记录只保留最新且得分完整的一条，绝不在页面多渲染卡片
+    const deduped: RecentExamItem[] = [];
+    const seenCatTitle = new Set<string>();
+    const seenIds = new Set<string>();
+
+    for (const item of items) {
+      if (!item || !item.id) continue;
+      const cat = detectSubjectCategory(item.id, item.title);
+      const titleNorm = (item.title || "").trim().toLowerCase();
+      const catTitleKey = cat !== "other" && titleNorm ? `${cat}__${titleNorm}` : `id__${item.id}`;
+
+      if (!seenCatTitle.has(catTitleKey) && !seenIds.has(item.id)) {
+        seenCatTitle.add(catTitleKey);
+        seenIds.add(item.id);
+        deduped.push(item);
+      }
+    }
+
+    if (deduped.length !== items.length) {
+      safeSetLocalStorage(KEYS.RECENTS, JSON.stringify(deduped));
+    }
+
+    return deduped;
   } catch (e) {
     return [];
   }

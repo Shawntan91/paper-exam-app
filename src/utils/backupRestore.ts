@@ -217,6 +217,19 @@ export async function restoreFromBackup(
     for (const k of keysToRemove) {
       localStorage.removeItem(k);
     }
+    // 彻底清理 sessionStorage（包括进行中的 999 分钟或草稿会话），确保全量覆盖名副其实
+    try {
+      const sessKeysToRemove: string[] = [];
+      for (let i = 0; i < sessionStorage.length; i++) {
+        const k = sessionStorage.key(i);
+        if (k && (k.startsWith("paper_") || k.startsWith("ielts_"))) {
+          sessKeysToRemove.push(k);
+        }
+      }
+      for (const k of sessKeysToRemove) {
+        sessionStorage.removeItem(k);
+      }
+    } catch {}
   }
 
   // 1. 处理错题本合并
@@ -321,14 +334,36 @@ export async function restoreFromBackup(
     } else if (key === "paper_exam_recents") {
       if (mode === "merge") {
         try {
-          const impRecents = JSON.parse(val);
-          const curRecents = JSON.parse(localStorage.getItem("paper_exam_recents") || "[]");
-          const map = new Map<string, any>();
-          for (const item of curRecents) map.set(item.id, item);
-          for (const item of impRecents) {
-            if (!map.has(item.id)) map.set(item.id, item);
+          const impRecents: any[] = JSON.parse(val);
+          const curRecents: any[] = JSON.parse(localStorage.getItem("paper_exam_recents") || "[]");
+          const mergedList: any[] = [];
+          const seenKey = new Set<string>();
+
+          // 优先保留本地已存在的最新做题记录
+          for (const item of curRecents) {
+            if (!item || !item.id) continue;
+            const tNorm = (item.title || "").trim();
+            const dedupeTag = `${tNorm}_${item.status}_${item.score ?? "none"}`;
+            if (!seenKey.has(dedupeTag) && !seenKey.has(item.id)) {
+              seenKey.add(dedupeTag);
+              seenKey.add(item.id);
+              mergedList.push(item);
+            }
           }
-          localStorage.setItem("paper_exam_recents", JSON.stringify(Array.from(map.values())));
+
+          // 增量合入备份中的记录，同试卷同状态同分数绝不产生重复卡片
+          for (const item of impRecents) {
+            if (!item || !item.id) continue;
+            const tNorm = (item.title || "").trim();
+            const dedupeTag = `${tNorm}_${item.status}_${item.score ?? "none"}`;
+            if (!seenKey.has(dedupeTag) && !seenKey.has(item.id)) {
+              seenKey.add(dedupeTag);
+              seenKey.add(item.id);
+              mergedList.push(item);
+            }
+          }
+
+          localStorage.setItem("paper_exam_recents", JSON.stringify(mergedList));
         } catch {
           localStorage.setItem(key, val);
         }
@@ -343,7 +378,13 @@ export async function restoreFromBackup(
     }
   }
 
-  stats.examCount = examCount;
+  let finalRecentsCount = 0;
+  try {
+    const rRaw = localStorage.getItem("paper_exam_recents");
+    if (rRaw) finalRecentsCount = JSON.parse(rRaw).length;
+  } catch {}
+
+  stats.examCount = finalRecentsCount || examCount;
   stats.resultCount = resultCount;
 
   // 4. 恢复自定义壁纸至 IndexedDB
@@ -353,10 +394,19 @@ export async function restoreFromBackup(
     } catch {}
   }
 
-  // 5. 触发全局通知刷新视图
+  // 5. 立即重新校准今日学习统计与周报数据，避免导入后出现数字漂移
+  try {
+    const { recalibrateStudyStats } = require("./studyTracker");
+    if (typeof recalibrateStudyStats === "function") {
+      recalibrateStudyStats();
+    }
+  } catch {}
+
+  // 6. 触发全局通知刷新视图
   window.dispatchEvent(new Event("vip-status-changed"));
   window.dispatchEvent(new Event("mistake-bank-changed"));
   window.dispatchEvent(new Event("vocab-records-changed"));
+  window.dispatchEvent(new CustomEvent("paper-recent-exams-changed", { detail: { restored: true } }));
   try {
     const bgRaw = localStorage.getItem("paper_exam_bg_settings");
     if (bgRaw) {

@@ -6,6 +6,7 @@ import Header from "@/components/common/Header";
 import {
   loadDraftExam,
   loadExam,
+  loadExamResult,
   saveActiveExam,
   saveUserExamOptions,
   loadUserExamOptions,
@@ -61,6 +62,12 @@ function SettingsForm() {
           setExistingAnswers(existing.answers);
           setKeepPastAnswers(true); // Default to keeping past answers when retaking
         }
+      } else {
+        const existingRes = loadExamResult(examIdParam);
+        if (existingRes && existingRes.questionDetails && existingRes.questionDetails.length > 0) {
+          questionsToUse = existingRes.questionDetails.map((d) => d.question).filter(Boolean);
+          titleToUse = existingRes.title || titleToUse;
+        }
       }
     }
 
@@ -71,6 +78,40 @@ function SettingsForm() {
         titleToUse = draft.title || "在线选择题练习";
         modeToUse = (draft.answerMode as any) || "official";
       }
+    }
+
+    if (questionsToUse.length === 0 && examIdParam) {
+      let isSubscribed = true;
+      (async () => {
+        try {
+          let apiUrl = "";
+          if (examIdParam.startsWith("suda858") || examIdParam.includes("858")) {
+            apiUrl = `/api/suda858?id=${encodeURIComponent(examIdParam)}`;
+          } else if (examIdParam.startsWith("xutao") || examIdParam.includes("xutao")) {
+            apiUrl = `/api/xutao?id=${encodeURIComponent(examIdParam)}`;
+          } else if (examIdParam.includes("english") || examIdParam.startsWith("eng-")) {
+            apiUrl = `/api/english?id=${encodeURIComponent(examIdParam)}`;
+          }
+          if (apiUrl) {
+            const res = await fetch(apiUrl);
+            if (res.ok) {
+              const data = await res.json();
+              const qs = data.questions || [];
+              if (qs.length > 0 && isSubscribed) {
+                setRawQuestions(qs);
+                setTitle(data.title || "在线选择题练习");
+                setAnswerMode("official");
+                setCustomCount(Math.min(10, qs.length));
+                return;
+              }
+            }
+          }
+        } catch {}
+        if (isSubscribed) router.replace("/upload");
+      })();
+      return () => {
+        isSubscribed = false;
+      };
     }
 
     if (questionsToUse.length === 0) {

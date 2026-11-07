@@ -501,15 +501,15 @@ function generateAcademicDiagnosis({
       parts.push(`#### ❌ 错选干扰项【${wrongSelected.join("、")}】失分原因剖析`);
       for (const optKey of wrongSelected) {
         const optVal = options[optKey];
-        const optTitle = optVal ? `- **选项 ${optKey}（${optVal}）**` : `- **选项 ${optKey}**`;
-        parts.push(optTitle);
-
-        const optAnalysis = extractOptionAnalysis(explanation, optKey);
-        if (optAnalysis) {
-          parts.push(`  > ${optAnalysis}`);
-        } else {
-          parts.push(`  > ${buildSpecificOptionAnalysis(optKey, optVal, "wrong", question, subject)}`);
-        }
+        const optAnalysis =
+          extractOptionAnalysis(explanation, optKey) ||
+          buildSpecificOptionAnalysis(optKey, optVal, "wrong", question, subject);
+        const cleanText = optAnalysis.replace(/^[：:\s>]+/, "");
+        parts.push(
+          optVal
+            ? `- **选项 ${optKey}（${optVal}）**：${cleanText}`
+            : `- **选项 ${optKey}**：${cleanText}`
+        );
       }
       parts.push("");
     }
@@ -519,15 +519,15 @@ function generateAcademicDiagnosis({
       parts.push(`#### ⚠️ 遗漏正选项【${missedOptions.join("、")}】考点未识别提示`);
       for (const optKey of missedOptions) {
         const optVal = options[optKey];
-        const optTitle = optVal ? `- **选项 ${optKey}（${optVal}）**` : `- **选项 ${optKey}**`;
-        parts.push(optTitle);
-
-        const optAnalysis = extractOptionAnalysis(explanation, optKey);
-        if (optAnalysis) {
-          parts.push(`  > ${optAnalysis}`);
-        } else {
-          parts.push(`  > ${buildSpecificOptionAnalysis(optKey, optVal, "missed", question, subject)}`);
-        }
+        const optAnalysis =
+          extractOptionAnalysis(explanation, optKey) ||
+          buildSpecificOptionAnalysis(optKey, optVal, "missed", question, subject);
+        const cleanText = optAnalysis.replace(/^[：:\s>]+/, "");
+        parts.push(
+          optVal
+            ? `- **选项 ${optKey}（${optVal}）**：${cleanText}`
+            : `- **选项 ${optKey}**：${cleanText}`
+        );
       }
       parts.push("");
     }
@@ -543,15 +543,15 @@ function generateAcademicDiagnosis({
   if (correctKeys.length > 0) {
     for (const optKey of correctKeys) {
       const optVal = options[optKey];
-      const optTitle = optVal ? `- **选项 ${optKey}（${optVal}）**` : `- **选项 ${optKey}**`;
-      parts.push(optTitle);
-
-      const optAnalysis = extractOptionAnalysis(explanation, optKey);
-      if (optAnalysis) {
-        parts.push(`  > ${optAnalysis}`);
-      } else {
-        parts.push(`  > ${buildSpecificOptionAnalysis(optKey, optVal, "correct", question, subject)}`);
-      }
+      const optAnalysis =
+        extractOptionAnalysis(explanation, optKey) ||
+        buildSpecificOptionAnalysis(optKey, optVal, "correct", question, subject);
+      const cleanText = optAnalysis.replace(/^[：:\s>]+/, "");
+      parts.push(
+        optVal
+          ? `- **选项 ${optKey}（${optVal}）**：${cleanText}`
+          : `- **选项 ${optKey}**：${cleanText}`
+      );
     }
   }
 

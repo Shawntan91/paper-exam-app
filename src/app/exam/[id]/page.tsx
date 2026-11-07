@@ -100,6 +100,14 @@ export default function ExamRoomPage() {
       return;
     }
 
+    const answeredCount = Object.keys(loaded.answers || {}).length;
+
+    // 如果该会话尚未作答任何题目，将开考时间重置为当前时刻，确保考生享受完整设定时长（避免闲置会话吞噬时间）
+    if (answeredCount === 0) {
+      loaded.startTime = Date.now();
+      saveActiveExam(loaded);
+    }
+
     const remaining = getRemainingSeconds(loaded.startTime || Date.now(), loaded.duration);
     if (remaining <= 0) {
       handleSubmitExam(loaded, true);
@@ -122,7 +130,6 @@ export default function ExamRoomPage() {
       setLayoutMode("ielts");
     }
 
-    const answeredCount = Object.keys(loaded.answers || {}).length;
     if (answeredCount > 0 && Date.now() - (loaded.startTime || Date.now()) > 3000) {
       setShowResumeModal(true);
     }

@@ -6,6 +6,7 @@ export async function GET(req: NextRequest) {
   try {
     const { searchParams } = new URL(req.url);
     const yearParam = searchParams.get("year");
+    const idParam = searchParams.get("id");
     const listOnly = searchParams.get("list") === "true";
     const allExams = searchParams.get("all") === "true";
 
@@ -18,6 +19,24 @@ export async function GET(req: NextRequest) {
 
     if (allExams) {
       return NextResponse.json({ exams: allSets });
+    }
+
+    if (idParam) {
+      const yearMatch = idParam.match(/(20\d{2})/);
+      const year = yearMatch ? parseInt(yearMatch[1], 10) : null;
+      const targetExam = allSets.find(
+        (s: any) =>
+          s.id === idParam ||
+          (year && s.year === year) ||
+          (s.id && idParam.includes(s.id))
+      );
+      if (targetExam) {
+        return NextResponse.json({
+          ...targetExam,
+          hasOfficialAnswers: true,
+        });
+      }
+      return NextResponse.json({ error: `未找到试卷 ${idParam}` }, { status: 404 });
     }
 
     if (listOnly || !yearParam) {

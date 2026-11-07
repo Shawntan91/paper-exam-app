@@ -618,7 +618,7 @@ export default function HomePage() {
 
   // 过滤后的最近记录
   const filteredRecents = useMemo(() => {
-    return recents.filter((item) => {
+    const list = recents.filter((item) => {
       // 状态过滤
       if (recentsFilterStatus === "in_progress" && item.status !== "in_progress") return false;
       if (recentsFilterStatus === "submitted" && item.status !== "submitted") return false;
@@ -643,6 +643,15 @@ export default function HomePage() {
       }
       return true;
     });
+
+    // 严密去重：避免交卷事件与列表刷新微小时差内多渲染一张重复卡片
+    const uniqueMap = new Map<string, RecentExamItem>();
+    list.forEach((item) => {
+      if (item && item.id && !uniqueMap.has(item.id)) {
+        uniqueMap.set(item.id, item);
+      }
+    });
+    return Array.from(uniqueMap.values());
   }, [recents, recentsFilterSubject, recentsFilterStatus]);
 
   return (

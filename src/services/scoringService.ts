@@ -107,7 +107,14 @@ export function calculateExamResult(exam: Exam): ExamResult {
 
   const startTime = exam.startTime || Date.now();
   const submittedAt = exam.submittedAt || Date.now();
-  const timeSpentSeconds = Math.max(1, Math.floor((submittedAt - startTime) / 1000));
+  // 严格考场计时：未作答任何题目的空白卷耗时记为 0；有作答题目时耗时合理封顶于试卷规定时长
+  const rawSeconds = Math.max(0, Math.floor((submittedAt - startTime) / 1000));
+  const timeSpentSeconds =
+    answeredCount === 0
+      ? 0
+      : exam.duration
+      ? Math.min(rawSeconds, exam.duration)
+      : rawSeconds;
   const avgSecondsPerQuestion = answeredCount > 0 ? Math.round(timeSpentSeconds / answeredCount) : 0;
 
   return {
