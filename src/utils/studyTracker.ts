@@ -160,20 +160,11 @@ export function getDaysUntilExam(targetDateStr?: string): number {
 }
 
 /**
- * 获取全部按日期索引的做题/学习记录字典
+ * 获取全部按日期索引的做题/学习记录字典（始终基于真实留存成绩单与词库进度动态对齐校准）
  */
 export function getDailyRecords(): Record<string, DailyStudyRecord> {
   if (typeof window === "undefined") return {};
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY_RECORDS);
-    if (!raw) {
-      // 首次加载，自动从历史试卷和词汇数据中拉取并生成回填
-      return autoBackfillFromHistory();
-    }
-    return JSON.parse(raw);
-  } catch {
-    return {};
-  }
+  return autoBackfillFromHistory();
 }
 
 /**
@@ -205,7 +196,7 @@ export function getDailyRecord(dateStr?: string): DailyStudyRecord {
     subjectStats: {},
   };
 
-  // 保证今日背词准确去重统计（当天首次认识的词才计入，重复标记不重复加）
+  // 保证今日背词准确去重统计（当天首次认识的词才计入，重复标记不重复加，且不掺入刷题时长）
   if (!dateStr || dateStr === formatLocalDate(new Date())) {
     try {
       const { getTodayKnownWordCount } = require("./vocabStorage");
@@ -239,103 +230,46 @@ export function detectSubject(titleOrId: string): string {
 }
 
 /**
- * 记录一次整卷交卷
+ * 记录一次整卷交卷（直接基于真实成绩单对齐重算，杜绝重复累加或打开成绩页误涨时长）
  */
-export function recordExamSubmission(result: ExamResult): void {
+export function recordExamSubmission(_result?: ExamResult): void {
   if (typeof window === "undefined") return;
   try {
-    const todayStr = formatLocalDate(new Date());
-    const all = getDailyRecords();
-    const prev = all[todayStr] || {
-      date: todayStr,
-      questionsCount: 0,
-      correctCount: 0,
-      timeSpentSeconds: 0,
-      vocabCount: 0,
-      examsCompleted: 0,
-      subjectStats: {},
-    };
-
-    const subj = detectSubject(result.title || result.examId);
-    const prevSubj = prev.subjectStats?.[subj] || { questions: 0, correct: 0, timeSeconds: 0 };
-
-    // 严谨统计：只将考生真实作答的题目计入“今日做题量”（未作答不计入做题数）
-    const answeredCount =
-      result.answeredCount !== undefined
-        ? result.answeredCount
-        : (result.questionDetails?.filter((d) => !d.isUnanswered && d.userAnswer && d.userAnswer !== "未作答").length ?? (result.totalQuestions || 0));
-    const qCount = Math.max(0, answeredCount);
-
-    const validTimeSec = Math.max(result.timeSpentSeconds || 0, qCount > 0 ? 30 : 0);
-
-    const updatedSubjectStats = {
-      ...(prev.subjectStats || {}),
-      [subj]: {
-        questions: prevSubj.questions + qCount,
-        correct: prevSubj.correct + (result.correctCount || 0),
-        timeSeconds: prevSubj.timeSeconds + validTimeSec,
-      },
-    };
-
-    all[todayStr] = {
-      ...prev,
-      questionsCount: prev.questionsCount + qCount,
-      correctCount: prev.correctCount + (result.correctCount || 0),
-      timeSpentSeconds: prev.timeSpentSeconds + validTimeSec,
-      examsCompleted: prev.examsCompleted + 1,
-      subjectStats: updatedSubjectStats,
-    };
-
-    saveDailyRecords(all);
+    const records = autoBackfillFromHistory();
+    saveDailyRecords(records);
   } catch (e) {
     console.error("Failed to record exam submission", e);
   }
 }
 
 /**
- * 记录一次词汇学习行为（自动去重并更新时长）
+ * 记录一次词汇学习行为（仅同步背词数，绝不污染专注刷题分钟数）
  */
-export function recordVocabActivity(count = 1): void {
+export function recordVocabActivity(_count = 1): void {
   syncVocabActivityForToday();
 }
 
 /**
- * 准确同步今日去重背词数量至学习记录
+ * 准确同步今日去重背词数量至学习记录（不增加刷题时长 timeSpentSeconds）
  */
 export function syncVocabActivityForToday(): void {
   if (typeof window === "undefined") return;
   try {
-    const todayStr = formatLocalDate(new Date());
-    const all = getDailyRecords();
-    const prev = all[todayStr] || {
-      date: todayStr,
-      questionsCount: 0,
-      correctCount: 0,
-      timeSpentSeconds: 0,
-      vocabCount: 0,
-      examsCompleted: 0,
-      subjectStats: {},
-    };
-
-    let actualCount = prev.vocabCount;
-    try {
-      const { getTodayKnownWordCount } = require("./vocabStorage");
-      if (typeof getTodayKnownWordCount === "function") {
-        actualCount = getTodayKnownWordCount(todayStr);
-      }
-    } catch {}
-
-    all[todayStr] = {
-      ...prev,
-      vocabCount: actualCount,
-      // 保证至少有对应词汇时长（每词 30 秒）
-      timeSpentSeconds: Math.max(prev.timeSpentSeconds, actualCount * 30),
-    };
-
-    saveDailyRecords(all);
+    const records = autoBackfillFromHistory();
+    saveDailyRecords(records);
   } catch (e) {
     console.error("Failed to sync vocab activity", e);
   }
+}
+
+/**
+ * 手动校准学习统计数据（根据当前实际留存的试卷与练习记录重新对齐）
+ */
+export function recalibrateStudyStats(): Record<string, DailyStudyRecord> {
+  if (typeof window === "undefined") return {};
+  const records = autoBackfillFromHistory();
+  saveDailyRecords(records);
+  return records;
 }
 
 /**
@@ -657,18 +591,30 @@ export function getWeeklyReport(weekOffset = 0): WeeklyReportData {
 }
 
 /**
- * 自动从历史试卷、词汇本及进度记录中回填学习历史
- * （确保老用户无需重做题即可在热力图和周报上看到过往做题记录）
+ * 自动从当前真实留存的已交卷成绩单、词汇本及单题练习进度中汇总学习记录
+ * （做到删记录即回滚、切页不虚增、背词不混入刷题时长）
  */
 export function autoBackfillFromHistory(): Record<string, DailyStudyRecord> {
   const records: Record<string, DailyStudyRecord> = {};
 
   try {
-    // 1. 回填最近完成的试卷
+    // 1. 汇总当前真实存在的已交卷试卷（按 examId 去重）
     const recents = getRecentExams();
+    const countedExamIds = new Set<string>();
+    const datesWithSubmittedExam = new Set<string>();
+
     recents.forEach((item) => {
       if (item.status === "submitted" && item.updatedAt) {
-        const dateStr = formatLocalDate(new Date(item.updatedAt));
+        const res = loadExamResult(item.id);
+        if (!res) return;
+        const canonicalId = res.examId || item.id;
+        if (countedExamIds.has(canonicalId)) return;
+        countedExamIds.add(canonicalId);
+
+        const ts = res.submittedAt || item.updatedAt;
+        const dateStr = formatLocalDate(new Date(ts));
+        datesWithSubmittedExam.add(dateStr);
+
         if (!records[dateStr]) {
           records[dateStr] = {
             date: dateStr,
@@ -681,15 +627,18 @@ export function autoBackfillFromHistory(): Record<string, DailyStudyRecord> {
           };
         }
 
-        const res = loadExamResult(item.id);
-        const qCount =
-          res?.answeredCount ??
-          (res?.questionDetails
-            ? res.questionDetails.filter((d) => !d.isUnanswered && d.userAnswer && d.userAnswer !== "未作答").length
-            : item.questionCount || 20);
-        const cCount = res?.correctCount || Math.round(qCount * 0.7);
-        const timeSec = res?.timeSpentSeconds || qCount * 90;
-        const subj = detectSubject(item.title);
+        const answeredCount =
+          res.answeredCount !== undefined
+            ? res.answeredCount
+            : res.questionDetails
+            ? res.questionDetails.filter(
+                (d) => !d.isUnanswered && d.userAnswer && d.userAnswer !== "未作答"
+              ).length
+            : 0;
+        const qCount = Math.max(0, answeredCount);
+        const cCount = qCount > 0 ? Math.max(0, res.correctCount || 0) : 0;
+        const timeSec = qCount > 0 ? Math.max(0, res.timeSpentSeconds || 0) : 0;
+        const subj = detectSubject(res.title || item.title || item.id);
 
         records[dateStr].questionsCount += qCount;
         records[dateStr].correctCount += cCount;
@@ -697,7 +646,11 @@ export function autoBackfillFromHistory(): Record<string, DailyStudyRecord> {
         records[dateStr].examsCompleted += 1;
 
         if (!records[dateStr].subjectStats) records[dateStr].subjectStats = {};
-        const prevS = records[dateStr].subjectStats![subj] || { questions: 0, correct: 0, timeSeconds: 0 };
+        const prevS = records[dateStr].subjectStats![subj] || {
+          questions: 0,
+          correct: 0,
+          timeSeconds: 0,
+        };
         records[dateStr].subjectStats![subj] = {
           questions: prevS.questions + qCount,
           correct: prevS.correct + cCount,
@@ -706,10 +659,10 @@ export function autoBackfillFromHistory(): Record<string, DailyStudyRecord> {
       }
     });
 
-    // 2. 回填词汇学习记录
+    // 2. 汇总词汇学习记录（仅计入 vocabCount，绝不混入专注刷题时长 timeSpentSeconds）
     const vocab = getVocabRecords();
     Object.values(vocab).forEach((v) => {
-      if (v.updatedAt) {
+      if (v.updatedAt && v.status === "known") {
         const dateStr = formatLocalDate(new Date(v.updatedAt));
         if (!records[dateStr]) {
           records[dateStr] = {
@@ -723,15 +676,38 @@ export function autoBackfillFromHistory(): Record<string, DailyStudyRecord> {
           };
         }
         records[dateStr].vocabCount += 1;
-        records[dateStr].timeSpentSeconds += 30;
       }
     });
 
-    // 3. 回填单题进度
+    // 同步今日去重背词数
+    try {
+      const todayStr = formatLocalDate(new Date());
+      const { getTodayKnownWordCount } = require("./vocabStorage");
+      if (typeof getTodayKnownWordCount === "function") {
+        const todayWords = getTodayKnownWordCount(todayStr);
+        if (todayWords > 0 || records[todayStr]) {
+          if (!records[todayStr]) {
+            records[todayStr] = {
+              date: todayStr,
+              questionsCount: 0,
+              correctCount: 0,
+              timeSpentSeconds: 0,
+              vocabCount: 0,
+              examsCompleted: 0,
+              subjectStats: {},
+            };
+          }
+          records[todayStr].vocabCount = todayWords;
+        }
+      }
+    } catch {}
+
+    // 3. 汇总独立单题练习进度（仅当当天没有整卷交卷覆盖时补充计入）
     const progress = getAllQuestionProgress();
     Object.values(progress).forEach((p) => {
-      if (p.lastAttemptAt) {
+      if (p.lastAttemptAt && p.attemptCount > 0) {
         const dateStr = formatLocalDate(new Date(p.lastAttemptAt));
+        if (datesWithSubmittedExam.has(dateStr)) return;
         if (!records[dateStr]) {
           records[dateStr] = {
             date: dateStr,
@@ -743,17 +719,13 @@ export function autoBackfillFromHistory(): Record<string, DailyStudyRecord> {
             subjectStats: {},
           };
         }
-        // 如果当天试卷统计还没算，则适当累加
-        if (records[dateStr].questionsCount === 0) {
-          records[dateStr].questionsCount += 1;
-          if (p.lastResult) records[dateStr].correctCount += 1;
-          records[dateStr].timeSpentSeconds += 90;
-        }
+        records[dateStr].questionsCount += 1;
+        if (p.lastResult) records[dateStr].correctCount += 1;
+        records[dateStr].timeSpentSeconds += 45;
       }
     });
 
-    // 若本地已有回填数据，立即持久化
-    if (Object.keys(records).length > 0 && typeof window !== "undefined") {
+    if (typeof window !== "undefined") {
       localStorage.setItem(STORAGE_KEY_RECORDS, JSON.stringify(records));
     }
   } catch (err) {
@@ -763,11 +735,12 @@ export function autoBackfillFromHistory(): Record<string, DailyStudyRecord> {
   return records;
 }
 
-// 全局监听试卷提交事件，彻底避免模块间循环依赖导致的回调失效
+// 全局监听试卷提交与删除事件，实时对齐统计并触发界面刷新
 if (typeof window !== "undefined") {
-  window.addEventListener("paper-exam-submitted", (e: any) => {
-    if (e?.detail) {
-      recordExamSubmission(e.detail);
-    }
+  window.addEventListener("paper-exam-submitted", () => {
+    recalibrateStudyStats();
+  });
+  window.addEventListener("paper-recent-exams-changed", () => {
+    recalibrateStudyStats();
   });
 }

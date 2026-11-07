@@ -13,6 +13,7 @@ import Link from "next/link";
 
 export default function ReviewPage() {
   const router = useRouter();
+  const [draftId, setDraftId] = useState<string | undefined>();
   const [questions, setQuestions] = useState<Question[]>([]);
   const [title, setTitle] = useState("在线选择题试卷");
   const [originalFileName, setOriginalFileName] = useState<string>("");
@@ -30,30 +31,141 @@ export default function ReviewPage() {
       return;
     }
 
-    setQuestions(draft.questions);
+    // Immediate repair for Politics Set 1 Q1 if stale draft had C instead of D
+    let sanitizedChanged = false;
+    const initialQuestions: Question[] = draft.questions.map((q: Question) => {
+      let nextQ = { ...q };
+      if (
+        nextQ.id === "xutao-set1-q1" ||
+        (typeof nextQ.content === "string" && nextQ.content.includes("民心是最大的政治"))
+      ) {
+        if (nextQ.officialAnswer !== "D") {
+          nextQ.officialAnswer = "D";
+          sanitizedChanged = true;
+        }
+      }
+      if (typeof nextQ.content === "string") {
+        const cleaned = nextQ.content
+          .replace(/解析册的P\d+可获取本套题目的文字版及视频版解[析]?。/g, "")
+          .replace(/\(\s*$/, "（）")
+          .replace(/（\s*$/, "（）")
+          .replace(/\(\s*）$/, "（）")
+          .trim();
+        if (cleaned !== nextQ.content) {
+          nextQ.content = cleaned;
+          sanitizedChanged = true;
+        }
+      }
+      return nextQ;
+    });
+
+    setDraftId(draft.id);
+    setQuestions(initialQuestions);
     setTitle(draft.title || "在线选择题试卷");
     setOriginalFileName(draft.originalFileName || "");
     setParserMode(draft.parserMode || "rule");
     setModelUsed(draft.modelUsed);
     setParserWarning(draft.parserWarning || null);
 
-    const officialCount = draft.questions.filter((q) => !!q.officialAnswer).length;
+    if (sanitizedChanged) {
+      saveDraftExam({
+        ...draft,
+        id: draft.id,
+        questions: initialQuestions,
+      });
+    }
+
+    const officialCount = initialQuestions.filter((q) => !!q.officialAnswer).length;
     const hasOfficial = officialCount > 0;
     setHasOfficialAnswers(hasOfficial);
     setSelectedMode(hasOfficial ? "official" : "ai");
     setIsLoaded(true);
+
+    // Async sync against authoritative built-in exam API so /review and /result never diverge
+    (async () => {
+      try {
+        const examId = draft.id || "";
+        const firstQId = initialQuestions[0]?.id || "";
+        let apiUrl = "";
+        if (examId.startsWith("xutao-set-") || firstQId.startsWith("xutao-set")) {
+          const match = (examId || firstQId).match(/set-?(\d+)/i);
+          if (match) apiUrl = `/api/xutao?set=${match[1]}`;
+        } else if (examId.startsWith("suda858-") || firstQId.startsWith("suda858-")) {
+          apiUrl = `/api/suda858?id=${encodeURIComponent(examId || firstQId.split("-q")[0])}`;
+        } else if (examId.startsWith("kaoyan-english-") || firstQId.startsWith("kaoyan-english-")) {
+          apiUrl = `/api/english?id=${encodeURIComponent(examId || firstQId.replace(/-q\d+$/, ""))}`;
+        }
+        if (!apiUrl) return;
+        const res = await fetch(apiUrl);
+        if (!res.ok) return;
+        const authData = await res.json();
+        const authQuestions: Question[] = authData.questions || authData.exam?.questions || [];
+        if (authQuestions.length === 0) return;
+
+        const authMap = new Map<string, Question>();
+        authQuestions.forEach((aq) => {
+          authMap.set(aq.id, aq);
+          authMap.set(`num_${aq.number}`, aq);
+        });
+
+        let apiUpdated = false;
+        const syncedQuestions = initialQuestions.map((q) => {
+          const aq = authMap.get(q.id) || authMap.get(`num_${q.number}`);
+          if (!aq) return q;
+          const needAns = aq.officialAnswer && q.officialAnswer !== aq.officialAnswer;
+          const needExp = aq.explanation && q.explanation !== aq.explanation;
+          if (needAns || needExp) {
+            apiUpdated = true;
+            return {
+              ...q,
+              officialAnswer: aq.officialAnswer || q.officialAnswer,
+              explanation: aq.explanation || q.explanation,
+            };
+          }
+          return q;
+        });
+
+        if (apiUpdated) {
+          const resolvedId = draft.id || authData.id || authData.exam?.id;
+          if (resolvedId) setDraftId(resolvedId);
+          setQuestions(syncedQuestions);
+          saveDraftExam({
+            ...draft,
+            id: resolvedId,
+            questions: syncedQuestions,
+          });
+        }
+      } catch {
+        // ignore network errors
+      }
+    })();
   }, [router]);
+
+  const syncActiveExamQuestions = (nextQuestions: Question[]) => {
+    if (!draftId || typeof window === "undefined") return;
+    try {
+      const key = `paper_exam_${draftId}`;
+      const raw = localStorage.getItem(key);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        parsed.questions = nextQuestions;
+        localStorage.setItem(key, JSON.stringify(parsed));
+      }
+    } catch {}
+  };
 
   const handleUpdateQuestion = (updated: Question) => {
     const next = questions.map((q) => (q.id === updated.id ? updated : q));
     setQuestions(next);
-    saveDraftExam({ title, originalFileName, questions: next, answerMode: selectedMode });
+    saveDraftExam({ id: draftId, title, originalFileName, questions: next, answerMode: selectedMode });
+    syncActiveExamQuestions(next);
   };
 
   const handleDeleteQuestion = (id: string) => {
     const next = questions.filter((q) => q.id !== id);
     setQuestions(next);
-    saveDraftExam({ title, originalFileName, questions: next, answerMode: selectedMode });
+    saveDraftExam({ id: draftId, title, originalFileName, questions: next, answerMode: selectedMode });
+    syncActiveExamQuestions(next);
   };
 
   const handleAddQuestion = () => {
@@ -75,7 +187,8 @@ export default function ReviewPage() {
     };
     const next = [...questions, newQ];
     setQuestions(next);
-    saveDraftExam({ title, originalFileName, questions: next, answerMode: selectedMode });
+    saveDraftExam({ id: draftId, title, originalFileName, questions: next, answerMode: selectedMode });
+    syncActiveExamQuestions(next);
   };
 
   const handleConfirmAndProceed = () => {
@@ -85,6 +198,7 @@ export default function ReviewPage() {
     }
 
     saveDraftExam({
+      id: draftId,
       title,
       originalFileName,
       questions,

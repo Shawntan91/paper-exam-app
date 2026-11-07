@@ -26,6 +26,7 @@ import {
   getDaysUntilExam,
   getStreakDays,
   getHeatmapData,
+  recalibrateStudyStats,
 } from "@/utils/studyTracker";
 
 export const StudyDashboardBanner: React.FC = () => {
@@ -55,11 +56,15 @@ export const StudyDashboardBanner: React.FC = () => {
 
     const handleUpdate = () => refreshData();
     window.addEventListener("paper-study-records-changed", handleUpdate);
+    window.addEventListener("paper-study-tracker-updated", handleUpdate);
+    window.addEventListener("paper-recent-exams-changed", handleUpdate);
     window.addEventListener("vocab-records-changed", handleUpdate);
     window.addEventListener("user-progress-changed", handleUpdate);
 
     return () => {
       window.removeEventListener("paper-study-records-changed", handleUpdate);
+      window.removeEventListener("paper-study-tracker-updated", handleUpdate);
+      window.removeEventListener("paper-recent-exams-changed", handleUpdate);
       window.removeEventListener("vocab-records-changed", handleUpdate);
       window.removeEventListener("user-progress-changed", handleUpdate);
     };
@@ -205,7 +210,7 @@ export const StudyDashboardBanner: React.FC = () => {
                       <span>专注刷题</span>
                     </span>
                     <span className="font-mono font-bold text-slate-800">
-                      {timeMinutes}/{goal.dailyTimeGoalMinutes}分
+                      {timeMinutes}/{goal.dailyTimeGoalMinutes}分钟
                     </span>
                   </div>
                   <div className="w-full bg-slate-100 h-2 rounded-full overflow-hidden">
@@ -491,20 +496,32 @@ export const StudyDashboardBanner: React.FC = () => {
                 </div>
               </div>
 
-              <div className="pt-3 flex items-center justify-end gap-2">
+              <div className="pt-3 flex items-center justify-between gap-2">
                 <button
                   type="button"
-                  onClick={() => setShowSettingsModal(false)}
-                  className="px-4 py-2 text-xs font-bold text-slate-600 hover:bg-slate-100 rounded-xl transition cursor-pointer"
+                  onClick={() => {
+                    recalibrateStudyStats();
+                    refreshData();
+                  }}
+                  className="px-3 py-2 text-xs font-semibold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 rounded-xl transition cursor-pointer"
                 >
-                  取消
+                  校准今日统计
                 </button>
-                <button
-                  type="submit"
-                  className="px-5 py-2 text-xs font-bold bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl shadow-sm transition cursor-pointer"
-                >
-                  保存目标
-                </button>
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setShowSettingsModal(false)}
+                    className="px-4 py-2 text-xs font-bold text-slate-600 hover:bg-slate-100 rounded-xl transition cursor-pointer"
+                  >
+                    取消
+                  </button>
+                  <button
+                    type="submit"
+                    className="px-5 py-2 text-xs font-bold bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl shadow-sm transition cursor-pointer"
+                  >
+                    保存目标
+                  </button>
+                </div>
               </div>
             </form>
           </div>

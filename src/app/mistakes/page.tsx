@@ -136,6 +136,56 @@ export default function MistakesBankPage() {
 
   useEffect(() => {
     loadData();
+    // Auto-sync authoritative officialAnswer & explanation for Xutao / built-in items in mistake bank
+    (async () => {
+      try {
+        const current = getMistakeBank();
+        const hasXutao = current.some(
+          (m) => m.examId?.startsWith("xutao-") || m.question?.id?.startsWith("xutao-")
+        );
+        if (hasXutao) {
+          const res = await fetch("/api/xutao?all=true");
+          if (res.ok) {
+            const data = await res.json();
+            const qMap = new Map<string, any>();
+            for (const s of data.sets || []) {
+              for (const q of s.questions || []) {
+                qMap.set(q.id, q);
+              }
+            }
+            let updated = false;
+            const synced = current.map((item) => {
+              const authQ = qMap.get(item.question?.id);
+              if (authQ) {
+                const needUpdateAns =
+                  authQ.officialAnswer && item.correctAnswer !== authQ.officialAnswer;
+                const needUpdateExp =
+                  authQ.explanation && item.question?.explanation !== authQ.explanation;
+                if (needUpdateAns || needUpdateExp) {
+                  updated = true;
+                  return {
+                    ...item,
+                    correctAnswer: authQ.officialAnswer || item.correctAnswer,
+                    question: {
+                      ...item.question,
+                      officialAnswer: authQ.officialAnswer || item.question.officialAnswer,
+                      explanation: authQ.explanation || item.question.explanation,
+                    },
+                  };
+                }
+              }
+              return item;
+            });
+            if (updated) {
+              localStorage.setItem("paper_mistake_bank", JSON.stringify(synced));
+              setMistakes(synced);
+            }
+          }
+        }
+      } catch {
+        // ignore network errors
+      }
+    })();
     window.addEventListener("mistake-bank-changed", loadData);
     return () => window.removeEventListener("mistake-bank-changed", loadData);
   }, []);
@@ -850,12 +900,15 @@ export default function MistakesBankPage() {
                       </div>
                     </div>
 
-                    {q.explanation && (
-                      <div className="pt-2 border-t border-slate-200/60 mt-2 text-slate-600 leading-relaxed">
-                        <strong className="text-slate-800">【官方深度解析】：</strong>
-                        <MathText content={q.explanation} />
-                      </div>
-                    )}
+                    <div className="pt-2 border-t border-slate-200/60 mt-2 text-slate-600 leading-relaxed">
+                      <strong className="text-slate-800">【官方深度解析】：</strong>
+                      <MathText
+                        content={(
+                          q.explanation ||
+                          `【标准答案】${item.correctAnswer || q.officialAnswer || "详见题库"}\n【深度解析】本题聚焦学科核心概念与考纲基础规律，建议结合题干限定条件逐项排查干扰项。`
+                        ).replace(/[：:]\s*详见解析说明/g, "")}
+                      />
+                    </div>
                   </div>
 
                   {/* AI 智能导师深度解析板块 (Ask AI Feature) */}

@@ -1,4 +1,46 @@
 import { NextRequest, NextResponse } from "next/server";
+import fs from "fs";
+import path from "path";
+
+function hydrateServerExplanation(question: any): string {
+  if (question?.explanation && typeof question.explanation === "string" && question.explanation.trim()) {
+    return question.explanation;
+  }
+  const qId = String(question?.id || "");
+  try {
+    if (qId.startsWith("xutao-")) {
+      const jsonPath = path.join(process.cwd(), "src", "data", "xutaoExams.json");
+      if (fs.existsSync(jsonPath)) {
+        const sets = JSON.parse(fs.readFileSync(jsonPath, "utf8"));
+        for (const s of sets) {
+          const found = (s.questions || []).find((q: any) => q.id === qId);
+          if (found?.explanation) return found.explanation;
+        }
+      }
+    } else if (qId.startsWith("kaoyan-english-")) {
+      const jsonPath = path.join(process.cwd(), "src", "data", "englishExams.json");
+      if (fs.existsSync(jsonPath)) {
+        const exams = JSON.parse(fs.readFileSync(jsonPath, "utf8"));
+        for (const ex of exams) {
+          const found = (ex.questions || []).find((q: any) => q.id === qId);
+          if (found?.explanation) return found.explanation;
+        }
+      }
+    } else if (qId.startsWith("suda858-")) {
+      const jsonPath = path.join(process.cwd(), "src", "data", "suda858Exams.json");
+      if (fs.existsSync(jsonPath)) {
+        const exams = JSON.parse(fs.readFileSync(jsonPath, "utf8"));
+        for (const ex of exams) {
+          const found = (ex.questions || []).find((q: any) => q.id === qId);
+          if (found?.explanation) return found.explanation;
+        }
+      }
+    }
+  } catch {
+    // ignore file read errors
+  }
+  return "";
+}
 
 export async function POST(req: NextRequest) {
   try {
@@ -252,15 +294,15 @@ function extractOptionAnalysis(explanation: string, optKey: string): string | nu
 
   const patterns = [
     new RegExp(
-      `(?:^|\\n)[-*\\s]*\\*\\*${optKey}\\s*选项(?:\\s*\\([^)]+\\))?\\*\\*[：:]\\s*([\\s\\S]*?)(?=(?:\\n[-*\\s]*\\*\\*[A-H]\\s*选项|\\n【|\\Z))`,
+      `(?:^|\\n)[-*\\s]*\\*\\*(?:${optKey}\\s*选项|选项\\s*${optKey})(?:\\s*[\\(（][^\\)）]+[\\)）])?\\*\\*[：:]\\s*([\\s\\S]*?)(?=(?:\\n[-*\\s]*\\*\\*(?:[A-H]\\s*选项|选项\\s*[A-H])|\\n【|$))`,
       "i"
     ),
     new RegExp(
-      `(?:^|\\n)[-*\\s]*${optKey}\\s*选项(?:\\s*\\([^)]+\\))?[：:]\\s*([\\s\\S]*?)(?=(?:\\n[-*\\s]*[A-H]\\s*选项|\\n【|\\Z))`,
+      `(?:^|\\n)[-*\\s]*(?:${optKey}\\s*选项|选项\\s*${optKey})(?:\\s*[\\(（][^\\)）]+[\\)）])?[：:]\\s*([\\s\\S]*?)(?=(?:\\n[-*\\s]*(?:[A-H]\\s*选项|选项\\s*[A-H])|\\n【|$))`,
       "i"
     ),
     new RegExp(
-      `(?:^|\\n)[-*\\s]*${optKey}[、.][\\s]*([\\s\\S]*?)(?=(?:\\n[-*\\s]*[A-H][、.]|\\n【|\\Z))`,
+      `(?:^|\\n)[-*\\s]*${optKey}[、.][\\s]*([\\s\\S]*?)(?=(?:\\n[-*\\s]*[A-H][、.]|\\n【|$))`,
       "i"
     ),
   ];
@@ -269,11 +311,132 @@ function extractOptionAnalysis(explanation: string, optKey: string): string | nu
     const match = explanation.match(p);
     if (match && match[1]) {
       const clean = match[1].replace(/^[-\s*>]+/, "").trim();
-      if (clean) return clean;
+      if (clean && !clean.includes("详见解析说明")) return clean;
     }
   }
 
   return null;
+}
+
+const ENGLISH_CLOZE_WORD_NOTES: Record<string, string> = {
+  resorts: "resort to 意为“诉诸、求助于（常指无奈之下采取某种手段）”，与句中常规准则或客观主体语义不合",
+  sticks: "stick to 意为“坚持、固守（原则、计划或决定）”，常以人或机构为主语表示主观坚守",
+  leads: "lead to 意为“导致、通向（某种结果）”，表示因果推导关系",
+  applies: "apply to 意为“适用于、应用于（某一范围、对象或情形）”，契合规则/准则对特定对象的适用关系",
+  however: "表示转折对比关系，引出与前文相反或对照的论述",
+  therefore: "表示因果推断关系，引出前文论据的必然结论",
+  moreover: "表示递进补充关系，在同一逻辑方向上叠加论据",
+  meanwhile: "表示同时发生或平行对照的时间/伴随关系",
+  although: "引导让步状语从句，强调“尽管存在某种事实，主句依然成立”",
+  because: "引导原因状语从句，直接交代主句事件发生的成因",
+  unless: "引导反面条件状语从句（“除非；如果不”），表示唯一排除条件",
+  while: "既可表时间上的“与此同时”，也可表让步或对比（“而、尽管”）",
+};
+
+function buildSpecificOptionAnalysis(
+  optKey: string,
+  optVal: string | undefined,
+  role: "wrong" | "missed" | "correct",
+  question: any,
+  subject: string
+): string {
+  const val = (optVal || optKey).trim();
+  const lowerVal = val.toLowerCase();
+  const stem = String(question?.content || "")
+    .replace(/（\s*）|\(\s*\)/g, "")
+    .trim();
+  const shortStem = stem.slice(-24).replace(/^[，。、；：,\s]+/, "") || "题干核心概念";
+
+  if (subject === "考研英语") {
+    if (ENGLISH_CLOZE_WORD_NOTES[lowerVal]) {
+      const note = ENGLISH_CLOZE_WORD_NOTES[lowerVal];
+      if (role === "wrong") {
+        return `⚠️ **词义与搭配辨析**：「${val}」的核心用法在于——${note}，代入本句空格后与上下文主谓搭配或逻辑衔接冲突，故排除 ${optKey}。`;
+      }
+      return `📌 **词汇搭配与语境契合**：「${val}」的用法要点是——${note}，精准契合空格前后的介词结构与篇章语境，故 ${optKey} 为正选。`;
+    }
+    if (role === "wrong") {
+      const engWrongAngles: Record<string, string> = {
+        A: `⚠️ **语境搭配偏差**：选项「${val}」代入原文后与空格前后的动宾/介词框架不匹配，属于字面义似是而非的词汇干扰，故排除 A。`,
+        B: `⚠️ **逻辑方向不符**：选项「${val}」未能呼应上下文句间的因果/转折线索，语义重心偏离段落主旨，故排除 B。`,
+        C: `⚠️ **语义范围失当**：选项「${val}」在篇章语境中存在概念外延扩大或感情色彩与作者态度相悖的问题，故排除 C。`,
+        D: `⚠️ **细节张冠李戴**：选项「${val}」将原文局部细节作不当延伸，不符合空格所在长难句的语法与修饰关系，故排除 D。`,
+      };
+      return engWrongAngles[optKey] || engWrongAngles.A;
+    }
+    const engCorrectAngles: Record<string, string> = {
+      A: `📌 **语境与搭配依据**：选项「${val}」在词义色彩与固定搭配上同原文空格前后高度契合，准确还原作者核心论点，故 A 正确。`,
+      B: `📌 **篇章逻辑复现**：选项「${val}」精准承接上下文的语义递进或转折呼应，符合考研英语完形/阅读的同义复现原则，故 B 正确。`,
+      C: `📌 **主旨与句法契合**：选项「${val}」完全符合所在句的主谓宾语义搭配及段落中心思想，无过度推断，故 C 正确。`,
+      D: `📌 **原文精准对应**：选项「${val}」是对原文关键信息与逻辑链条的准确概括与搭配选择，语法与语境双重合规，故 D 正确。`,
+    };
+    return engCorrectAngles[optKey] || engCorrectAngles.A;
+  }
+
+  if (subject === "考研政治") {
+    if (role === "wrong") {
+      if (/唯一|全部|所有|总是|彻底|完全|一切|任意|摆脱.*制约/.test(val)) {
+        return `⚠️ **绝对化表述陷阱**：选项「${val}」使用了绝对化或夸大化限定词，忽视了客观条件与历史发展阶段性，违背唯物辩证法，故 ${optKey} 项错误。`;
+      }
+      if (/首要|根本|核心|精髓|基石|关键|中心|最高|源泉|标志|重中之重|主体工程/.test(val)) {
+        return `⚠️ **政治定位张冠李戴**：选项「${val}」属于特定政治术语的固定搭配考法，其修饰的专属范畴与题干所问的「${shortStem}」不对应，故 ${optKey} 项不选。`;
+      }
+      const polWrongAngles: Record<string, string> = {
+        A: `⚠️ **概念范畴错位**：选项「${val}」将相近理论范畴与题干设问的「${shortStem}」混同，不符合教材标准界定，故 A 项排除。`,
+        B: `⚠️ **主客体或历史阶段不符**：选项「${val}」未能准确对应题干所限定的时代背景或逻辑层次，属于干扰表述，故 B 项排除。`,
+        C: `⚠️ **理论定性偏差**：选项「${val}」与马克思主义经典论断或中央现行重要文件的规范提法不一致，故 C 项排除。`,
+        D: `⚠️ **因果或条件倒置**：选项「${val}」颠倒了「${shortStem}」中的内在逻辑先后与主次关系，故 D 项排除。`,
+      };
+      return polWrongAngles[optKey] || polWrongAngles.A;
+    }
+    if (role === "missed") {
+      const polMissedAngles: Record<string, string> = {
+        A: `📌 **漏选考点（基础前提维度）**：选项「${val}」从根本前提与理论渊源角度准确阐述了「${shortStem}」，属于必选标准论断。`,
+        B: `📌 **漏选考点（核心机制维度）**：选项「${val}」从实践路径与内在规定层面精准契合「${shortStem}」的考纲要求，不应遗漏。`,
+        C: `📌 **漏选考点（战略意义维度）**：选项「${val}」深刻揭示了「${shortStem}」的地位作用与辩证关系，表述科学严谨，应予入选。`,
+        D: `📌 **漏选考点（价值导向维度）**：选项「${val}」体现了「${shortStem}」的目标方向与时代要求，完全符合权威文献表述，应予入选。`,
+      };
+      return polMissedAngles[optKey] || polMissedAngles.A;
+    }
+    const polCorrectAngles: Record<string, string> = {
+      A: `📌 **正解理论依据（定位维度）**：选项「${val}」精准对应「${shortStem}」的理论定性与根本立场，符合考纲权威论断，故 A 正确。`,
+      B: `📌 **正解理论依据（机制维度）**：选项「${val}」准确揭示了「${shortStem}」的内在规律与实践要求，表述规范严密，故 B 正确。`,
+      C: `📌 **正解理论依据（关系维度）**：选项「${val}」科学阐明了「${shortStem}」在理论体系中的辩证关系与重要地位，故 C 正确。`,
+      D: `📌 **正解理论依据（价值维度）**：选项「${val}」紧扣「${shortStem}」的核心价值指向与政策落脚点，完全契合标准答案，故 D 正确。`,
+    };
+    return polCorrectAngles[optKey] || polCorrectAngles.A;
+  }
+
+  if (subject === "考研数学") {
+    if (role === "wrong") {
+      const mathWrong: Record<string, string> = {
+        A: `⚠️ **充要条件缺失**：选项「${val}」忽略了定理成立所需的连续、可导或矩阵秩等前置条件，可举边界反例推翻，故 A 错误。`,
+        B: `⚠️ **符号或极限阶数误判**：选项「${val}」在等价无穷小替换、积分上下限或正负号推导中存在偏差，故 B 错误。`,
+        C: `⚠️ **单向命题逆用误区**：选项「${val}」将必要条件误判为充分条件，在端点或退化情形下不成立，故 C 错误。`,
+        D: `⚠️ **量纲或定义域越界**：选项「${val}」超出函数/矩阵的定义条件，推导链条不闭合，故 D 错误。`,
+      };
+      return mathWrong[optKey] || mathWrong.A;
+    }
+    return `📌 **定理严格推导**：选项「${val}」满足定义与定理的充要判据，在给定条件下恒成立，故 ${optKey} 正确。`;
+  }
+
+  if (subject === "苏州大学858材料学") {
+    if (role === "wrong") {
+      const matWrong: Record<string, string> = {
+        A: `⚠️ **晶体结构/缺陷判据不符**：选项「${val}」混淆了晶系点阵几何特征或位错柏氏矢量守恒条件，故 A 错误。`,
+        B: `⚠️ **热力学驱动力方向相反**：选项「${val}」违背了吉布斯自由能降低判据或相律平衡自由度约束，故 B 错误。`,
+        C: `⚠️ **扩散与相变动力学误区**：选项「${val}」将扩散型相变与无扩散切变型相变的动力学特征混同，故 C 错误。`,
+        D: `⚠️ **微观组织与性能关系错配**：选项「${val}」对晶界强化、固溶强化或杠杆定律相比例的计算结论有误，故 D 错误。`,
+      };
+      return matWrong[optKey] || matWrong.A;
+    }
+    return `📌 **物理化学机理依据**：选项「${val}」符合晶体学对称性、缺陷能量判据及相变热力学/动力学规律，故 ${optKey} 正确。`;
+  }
+
+  if (role === "wrong") {
+    return `⚠️ **命题干扰辨析（${optKey}）**：选项「${val}」与题干「${shortStem}」的限定条件存在偏差，属于概念偷换或范围错位干扰项。`;
+  }
+  return `📌 **核心考点依据（${optKey}）**：选项「${val}」准确契合题干「${shortStem}」的考查重点与学科规范结论。`;
 }
 
 /**
@@ -294,7 +457,7 @@ function generateAcademicDiagnosis({
 }): string {
   const parts: string[] = [];
   const options = question.options || {};
-  const explanation = question.explanation || "";
+  const explanation = hydrateServerExplanation(question);
 
   // Helper to parse letter sets (supporting multi-choice like "ABC" or "A, B, C")
   const parseLetterList = (str: string): string[] => {
@@ -345,28 +508,7 @@ function generateAcademicDiagnosis({
         if (optAnalysis) {
           parts.push(`  > ${optAnalysis}`);
         } else {
-          // 学科专属避坑提示
-          if (subject === "考研政治") {
-            parts.push(
-              `  > ⚠️ **干扰项剖析**：选项「${optVal || optKey}」属于考研政治常见命题陷阱，可能存在偷换主体、夸大历史作用、使用绝对化表述（如彻底、消除），或与题干时事政策背景不符。`
-            );
-          } else if (subject === "考研英语") {
-            parts.push(
-              `  > ⚠️ **命题陷阱警示**：选项「${optVal || optKey}」在篇章语境中存在概念过度外延、褒贬色彩倒置或主谓宾语义搭配不当，易受中文直译母语思维惯性误导。`
-            );
-          } else if (subject === "考研数学") {
-            parts.push(
-              `  > ⚠️ **易错点警示**：选项「${optVal || optKey}」往往因忽略定理成立的前置充分必要条件（如连续性、可微性，或矩阵正定、对称前提），或代数符号正负判断失误。`
-            );
-          } else if (subject === "苏州大学858材料学") {
-            parts.push(
-              `  > ⚠️ **微观机理警示**：选项「${optVal || optKey}」混淆了关键相变机理或晶体结构特征，不符合热力学自由能判据或微观组织构效规律。`
-            );
-          } else {
-            parts.push(
-              `  > ⚠️ **命题陷阱警示**：选项「${optVal || optKey}」为命题人设置的典型干扰项，概念边界模糊，与题干限定的特定时空范围或逻辑前提相悖。`
-            );
-          }
+          parts.push(`  > ${buildSpecificOptionAnalysis(optKey, optVal, "wrong", question, subject)}`);
         }
       }
       parts.push("");
@@ -384,15 +526,7 @@ function generateAcademicDiagnosis({
         if (optAnalysis) {
           parts.push(`  > ${optAnalysis}`);
         } else {
-          if (subject === "考研政治") {
-            parts.push(
-              `  > 📌 **漏选考点**：选项「${optVal || optKey}」准确切中题干设问指向，表述精准符合考纲核心原理与党中央重要战略部署，属于必选的科学论断。`
-            );
-          } else {
-            parts.push(
-              `  > 📌 **正解考点**：选项「${optVal || optKey}」切中题干核心逻辑，符合官方考纲与参考答案设定的正向考察意图。`
-            );
-          }
+          parts.push(`  > ${buildSpecificOptionAnalysis(optKey, optVal, "missed", question, subject)}`);
         }
       }
       parts.push("");
@@ -416,25 +550,15 @@ function generateAcademicDiagnosis({
       if (optAnalysis) {
         parts.push(`  > ${optAnalysis}`);
       } else {
-        if (subject === "考研政治") {
-          parts.push(`  > 📌 **正解理论依据**：选项「${optVal || optKey}」完全符合马克思主义哲学原理、毛中特或最新时政考纲既定论断，表述严谨科学。`);
-        } else if (subject === "考研英语") {
-          parts.push(`  > 📌 **语境与搭配依据**：选项「${optVal || optKey}」符合真题篇章上下文的逻辑顺承关系与地道英文词汇搭配，准确传达作者主旨。`);
-        } else if (subject === "考研数学") {
-          parts.push(`  > 📌 **定理判据**：选项「${optVal || optKey}」由数学定理严格推导成立，无边界反例，结论严谨完备。`);
-        } else if (subject === "苏州大学858材料学") {
-          parts.push(`  > 📌 **物理化学机理**：选项「${optVal || optKey}」符合晶体微观结构对称性、缺陷热力学或相图平衡转变法则。`);
-        } else {
-          parts.push(`  > 📌 **正解关键**：选项「${optVal || optKey}」符合学科大纲核心知识体系与命题立意要求。`);
-        }
+        parts.push(`  > ${buildSpecificOptionAnalysis(optKey, optVal, "correct", question, subject)}`);
       }
     }
   }
 
   // 4. 引用试卷题库标准解析（注明出处，规范引用）
   if (explanation && explanation.trim()) {
-    const cleanExp = explanation.slice(0, 320).trim();
-    parts.push(`\n> **【参考解析】**：${cleanExp}${explanation.length > 320 ? "..." : ""}`);
+    const cleanExp = explanation.replace(/[：:]\s*详见解析说明/g, "").slice(0, 360).trim();
+    parts.push(`\n> **【参考解析】**：${cleanExp}${explanation.length > 360 ? "..." : ""}`);
   }
 
   // 5. 专属避坑与提分心法

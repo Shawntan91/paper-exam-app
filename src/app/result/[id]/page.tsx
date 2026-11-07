@@ -9,7 +9,7 @@ import ExportMistakesButton from "@/components/common/ExportMistakesButton";
 import AiTutorModal from "@/components/tutor/AiTutorModal";
 import { ExamResult } from "@/types/exam";
 import { Question } from "@/types/question";
-import { loadExamResult, saveExamResult } from "@/utils/storage";
+import { loadExamResult, updateStoredExamResultSilent } from "@/utils/storage";
 import { convertQuestionDetailsToMistakes } from "@/utils/mistakeBank";
 import {
   ArrowLeft,
@@ -108,7 +108,7 @@ export default function ResultPage() {
               if (updated) {
                 const updatedResult = { ...loaded, questionDetails: newDetails };
                 setResult(updatedResult);
-                saveExamResult(updatedResult);
+                updateStoredExamResultSilent(updatedResult);
               }
             }
           } catch (err) {

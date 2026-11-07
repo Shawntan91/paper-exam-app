@@ -86,7 +86,6 @@ export default function ExamRoomPage() {
       const examResult = calculateExamResult(finalExam);
       saveActiveExam(finalExam);
       saveExamResult(examResult);
-      recordExamSubmission(examResult);
 
       router.replace(`/result/${finalExam.id}`);
     } catch (e) {
