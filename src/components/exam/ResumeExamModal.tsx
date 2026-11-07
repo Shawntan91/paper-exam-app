@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import React from "react";
 import { AlertCircle, Play } from "lucide-react";
@@ -34,7 +34,7 @@ export const ResumeExamModal: React.FC<ResumeExamModalProps> = ({
         </div>
 
         <p className="text-sm text-slate-600 mb-5">
-          系统检测到您此前有一场正在进行的考试记录，已为您保持答题进度与真实倒计时。
+          系统检测到您此前有一场正在进行的考试记录，已为您保持答题进度与计时（离开后重新进入，将按本次进入重新计时）。
         </p>
 
         <div className="bg-slate-50 rounded-xl p-4 mb-6 border border-slate-200 space-y-2 text-sm">

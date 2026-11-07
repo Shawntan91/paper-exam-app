@@ -51,6 +51,7 @@ export const DataBackupModal: React.FC<DataBackupModalProps> = ({
   const [rawJsonText, setRawJsonText] = useState<string>("");
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [restoreResult, setRestoreResult] = useState<RestoreStats | null>(null);
+  const [showReplaceConfirm, setShowReplaceConfirm] = useState(false);
 
   const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -118,14 +119,15 @@ export const DataBackupModal: React.FC<DataBackupModalProps> = ({
     }
 
     if (restoreMode === "replace") {
-      const confirmed = window.confirm(
-        "⚠️ 危险操作确认：\n\n【全量清空覆盖】将清空当前设备上的全部学习记录、未作答会话及错题本，并完全替换为备份文件的内容。\n\n确定要继续执行全量覆盖吗？此操作不可逆！"
-      );
-      if (!confirmed) {
-        return;
-      }
+      setShowReplaceConfirm(true);
+      return;
     }
 
+    await performRestore();
+  };
+
+  const performRestore = async () => {
+    setShowReplaceConfirm(false);
     setImportLoading(true);
     setErrorMsg(null);
 
@@ -398,7 +400,15 @@ export const DataBackupModal: React.FC<DataBackupModalProps> = ({
                     <span>数据恢复成功！全站已同步生效</span>
                   </div>
                   <div className="text-[11px] text-emerald-700 leading-snug">
-                    已成功导入恢复：{restoreResult.examCount} 套试卷、{restoreResult.mistakeCount} 道错题、{restoreResult.vocabCount} 条词汇背诵记录
+                    {restoreResult.mode === "replace" ? (
+                      `已恢复为备份状态：${restoreResult.examCount} 套试卷、${restoreResult.mistakeCount} 道错题`
+                    ) : restoreResult.newExamsAdded === 0 &&
+                      restoreResult.newMistakesAdded === 0 &&
+                      restoreResult.newVocabAdded === 0 ? (
+                      "没有新增记录，本地数据保持不变"
+                    ) : (
+                      `已成功导入恢复：新增 ${restoreResult.newExamsAdded} 套试卷、${restoreResult.newMistakesAdded} 道错题、${restoreResult.newVocabAdded} 条词汇背诵记录`
+                    )}
                     {restoreResult.vipRestored ? "、VIP 权益已同步" : ""}
                     {restoreResult.themeRestored ? "、外观设置已还原" : ""}。
                   </div>
@@ -407,6 +417,47 @@ export const DataBackupModal: React.FC<DataBackupModalProps> = ({
             </div>
           )}
         </div>
+
+        {/* 二次危险操作确认弹窗 (全量清空覆盖必须显式确认) */}
+        {showReplaceConfirm && (
+          <div className="fixed inset-0 z-60 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm animate-fade-in">
+            <div className="bg-white rounded-2xl max-w-sm w-full p-6 shadow-2xl border border-rose-200 space-y-4">
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 rounded-xl bg-rose-100 text-rose-600 flex items-center justify-center flex-shrink-0">
+                  <AlertCircle className="w-6 h-6" />
+                </div>
+                <div>
+                  <h3 className="text-sm font-bold text-slate-900">
+                    全量清空覆盖二次确认
+                  </h3>
+                  <p className="text-[11px] text-slate-500">此操作不可逆，请谨慎确认</p>
+                </div>
+              </div>
+
+              <div className="text-xs text-rose-800 bg-rose-50 p-3 rounded-xl border border-rose-100 leading-relaxed">
+                ⚠️ <strong>警告：</strong>将清空本地未备份的所有学习数据、错题本及进行中的考试会话，覆盖后无法恢复。确定继续执行全量覆盖吗？
+              </div>
+
+              <div className="flex items-center justify-end gap-2 pt-2">
+                <button
+                  type="button"
+                  onClick={() => setShowReplaceConfirm(false)}
+                  className="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100 transition cursor-pointer"
+                >
+                  取消
+                </button>
+                <button
+                  type="button"
+                  onClick={performRestore}
+                  disabled={importLoading}
+                  className="px-4 py-2 rounded-xl text-xs font-bold text-white bg-rose-600 hover:bg-rose-700 transition shadow-sm cursor-pointer disabled:opacity-50"
+                >
+                  {importLoading ? "正在覆盖中..." : "确定清空并全量覆盖"}
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
 
         {/* Footer */}
         <div className="px-6 py-3.5 bg-slate-50 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">

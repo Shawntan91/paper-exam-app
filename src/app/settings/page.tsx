@@ -53,9 +53,52 @@ function SettingsForm() {
     let modeToUse: "official" | "ai" | "practice" = "official";
 
     if (examIdParam) {
+      // 优先从官方题库 API 拉取完整试卷（如 858 的 30 题、英语的 45 题、政治的 33 题），确保“题库总计”永不被随机抽题会话改写
+      const isBuiltin =
+        examIdParam.startsWith("suda858") ||
+        examIdParam.includes("858") ||
+        examIdParam.startsWith("xutao") ||
+        examIdParam.includes("xutao") ||
+        examIdParam.includes("english") ||
+        examIdParam.startsWith("eng-");
+
+      if (isBuiltin) {
+        let isSubscribed = true;
+        (async () => {
+          try {
+            let apiUrl = "";
+            if (examIdParam.startsWith("suda858") || examIdParam.includes("858")) {
+              apiUrl = `/api/suda858?id=${encodeURIComponent(examIdParam)}`;
+            } else if (examIdParam.startsWith("xutao") || examIdParam.includes("xutao")) {
+              apiUrl = `/api/xutao?id=${encodeURIComponent(examIdParam)}`;
+            } else if (examIdParam.includes("english") || examIdParam.startsWith("eng-")) {
+              apiUrl = `/api/english?id=${encodeURIComponent(examIdParam)}`;
+            }
+            if (apiUrl) {
+              const res = await fetch(apiUrl);
+              if (res.ok) {
+                const data = await res.json();
+                const qs = data.questions || [];
+                if (qs.length > 0 && isSubscribed) {
+                  setRawQuestions(qs);
+                  setTitle(data.title || "在线选择题练习");
+                  setAnswerMode("official");
+                  setCustomCount(Math.min(10, qs.length));
+                  return;
+                }
+              }
+            }
+          } catch {}
+        })();
+      }
+
       const existing = loadExam(examIdParam);
       if (existing) {
-        questionsToUse = existing.questions;
+        questionsToUse =
+          (existing as any).masterQuestions &&
+          (existing as any).masterQuestions.length > existing.questions.length
+            ? (existing as any).masterQuestions
+            : existing.questions;
         titleToUse = existing.title;
         modeToUse = existing.answerMode;
         if (existing.answers && Object.keys(existing.answers).length > 0) {
@@ -352,6 +395,8 @@ function SettingsForm() {
       id: examId,
       title,
       questions: finalQuestions,
+      masterQuestions: rawQuestions,
+      originalTotalQuestions: rawQuestions.length,
       duration: durationMinutes * 60,
       startTime: Date.now(),
       answers: keepPastAnswers && existingAnswers ? existingAnswers : {},

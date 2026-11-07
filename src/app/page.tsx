@@ -82,11 +82,14 @@ export default function HomePage() {
   const [showBackupModal, setShowBackupModal] = useState(false);
   const [deleteConfirmItem, setDeleteConfirmItem] = useState<{ id: string; title: string } | null>(null);
   const [showClearAllConfirm, setShowClearAllConfirm] = useState(false);
+  const [isRetaking, setIsRetaking] = useState(false);
   const [retakeModal, setRetakeModal] = useState<{
     isOpen: boolean;
     title: string;
     details?: string;
-    onConfirm: () => void;
+    onConfirm?: () => void;
+    onRetakeNewSession?: () => void;
+    onRetakeOverwrite?: () => void;
   } | null>(null);
 
   const confirmRetakeExam = (title: string, details: string, action: () => void) => {
@@ -97,6 +100,111 @@ export default function HomePage() {
       onConfirm: () => {
         setRetakeModal(null);
         action();
+      },
+    });
+  };
+
+  const handleStartRetakeRecent = (item: RecentExamItem) => {
+    setRetakeModal({
+      isOpen: true,
+      title: item.title,
+      details: "重新模考该套试卷",
+      onRetakeNewSession: async () => {
+        setRetakeModal(null);
+        setIsRetaking(true);
+        try {
+          const { loadExam, saveActiveExam } = await import("@/utils/storage");
+          let baseExam = loadExam(item.id);
+          if (!baseExam) {
+            let apiUrl = "";
+            if (item.id.startsWith("suda858") || item.id.includes("858")) {
+              apiUrl = `/api/suda858?id=${encodeURIComponent(item.id)}`;
+            } else if (item.id.includes("xutao")) {
+              apiUrl = `/api/xutao?id=${encodeURIComponent(item.id)}`;
+            } else if (item.id.includes("english") || item.id.startsWith("eng-")) {
+              apiUrl = `/api/english?id=${encodeURIComponent(item.id)}`;
+            }
+            if (apiUrl) {
+              const res = await fetch(apiUrl);
+              if (res.ok) {
+                const data = await res.json();
+                baseExam = {
+                  id: item.id,
+                  title: data.title || item.title,
+                  questions: data.questions || [],
+                  duration: (data.durationMinutes || 60) * 60,
+                  startTime: Date.now(),
+                  answers: {},
+                  markedQuestions: [],
+                  currentQuestion: 0,
+                  status: "in_progress",
+                  answerMode: "official",
+                };
+              }
+            }
+          }
+          if (baseExam) {
+            const newExamId = `${item.id.replace(/-retake-.*$/, "")}-retake-${Date.now().toString(36)}`;
+            const freshQuestions =
+              (baseExam as any).masterQuestions &&
+              (baseExam as any).masterQuestions.length > baseExam.questions.length
+                ? (baseExam as any).masterQuestions
+                : baseExam.questions;
+            const newExam: Exam = {
+              ...baseExam,
+              id: newExamId,
+              title: baseExam.title,
+              questions: freshQuestions,
+              startTime: Date.now(),
+              answers: {},
+              markedQuestions: [],
+              currentQuestion: 0,
+              status: "in_progress",
+            };
+            saveActiveExam(newExam);
+            router.push(`/exam/${newExamId}`);
+          } else {
+            router.push(`/settings?id=${encodeURIComponent(item.id)}`);
+          }
+        } catch {
+          router.push(`/settings?id=${encodeURIComponent(item.id)}`);
+        } finally {
+          setIsRetaking(false);
+        }
+      },
+      onRetakeOverwrite: async () => {
+        setRetakeModal(null);
+        setIsRetaking(true);
+        try {
+          const { loadExam, saveActiveExam } = await import("@/utils/storage");
+          if (typeof window !== "undefined") {
+            localStorage.removeItem(`paper_result_${item.id}`);
+            sessionStorage.removeItem(`paper_result_${item.id}`);
+          }
+          let baseExam = loadExam(item.id);
+          if (baseExam) {
+            const freshQuestions =
+              (baseExam as any).masterQuestions &&
+              (baseExam as any).masterQuestions.length > baseExam.questions.length
+                ? (baseExam as any).masterQuestions
+                : baseExam.questions;
+            const resetExam: Exam = {
+              ...baseExam,
+              questions: freshQuestions,
+              startTime: Date.now(),
+              answers: {},
+              markedQuestions: [],
+              currentQuestion: 0,
+              status: "in_progress",
+            };
+            saveActiveExam(resetExam);
+          }
+          router.push(`/exam/${item.id}?retake=true`);
+        } catch {
+          router.push(`/exam/${item.id}?retake=true`);
+        } finally {
+          setIsRetaking(false);
+        }
       },
     });
   };
@@ -2727,13 +2835,7 @@ export default function HomePage() {
                           </Link>
                           <button
                             type="button"
-                            onClick={() =>
-                              confirmRetakeExam(
-                                item.title,
-                                "该卷上次提交成绩将重置覆盖并重新开考",
-                                () => router.push(`/exam/${item.id}`)
-                              )
-                            }
+                            onClick={() => handleStartRetakeRecent(item)}
                             className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition cursor-pointer"
                           >
                             <span>重测</span>
@@ -2887,31 +2989,73 @@ export default function HomePage() {
               <p>
                 即将重测：<strong className="text-slate-900 font-bold">{retakeModal.title}</strong>
               </p>
-              {retakeModal.details && (
-                <div className="p-2.5 rounded-xl bg-slate-50 border border-slate-100 text-[11px] text-slate-500 font-mono">
-                  {retakeModal.details}
+              {retakeModal.onRetakeNewSession ? (
+                <div className="space-y-2 pt-1">
+                  <div className="p-2.5 rounded-xl bg-blue-50/70 border border-blue-200/70 text-blue-900 text-[11px] leading-relaxed">
+                    ✨ <strong>推荐模式：保留上次成绩并开新场</strong><br />
+                    系统将新建独立模考会话，历史成绩、答题卡与错题本完整保留。
+                  </div>
+                  <div className="p-2.5 rounded-xl bg-amber-50/70 border border-amber-200/70 text-amber-900 text-[11px] leading-relaxed">
+                    ⚠️ <strong>覆盖模式：重置覆盖上次提交成绩</strong><br />
+                    上次提交的成绩将被清除覆盖，该试卷将重新计时开考（错题本错题保留）。
+                  </div>
                 </div>
+              ) : (
+                <>
+                  {retakeModal.details && (
+                    <div className="p-2.5 rounded-xl bg-slate-50 border border-slate-100 text-[11px] text-slate-500 font-mono">
+                      {retakeModal.details}
+                    </div>
+                  )}
+                  <p className="text-amber-700 bg-amber-50 p-2.5 rounded-xl border border-amber-200/60">
+                    ⚠️ 注意：该试卷上次考试记录与成绩将被重置覆盖并重新开始答题；<strong>已收录到错题本的错题将完全保留</strong>。
+                  </p>
+                </>
               )}
-              <p className="text-amber-700 bg-amber-50 p-2.5 rounded-xl border border-amber-200/60">
-                ⚠️ 注意：该试卷上次考试记录与成绩将被重置覆盖并重新开始答题；<strong>已收录到错题本的错题将完全保留</strong>。
-              </p>
             </div>
-            <div className="flex items-center justify-end gap-2.5 pt-2">
-              <button
-                type="button"
-                onClick={() => setRetakeModal(null)}
-                className="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100 transition cursor-pointer"
-              >
-                取消
-              </button>
-              <button
-                type="button"
-                onClick={retakeModal.onConfirm}
-                className="px-4 py-2 rounded-xl text-xs font-bold text-white bg-blue-600 hover:bg-blue-700 transition shadow-sm cursor-pointer"
-              >
-                确认重测
-              </button>
-            </div>
+
+            {retakeModal.onRetakeNewSession ? (
+              <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-end gap-2 pt-2">
+                <button
+                  type="button"
+                  onClick={() => setRetakeModal(null)}
+                  className="px-3 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100 transition cursor-pointer text-center"
+                >
+                  取消
+                </button>
+                <button
+                  type="button"
+                  onClick={retakeModal.onRetakeOverwrite}
+                  className="px-3 py-2 rounded-xl text-xs font-semibold text-rose-700 bg-rose-50 hover:bg-rose-100 border border-rose-200 transition cursor-pointer text-center"
+                >
+                  重置覆盖旧成绩
+                </button>
+                <button
+                  type="button"
+                  onClick={retakeModal.onRetakeNewSession}
+                  className="px-4 py-2 rounded-xl text-xs font-bold text-white bg-blue-600 hover:bg-blue-700 transition shadow-sm cursor-pointer text-center"
+                >
+                  保留旧成绩开新场
+                </button>
+              </div>
+            ) : (
+              <div className="flex items-center justify-end gap-2.5 pt-2">
+                <button
+                  type="button"
+                  onClick={() => setRetakeModal(null)}
+                  className="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100 transition cursor-pointer"
+                >
+                  取消
+                </button>
+                <button
+                  type="button"
+                  onClick={retakeModal.onConfirm}
+                  className="px-4 py-2 rounded-xl text-xs font-bold text-white bg-blue-600 hover:bg-blue-700 transition shadow-sm cursor-pointer"
+                >
+                  确认重测
+                </button>
+              </div>
+            )}
           </div>
         </div>
       )}

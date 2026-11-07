@@ -51,6 +51,12 @@ const memoryExamStore = new Map<string, Exam>();
 const memoryDraftStore: { draft: Partial<Exam> | null } = { draft: null };
 const memoryResultStore = new Map<string, ExamResult>();
 
+export function clearAllMemoryStores(): void {
+  memoryExamStore.clear();
+  memoryDraftStore.draft = null;
+  memoryResultStore.clear();
+}
+
 export function isQuotaExceededError(err: any): boolean {
   return (
     err &&
@@ -924,8 +930,47 @@ export function getExamStatusSummary(examId: string): ExamStatusSummary {
   const cleanId = examId.replace(/^ielts-/, "");
   const targetCat = detectSubjectCategory(examId);
 
-  // 1~3. 查询经过严格学科校验的真实成绩单（localStorage / sessionStorage / memory）
+  // 1. 查询进行中的活跃考试（paper_exam_*），若正在作答，优先级高于旧的交卷记录
+  let activeExamInProgress: ExamStatusSummary | null = null;
+  let activeStartTime = 0;
+  const activeKeys = [
+    `${KEYS.EXAM_PREFIX}${examId}`,
+    `${KEYS.EXAM_PREFIX}ielts-${examId}`,
+    `${KEYS.EXAM_PREFIX}${cleanId}`,
+  ];
+  for (const k of activeKeys) {
+    try {
+      const raw = localStorage.getItem(k);
+      if (raw) {
+        const parsed: Exam = JSON.parse(raw);
+        if (parsed && parsed.status === "in_progress") {
+          const recCat = detectSubjectCategory(parsed.id, parsed.title, k);
+          if (targetCat === "other" || recCat === targetCat) {
+            const answered = Object.keys(parsed.answers || {}).length;
+            const total = parsed.questions?.length || 0;
+            activeStartTime = parsed.startTime || 0;
+            activeExamInProgress = {
+              status: "in_progress",
+              answeredCount: answered,
+              totalQuestions: total,
+              label: answered > 0 ? `答题中 (${answered}/${total})` : "答题中",
+            };
+            break;
+          }
+        }
+      }
+    } catch {}
+  }
+
+  // 2. 查询经过严格学科校验的真实成绩单（localStorage / sessionStorage / memory）
   const verified = findVerifiedExamResult(examId);
+  const submittedAt = verified?.result.submittedAt || 0;
+
+  // 若当前正在作答（新会话开考时刻晚于上次交卷时刻），优先呈现“答题中”
+  if (activeExamInProgress && (!verified || activeStartTime >= submittedAt)) {
+    return activeExamInProgress;
+  }
+
   if (verified) {
     const parsed = verified.result;
     const score = parsed.score ?? 0;
@@ -944,6 +989,10 @@ export function getExamStatusSummary(examId: string): ExamStatusSummary {
       label: `已考 ${score}分${acc !== undefined ? ` (${acc}%)` : ""}`,
       resultExamId: verified.resultExamId,
     };
+  }
+
+  if (activeExamInProgress) {
+    return activeExamInProgress;
   }
 
   // 4. GMAT 每日单题刷题进度兜底（paper_question_progress）
@@ -1006,33 +1055,7 @@ export function getExamStatusSummary(examId: string): ExamStatusSummary {
     }
   }
 
-  // 5. 查询进行中的活跃考试（paper_exam_*）
-  const activeKeys = [
-    `${KEYS.EXAM_PREFIX}${examId}`,
-    `${KEYS.EXAM_PREFIX}ielts-${examId}`,
-    `${KEYS.EXAM_PREFIX}${cleanId}`,
-  ];
-  for (const k of activeKeys) {
-    try {
-      const raw = localStorage.getItem(k);
-      if (raw) {
-        const parsed: Exam = JSON.parse(raw);
-        if (parsed && parsed.status === "in_progress") {
-          const recCat = detectSubjectCategory(parsed.id, parsed.title, k);
-          if (targetCat === "other" || recCat === targetCat) {
-            const answered = Object.keys(parsed.answers || {}).length;
-            const total = parsed.questions?.length || 0;
-            return {
-              status: "in_progress",
-              answeredCount: answered,
-              totalQuestions: total,
-              label: answered > 0 ? `答题中 (${answered}/${total})` : "答题中",
-            };
-          }
-        }
-      }
-    } catch {}
-  }
+
 
   // 6. 查询最近考试记录列表（仅当学科严格匹配时参考 in_progress，内置题库绝不盲信无成绩单的 submitted 状态）
   try {
@@ -1108,7 +1131,8 @@ export function getRecentExams(): RecentExamItem[] {
             score: summary.score,
           };
         }
-      } else if (item.status === "ready" || item.status === "draft" || item.status === "in_progress") {
+      } else if (item.status === "ready" || item.status === "draft") {
+        // 仅对准备中或草稿状态的项进行自动校准；处于 in_progress 的活跃考试严禁转为 submitted
         if (summary.status === "submitted") {
           mutated = true;
           return {
@@ -1117,7 +1141,7 @@ export function getRecentExams(): RecentExamItem[] {
             status: "submitted" as const,
             score: summary.score,
           };
-        } else if (item.status !== "in_progress" && summary.status === "in_progress") {
+        } else if (summary.status === "in_progress") {
           mutated = true;
           return {
             ...item,

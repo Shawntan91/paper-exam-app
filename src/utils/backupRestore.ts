@@ -32,10 +32,14 @@ export interface RestoreStats {
   vocabCount: number;
   vipRestored: boolean;
   themeRestored: boolean;
+  mode: "merge" | "replace";
+  newExamsAdded: number;
+  newMistakesAdded: number;
+  newVocabAdded: number;
 }
 
 /**
- * 获取当前浏览器本地存储的统计概况
+ * 获取当前浏览器本地存储的统计概况（试卷套数统一取自可见历史 recents 长度）
  */
 export function getLocalDataStats() {
   if (typeof window === "undefined") {
@@ -55,8 +59,11 @@ export function getLocalDataStats() {
       const val = localStorage.getItem(key) || "";
       totalChars += key.length + val.length;
 
-      if (key.startsWith("paper_exam_") && key !== "paper_exam_recents" && key !== "paper_exam_draft" && key !== "paper_exam_current") {
-        examCount++;
+      if (key === "paper_exam_recents") {
+        try {
+          const parsed = JSON.parse(val);
+          if (Array.isArray(parsed)) examCount = parsed.length;
+        } catch {}
       } else if (key.startsWith("paper_result_")) {
         resultCount++;
       } else if (key === "paper_mistake_bank") {
@@ -196,6 +203,20 @@ export async function restoreFromBackup(
   }
 
   const { localStorageData, wallpaperData } = payload;
+
+  // 记录恢复操作前的基线数量，用于精准计算增量新增
+  let beforeRecentsCount = 0;
+  let beforeMistakesCount = 0;
+  let beforeVocabCount = 0;
+  try {
+    const rawR = localStorage.getItem("paper_exam_recents");
+    if (rawR) beforeRecentsCount = JSON.parse(rawR).length;
+    const rawM = localStorage.getItem("paper_mistake_bank");
+    if (rawM) beforeMistakesCount = JSON.parse(rawM).length;
+    const rawV = localStorage.getItem("paper_vocab_records_v1");
+    if (rawV) beforeVocabCount = Object.keys(JSON.parse(rawV)).length;
+  } catch {}
+
   const stats: RestoreStats = {
     examCount: 0,
     resultCount: 0,
@@ -203,10 +224,22 @@ export async function restoreFromBackup(
     vocabCount: 0,
     vipRestored: false,
     themeRestored: false,
+    mode,
+    newExamsAdded: 0,
+    newMistakesAdded: 0,
+    newVocabAdded: 0,
   };
 
   if (mode === "replace") {
-    // 仅清理本项目的缓存，避免误删其他网站同域项
+    // 1. 清理内存缓存
+    try {
+      const { clearAllMemoryStores } = require("./storage");
+      if (typeof clearAllMemoryStores === "function") {
+        clearAllMemoryStores();
+      }
+    } catch {}
+
+    // 2. 仅清理本项目的缓存，避免误删其他网站同域项
     const keysToRemove: string[] = [];
     for (let i = 0; i < localStorage.length; i++) {
       const k = localStorage.key(i);
@@ -217,18 +250,9 @@ export async function restoreFromBackup(
     for (const k of keysToRemove) {
       localStorage.removeItem(k);
     }
-    // 彻底清理 sessionStorage（包括进行中的 999 分钟或草稿会话），确保全量覆盖名副其实
+    // 3. 彻底清理 sessionStorage（包括进行中的 999 分钟或草稿会话），确保全量覆盖名副其实
     try {
-      const sessKeysToRemove: string[] = [];
-      for (let i = 0; i < sessionStorage.length; i++) {
-        const k = sessionStorage.key(i);
-        if (k && (k.startsWith("paper_") || k.startsWith("ielts_"))) {
-          sessKeysToRemove.push(k);
-        }
-      }
-      for (const k of sessKeysToRemove) {
-        sessionStorage.removeItem(k);
-      }
+      sessionStorage.clear();
     } catch {}
   }
 
@@ -384,8 +408,38 @@ export async function restoreFromBackup(
     if (rRaw) finalRecentsCount = JSON.parse(rRaw).length;
   } catch {}
 
-  stats.examCount = finalRecentsCount || examCount;
+  let finalMistakesCount = 0;
+  try {
+    const mRaw = localStorage.getItem("paper_mistake_bank");
+    if (mRaw) finalMistakesCount = JSON.parse(mRaw).length;
+  } catch {}
+
+  let finalVocabCount = 0;
+  try {
+    const vRaw = localStorage.getItem("paper_vocab_records_v1");
+    if (vRaw) finalVocabCount = Object.keys(JSON.parse(vRaw)).length;
+  } catch {}
+
+  stats.examCount = finalRecentsCount;
+  stats.mistakeCount = finalMistakesCount;
+  stats.vocabCount = finalVocabCount;
   stats.resultCount = resultCount;
+
+  if (mode === "merge") {
+    stats.newExamsAdded = Math.max(0, finalRecentsCount - beforeRecentsCount);
+    stats.newMistakesAdded = Math.max(0, finalMistakesCount - beforeMistakesCount);
+    stats.newVocabAdded = Math.max(0, finalVocabCount - beforeVocabCount);
+  } else {
+    // 覆盖后用备份的 recents 长度校验可见列表，校验不一致时报错提示
+    const expectedRecentsCount = localStorageData["paper_exam_recents"]
+      ? JSON.parse(localStorageData["paper_exam_recents"]).length
+      : 0;
+    if (finalRecentsCount !== expectedRecentsCount) {
+      throw new Error(
+        `全量覆盖校验失败：实际恢复可见试卷数 (${finalRecentsCount}) 与备份中的试卷数 (${expectedRecentsCount}) 不一致`
+      );
+    }
+  }
 
   // 4. 恢复自定义壁纸至 IndexedDB
   if (wallpaperData) {

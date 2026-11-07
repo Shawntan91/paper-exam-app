@@ -647,7 +647,10 @@ export function autoBackfillFromHistory(): Record<string, DailyStudyRecord> {
         records[dateStr].questionsCount += qCount;
         records[dateStr].correctCount += cCount;
         records[dateStr].timeSpentSeconds += timeSec;
-        if (qCount > 0) {
+        // “模考整卷”计数规则（明确写死）：仅在真实作答题数 qCount > 0 且作答比例达到阈值（>= 80%）时累加；交白卷不增加；部分交卷（如 2/10 仅 20%）不计为整卷，只计作答题数
+        const totalExamQuestions = res.totalQuestions || (res.questionDetails ? res.questionDetails.length : 0) || qCount;
+        const answerRatio = totalExamQuestions > 0 ? qCount / totalExamQuestions : 0;
+        if (qCount > 0 && answerRatio >= 0.8) {
           records[dateStr].examsCompleted += 1;
         }
 

@@ -28,6 +28,8 @@ export interface Exam {
   status: "draft" | "ready" | "in_progress" | "submitted";
   answerMode: AnswerMode;
   settings?: ExamSettings;
+  masterQuestions?: Question[];
+  originalTotalQuestions?: number;
   parserMode?: "ai" | "rule" | "ocr";
   modelUsed?: string;
   parserWarning?: string | null;

@@ -23,12 +23,16 @@ export default function ReviewPage() {
   const [parserMode, setParserMode] = useState<"ai" | "rule" | "ocr">("rule");
   const [modelUsed, setModelUsed] = useState<string | undefined>();
   const [parserWarning, setParserWarning] = useState<string | null>(null);
+  const [noDraftFound, setNoDraftFound] = useState(false);
 
   useEffect(() => {
     const draft = loadDraftExam();
     if (!draft || !draft.questions || draft.questions.length === 0) {
-      router.replace("/upload");
-      return;
+      setNoDraftFound(true);
+      const timer = setTimeout(() => {
+        router.replace("/upload");
+      }, 1500);
+      return () => clearTimeout(timer);
     }
 
     // Immediate repair for Politics Set 1 Q1 if stale draft had C instead of D
@@ -207,10 +211,32 @@ export default function ReviewPage() {
     router.push("/settings");
   };
 
+  if (noDraftFound) {
+    return (
+      <div className="flex-1 flex flex-col items-center justify-center bg-slate-50 p-6 text-center space-y-4">
+        <div className="w-12 h-12 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center mx-auto shadow-inner">
+          <BookCheck className="w-6 h-6" />
+        </div>
+        <div className="space-y-1">
+          <h2 className="text-base font-bold text-slate-800">未检测到待审核的试卷草稿</h2>
+          <p className="text-xs text-slate-500">
+            审核页仅用于核对新解析上传的试卷，正在为您跳转至上传页面...
+          </p>
+        </div>
+        <Link
+          href="/upload"
+          className="px-5 py-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-bold transition shadow-sm"
+        >
+          立即前往上传试卷
+        </Link>
+      </div>
+    );
+  }
+
   if (!isLoaded) {
     return (
       <div className="flex-1 flex items-center justify-center bg-slate-50">
-        <div className="text-slate-400 text-sm">正在加载试卷审核数据...</div>
+        <div className="text-slate-400 text-sm">正在载入试卷识别数据...</div>
       </div>
     );
   }

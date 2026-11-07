@@ -23,6 +23,13 @@ export const MathText: React.FC<MathTextProps> = ({
 
     let text = raw;
 
+    // 0. Clean isolated colons and bracket colons: "】：", "）：", "**：", line-starting colons
+    text = text
+      .replace(/】[：:]\s*/g, "】 ")
+      .replace(/）\*\*[：:]\s*/g, "）** ")
+      .replace(/\*\*[：:]\s*/g, "** ")
+      .replace(/(^|\n)[：:\s]+/g, "$1");
+
     // 1. Safe storage for KaTeX expressions to protect them from Markdown parsing
     const mathTokens: string[] = [];
     const saveMath = (rendered: string) => {

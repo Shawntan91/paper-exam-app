@@ -41,12 +41,27 @@ export default function ResultPage() {
     if (loaded) {
       setResult(loaded);
 
-      // 自动补齐缺失解析：如果本地快照中题目的 explanation 为空，尝试从题库拉取最新官方解析并写回缓存
-      const needsExplanation = loaded.questionDetails?.some(
-        (qd) => !qd.question?.explanation || qd.question.explanation.trim().length === 0
+      // 自动补齐缺失题目、真实选项与逐题深度解析（确保旧成绩单或本地缓存与最新权威真题题库 100% 对齐）
+      const hasPlaceholderOptions = loaded.questionDetails?.some((qd) =>
+        Object.values(qd.question?.options || {}).some(
+          (v) => typeof v === "string" && v.includes("Paragraph / Subheading")
+        )
       );
+      const hasGenericExplanation = loaded.questionDetails?.some(
+        (qd) =>
+          !qd.question?.explanation ||
+          qd.question.explanation.trim().length === 0 ||
+          qd.question.explanation.includes("详见解析说明") ||
+          qd.question.explanation.includes("本题围绕")
+      );
+      const isEnglish2012 =
+        examId.includes("2012") ||
+        (loaded.title && loaded.title.includes("2012") && loaded.title.includes("英语"));
+      const isMissingQuestions = isEnglish2012 && (loaded.questionDetails?.length || 0) < 45;
 
-      if (needsExplanation) {
+      const needsHydration = hasPlaceholderOptions || hasGenericExplanation || isMissingQuestions;
+
+      if (needsHydration) {
         (async () => {
           try {
             let freshQuestions: Question[] = [];
@@ -57,8 +72,9 @@ export default function ResultPage() {
                 const data = await res.json();
                 freshQuestions = data.questions || [];
               }
-            } else if (examId.includes("english") && yearMatch) {
-              const res = await fetch(`/api/english?year=${yearMatch[1]}`);
+            } else if ((examId.includes("english") || examId.startsWith("eng-") || isEnglish2012) && (yearMatch || isEnglish2012)) {
+              const year = yearMatch ? yearMatch[1] : "2012";
+              const res = await fetch(`/api/english?year=${year}`);
               if (res.ok) {
                 const data = await res.json();
                 freshQuestions = data.questions || [];
@@ -78,38 +94,65 @@ export default function ResultPage() {
             }
 
             if (freshQuestions.length > 0) {
-              const expMap = new Map<string, string>();
-              const numMap = new Map<number, string>();
+              const fqMap = new Map<string, Question>();
+              const fqNumMap = new Map<number, Question>();
               freshQuestions.forEach((fq) => {
-                if (fq.explanation) {
-                  expMap.set(fq.id, fq.explanation);
-                  numMap.set(fq.number, fq.explanation);
-                }
+                fqMap.set(fq.id, fq);
+                fqNumMap.set(fq.number, fq);
               });
 
-              let updated = false;
-              const newDetails = loaded.questionDetails.map((qd) => {
-                if (!qd.question.explanation) {
-                  const freshExp = expMap.get(qd.question.id) || numMap.get(qd.question.number);
-                  if (freshExp) {
-                    updated = true;
-                    return {
-                      ...qd,
-                      question: {
-                        ...qd.question,
-                        explanation: freshExp,
-                      },
-                    };
+              const existingNums = new Set<number>();
+              let newDetails = loaded.questionDetails.map((qd) => {
+                const num = qd.question?.number;
+                if (num) existingNums.add(num);
+                const freshQ = (qd.question?.id ? fqMap.get(qd.question.id) : null) || (num ? fqNumMap.get(num) : null);
+                if (!freshQ) return qd;
+
+                const freshOptions = freshQ.options && Object.keys(freshQ.options).length > 0 ? freshQ.options : qd.question.options;
+                const freshExp = freshQ.explanation || qd.question.explanation;
+                const freshAnswer = freshQ.officialAnswer || qd.question.officialAnswer || qd.effectiveAnswer;
+
+                return {
+                  ...qd,
+                  effectiveAnswer: freshAnswer,
+                  question: {
+                    ...qd.question,
+                    ...freshQ,
+                    options: freshOptions,
+                    explanation: freshExp,
+                    officialAnswer: freshAnswer,
+                  },
+                };
+              });
+
+              // 补齐缺失题目（如 2012 真题中缺失的 Q42、Q43 等）
+              if (isEnglish2012 && freshQuestions.length > newDetails.length) {
+                freshQuestions.forEach((fq) => {
+                  if (!existingNums.has(fq.number)) {
+                    newDetails.push({
+                      question: fq,
+                      userAnswer: "",
+                      effectiveAnswer: fq.officialAnswer || "见题目设定",
+                      isCorrect: false,
+                      pointsEarned: 0,
+                      maxPoints: fq.points || 2,
+                      isUnanswered: true,
+                    });
+                    existingNums.add(fq.number);
                   }
-                }
-                return qd;
-              });
-
-              if (updated) {
-                const updatedResult = { ...loaded, questionDetails: newDetails };
-                setResult(updatedResult);
-                updateStoredExamResultSilent(updatedResult);
+                });
               }
+
+              // 按题号升序排序保证题号连续无跳号
+              newDetails.sort((a, b) => (a.question?.number || 0) - (b.question?.number || 0));
+
+              const updatedResult = {
+                ...loaded,
+                totalQuestions: Math.max(loaded.totalQuestions || 0, newDetails.length),
+                questionDetails: newDetails,
+              };
+              setResult(updatedResult);
+              updateStoredExamResultSilent(updatedResult);
             }
           } catch (err) {
             console.error("Auto-hydrate explanations failed", err);

@@ -95,9 +95,19 @@ export default function ExamRoomPage() {
   };
 
   const initExamState = useCallback((loaded: Exam) => {
-    if (loaded.status === "submitted") {
+    const isRetake = typeof window !== "undefined" && window.location.search.includes("retake=true");
+
+    if (loaded.status === "submitted" && !isRetake) {
       router.replace(`/result/${loaded.id}`);
       return;
+    }
+
+    if (isRetake || loaded.status === "submitted") {
+      loaded.status = "in_progress";
+      loaded.answers = {};
+      loaded.startTime = Date.now();
+      loaded.currentQuestion = 0;
+      saveActiveExam(loaded);
     }
 
     const answeredCount = Object.keys(loaded.answers || {}).length;
@@ -154,8 +164,8 @@ export default function ExamRoomPage() {
         let fetchedData: any = null;
         let defaultDuration = 60 * 60;
 
-        // Check A: 考研英语历年真题 (2012~2026, e.g. kaoyan-english-2023, exam-kaoyan-english-2024, etc.)
-        const englishYearMatch = examId.match(/kaoyan-english-(\d{4})/);
+        // Check A: 考研英语历年真题 (2012~2026, e.g. kaoyan-english-2012, eng-2012, etc.)
+        const englishYearMatch = examId.match(/(?:kaoyan-english-|eng-)(\d{4})/) || (examId.includes("2012") ? ["", "2012"] : null);
         if (englishYearMatch) {
           const year = parseInt(englishYearMatch[1], 10);
           const res = await fetch(`/api/english?year=${year}`);

@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import React, { useEffect, useState } from "react";
 import { Clock, AlertTriangle } from "lucide-react";
@@ -69,7 +69,7 @@ export const Timer: React.FC<TimerProps> = ({
       className={`inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl border text-sm transition-colors ${getUrgencyStyles(
         urgency
       )} ${className}`}
-      title="真实时钟倒计时，刷新或切换标签不影响倒计时准确性"
+      title="离开后重新进入，将按本次进入重新计时"
     >
       {showWarningIcon ? (
         <AlertTriangle className="w-4 h-4 text-inherit flex-shrink-0" />

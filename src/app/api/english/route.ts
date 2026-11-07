@@ -45,7 +45,7 @@ export async function GET(req: NextRequest) {
         year: s.year,
         title: s.title,
         subtitle: s.subtitle,
-        questionCount: s.questionCount,
+        questionCount: s.questionCount || (s.questions ? s.questions.length : 45),
         clozeCount: s.clozeCount,
         readingCount: s.readingCount,
         totalPoints: s.totalPoints,
