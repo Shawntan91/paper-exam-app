@@ -813,71 +813,11 @@ function sanitizeAndRepairExamResult(res: ExamResult): ExamResult {
 }
 
 /**
- * 清理在最近记录列表（KEYS.RECENTS）中已不存在任何对应条目的孤儿成绩单（例如旧版被删除后残留的 paper_result_*）
+ * 保护用户数据安全：严禁任何自动静默删除用户历史成绩单的行为
  */
 export function purgeOrphanedResults(): void {
-  if (typeof window === "undefined") return;
-  try {
-    const rawRecents = localStorage.getItem(KEYS.RECENTS);
-    if (!rawRecents) return;
-    const recents: RecentExamItem[] = JSON.parse(rawRecents);
-    if (!Array.isArray(recents)) return;
-
-    const isResultReferencedByRecents = (parsed: ExamResult, storageKey: string): boolean => {
-      if (!parsed) return false;
-      const resCat = detectSubjectCategory(parsed.examId, parsed.title, storageKey);
-      return recents.some((r) => {
-        if (!r || !r.id) return false;
-        if (r.id === parsed.examId || `${KEYS.RESULT_PREFIX}${r.id}` === storageKey) {
-          return true;
-        }
-        if (doesResultMatchTarget(r.id, parsed, storageKey)) {
-          return true;
-        }
-        if (
-          resCat !== "other" &&
-          r.title &&
-          parsed.title &&
-          r.title.trim() === parsed.title.trim() &&
-          detectSubjectCategory(r.id, r.title) === resCat
-        ) {
-          return true;
-        }
-        return false;
-      });
-    };
-
-    const cleanStorage = (storage: Storage) => {
-      const toDelete: string[] = [];
-      for (let i = 0; i < storage.length; i++) {
-        const k = storage.key(i);
-        if (k && k.startsWith(KEYS.RESULT_PREFIX)) {
-          try {
-            const raw = storage.getItem(k);
-            if (raw) {
-              const parsed: ExamResult = JSON.parse(raw);
-              if (!isResultReferencedByRecents(parsed, k)) {
-                toDelete.push(k);
-                if (parsed?.examId) {
-                  memoryResultStore.delete(parsed.examId);
-                }
-              }
-            }
-          } catch {}
-        }
-      }
-      toDelete.forEach((k) => {
-        const shortId = k.slice(KEYS.RESULT_PREFIX.length);
-        memoryResultStore.delete(shortId);
-        storage.removeItem(k);
-      });
-    };
-
-    cleanStorage(localStorage);
-    try {
-      cleanStorage(sessionStorage);
-    } catch {}
-  } catch {}
+  // 安全起见，完全停用静默删除逻辑，保障用户作答与成绩单资产永不丢失
+  return;
 }
 
 export function loadExamResult(id: string): ExamResult | null {
@@ -1014,7 +954,9 @@ export function getExamStatusSummary(examId: string): ExamStatusSummary {
         const targetDay = parseInt(matchDay[1], 10);
         const dNum = targetDay.toString();
         const padNum = dNum.padStart(2, "0");
-        const rawProg = localStorage.getItem("paper_question_progress");
+        const rawProg =
+          localStorage.getItem("paper_user_question_progress") ||
+          localStorage.getItem("paper_question_progress");
         if (rawProg) {
           const progressMap = JSON.parse(rawProg);
           if (progressMap && typeof progressMap === "object") {
@@ -1120,22 +1062,11 @@ export function getRecentExams(): RecentExamItem[] {
       const summary = getExamStatusSummary(item.id);
 
       if (item.status === "submitted") {
-        if (itemCat !== "other" && summary.status !== "submitted") {
-          // 清除因旧版跨科目匹配污染导致的虚假已交卷状态
-          mutated = true;
-          const healed: RecentExamItem = {
-            ...item,
-            status: summary.status === "in_progress" ? "in_progress" : "ready",
-          };
-          delete healed.score;
-          return healed;
-        }
         if (
           summary.status === "submitted" &&
           summary.score !== undefined &&
           item.score !== summary.score
         ) {
-          // 修正曾被其他科目覆盖的错误分数
           mutated = true;
           return {
             ...item,
