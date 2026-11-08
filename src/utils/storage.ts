@@ -63,12 +63,14 @@ export function isQuotaExceededError(err: any): boolean {
     (err.code === 22 ||
       err.code === 1014 ||
       err.name === "QuotaExceededError" ||
-      err.name === "NS_ERROR_DOM_QUOTA_REACHED")
+      err.name === "NS_ERROR_DOM_QUOTA_REACHED" ||
+      (typeof err.message === "string" && err.message.toLowerCase().includes("quota")))
   );
 }
 
-export function pruneStorageToFreeSpace(): void {
-  if (typeof window === "undefined") return;
+export function pruneStorageToFreeSpace(): number {
+  if (typeof window === "undefined") return 0;
+  let freedCount = 0;
   try {
     const keysToRemove: string[] = [];
     const currentExamId = localStorage.getItem(KEYS.CURRENT_EXAM);
@@ -84,7 +86,14 @@ export function pruneStorageToFreeSpace(): void {
             const raw = localStorage.getItem(key);
             if (raw) {
               const exam = JSON.parse(raw);
-              if (exam.status === "submitted") {
+              const answerCount = Object.keys(exam.answers || {}).length;
+              // 状态为已交卷、待开考(ready)、或者无实际用户作答的试卷，优先清理其大体积题目内容（可随时从API动态拉取）
+              if (
+                exam.status === "submitted" ||
+                exam.status === "ready" ||
+                answerCount === 0 ||
+                !exam.answers
+              ) {
                 keysToRemove.push(key);
               }
             }
@@ -97,21 +106,23 @@ export function pruneStorageToFreeSpace(): void {
 
     for (const k of keysToRemove) {
       localStorage.removeItem(k);
+      freedCount++;
     }
 
-    // Prune upload history if needed
+    // 清理多余的上传历史
     const historyRaw = localStorage.getItem(KEYS.UPLOAD_HISTORY);
     if (historyRaw) {
       try {
         const history = JSON.parse(historyRaw);
-        if (Array.isArray(history) && history.length > 5) {
-          localStorage.setItem(KEYS.UPLOAD_HISTORY, JSON.stringify(history.slice(0, 5)));
+        if (Array.isArray(history) && history.length > 3) {
+          localStorage.setItem(KEYS.UPLOAD_HISTORY, JSON.stringify(history.slice(0, 3)));
         }
       } catch {}
     }
   } catch (e) {
     console.warn("Storage prune failed", e);
   }
+  return freedCount;
 }
 
 export function safeSetLocalStorage(key: string, value: string): boolean {

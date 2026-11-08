@@ -4,6 +4,7 @@
  */
 
 import { getUploadedWallpaper, saveUploadedWallpaper } from "./backgroundStorage";
+import { pruneStorageToFreeSpace, isQuotaExceededError } from "./storage";
 
 export interface BackupMetadata {
   version: string;
@@ -101,6 +102,25 @@ export async function createBackupPayload(): Promise<BackupDataPayload> {
     for (let i = 0; i < localStorage.length; i++) {
       const key = localStorage.key(i);
       if (key && (key.startsWith("paper_") || key.startsWith("ielts_"))) {
+        // 关键瘦身优化：对于无作答记录或已提交的静态内置试卷，无需塞入备份包（避免体积膨胀挤爆 Safari 5MB 限制）
+        if (
+          key.startsWith("paper_exam_") &&
+          key !== "paper_exam_recents" &&
+          key !== "paper_exam_draft" &&
+          key !== "paper_exam_current"
+        ) {
+          try {
+            const raw = localStorage.getItem(key);
+            if (raw) {
+              const parsed = JSON.parse(raw);
+              const answerCount = Object.keys(parsed?.answers || {}).length;
+              if (parsed?.status === "submitted" || parsed?.status === "ready" || answerCount === 0) {
+                continue;
+              }
+            }
+          } catch {}
+        }
+
         const val = localStorage.getItem(key);
         if (val !== null) {
           localStorageData[key] = val;
@@ -217,6 +237,29 @@ export async function restoreFromBackup(
     if (rawV) beforeVocabCount = Object.keys(JSON.parse(rawV)).length;
   } catch {}
 
+  // 恢复前先执行一轮主动瘦身，清理无用户答案的大体积静态试卷缓存，腾出空间
+  pruneStorageToFreeSpace();
+
+  const safeRestoreSet = (key: string, val: string): boolean => {
+    if (typeof window === "undefined") return false;
+    try {
+      localStorage.setItem(key, val);
+      return true;
+    } catch (err: any) {
+      if (isQuotaExceededError(err)) {
+        pruneStorageToFreeSpace();
+        try {
+          localStorage.setItem(key, val);
+          return true;
+        } catch (retryErr) {
+          console.warn(`[Restore] Storage quota reached for ${key}, preserving core data`, retryErr);
+          return false;
+        }
+      }
+      return false;
+    }
+  };
+
   const stats: RestoreStats = {
     examCount: 0,
     resultCount: 0,
@@ -285,10 +328,10 @@ export async function restoreFromBackup(
             }
           }
           const merged = Array.from(mistakeMap.values());
-          localStorage.setItem("paper_mistake_bank", JSON.stringify(merged));
+          safeRestoreSet("paper_mistake_bank", JSON.stringify(merged));
           stats.mistakeCount = merged.length;
         } else {
-          localStorage.setItem("paper_mistake_bank", localStorageData["paper_mistake_bank"]);
+          safeRestoreSet("paper_mistake_bank", localStorageData["paper_mistake_bank"]);
           stats.mistakeCount = importedMistakes.length;
         }
       }
@@ -325,10 +368,10 @@ export async function restoreFromBackup(
               };
             }
           }
-          localStorage.setItem("paper_vocab_records_v1", JSON.stringify(currentVocab));
+          safeRestoreSet("paper_vocab_records_v1", JSON.stringify(currentVocab));
           stats.vocabCount = Object.keys(currentVocab).length;
         } else {
-          localStorage.setItem("paper_vocab_records_v1", localStorageData["paper_vocab_records_v1"]);
+          safeRestoreSet("paper_vocab_records_v1", localStorageData["paper_vocab_records_v1"]);
           stats.vocabCount = Object.keys(importedVocab).length;
         }
       }
@@ -345,16 +388,29 @@ export async function restoreFromBackup(
 
     if (key.startsWith("paper_exam_") && key !== "paper_exam_recents") {
       examCount++;
+      // 关键防爆仓：无用户作答或已交卷的静态题库试卷不写入 localStorage（开考时从后端实时拉取，省下数兆空间）
+      let hasUserAnswers = false;
+      let isSubmitted = false;
+      try {
+        const parsed = JSON.parse(val);
+        hasUserAnswers = Object.keys(parsed?.answers || {}).length > 0;
+        isSubmitted = parsed?.status === "submitted" || parsed?.status === "ready";
+      } catch {}
+
+      if (!hasUserAnswers || isSubmitted) {
+        continue;
+      }
+
       if (mode === "merge") {
         if (!localStorage.getItem(key)) {
-          localStorage.setItem(key, val);
+          safeRestoreSet(key, val);
         }
       } else {
-        localStorage.setItem(key, val);
+        safeRestoreSet(key, val);
       }
     } else if (key.startsWith("paper_result_")) {
       resultCount++;
-      localStorage.setItem(key, val);
+      safeRestoreSet(key, val);
     } else if (key === "paper_exam_recents") {
       if (mode === "merge") {
         try {
@@ -387,16 +443,16 @@ export async function restoreFromBackup(
             }
           }
 
-          localStorage.setItem("paper_exam_recents", JSON.stringify(mergedList));
+          safeRestoreSet("paper_exam_recents", JSON.stringify(mergedList));
         } catch {
-          localStorage.setItem(key, val);
+          safeRestoreSet(key, val);
         }
       } else {
-        localStorage.setItem(key, val);
+        safeRestoreSet(key, val);
       }
     } else {
       // 其他配置项（VIP凭证、背景设置、作答偏好）直接写入
-      localStorage.setItem(key, val);
+      safeRestoreSet(key, val);
       if (key === "paper_exam_vip_status") stats.vipRestored = true;
       if (key === "paper_exam_bg_settings") stats.themeRestored = true;
     }

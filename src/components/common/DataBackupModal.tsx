@@ -137,7 +137,17 @@ export const DataBackupModal: React.FC<DataBackupModalProps> = ({
       setStats(getLocalDataStats());
       if (onRestored) onRestored();
     } catch (err: any) {
-      setErrorMsg(err.message || "恢复数据失败");
+      const msg = err?.message || "";
+      if (
+        msg.toLowerCase().includes("quota") ||
+        err?.name === "QuotaExceededError"
+      ) {
+        setErrorMsg(
+          "浏览器存储空间超限（Safari 本地配额约为 5MB）。已自动为您精简旧缓存，建议勾选【全量清空覆盖】模式后再次点击确认恢复。"
+        );
+      } else {
+        setErrorMsg(msg || "恢复数据失败");
+      }
     } finally {
       setImportLoading(false);
     }
