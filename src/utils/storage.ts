@@ -581,6 +581,12 @@ function doesResultMatchTarget(
           pTitle.includes("冲刺") ||
           pExamId.includes("mock-") ||
           cleanKey.includes("mock-") ||
+          pExamId.includes("muse-") ||
+          cleanKey.includes("muse-") ||
+          pExamId.includes("sim1-") ||
+          cleanKey.includes("sim1-") ||
+          pTitle.includes("仿真") ||
+          pTitle.includes("muse") ||
           pTitle.includes("预测");
         if (
           !isNotRealPaper &&
@@ -590,6 +596,19 @@ function doesResultMatchTarget(
         }
       }
       return false;
+    }
+
+    if (cleanTarget.includes("muse-a")) {
+      return pExamId.includes("muse-a") || cleanKey.includes("muse-a") || (pTitle.includes("muse") && pTitle.includes("a卷"));
+    }
+    if (cleanTarget.includes("muse-b")) {
+      return pExamId.includes("muse-b") || cleanKey.includes("muse-b") || (pTitle.includes("muse") && pTitle.includes("b卷"));
+    }
+    if (cleanTarget.includes("sim1-a")) {
+      return pExamId.includes("sim1-a") || cleanKey.includes("sim1-a") || (pTitle.includes("仿真") && pTitle.includes("a卷"));
+    }
+    if (cleanTarget.includes("sim1-b")) {
+      return pExamId.includes("sim1-b") || cleanKey.includes("sim1-b") || (pTitle.includes("仿真") && pTitle.includes("b卷"));
     }
 
     if (cleanTarget.includes("mock-depth")) {

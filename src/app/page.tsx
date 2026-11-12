@@ -655,7 +655,7 @@ export default function HomePage() {
 
   const handleImportAllSuda858 = async () => {
     if (!vipStatus.isVip) {
-      setActivationTargetTitle("苏州大学858材料学历年真题及预测模拟题库 (全18套·565题)");
+      setActivationTargetTitle("苏州大学858材料学历年真题及预测模拟题库 (全22套·685题)");
       setActivationModalOpen(true);
       return;
     }
@@ -668,7 +668,7 @@ export default function HomePage() {
 
       importBatchExamsToRecents(data.exams);
       setRecents(getRecentExams());
-      showToast("🎉 已成功将苏州大学858材料学真题与冲刺/模拟题全18套（565题）导入至最近试卷库！");
+      showToast("🎉 已成功将苏州大学858材料学真题与冲刺/预测/仿真新卷全22套（685题）导入至最近试卷库！");
     } catch (e: any) {
       console.error("Failed to import all SuDa 858 exams", e);
       showToast(e.message || "导入试卷失败");
@@ -999,7 +999,7 @@ export default function HomePage() {
                 <span className={`text-[10px] px-1.5 py-0.2 rounded-full ${
                   currentTab === "suda858" ? "bg-emerald-500 text-white" : "bg-slate-100 text-slate-500"
                 }`}>
-                  12套
+                  22套
                 </span>
               </button>
 
@@ -1977,7 +1977,7 @@ export default function HomePage() {
                     苏大 858 材料学官方专区
                   </span>
                   <span className="text-xs font-bold text-emerald-800 bg-emerald-100/80 px-2.5 py-0.5 rounded-md border border-emerald-200">
-                    🧪 历年真题200题 + 2027冲刺预测卷165题 + 模拟强化200题（全18套·565题已内置）
+                    🧪 历年真题200题 + 2027冲刺卷165题 + Muse预测&仿真新卷120题 + 模拟强化200题（全22套·685题）
                   </span>
                 </div>
                 <h3 className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight flex items-center gap-2">
@@ -1985,7 +1985,7 @@ export default function HomePage() {
                   <span>苏州大学858材料学历年真题与2027预测模拟题库</span>
                 </h3>
                 <p className="text-xs sm:text-sm text-slate-600 mt-1.5 leading-relaxed">
-                  全面收录苏州大学858材料学（F）初试历年真题客观选择题（2010~2026年，共10年·200题）、2027考研冲刺预测卷（卷一至卷六·共6套·165题），以及预测模拟强化卷（深度精析卷 100 题 + 四源综合卷 100 题）。
+                  全面收录苏州大学858材料学（F）初试历年真题客观选择题（2010~2026年，共10年·200题）、2027考研冲刺预测卷（卷一至卷六·165题）、2027 Muse版预测卷与第一套仿真押题卷（A/B共4套·120题），以及百题强化卷（200题）。
                 </p>
               </div>
 
@@ -1997,7 +1997,7 @@ export default function HomePage() {
                   className="inline-flex items-center gap-2 px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 active:bg-emerald-800 text-white rounded-xl text-xs sm:text-sm font-bold transition shadow-sm hover:shadow cursor-pointer disabled:opacity-50"
                 >
                   <Download className="w-4 h-4" />
-                  <span>{importingAllSuda858 ? "正在导入全18套..." : "一键存入我的题库 (全18套·565题)"}</span>
+                  <span>{importingAllSuda858 ? "正在导入全22套..." : "一键存入我的题库 (全22套·685题)"}</span>
                 </button>
               </div>
             </div>
@@ -2042,6 +2042,158 @@ export default function HomePage() {
                     <span>独立全屏</span>
                   </a>
                 </div>
+              </div>
+            </div>
+
+            {/* 新增重磅：2027 Muse版预测卷 & 第一套仿真押题卷（答案均衡版 · 全4套 · 120题） */}
+            <div>
+              <div className="text-xs font-black text-slate-700 mb-3 flex items-center justify-between flex-wrap gap-2">
+                <span className="flex items-center gap-1.5">
+                  <span className="w-2 h-2 rounded-full bg-indigo-500 inline-block" />
+                  <span>🆕 最新导入 · 2027 预测卷与第一套仿真押题卷（A/B卷 · 答案均衡版 · 全4套 · 120题）</span>
+                </span>
+                <span className="text-[11px] text-indigo-700 bg-indigo-50 px-2 py-0.5 rounded-full border border-indigo-200 font-semibold">
+                  每卷30题·满分60分 · 选项分布均已均衡化
+                </span>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+                {[
+                  {
+                    id: "suda858-muse-a",
+                    tag: "Muse版预测 · A卷",
+                    title: "苏州大学858材料学2027 Muse版预测卷（A卷）",
+                    desc: "覆盖结合键电负性计算、晶体学参数、点缺陷扩散、相图相变与 XRD 表征等高频考点，附易错提醒与真题溯源。",
+                  },
+                  {
+                    id: "suda858-muse-b",
+                    tag: "Muse版预测 · B卷",
+                    title: "苏州大学858材料学2027 Muse版预测卷（B卷）",
+                    desc: "涵盖能带与半导体掺杂、滑移系与位错强化机制、铁碳相图及高分子聚集态等核心重难点。",
+                  },
+                  {
+                    id: "suda858-sim1-a",
+                    tag: "第一套仿真押题 · A卷",
+                    title: "苏州大学858材料学2027第一套仿真押题卷（A卷）",
+                    desc: "高精公式与机理辨析：材料四要素、原子势能曲线弹性模量、晶体缺陷与 CFRP 复合材料力学性能。",
+                  },
+                  {
+                    id: "suda858-sim1-b",
+                    tag: "第一套仿真押题 · B卷",
+                    title: "苏州大学858材料学2027第一套仿真押题卷（B卷）",
+                    desc: "聚焦能级杂化、密堆积几何、液相烧结动力学、成分过冷、韧脆转变与冷变形退火再结晶。",
+                  },
+                ].map((item) => {
+                  const examId = item.id;
+                  const isLoading = loadingSuda858 === examId;
+                  const isUnlocked = vipStatus.isVip;
+                  const badge = getExamBadgeStatus(examId);
+                  const isSubmitted = badge?.type === "submitted";
+                  const isInProgress = badge?.type === "in_progress";
+
+                  return (
+                    <div
+                      key={examId}
+                      className={`rounded-2xl border p-4 flex flex-col justify-between transition group ${
+                        isSubmitted
+                          ? "bg-gradient-to-b from-emerald-50/80 via-white to-emerald-50/30 border-emerald-300 ring-1 ring-emerald-300/60 shadow-xs"
+                          : isInProgress
+                          ? "bg-gradient-to-b from-blue-50/70 to-white border-blue-300 ring-1 ring-blue-300/60 shadow-xs"
+                          : "bg-white border-indigo-200 hover:border-indigo-400 hover:shadow-md"
+                      }`}
+                    >
+                      <div>
+                        <div className="flex items-center justify-between mb-2">
+                          <span className="inline-flex items-center gap-1 text-xs font-bold text-indigo-800 bg-indigo-50 px-2 py-0.5 rounded-md border border-indigo-200">
+                            <span>📘 {item.tag}</span>
+                          </span>
+                          {badge ? (
+                            <span
+                              className={`text-[10px] font-bold px-2 py-0.5 rounded-full border ${
+                                isSubmitted
+                                  ? "text-emerald-800 bg-emerald-100 border-emerald-300"
+                                  : "text-blue-700 bg-blue-100 border-blue-200"
+                              }`}
+                            >
+                              {isSubmitted ? `✅ ${badge.label}` : `⏳ ${badge.label}`}
+                            </span>
+                          ) : isUnlocked ? (
+                            <span className="text-[10px] text-amber-700 bg-amber-50 px-1.5 py-0.5 rounded font-bold border border-amber-200 flex items-center gap-0.5">
+                              <Crown className="w-2.5 h-2.5 text-amber-500" />
+                              VIP已解锁
+                            </span>
+                          ) : (
+                            <span className="text-[10px] text-amber-700 bg-amber-100/90 px-1.5 py-0.5 rounded font-bold border border-amber-300 flex items-center gap-0.5 shadow-xs">
+                              <Lock className="w-2.5 h-2.5" />
+                              VIP 专享
+                            </span>
+                          )}
+                        </div>
+
+                        <h4 className="text-sm font-bold text-slate-900 group-hover:text-indigo-700 transition mb-1">
+                          {item.title}
+                        </h4>
+                        <p className="text-xs text-slate-500 leading-relaxed mb-3">
+                          {item.desc}
+                        </p>
+                      </div>
+
+                      <div className="flex items-center justify-between pt-3 border-t border-slate-100 gap-2">
+                        <span className="text-[11px] text-slate-400 font-medium">共30题 · 满分60分</span>
+                        <div className="flex items-center gap-2">
+                          {isSubmitted ? (
+                            <>
+                              <Link
+                                href={`/result/${badge?.summary?.resultExamId || examId}`}
+                                className="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold transition flex items-center gap-1 shadow-xs cursor-pointer"
+                              >
+                                <FileCheck2 className="w-3.5 h-3.5" />
+                                <span>看成绩</span>
+                              </Link>
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  confirmRetakeExam(
+                                    item.title,
+                                    "该卷上次提交成绩将重置覆盖",
+                                    () => handleStartSuda858(examId, item.title, examId, "exam")
+                                  )
+                                }
+                                disabled={isLoading}
+                                className="px-2.5 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-semibold transition cursor-pointer"
+                              >
+                                重测
+                              </button>
+                            </>
+                          ) : (
+                            <>
+                              <button
+                                type="button"
+                                onClick={() => handleStartSuda858(examId, item.title, examId, "exam")}
+                                disabled={isLoading}
+                                className={`px-4 py-1.5 ${
+                                  isUnlocked
+                                    ? "bg-indigo-600 hover:bg-indigo-700 text-white"
+                                    : "bg-amber-500 hover:bg-amber-600 text-white"
+                                } rounded-xl text-xs font-bold transition flex items-center gap-1 cursor-pointer`}
+                              >
+                                {isLoading ? "加载中..." : isUnlocked ? "开始模考" : "解锁开考"}
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => handleStartSuda858(examId, item.title, examId, "review")}
+                                disabled={isLoading}
+                                className="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-medium transition cursor-pointer"
+                              >
+                                全卷审题
+                              </button>
+                            </>
+                          )}
+                        </div>
+                      </div>
+                    </div>
+                  );
+                })}
               </div>
             </div>
 
