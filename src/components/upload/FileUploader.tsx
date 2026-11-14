@@ -36,6 +36,8 @@ export const FileUploader: React.FC<FileUploaderProps> = ({
   const [paperFile, setPaperFile] = useState<File | null>(null);
   const [answerFile, setAnswerFile] = useState<File | null>(null);
   const [isDragOver, setIsDragOver] = useState(false);
+  const [isPaperDragOver, setIsPaperDragOver] = useState(false);
+  const [isAnswerDragOver, setIsAnswerDragOver] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [autoDetectedMsg, setAutoDetectedMsg] = useState<string | null>(null);
   const [showAiModal, setShowAiModal] = useState(false);
@@ -58,21 +60,33 @@ export const FileUploader: React.FC<FileUploaderProps> = ({
   const allowedExtensions = [".pdf", ".docx", ".jpg", ".jpeg", ".png", ".txt", ".md"];
 
   const validateFile = (file: File): boolean => {
-    const ext = "." + (file.name.split(".").pop()?.toLowerCase() || "");
+    const cleanName = (file.name || "").normalize("NFC").trim();
+    const dotIdx = cleanName.lastIndexOf(".");
+    const ext = dotIdx >= 0 ? cleanName.slice(dotIdx).toLowerCase() : "";
     if (!allowedExtensions.includes(ext)) {
-      setError(`文件 ${file.name} 格式不被支持，仅限 PDF / DOCX / JPG / PNG / TXT / MD`);
+      setError(`文件《${cleanName || "未知文件"}》格式不被支持，仅限 PDF / DOCX / JPG / PNG / TXT / MD`);
+      return false;
+    }
+    if (file.size === 0) {
+      setError(`文件《${cleanName}》内容为空（0 字节），请检查后重新上传`);
       return false;
     }
     if (file.size > 50 * 1024 * 1024) {
-      setError(`文件 ${file.name} 超过 50MB 大小上限`);
+      setError(`文件《${cleanName}》超过 50MB 大小上限`);
       return false;
     }
     return true;
   };
 
   const isAnswerFileName = (name: string): boolean => {
-    const lower = name.toLowerCase();
-    // 如果文件名明确包含试卷/真题/选择题/模拟/预测/仿真，优先判定为主试卷而非纯答案
+    const lower = name.normalize("NFC").toLowerCase();
+    // 明确带“答案”但同时也带“试卷/预测/选择题”时：只有不含“试卷/真题/正文”才判为答案文件
+    if (/(?:试卷|真题|正文|题目)/.test(lower) && !/(?:^|[_\-\s])答案(?:\.|[_\-\s]|$)/.test(lower)) {
+      return false;
+    }
+    if (/(?:^|[_\-\s\(（])(?:答案|参考答案|标准答案|ans|answer|key)(?:\.|[_\-\s\)）]|$)/i.test(lower)) {
+      return true;
+    }
     if (/试卷|真题|模拟|预测|仿真|选择题/.test(lower)) {
       return false;
     }
@@ -82,6 +96,20 @@ export const FileUploader: React.FC<FileUploaderProps> = ({
       lower.includes("key") ||
       lower.includes("解析")
     );
+  };
+
+  const handleSlotFile = (file: File | undefined | null, slot: "paper" | "answer") => {
+    setError(null);
+    setAutoDetectedMsg(null);
+    if (!file) return;
+    if (!validateFile(file)) return;
+    if (slot === "paper") {
+      setPaperFile(file);
+      setAutoDetectedMsg(`已选择试卷文件：《${file.name}》（${formatSize(file.size)}）`);
+    } else {
+      setAnswerFile(file);
+      setAutoDetectedMsg(`已选择答案文件：《${file.name}》（${formatSize(file.size)}）`);
+    }
   };
 
   const handleMultipleFiles = (files: File[]) => {
@@ -95,8 +123,10 @@ export const FileUploader: React.FC<FileUploaderProps> = ({
       if (!validateFile(f)) return;
       if (isAnswerFileName(f.name) && paperFile) {
         setAnswerFile(f);
+        setAutoDetectedMsg(`已选择独立答案：《${f.name}》（${formatSize(f.size)}）`);
       } else {
         setPaperFile(f);
+        setAutoDetectedMsg(`已选择试卷文件：《${f.name}》（${formatSize(f.size)}）`);
       }
       return;
     }
@@ -202,7 +232,7 @@ export const FileUploader: React.FC<FileUploaderProps> = ({
           ref={multiInputRef}
           type="file"
           multiple
-          accept=".pdf,.docx,.jpg,.jpeg,.png,.txt,.md"
+          accept=".pdf,.docx,.jpg,.jpeg,.png,.txt,.md,text/plain,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,image/*"
           className="hidden"
           onChange={(e) => {
             if (e.target.files && e.target.files.length > 0) {
@@ -307,7 +337,29 @@ export const FileUploader: React.FC<FileUploaderProps> = ({
             ) : (
               <div
                 onClick={() => paperInputRef.current?.click()}
-                className="border border-dashed border-slate-300 rounded-xl p-6 text-center cursor-pointer hover:border-blue-400 hover:bg-slate-50 transition"
+                onDragOver={(e) => {
+                  e.preventDefault();
+                  e.stopPropagation();
+                  setIsPaperDragOver(true);
+                }}
+                onDragLeave={(e) => {
+                  e.stopPropagation();
+                  setIsPaperDragOver(false);
+                }}
+                onDrop={(e) => {
+                  e.preventDefault();
+                  e.stopPropagation();
+                  setIsPaperDragOver(false);
+                  if (isLoading) return;
+                  if (e.dataTransfer.files && e.dataTransfer.files.length > 0) {
+                    handleSlotFile(e.dataTransfer.files[0], "paper");
+                  }
+                }}
+                className={`border border-dashed rounded-xl p-6 text-center cursor-pointer transition ${
+                  isPaperDragOver
+                    ? "border-blue-500 bg-blue-50/70"
+                    : "border-slate-300 hover:border-blue-400 hover:bg-slate-50"
+                }`}
               >
                 <UploadCloud className="w-6 h-6 mx-auto mb-2 text-slate-400" />
                 <span className="text-xs text-slate-600 font-medium">
@@ -319,14 +371,11 @@ export const FileUploader: React.FC<FileUploaderProps> = ({
             <input
               ref={paperInputRef}
               type="file"
-              accept=".pdf,.docx,.jpg,.jpeg,.png,.txt,.md"
+              accept=".pdf,.docx,.jpg,.jpeg,.png,.txt,.md,text/plain,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,image/*"
               className="hidden"
               onChange={(e) => {
                 if (e.target.files && e.target.files[0]) {
-                  setError(null);
-                  if (validateFile(e.target.files[0])) {
-                    setPaperFile(e.target.files[0]);
-                  }
+                  handleSlotFile(e.target.files[0], "paper");
                 }
                 e.target.value = "";
               }}
@@ -383,7 +432,29 @@ export const FileUploader: React.FC<FileUploaderProps> = ({
             ) : (
               <div
                 onClick={() => answerInputRef.current?.click()}
-                className="border border-dashed border-slate-300 rounded-xl p-6 text-center cursor-pointer hover:border-emerald-400 hover:bg-slate-50 transition"
+                onDragOver={(e) => {
+                  e.preventDefault();
+                  e.stopPropagation();
+                  setIsAnswerDragOver(true);
+                }}
+                onDragLeave={(e) => {
+                  e.stopPropagation();
+                  setIsAnswerDragOver(false);
+                }}
+                onDrop={(e) => {
+                  e.preventDefault();
+                  e.stopPropagation();
+                  setIsAnswerDragOver(false);
+                  if (isLoading) return;
+                  if (e.dataTransfer.files && e.dataTransfer.files.length > 0) {
+                    handleSlotFile(e.dataTransfer.files[0], "answer");
+                  }
+                }}
+                className={`border border-dashed rounded-xl p-6 text-center cursor-pointer transition ${
+                  isAnswerDragOver
+                    ? "border-emerald-500 bg-emerald-50/70"
+                    : "border-slate-300 hover:border-emerald-400 hover:bg-slate-50"
+                }`}
               >
                 <UploadCloud className="w-6 h-6 mx-auto mb-2 text-slate-400" />
                 <span className="text-xs text-slate-600 font-medium">
@@ -395,14 +466,11 @@ export const FileUploader: React.FC<FileUploaderProps> = ({
             <input
               ref={answerInputRef}
               type="file"
-              accept=".pdf,.docx,.jpg,.jpeg,.png,.txt,.md"
+              accept=".pdf,.docx,.jpg,.jpeg,.png,.txt,.md,text/plain,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,image/*"
               className="hidden"
               onChange={(e) => {
                 if (e.target.files && e.target.files[0]) {
-                  setError(null);
-                  if (validateFile(e.target.files[0])) {
-                    setAnswerFile(e.target.files[0]);
-                  }
+                  handleSlotFile(e.target.files[0], "answer");
                 }
                 e.target.value = "";
               }}

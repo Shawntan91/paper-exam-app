@@ -88,9 +88,25 @@ export function detectAndExtractAnswers(
       }
     }
 
-    // If no explicit header matched with answers, try parsing the full text
+    // If no explicit header matched with answers, only scan pure answer-key lines
+    // to avoid false positives on formula/option tokens inside question bodies (e.g. "6 ... CF", "25 ... EF").
     if (Object.keys(answers).length === 0) {
-      answers = parseAnswerTokens(text);
+      const candidateLines = text
+        .split(/\r?\n/)
+        .filter((line) => {
+          const trimmed = line.trim();
+          if (!trimmed) return false;
+          // Exclude option lines or normal question stems with Chinese prose
+          if (/^[\(\[（]?[A-H][\]\)）]?[\.、．:：\s]/.test(trimmed)) return false;
+          if (/[\u4e00-\u9fa5]{4,}/.test(trimmed) && !/答案|参考/.test(trimmed)) return false;
+          return /^(?:\s*(?:\d{1,3}\s*[-~至到]\s*\d{1,3}[\s:：]+[A-H\s,，\t]{2,}|\d{1,3}[\.、．:：\)\s]+[A-H]{1,4}\s*(?:[\s,;，；\t]|$))){1,}$/i.test(
+            trimmed
+          );
+        })
+        .join("\n");
+      if (candidateLines && candidateLines.split("\n").length >= 3) {
+        answers = parseAnswerTokens(candidateLines);
+      }
     }
   } else {
     rawSection = text;

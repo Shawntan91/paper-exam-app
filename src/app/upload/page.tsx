@@ -42,8 +42,25 @@ export default function UploadPage() {
   };
 
   useEffect(() => {
-    setRecents(getRecentExams());
-    setDraft(loadDraftExam());
+    const recentList = getRecentExams();
+    setRecents(recentList);
+    const loadedDraft = loadDraftExam();
+    // If draft was already confirmed into recents/active exam, hide it from unconfirmed draft banner
+    const isAlreadyConfirmed = Boolean(
+      loadedDraft &&
+        recentList.some(
+          (r) =>
+            (loadedDraft.id && r.id === loadedDraft.id) ||
+            (r.title === loadedDraft.title &&
+              r.questionCount === (loadedDraft.questions?.length || 0))
+        )
+    );
+    if (isAlreadyConfirmed) {
+      deleteDraftExam();
+      setDraft(null);
+    } else {
+      setDraft(loadedDraft);
+    }
   }, []);
 
   const handleStartParsing = (paperFile: File, answerFile: File | null) => {
@@ -236,7 +253,7 @@ export default function UploadPage() {
           <div className="flex items-center justify-between mb-4">
             <h3 className="text-base font-bold text-slate-900 flex items-center gap-2">
               <History className="w-4 h-4 text-slate-500" />
-              <span>历史上传记录与已解析试卷</span>
+              <span>已导入试卷与历史作答记录</span>
             </h3>
             {recents.length > 0 && (
               <button

@@ -349,6 +349,9 @@ export default function ResultPage() {
         {/* Overall Diagnostic Summary Card (全卷知识维度与整体诊断) */}
         {totalCount > 0 && (() => {
           const is858 = result.examId.includes("suda858") || result.title.includes("858") || result.title.includes("材料");
+          const isKaoyanEng =
+            (result.examId.includes("kaoyan-english") || (result.title.includes("考研英语") && result.title.includes("一"))) &&
+            !result.examId.includes("english2");
           const buckets = new Map<string, { total: number; correct: number; wrong: number }>();
           for (const d of result.questionDetails) {
             const text = `${d.question.passageTitle || ""} ${d.question.content || ""}`;
@@ -359,8 +362,16 @@ export default function ResultPage() {
               else if (/扩散|菲克|Fick|激活能/.test(text)) dim = "扩散动力学";
               else if (/相图|相律|共晶|包晶|形核|过冷|热力学|铁碳|奥氏体|马氏体/.test(text)) dim = "相平衡与相变";
               else if (/玻璃|陶瓷|高分子|聚合物|烧结/.test(text)) dim = "非金属与高分子";
+            } else if (isKaoyanEng) {
+              const qn = d.question.number;
+              if (qn >= 1 && qn <= 20) dim = "Section I Use of English (完形填空)";
+              else if (qn >= 21 && qn <= 25) dim = "Section II Part A · Text 1";
+              else if (qn >= 26 && qn <= 30) dim = "Section II Part A · Text 2";
+              else if (qn >= 31 && qn <= 35) dim = "Section II Part A · Text 3";
+              else if (qn >= 36 && qn <= 40) dim = "Section II Part A · Text 4";
+              else dim = "Section II Part B · 新题型";
             } else if (d.question.passageTitle) {
-              dim = d.question.passageTitle.split("·")[0].trim().slice(0, 22);
+              dim = d.question.passageTitle.trim();
             } else if (d.question.type === "multiple_choice") {
               dim = "多项选择题";
             } else {
@@ -376,45 +387,197 @@ export default function ResultPage() {
           const weakDims = dimList.filter(([, v]) => v.wrong > 0).sort((a, b) => (b[1].wrong / b[1].total) - (a[1].wrong / a[1].total));
           const acc = totalCount > 0 ? Math.round((correctCount / totalCount) * 100) : 0;
 
+          // Build 3-6 axes for SVG 能力雷达图
+          const radarAxes: { label: string; value: number }[] =
+            dimList.length >= 3
+              ? dimList.slice(0, 6).map(([name, stat]) => ({
+                  label: name.length > 10 ? name.replace(/^Section\s+[IVX]+\s+Part\s+[AB]\s*·\s*/, "") : name,
+                  value: stat.total > 0 ? Math.round((stat.correct / stat.total) * 100) : 0,
+                }))
+              : (() => {
+                  const answeredCount = correctCount + wrongCount;
+                  const completionPct = totalCount > 0 ? Math.round((answeredCount / totalCount) * 100) : 0;
+                  const answeredAcc = answeredCount > 0 ? Math.round((correctCount / answeredCount) * 100) : 0;
+                  const multiQs = result.questionDetails.filter((d) => d.question.type === "multiple_choice");
+                  const singleQs = result.questionDetails.filter((d) => d.question.type !== "multiple_choice");
+                  const singleAcc =
+                    singleQs.length > 0
+                      ? Math.round((singleQs.filter((d) => d.isCorrect).length / singleQs.length) * 100)
+                      : acc;
+                  const multiAcc =
+                    multiQs.length > 0
+                      ? Math.round((multiQs.filter((d) => d.isCorrect).length / multiQs.length) * 100)
+                      : acc;
+                  const firstHalf = result.questionDetails.slice(0, Math.ceil(totalCount / 2));
+                  const secondHalf = result.questionDetails.slice(Math.ceil(totalCount / 2));
+                  const frontAcc =
+                    firstHalf.length > 0
+                      ? Math.round((firstHalf.filter((d) => d.isCorrect).length / firstHalf.length) * 100)
+                      : acc;
+                  const backAcc =
+                    secondHalf.length > 0
+                      ? Math.round((secondHalf.filter((d) => d.isCorrect).length / secondHalf.length) * 100)
+                      : acc;
+                  return [
+                    { label: "综合准确率", value: acc },
+                    { label: "作答完成度", value: completionPct },
+                    { label: multiQs.length > 0 ? "单选基础" : "前半程稳定度", value: multiQs.length > 0 ? singleAcc : frontAcc },
+                    { label: multiQs.length > 0 ? "多选综合" : "后半程耐力", value: multiQs.length > 0 ? multiAcc : backAcc },
+                    { label: "已答命中率", value: answeredAcc },
+                  ];
+                })();
+
+          const wrongNumbers = result.questionDetails
+            .filter((d) => !d.isCorrect && !d.isUnanswered)
+            .map((d) => d.question.number);
+          const strongestDim = [...dimList].sort(
+            (a, b) => (b[1].total > 0 ? b[1].correct / b[1].total : 0) - (a[1].total > 0 ? a[1].correct / a[1].total : 0)
+          )[0];
+
+          const renderRadarSvg = () => {
+            const n = radarAxes.length;
+            const cx = 110;
+            const cy = 100;
+            const radius = 64;
+            const getPoint = (idx: number, ratio: number) => {
+              const angle = (Math.PI * 2 * idx) / n - Math.PI / 2;
+              return {
+                x: cx + Math.cos(angle) * radius * ratio,
+                y: cy + Math.sin(angle) * radius * ratio,
+              };
+            };
+            const dataPoints = radarAxes
+              .map((ax, idx) => {
+                const pt = getPoint(idx, Math.max(0.08, ax.value / 100));
+                return `${pt.x.toFixed(1)},${pt.y.toFixed(1)}`;
+              })
+              .join(" ");
+
+            return (
+              <svg viewBox="0 0 220 200" className="w-full max-w-[220px] h-auto mx-auto select-none" aria-label="能力雷达图">
+                {[0.25, 0.5, 0.75, 1].map((lvl) => {
+                  const pts = radarAxes
+                    .map((_, idx) => {
+                      const pt = getPoint(idx, lvl);
+                      return `${pt.x.toFixed(1)},${pt.y.toFixed(1)}`;
+                    })
+                    .join(" ");
+                  return (
+                    <polygon
+                      key={lvl}
+                      points={pts}
+                      fill="none"
+                      stroke="currentColor"
+                      className="text-slate-200 dark-radar-grid"
+                      strokeWidth="1"
+                    />
+                  );
+                })}
+                {radarAxes.map((ax, idx) => {
+                  const outer = getPoint(idx, 1);
+                  const lbl = getPoint(idx, 1.24);
+                  const shortLbl = ax.label.length > 7 ? `${ax.label.slice(0, 7)}…` : ax.label;
+                  return (
+                    <g key={ax.label}>
+                      <line
+                        x1={cx}
+                        y1={cy}
+                        x2={outer.x}
+                        y2={outer.y}
+                        stroke="currentColor"
+                        className="text-slate-200 dark-radar-grid"
+                        strokeWidth="1"
+                      />
+                      <text
+                        x={lbl.x}
+                        y={lbl.y}
+                        textAnchor="middle"
+                        dominantBaseline="middle"
+                        className="fill-slate-600 text-[9px] font-bold"
+                      >
+                        {shortLbl}
+                      </text>
+                    </g>
+                  );
+                })}
+                <polygon
+                  points={dataPoints}
+                  fill="rgba(79, 70, 229, 0.22)"
+                  stroke="#4f46e5"
+                  strokeWidth="2"
+                />
+                {radarAxes.map((ax, idx) => {
+                  const pt = getPoint(idx, Math.max(0.08, ax.value / 100));
+                  return <circle key={`dot-${ax.label}`} cx={pt.x} cy={pt.y} r="3" fill="#4f46e5" />;
+                })}
+              </svg>
+            );
+          };
+
           return (
             <div className="bg-white rounded-2xl border border-slate-200/90 p-5 mb-6 shadow-sm">
-              <div className="flex flex-wrap items-center justify-between gap-2 mb-3 pb-3 border-b border-slate-100">
+              <div className="flex flex-wrap items-center justify-between gap-2 mb-4 pb-3 border-b border-slate-100">
                 <div className="flex items-center gap-2">
                   <Sparkles className="w-4 h-4 text-indigo-600" />
-                  <h4 className="text-sm font-bold text-slate-900">全卷能力维度与 AI 诊断总览</h4>
+                  <h4 className="text-sm font-bold text-slate-900">全卷能力维度、能力雷达图与 AI 诊断总览</h4>
                 </div>
                 <span className="text-xs font-medium text-slate-500">
                   综合正确率 <strong className="text-slate-800">{acc}%</strong>（做对 {correctCount} / 错 {wrongCount} / 未答 {unansweredCount}）
                 </span>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 mb-3">
-                {dimList.map(([dimName, stat]) => {
-                  const pct = stat.total > 0 ? Math.round((stat.correct / stat.total) * 100) : 0;
-                  return (
-                    <div key={dimName} className="p-3 rounded-xl bg-slate-50 border border-slate-200/70">
-                      <div className="flex items-center justify-between text-xs mb-1.5">
-                        <span className="font-bold text-slate-800 truncate">{dimName}</span>
-                        <span className="font-mono text-slate-600 shrink-0">{stat.correct}/{stat.total} ({pct}%)</span>
+              <div className="grid grid-cols-1 md:grid-cols-12 gap-4 items-center mb-4">
+                <div className="md:col-span-4 bg-slate-50/80 border border-slate-200/70 rounded-2xl p-3 flex flex-col items-center">
+                  <div className="text-[11px] font-bold text-slate-500 mb-1">能力维度雷达图</div>
+                  {renderRadarSvg()}
+                </div>
+                <div className="md:col-span-8 grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  {dimList.map(([dimName, stat]) => {
+                    const pct = stat.total > 0 ? Math.round((stat.correct / stat.total) * 100) : 0;
+                    return (
+                      <div key={dimName} className="p-3 rounded-xl bg-slate-50 border border-slate-200/70">
+                        <div className="flex items-center justify-between text-xs mb-1.5 gap-2">
+                          <span className="font-bold text-slate-800 truncate">{dimName}</span>
+                          <span className="font-mono text-slate-600 shrink-0">{stat.correct}/{stat.total} ({pct}%)</span>
+                        </div>
+                        <div className="w-full h-1.5 bg-slate-200 rounded-full overflow-hidden">
+                          <div
+                            className={`h-full rounded-full ${pct >= 80 ? "bg-emerald-500" : pct >= 50 ? "bg-amber-500" : "bg-red-500"}`}
+                            style={{ width: `${pct}%` }}
+                          />
+                        </div>
                       </div>
-                      <div className="w-full h-1.5 bg-slate-200 rounded-full overflow-hidden">
-                        <div
-                          className={`h-full rounded-full ${pct >= 80 ? "bg-emerald-500" : pct >= 50 ? "bg-amber-500" : "bg-red-500"}`}
-                          style={{ width: `${pct}%` }}
-                        />
-                      </div>
-                    </div>
-                  );
-                })}
+                    );
+                  })}
+                </div>
               </div>
 
-              <div className="text-xs text-slate-600 bg-indigo-50/60 border border-indigo-100 rounded-xl px-3.5 py-2.5 leading-relaxed">
-                <strong className="text-indigo-800">整体诊断建议：</strong>
-                {wrongCount === 0 && unansweredCount === 0
-                  ? "本次测评全部题目回答正确，知识掌握非常扎实！可进一步挑战高阶预测卷或历年真题。"
-                  : weakDims.length > 0
-                  ? `当前主要失分集中在「${weakDims.slice(0, 2).map(([n]) => n).join("、")}」模块（共错 ${wrongCount} 题）。建议点击下方错题卡片的「AI 诊断我的错选原因」逐题定位知识盲区，并加入错题本强化复盘。`
-                  : `本次作答已答题目正确率较高，尚有 ${unansweredCount} 题未作答，建议补全剩余题目以获得更完整的知识图谱评估。`}
+              <div className="text-xs text-slate-700 bg-indigo-50/70 border border-indigo-100 rounded-xl px-4 py-3 leading-relaxed space-y-1.5">
+                <div className="font-bold text-indigo-900">个性化 AI 诊断建议：</div>
+                {wrongCount === 0 && unansweredCount === 0 ? (
+                  <p>本次测评全部 {totalCount} 题回答正确（100%），各能力维度表现均衡扎实！建议开启计时冲刺更高难度真题或导出成绩归档。</p>
+                ) : (
+                  <ul className="list-disc pl-4 space-y-1">
+                    {strongestDim && (
+                      <li>
+                        <strong>优势板块：</strong>「{strongestDim[0]}」掌握度最优（{strongestDim[1].correct}/{strongestDim[1].total}，
+                        {strongestDim[1].total > 0 ? Math.round((strongestDim[1].correct / strongestDim[1].total) * 100) : 0}%），保持现有做题手感即可。
+                      </li>
+                    )}
+                    {weakDims.length > 0 && (
+                      <li>
+                        <strong>优先提分靶向：</strong>失分主要集中在「{weakDims.slice(0, 2).map(([n]) => n).join("、")}」，错题题号：
+                        {wrongNumbers.slice(0, 10).map((n) => `Q${n}`).join("、")}
+                        {wrongNumbers.length > 10 ? ` 等共 ${wrongNumbers.length} 题` : ""}。建议优先复盘这些题目的选项排除逻辑。
+                      </li>
+                    )}
+                    {unansweredCount > 0 && (
+                      <li>
+                        <strong>答题节奏提醒：</strong>尚有 {unansweredCount} 题未作答，正式考场中建议合理分配单题耗时，避免后半程仓促失分。
+                      </li>
+                    )}
+                  </ul>
+                )}
               </div>
             </div>
           );

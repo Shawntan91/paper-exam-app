@@ -3,7 +3,7 @@ import { parsePdfBuffer } from "@/services/pdfParser";
 import { parseDocxBuffer } from "@/services/docxParser";
 import { performOcr } from "@/services/ocrService";
 import { detectAndExtractAnswers } from "@/services/answerParser";
-import { extractMultipleChoiceQuestions } from "@/services/questionParser";
+import { extractMultipleChoiceQuestions, extractSectionPointsFromHeader } from "@/services/questionParser";
 import { parseQuestionsWithAi } from "@/services/aiQuestionParser";
 import { AiConfig } from "@/types/aiConfig";
 import { Question } from "@/types/question";
@@ -226,24 +226,38 @@ export async function POST(req: NextRequest) {
       const separateAnswers = detectAndExtractAnswers(ansText, true);
       const ansMap = separateAnswers.answers;
       answerCountFromAnswerFile = Object.keys(ansMap).length;
+      const pointRules = extractSectionPointsFromHeader(extractedText);
 
       if (answerCountFromAnswerFile > 0) {
         hasOfficialAnswers = true;
         for (const q of questions) {
-          if (ansMap[q.number]) {
-            q.officialAnswer = ansMap[q.number];
-            if (ansMap[q.number].length > 1) {
+          const official = ansMap[q.number];
+          if (official) {
+            q.officialAnswer = official;
+            const hasExplicitMulti = /(?:（多选(?:题)?）|\(多选\)|\【多选题\】|至少有两个选项正确)/.test(q.content || "");
+            if (official.length > 1) {
               q.type = "multiple_choice";
+              q.points = pointRules.multiPoints;
+            } else if (/^[A-H]$/.test(official) && !hasExplicitMulti) {
+              q.type = "single_choice";
+              q.points = pointRules.singlePoints;
             }
           }
         }
       }
     } else if (hasOfficialAnswers) {
+      const pointRules = extractSectionPointsFromHeader(extractedText);
       for (const q of questions) {
-        if (answersFromPaper[q.number]) {
-          q.officialAnswer = answersFromPaper[q.number];
-          if (answersFromPaper[q.number].length > 1) {
+        const official = answersFromPaper[q.number];
+        if (official) {
+          q.officialAnswer = official;
+          const hasExplicitMulti = /(?:（多选(?:题)?）|\(多选\)|\【多选题\】|至少有两个选项正确)/.test(q.content || "");
+          if (official.length > 1) {
             q.type = "multiple_choice";
+            q.points = pointRules.multiPoints;
+          } else if (/^[A-H]$/.test(official) && !hasExplicitMulti) {
+            q.type = "single_choice";
+            q.points = pointRules.singlePoints;
           }
         }
       }

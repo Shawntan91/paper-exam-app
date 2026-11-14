@@ -97,7 +97,7 @@ body.dark-theme .min-h-screen {
 }
 
 body.dark-theme [class*="bg-white"] {
-  background-color: rgba(30, 41, 59, 0.95) !important;
+  background-color: rgba(30, 41, 59, 0.96) !important;
   border-color: rgba(255, 255, 255, 0.14) !important;
   color: #f8fafc !important;
 }
@@ -105,7 +105,15 @@ body.dark-theme [class*="bg-white"] {
 body.dark-theme [class*="from-blue-50"],
 body.dark-theme [class*="from-slate-50"],
 body.dark-theme [class*="from-indigo-50"],
-body.dark-theme [class*="via-white"] {
+body.dark-theme [class*="from-emerald-50"],
+body.dark-theme [class*="from-teal-50"],
+body.dark-theme [class*="from-amber-50"],
+body.dark-theme [class*="from-purple-50"],
+body.dark-theme [class*="from-rose-50"],
+body.dark-theme [class*="from-sky-50"],
+body.dark-theme [class*="via-white"],
+body.dark-theme [class*="to-teal-50"],
+body.dark-theme [class*="to-indigo-50"] {
   background-image: none !important;
   background-color: rgba(30, 41, 59, 0.96) !important;
 }
@@ -178,24 +186,44 @@ body.dark-theme .text-slate-600 {
   color: #cbd5e1 !important;
 }
 
-body.dark-theme .text-slate-500 {
-  color: #cbd5e1 !important;
-}
-
-body.dark-theme .text-slate-400 {
+body.dark-theme .text-slate-500,
+body.dark-theme .text-slate-400,
+body.dark-theme .result-score-denom {
   color: #cbd5e1 !important;
 }
 
 body.dark-theme [class*="bg-white"] {
-  background-color: #0f172a !important;
-}
-
-body.dark-theme [class*="bg-slate-50"] {
   background-color: #1e293b !important;
 }
 
-body.dark-theme [class*="bg-slate-100"] {
-  background-color: rgba(51, 65, 85, 0.72) !important;
+body.dark-theme [class*="bg-slate-50"],
+body.dark-theme [class*="bg-gray-50"] {
+  background-color: #0f172a !important;
+}
+
+body.dark-theme [class*="bg-slate-100"],
+body.dark-theme [class*="bg-gray-100"] {
+  background-color: rgba(51, 65, 85, 0.78) !important;
+}
+
+body.dark-theme .ielts-exam-root,
+body.dark-theme .ielts-exam-root .bg-slate-100 {
+  background-color: #0f172a !important;
+  color: #f1f5f9 !important;
+}
+
+body.dark-theme text.fill-slate-600 {
+  fill: #cbd5e1 !important;
+}
+
+body.dark-theme .dark-radar-grid {
+  color: rgba(148, 163, 184, 0.35) !important;
+}
+
+body.dark-theme [class*="bg-sky-50"] {
+  background-color: rgba(14, 116, 144, 0.3) !important;
+  border-color: rgba(56, 189, 248, 0.35) !important;
+  color: #bae6fd !important;
 }
 
 body.dark-theme [class*="bg-slate-200"]:not(.peer-checked\:bg-blue-600) {

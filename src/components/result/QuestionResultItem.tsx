@@ -51,6 +51,82 @@ export const QuestionResultItem: React.FC<QuestionResultItemProps> = ({
 
   const targetLetters = (cleanStandardAnswer !== "见题目设定" ? cleanStandardAnswer : "").split("");
 
+  const localBlankContext = useMemo(() => {
+    const passage = question.passageContent;
+    if (!passage || !question.number) return null;
+    const isShortStem =
+      question.isCloze ||
+      question.content.trim().length < 40 ||
+      /Blank\s*\d+|填入第\s*\d+\s*空|^\s*\[\s*\d+\s*\]/i.test(question.content);
+    if (!isShortStem) return null;
+
+    const num = question.number;
+    const patterns = [
+      new RegExp(`\\[\\s*${num}\\s*\\]`),
+      new RegExp(`_{2,}\\s*${num}\\s*_{2,}`),
+      new RegExp(`\\(\\s*${num}\\s*\\)`),
+      new RegExp(`__${num}__`),
+    ];
+    for (const pat of patterns) {
+      const m = passage.match(pat);
+      if (m && typeof m.index === "number") {
+        const idx = m.index;
+        const start = Math.max(0, passage.lastIndexOf(".", Math.max(0, idx - 1)) + 1);
+        let end = passage.indexOf(".", idx + m[0].length);
+        if (end === -1 || end - start > 340) end = Math.min(passage.length, idx + 180);
+        else end += 1;
+        const snippet = passage.slice(Math.max(start, idx - 160), end).replace(/\s+/g, " ").trim();
+        if (snippet.length > 12) return snippet;
+      }
+    }
+    return null;
+  }, [question.passageContent, question.number, question.isCloze, question.content]);
+
+  const tailoredFallbackExplanation = useMemo(() => {
+    if (question.explanation && question.explanation.trim().length > 0) return "";
+    const stemClean = String(question.content || "")
+      .replace(/（\s*）|\(\s*\)|_{2,}/g, " ")
+      .replace(/\s+/g, " ")
+      .trim();
+    const targetTexts = targetLetters
+      .map((k) => {
+        const val = question.options[k];
+        return val ? `${k}（${val}）` : k;
+      })
+      .join("、");
+    const wrongUserTexts = !isCorrect && !isUnanswered && userAnswer
+      ? userLetters
+          .filter((k) => !targetLetters.includes(k))
+          .map((k) => {
+            const val = question.options[k];
+            return val ? `${k}（${val}）` : k;
+          })
+          .join("、")
+      : "";
+
+    let domainHint = "紧扣题干核心限定词与概念内涵进行比对，排除因果倒置或范围错位的干扰项";
+    if (/晶体|点阵|晶胞|密排|滑移|布拉菲|配位|晶向|晶面/.test(stemClean)) {
+      domainHint = "结合晶体学几何规律（空间点阵、密排面/方向及配位数约束）核对结构对应关系";
+    } else if (/位错|空位|缺陷|晶界|固溶|强化|塑性|滑移系/.test(stemClean)) {
+      domainHint = "从点缺陷热力学平衡、位错应力场与强化障碍机理的因果关系入手辨析";
+    } else if (/相图|相律|共晶|包晶|过冷|形核|自由能|杠杆|铁碳|奥氏体/.test(stemClean)) {
+      domainHint = "运用恒压相律 $f=C-P+1$、自由能判据及二元相图杠杆定律定量核验";
+    } else if (/电负性|键|杂化|极性|范德华|氢键|玻璃/.test(stemClean)) {
+      domainHint = "依据原子轨道杂化、Pauling 电负性差值与化学键方向性/饱和性规律判定";
+    } else if (/扩散|菲克|Fick|激活能|阿伦尼乌斯/.test(stemClean)) {
+      domainHint = "根据菲克第一/第二定律及扩散系数与温度、激活能的指数依赖关系判断";
+    }
+
+    const stemFocus = stemClean.length > 44 ? `${stemClean.slice(0, 44)}…` : stemClean;
+    const ansClause = targetTexts
+      ? `本题考查「${stemFocus}」，正选为 **${targetTexts}**。${domainHint}。`
+      : `本题考查「${stemFocus}」。${domainHint}。`;
+    const errClause = wrongUserTexts
+      ? ` 你错选的 **${wrongUserTexts}** 未满足题干的上述核心限定条件。`
+      : "";
+    return `${ansClause}${errClause}`;
+  }, [question, targetLetters, userLetters, isCorrect, isUnanswered, userAnswer]);
+
   // Load highlights if examId is provided
   const highlights = React.useMemo(() => {
     return examId ? loadIeltsHighlights(examId) : [];
@@ -227,6 +303,12 @@ export const QuestionResultItem: React.FC<QuestionResultItemProps> = ({
       </div>
 
       {/* Stem */}
+      {localBlankContext && (
+        <div className="mb-2.5 px-3 py-2 rounded-xl bg-sky-50/70 border border-sky-200/80 text-xs text-slate-700 leading-relaxed">
+          <span className="font-bold text-sky-800 mr-1.5">原文局部语境：</span>
+          <span>{localBlankContext}</span>
+        </div>
+      )}
       <div className="text-base text-slate-900 leading-relaxed mb-4">
         <MathText content={question.content} />
       </div>
@@ -419,7 +501,7 @@ export const QuestionResultItem: React.FC<QuestionResultItemProps> = ({
                 <span>官方参考答案：{cleanStandardAnswer}</span>
               </div>
               <div className="text-slate-600 leading-relaxed">
-                本题重点考查对设问核心要素的定位与严谨研判。做题时需重点把握题干关键信息，紧扣原文语境或基本原理排除过度推论与偷换概念的干扰项。如需个性化深度答疑，可点击上方<strong>“✨ AI 诊断我的错选原因”</strong>进行私教剖析。
+                <MathText content={tailoredFallbackExplanation} />
               </div>
             </div>
           )}

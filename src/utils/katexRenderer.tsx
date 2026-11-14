@@ -21,7 +21,20 @@ export const MathText: React.FC<MathTextProps> = ({
   const renderedHtml = useMemo(() => {
     if (!raw) return "";
 
-    let text = raw;
+    let text = raw
+      // Auto-heal ASCII control chars accidentally produced from unescaped JSON LaTeX commands
+      .replace(/\r(angle|ightarrow)/g, "\\r$1")
+      .replace(/\t(ext|heta|imes|o\b)/g, "\\t$1")
+      .replace(/\x08(ar|eta)/g, "\\b$1")
+      .replace(/\f(rac)/g, "\\f$1")
+      // Heal common unclosed math fragments ending with \langle...\bar{x}y without closing \rangle$
+      .replace(/(\$\([^$\n]*\\langle[^$\n]*)\r?$/gm, (_, expr) => {
+        if (expr.split("$").length % 2 === 0) {
+          const closed = expr.includes("\\rangle") ? expr : `${expr}\\rangle`;
+          return `${closed}$`;
+        }
+        return expr;
+      });
 
     // 0. Clean isolated colons and bracket colons: "】：", "）：", "**：", line-starting colons
     text = text
@@ -71,7 +84,7 @@ export const MathText: React.FC<MathTextProps> = ({
     });
 
     // Extract obvious un-delimited LaTeX commands
-    const latexPattern = /(\\(?:lim|frac|sqrt|int|sum|alpha|beta|gamma|theta|lambda|pi|infty|rightarrow|to|partial|matrix|times|le|ge|ne|pm)[\w\s\\_{}^+\-*/=(),.]{2,})/g;
+    const latexPattern = /(\\(?:lim|frac|sqrt|int|sum|alpha|beta|gamma|theta|lambda|pi|infty|rightarrow|to|partial|matrix|times|le|ge|ne|pm|langle|bar)[\w\s\\_{}^+\-*/=(),.]{2,})/g;
     text = text.replace(latexPattern, (match) => {
       if (match.includes("<span") || match.includes("<div") || match.includes("@@MATH_TOKEN_")) return match;
       return saveMath(renderKatex(match, false));

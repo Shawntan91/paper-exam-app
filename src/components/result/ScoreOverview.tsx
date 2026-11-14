@@ -19,13 +19,20 @@ export const ScoreOverview: React.FC<ScoreOverviewProps> = ({ result }) => {
       {/* Title */}
       <div className="text-center mb-6 sm:mb-8">
         <h2 className="text-xl sm:text-2xl font-black text-slate-900 mb-2">{result.title}</h2>
-        <p className="text-xs sm:text-sm text-slate-500">
-          {isPracticeMode
-            ? "考试已完成（纯练习模式）"
-            : isAiMode
-            ? "考试已完成（AI 参考答案评分）"
-            : "考试已完成（官方标准答案评分）"}
-        </p>
+        <div className="flex items-center justify-center gap-2 flex-wrap">
+          <p className="text-xs sm:text-sm text-slate-500">
+            {isPracticeMode
+              ? "考试已完成（纯练习模式）"
+              : isAiMode
+              ? "考试已完成（AI 参考答案评分）"
+              : "考试已完成（官方标准答案评分）"}
+          </p>
+          {(result as any).recalculatedByOfficialAnswer && (
+            <span className="px-2 py-0.5 bg-indigo-50 text-indigo-700 border border-indigo-200 rounded-full text-[11px] font-bold">
+              已按官方答案重算
+            </span>
+          )}
+        </div>
       </div>
 
       {/* Main Score Display */}
@@ -35,7 +42,7 @@ export const ScoreOverview: React.FC<ScoreOverviewProps> = ({ result }) => {
             <div className="text-xs uppercase font-bold text-blue-600 tracking-wider mb-1">试卷得分</div>
             <div className="text-3xl sm:text-4xl font-black text-blue-700 font-mono">
               {result.score}
-              <span className="text-base sm:text-lg text-slate-400 font-normal"> / {result.totalScore}</span>
+              <span className="text-base sm:text-lg text-slate-500 font-semibold result-score-denom"> / {result.totalScore}</span>
             </div>
             <div className="text-[11px] text-blue-500 mt-1 font-medium">
               得分率 {result.scoreRate !== undefined ? result.scoreRate : (result.totalScore > 0 ? Math.round((result.score / result.totalScore) * 100) : 0)}%

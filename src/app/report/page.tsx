@@ -12,6 +12,8 @@ import {
   Calendar,
   ChevronLeft,
   ChevronRight,
+  ChevronDown,
+  ChevronUp,
   RotateCcw,
   Sparkles,
   Share2,
@@ -36,6 +38,7 @@ export default function StudyReportPage() {
   const [streak, setStreak] = useState<number>(0);
   const [daysUntil, setDaysUntil] = useState<number>(50);
   const [selectedDayIndex, setSelectedDayIndex] = useState<number | null>(null);
+  const [expandedSubjectKey, setExpandedSubjectKey] = useState<string | null>(null);
   const [copyToast, setCopyToast] = useState<boolean>(false);
 
   useEffect(() => {
@@ -258,18 +261,23 @@ export default function StudyReportPage() {
               {report.overallAccuracy}
               <span className="text-xs font-normal text-slate-500 ml-1">%</span>
             </div>
-            <div className="text-[11px] mt-2">
-              {report.overallAccuracy >= 60 ? (
-                <span className="text-emerald-700 font-bold bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200/60 inline-flex items-center gap-1">
-                  <CheckCircle2 className="w-3 h-3 text-emerald-600" />
-                  已达及格标准线
-                </span>
-              ) : (
-                <span className="text-amber-700 font-bold bg-amber-50 px-2 py-0.5 rounded-full border border-amber-200/60 inline-flex items-center gap-1">
-                  <AlertCircle className="w-3 h-3 text-amber-600" />
-                  建议强化基础错题
-                </span>
-              )}
+            <div className="text-[11px] mt-2 flex flex-col gap-1">
+              <div>
+                {report.overallAccuracy >= 60 ? (
+                  <span className="text-emerald-700 font-bold bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200/60 inline-flex items-center gap-1">
+                    <CheckCircle2 className="w-3 h-3 text-emerald-600" />
+                    已达及格标准线
+                  </span>
+                ) : (
+                  <span className="text-amber-700 font-bold bg-amber-50 px-2 py-0.5 rounded-full border border-amber-200/60 inline-flex items-center gap-1">
+                    <AlertCircle className="w-3 h-3 text-amber-600" />
+                    建议强化基础错题
+                  </span>
+                )}
+              </div>
+              <span className="text-[10px] text-slate-400">
+                口径：正确率 = 正确题数 / 总做题数
+              </span>
             </div>
           </div>
 
@@ -524,58 +532,135 @@ export default function StudyReportPage() {
 
         {/* 3. 科目细分能力分布 */}
         <div className="bg-white rounded-3xl border border-slate-200/90 p-5 sm:p-7 shadow-xs space-y-4">
-          <div className="flex items-center justify-between">
-            <div>
-              <h3 className="font-black text-slate-900 text-base sm:text-lg flex items-center gap-2">
-                <span>各科目做题量与掌握度细分</span>
-              </h3>
-              <p className="text-xs text-slate-400 mt-0.5">
-                追踪英语、数学、政治与专业课各个科目的做题量与正答率
-              </p>
-            </div>
-          </div>
+          {(() => {
+            const subjectQuestionsSum = report.subjectBreakdown.reduce(
+              (acc, s) => acc + s.questions,
+              0
+            );
+            const hasSumMismatch =
+              report.subjectBreakdown.length > 0 &&
+              subjectQuestionsSum !== report.totalQuestions;
+
+            return (
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <h3 className="font-black text-slate-900 text-base sm:text-lg flex items-center gap-2">
+                    <span>各科目做题量与掌握度细分</span>
+                  </h3>
+                  <p className="text-xs text-slate-400 mt-0.5">
+                    追踪英语、数学、政治与专业课各个科目的做题量与正答率（正确率 = 正确题数 / 总做题数，点击卡片可展开明细）
+                  </p>
+                </div>
+                {hasSumMismatch ? (
+                  <span className="inline-flex items-center gap-1.5 text-xs font-bold text-rose-700 bg-rose-50 border border-rose-300 px-3 py-1 rounded-full">
+                    <AlertCircle className="w-3.5 h-3.5 text-rose-600" />
+                    汇总校验异常：各科合计 {subjectQuestionsSum} 题 ≠ 周总计 {report.totalQuestions} 题
+                  </span>
+                ) : report.subjectBreakdown.length > 0 ? (
+                  <span className="text-[11px] font-mono text-slate-400">
+                    各科合计 {subjectQuestionsSum} / 周总计 {report.totalQuestions} 题
+                  </span>
+                ) : null}
+              </div>
+            );
+          })()}
 
           {report.subjectBreakdown.length > 0 ? (
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
-              {report.subjectBreakdown.map((subj) => (
-                <div
-                  key={subj.key}
-                  className="p-4 rounded-2xl border border-slate-200 bg-slate-50/50 flex flex-col justify-between space-y-3"
-                >
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-2">
-                      <span className="text-lg">{subj.icon}</span>
-                      <h4 className="font-bold text-slate-900 text-sm">{subj.name}</h4>
-                    </div>
-                    <span
-                      className={`text-xs font-mono font-bold px-2 py-0.5 rounded-full ${
-                        subj.accuracyRate >= 80
-                          ? "bg-emerald-100 text-emerald-800"
-                          : subj.accuracyRate >= 60
-                          ? "bg-blue-100 text-blue-800"
-                          : "bg-amber-100 text-amber-800"
-                      }`}
-                    >
-                      正确率 {subj.accuracyRate}%
-                    </span>
-                  </div>
-
-                  <div>
-                    <div className="flex justify-between text-xs text-slate-500 mb-1">
-                      <span>做题进度</span>
-                      <span className="font-mono">
-                        {subj.correct} / {subj.questions} 题
+              {report.subjectBreakdown.map((subj) => {
+                const isExpanded = expandedSubjectKey === subj.key;
+                const hasDetails = Boolean(subj.details && subj.details.length > 0);
+                return (
+                  <div
+                    key={subj.key}
+                    onClick={() =>
+                      hasDetails &&
+                      setExpandedSubjectKey((prev) =>
+                        prev === subj.key ? null : subj.key
+                      )
+                    }
+                    className={`p-4 rounded-2xl border bg-slate-50/50 flex flex-col justify-between space-y-3 transition ${
+                      hasDetails
+                        ? "cursor-pointer hover:border-indigo-300 hover:bg-indigo-50/20"
+                        : ""
+                    } ${
+                      isExpanded
+                        ? "border-indigo-300 ring-2 ring-indigo-100"
+                        : "border-slate-200"
+                    }`}
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <div className="flex items-center gap-2">
+                        <span className="text-lg">{subj.icon}</span>
+                        <h4 className="font-bold text-slate-900 text-sm">{subj.name}</h4>
+                        {hasDetails && (
+                          <span className="text-[11px] text-slate-400 inline-flex items-center gap-0.5">
+                            ({subj.details!.length}项)
+                            {isExpanded ? (
+                              <ChevronUp className="w-3.5 h-3.5" />
+                            ) : (
+                              <ChevronDown className="w-3.5 h-3.5" />
+                            )}
+                          </span>
+                        )}
+                      </div>
+                      <span
+                        className={`text-xs font-mono font-bold px-2 py-0.5 rounded-full shrink-0 ${
+                          subj.accuracyRate >= 80
+                            ? "bg-emerald-100 text-emerald-800"
+                            : subj.accuracyRate >= 60
+                            ? "bg-blue-100 text-blue-800"
+                            : "bg-amber-100 text-amber-800"
+                        }`}
+                      >
+                        正确率 {subj.accuracyRate}%
                       </span>
                     </div>
-                    <div className="w-full bg-slate-200 h-2 rounded-full overflow-hidden">
-                      <div
-                        className="h-full bg-indigo-600 rounded-full transition-all duration-500"
-                        style={{ width: `${subj.accuracyRate}%` }}
-                      />
+
+                    <div>
+                      <div className="flex justify-between text-xs text-slate-500 mb-1">
+                        <span>做题进度（正确 / 总题数）</span>
+                        <span className="font-mono">
+                          {subj.correct} / {subj.questions} 题
+                        </span>
+                      </div>
+                      <div className="w-full bg-slate-200 h-2 rounded-full overflow-hidden">
+                        <div
+                          className="h-full bg-indigo-600 rounded-full transition-all duration-500"
+                          style={{ width: `${subj.accuracyRate}%` }}
+                        />
+                      </div>
                     </div>
+
+                    {isExpanded && hasDetails && (
+                      <div
+                        className="pt-2.5 mt-1 border-t border-slate-200/80 space-y-1.5"
+                        onClick={(e) => e.stopPropagation()}
+                      >
+                        <div className="text-[11px] font-bold text-slate-500">
+                          来源明细：
+                        </div>
+                        {subj.details!.map((d, idx) => (
+                          <div
+                            key={`${subj.key}-detail-${idx}`}
+                            className="flex items-center justify-between gap-2 text-xs bg-white px-2.5 py-1.5 rounded-lg border border-slate-100"
+                          >
+                            <div className="min-w-0 truncate text-slate-700">
+                              <span className="text-[10px] font-mono text-slate-400 mr-1.5">
+                                {d.dateStr.slice(5)}
+                              </span>
+                              <span className="truncate">{d.label}</span>
+                            </div>
+                            <span className="font-mono text-[11px] font-semibold text-slate-600 shrink-0">
+                              {d.correct}/{d.questions} 题
+                            </span>
+                          </div>
+                        ))}
+                      </div>
+                    )}
                   </div>
-                </div>
-              ))}
+                );
+              })}
             </div>
           ) : (
             <div className="py-8 text-center text-slate-400 text-xs bg-slate-50 rounded-2xl border border-dashed border-slate-200">

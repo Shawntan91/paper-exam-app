@@ -20,6 +20,7 @@ import { getVipStatus, isExamFree, VipStatus } from "@/utils/license";
 import ActivationModal from "@/components/common/ActivationModal";
 import DataBackupModal from "@/components/common/DataBackupModal";
 import StudyDashboardBanner from "@/components/home/StudyDashboardBanner";
+import MathText from "@/utils/katexRenderer";
 import {
   FileUp,
   Clock,
@@ -79,6 +80,33 @@ export default function HomePage() {
   const [vipStatus, setVipStatus] = useState<VipStatus>({ isVip: false });
   const [activationModalOpen, setActivationModalOpen] = useState(false);
   const [activationTargetTitle, setActivationTargetTitle] = useState<string | undefined>();
+  const [vipPreviewModal, setVipPreviewModal] = useState<{
+    title: string;
+    totalCount: number;
+    questions: any[];
+  } | null>(null);
+
+  const openVipPreviewOrActivation = async (title: string, apiUrl: string) => {
+    try {
+      const res = await fetch(apiUrl);
+      if (res.ok) {
+        const data = await res.json();
+        const qs = Array.isArray(data?.questions) ? data.questions.slice(0, 3) : [];
+        if (qs.length > 0) {
+          setVipPreviewModal({
+            title: data.title || title,
+            totalCount: data.questions.length,
+            questions: qs,
+          });
+          return;
+        }
+      }
+    } catch {
+      // fallback to activation modal
+    }
+    setActivationTargetTitle(title);
+    setActivationModalOpen(true);
+  };
   const [showBackupModal, setShowBackupModal] = useState(false);
   const [deleteConfirmItem, setDeleteConfirmItem] = useState<{ id: string; title: string } | null>(null);
   const [showClearAllConfirm, setShowClearAllConfirm] = useState(false);
@@ -104,7 +132,19 @@ export default function HomePage() {
     });
   };
 
+  const resolveCanonicalExamId = (id: string, title?: string): string => {
+    if (!id.startsWith("exam-")) return id;
+    const t = title || "";
+    const yr = t.match(/(20\d{2})/)?.[1];
+    if (yr && t.includes("英语（一）")) return `kaoyan-english-${yr}`;
+    if (yr && t.includes("858") && t.includes("真题")) return `suda858-real-${yr}`;
+    const xtSet = t.match(/徐涛[^0-9]*第?(\d+)套/);
+    if (xtSet) return `xutao-set-${xtSet[1]}`;
+    return id;
+  };
+
   const handleStartRetakeRecent = (item: RecentExamItem) => {
+    const canonicalId = resolveCanonicalExamId(item.id, item.title);
     setRetakeModal({
       isOpen: true,
       title: item.title,
@@ -114,22 +154,24 @@ export default function HomePage() {
         setIsRetaking(true);
         try {
           const { loadExam, saveActiveExam } = await import("@/utils/storage");
-          let baseExam = loadExam(item.id);
+          let baseExam = loadExam(canonicalId) || loadExam(item.id);
           if (!baseExam) {
             let apiUrl = "";
-            if (item.id.startsWith("suda858") || item.id.includes("858")) {
-              apiUrl = `/api/suda858?id=${encodeURIComponent(item.id)}`;
-            } else if (item.id.includes("xutao")) {
-              apiUrl = `/api/xutao?id=${encodeURIComponent(item.id)}`;
-            } else if (item.id.includes("english") || item.id.startsWith("eng-")) {
-              apiUrl = `/api/english?id=${encodeURIComponent(item.id)}`;
+            if (canonicalId.startsWith("suda858") || canonicalId.includes("858")) {
+              apiUrl = `/api/suda858?id=${encodeURIComponent(canonicalId)}`;
+            } else if (canonicalId.includes("xutao")) {
+              apiUrl = `/api/xutao?id=${encodeURIComponent(canonicalId)}`;
+            } else if (canonicalId.includes("english") || canonicalId.startsWith("eng-")) {
+              apiUrl = `/api/english?id=${encodeURIComponent(canonicalId)}`;
+            } else if (canonicalId.includes("math2027")) {
+              apiUrl = `/api/math2027?id=${encodeURIComponent(canonicalId)}`;
             }
             if (apiUrl) {
               const res = await fetch(apiUrl);
               if (res.ok) {
                 const data = await res.json();
                 baseExam = {
-                  id: item.id,
+                  id: canonicalId,
                   title: data.title || item.title,
                   questions: data.questions || [],
                   duration: (data.durationMinutes || 60) * 60,
@@ -144,7 +186,7 @@ export default function HomePage() {
             }
           }
           if (baseExam) {
-            const newExamId = `${item.id.replace(/-retake-.*$/, "")}-retake-${Date.now().toString(36)}`;
+            const newExamId = `${canonicalId.replace(/-retake-.*$/, "")}-retake-${Date.now().toString(36)}`;
             const freshQuestions =
               (baseExam as any).masterQuestions &&
               (baseExam as any).masterQuestions.length > baseExam.questions.length
@@ -164,10 +206,10 @@ export default function HomePage() {
             saveActiveExam(newExam);
             router.push(`/exam/${newExamId}`);
           } else {
-            router.push(`/settings?id=${encodeURIComponent(item.id)}`);
+            router.push(`/settings?id=${encodeURIComponent(canonicalId)}`);
           }
         } catch {
-          router.push(`/settings?id=${encodeURIComponent(item.id)}`);
+          router.push(`/settings?id=${encodeURIComponent(canonicalId)}`);
         } finally {
           setIsRetaking(false);
         }
@@ -180,8 +222,37 @@ export default function HomePage() {
           if (typeof window !== "undefined") {
             localStorage.removeItem(`paper_result_${item.id}`);
             sessionStorage.removeItem(`paper_result_${item.id}`);
+            if (canonicalId !== item.id) {
+              localStorage.removeItem(`paper_result_${canonicalId}`);
+              sessionStorage.removeItem(`paper_result_${canonicalId}`);
+            }
           }
-          let baseExam = loadExam(item.id);
+          let baseExam = loadExam(canonicalId) || loadExam(item.id);
+          if (!baseExam && (canonicalId.includes("kaoyan-english-") || canonicalId.includes("suda858") || canonicalId.includes("xutao") || canonicalId.includes("math2027"))) {
+            const apiUrl = canonicalId.includes("kaoyan-english-")
+              ? `/api/english?id=${encodeURIComponent(canonicalId)}`
+              : canonicalId.includes("suda858")
+              ? `/api/suda858?id=${encodeURIComponent(canonicalId)}`
+              : canonicalId.includes("xutao")
+              ? `/api/xutao?id=${encodeURIComponent(canonicalId)}`
+              : `/api/math2027?id=${encodeURIComponent(canonicalId)}`;
+            const res = await fetch(apiUrl);
+            if (res.ok) {
+              const data = await res.json();
+              baseExam = {
+                id: canonicalId,
+                title: data.title || item.title,
+                questions: data.questions || [],
+                duration: (data.durationMinutes || 60) * 60,
+                startTime: Date.now(),
+                answers: {},
+                markedQuestions: [],
+                currentQuestion: 0,
+                status: "in_progress",
+                answerMode: "official",
+              };
+            }
+          }
           if (baseExam) {
             const freshQuestions =
               (baseExam as any).masterQuestions &&
@@ -190,6 +261,7 @@ export default function HomePage() {
                 : baseExam.questions;
             const resetExam: Exam = {
               ...baseExam,
+              id: canonicalId,
               questions: freshQuestions,
               startTime: Date.now(),
               answers: {},
@@ -199,9 +271,9 @@ export default function HomePage() {
             };
             saveActiveExam(resetExam);
           }
-          router.push(`/exam/${item.id}?retake=true`);
+          router.push(`/exam/${canonicalId}?retake=true`);
         } catch {
-          router.push(`/exam/${item.id}?retake=true`);
+          router.push(`/exam/${canonicalId}?retake=true`);
         } finally {
           setIsRetaking(false);
         }
@@ -316,7 +388,12 @@ export default function HomePage() {
   const handleStartEnglish = async (year: number, target: "exam" | "review") => {
     const isFree = isExamFree("english", year);
     if (!isFree && !vipStatus.isVip) {
-      setActivationTargetTitle(`考研英语（一）${year}年真题（全套45题）`);
+      const lockTitle = `考研英语（一）${year}年真题（全套45题）`;
+      if (target === "review") {
+        await openVipPreviewOrActivation(lockTitle, `/api/english?year=${year}`);
+        return;
+      }
+      setActivationTargetTitle(lockTitle);
       setActivationModalOpen(true);
       return;
     }
@@ -404,6 +481,10 @@ export default function HomePage() {
   ) => {
     const isFree = isExamFree("english2", examItem.id);
     if (!isFree && !vipStatus.isVip) {
+      if (mode === "review") {
+        await openVipPreviewOrActivation(examItem.title, `/api/english2-mutual?id=${examItem.id}`);
+        return;
+      }
       setActivationTargetTitle(examItem.title);
       setActivationModalOpen(true);
       return;
@@ -505,7 +586,12 @@ export default function HomePage() {
   const handleStartXutao = async (setNum: number, target: "exam" | "review") => {
     const isFree = isExamFree("xutao", setNum);
     if (!isFree && !vipStatus.isVip) {
-      setActivationTargetTitle(`2026 徐涛政治核心模拟卷 · 第${setNum}套（33题·50分）`);
+      const lockTitle = `2026 徐涛政治核心模拟卷 · 第${setNum}套（33题·50分）`;
+      if (target === "review") {
+        await openVipPreviewOrActivation(lockTitle, `/api/xutao?set=${setNum}`);
+        return;
+      }
+      setActivationTargetTitle(lockTitle);
       setActivationModalOpen(true);
       return;
     }
@@ -595,6 +681,10 @@ export default function HomePage() {
   ) => {
     const isFree = isExamFree("suda858", identifier);
     if (!isFree && !vipStatus.isVip) {
+      if (target === "review") {
+        await openVipPreviewOrActivation(title, `/api/suda858?id=${examId}`);
+        return;
+      }
       setActivationTargetTitle(title);
       setActivationModalOpen(true);
       return;
@@ -3212,6 +3302,97 @@ export default function HomePage() {
                 </button>
               </div>
             )}
+          </div>
+        </div>
+      )}
+
+      {/* VIP 试看前 3 题预览弹窗 */}
+      {vipPreviewModal && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs"
+          onClick={() => setVipPreviewModal(null)}
+        >
+          <div
+            className="w-full max-w-2xl max-h-[85vh] bg-white rounded-3xl shadow-2xl border border-slate-200 flex flex-col overflow-hidden"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="px-6 py-4 border-b border-slate-100 flex items-center justify-between gap-3 bg-gradient-to-r from-amber-50 to-white">
+              <div className="min-w-0">
+                <div className="flex items-center gap-2">
+                  <span className="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-bold">
+                    试看前 {vipPreviewModal.questions.length} 题 / 共 {vipPreviewModal.totalCount} 题
+                  </span>
+                  <span className="text-xs text-slate-400">VIP 专享完整解析</span>
+                </div>
+                <h3 className="text-sm font-black text-slate-900 mt-1 truncate">
+                  {vipPreviewModal.title}
+                </h3>
+              </div>
+              <button
+                type="button"
+                onClick={() => setVipPreviewModal(null)}
+                className="p-1.5 rounded-full text-slate-400 hover:text-slate-700 hover:bg-slate-100 cursor-pointer"
+              >
+                ✕
+              </button>
+            </div>
+
+            <div className="p-6 overflow-y-auto space-y-5 flex-1">
+              {vipPreviewModal.questions.map((pq: any, idx: number) => (
+                <div key={pq.id || idx} className="p-4 rounded-2xl border border-slate-200 bg-slate-50/70 space-y-2.5">
+                  <div className="flex items-center gap-2 text-xs font-bold text-slate-800">
+                    <span className="px-2 py-0.5 rounded bg-indigo-100 text-indigo-700 font-mono">
+                      第 {pq.number || idx + 1} 题
+                    </span>
+                    <span className="text-slate-400 font-normal">试看样题</span>
+                  </div>
+                  <div className="text-sm text-slate-900 leading-relaxed">
+                    <MathText content={pq.content} />
+                  </div>
+                  {pq.options && (
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">
+                      {Object.entries(pq.options).map(([ok, ov]) =>
+                        ov ? (
+                          <div key={ok} className="text-xs text-slate-700 bg-white px-3 py-2 rounded-xl border border-slate-200 flex items-start gap-2">
+                            <span className="font-bold text-slate-500">{ok}.</span>
+                            <div className="min-w-0 flex-1">
+                              <MathText content={String(ov)} />
+                            </div>
+                          </div>
+                        ) : null
+                      )}
+                    </div>
+                  )}
+                </div>
+              ))}
+            </div>
+
+            <div className="px-6 py-4 border-t border-slate-100 bg-slate-50/80 flex flex-wrap items-center justify-between gap-3">
+              <p className="text-xs text-slate-500">
+                激活 VIP 后即可解锁全卷 {vipPreviewModal.totalCount} 题作答、智能评分与逐题深度解析。
+              </p>
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => setVipPreviewModal(null)}
+                  className="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-200/70 cursor-pointer"
+                >
+                  关闭预览
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    const targetTitle = vipPreviewModal.title;
+                    setVipPreviewModal(null);
+                    setActivationTargetTitle(targetTitle);
+                    setActivationModalOpen(true);
+                  }}
+                  className="px-4 py-2 rounded-xl text-xs font-bold text-white bg-amber-500 hover:bg-amber-600 shadow-sm cursor-pointer"
+                >
+                  立即激活 VIP 解锁全卷
+                </button>
+              </div>
+            </div>
           </div>
         </div>
       )}

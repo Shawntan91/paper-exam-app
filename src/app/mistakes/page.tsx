@@ -51,6 +51,7 @@ import {
 export default function MistakesBankPage() {
   const router = useRouter();
   const [mistakes, setMistakes] = useState<MistakeItem[]>([]);
+  const [isClientReady, setIsClientReady] = useState(false);
   const [activeTab, setActiveTab] = useState<"all" | "unmastered" | "mastered">("unmastered");
   const [selectedSubject, setSelectedSubject] = useState<string>("all");
   const [selectedExam, setSelectedExam] = useState<string>("all");
@@ -132,6 +133,7 @@ export default function MistakesBankPage() {
 
   const loadData = () => {
     setMistakes(getMistakeBank());
+    setIsClientReady(true);
   };
 
   useEffect(() => {
@@ -141,56 +143,94 @@ export default function MistakesBankPage() {
       try {
         const current = getMistakeBank();
         const qMap = new Map<string, any>();
+        const aliasMap = new Map<string, any>();
 
         const hasXutao = current.some(
-          (m) => m.examId?.startsWith("xutao-") || m.question?.id?.startsWith("xutao-")
+          (m) =>
+            m.examId?.startsWith("xutao-") ||
+            m.question?.id?.startsWith("xutao-") ||
+            m.examTitle?.includes("徐涛")
         );
         if (hasXutao) {
           const res = await fetch("/api/xutao?all=true");
           if (res.ok) {
             const data = await res.json();
             for (const s of data.sets || []) {
+              const setNumMatch = String(s.id || s.title || "").match(/\d+/);
               for (const q of s.questions || []) {
                 qMap.set(q.id, q);
+                if (setNumMatch) {
+                  aliasMap.set(`xutao_${setNumMatch[0]}_${q.number}`, q);
+                }
               }
             }
           }
         }
 
         const hasSuda858 = current.some(
-          (m) => m.examId?.includes("suda858") || m.question?.id?.includes("suda858")
+          (m) =>
+            m.examId?.includes("suda858") ||
+            m.question?.id?.includes("suda858") ||
+            m.examTitle?.includes("858")
         );
         if (hasSuda858) {
           const res = await fetch("/api/suda858?all=true");
           if (res.ok) {
             const data = await res.json();
             for (const s of data.exams || []) {
+              const yearMatch = String(s.id || s.title || "").match(/20\d{2}/);
               for (const q of s.questions || []) {
                 qMap.set(q.id, q);
+                if (yearMatch) {
+                  aliasMap.set(`858_${yearMatch[0]}_${q.number}`, q);
+                }
               }
             }
           }
         }
 
         const hasEnglish = current.some(
-          (m) => m.examId?.includes("kaoyan-english-") || m.examId?.startsWith("eng-")
+          (m) =>
+            m.examId?.includes("kaoyan-english-") ||
+            m.examId?.startsWith("eng-") ||
+            m.question?.id?.startsWith("eng-") ||
+            m.examTitle?.includes("考研英语")
         );
         if (hasEnglish) {
           const res = await fetch("/api/english?all=true");
           if (res.ok) {
             const data = await res.json();
             for (const s of data.exams || []) {
+              const yearMatch = String(s.id || s.title || "").match(/20\d{2}/);
+              const isEng2 = String(s.id || s.title || "").includes("二") || String(s.id || "").includes("english2");
               for (const q of s.questions || []) {
                 qMap.set(q.id, q);
+                if (yearMatch) {
+                  aliasMap.set(`eng_${isEng2 ? "2" : "1"}_${yearMatch[0]}_${q.number}`, q);
+                }
               }
             }
           }
         }
 
-        if (qMap.size > 0) {
+        if (qMap.size > 0 || aliasMap.size > 0) {
           let updated = false;
-          const synced = current.map((item) => {
-            const authQ = qMap.get(item.question?.id);
+          const syncedRaw = current.map((item) => {
+            let authQ = qMap.get(item.question?.id);
+            if (!authQ && item.question?.number) {
+              const titleOrId = `${item.examTitle || ""} ${item.examId || ""}`;
+              const yMatch = titleOrId.match(/20\d{2}/);
+              if (titleOrId.includes("徐涛")) {
+                const setM = titleOrId.match(/第?\s*(\d+)\s*套|set-?(\d+)/i);
+                const sn = setM ? (setM[1] || setM[2]) : "";
+                if (sn) authQ = aliasMap.get(`xutao_${sn}_${item.question.number}`);
+              } else if (titleOrId.includes("858") || titleOrId.includes("suda858")) {
+                if (yMatch) authQ = aliasMap.get(`858_${yMatch[0]}_${item.question.number}`);
+              } else if (titleOrId.includes("英语") || titleOrId.includes("english")) {
+                const isEng2 = titleOrId.includes("二") || titleOrId.includes("english2");
+                if (yMatch) authQ = aliasMap.get(`eng_${isEng2 ? "2" : "1"}_${yMatch[0]}_${item.question.number}`);
+              }
+            }
             if (authQ) {
               const needUpdateAns =
                 authQ.officialAnswer && item.correctAnswer !== authQ.officialAnswer;
@@ -198,7 +238,10 @@ export default function MistakesBankPage() {
                 authQ.explanation && item.question?.explanation !== authQ.explanation;
               const needUpdateStem =
                 authQ.content && item.question?.content !== authQ.content;
-              if (needUpdateAns || needUpdateExp || needUpdateStem) {
+              const needUpdateOpts =
+                authQ.options &&
+                JSON.stringify(authQ.options) !== JSON.stringify(item.question?.options || {});
+              if (needUpdateAns || needUpdateExp || needUpdateStem || needUpdateOpts) {
                 updated = true;
                 return {
                   ...item,
@@ -218,6 +261,18 @@ export default function MistakesBankPage() {
             }
             return item;
           });
+
+          const norm = (s: string) => s.toUpperCase().replace(/[^A-G]/g, "").split("").sort().join("");
+          const synced = syncedRaw.filter((it) => {
+            const u = norm(it.userAnswer || "");
+            const c = norm(it.correctAnswer || "");
+            if (u && c && u === c) {
+              updated = true;
+              return false;
+            }
+            return true;
+          });
+
           if (updated) {
             localStorage.setItem("paper_mistake_bank", JSON.stringify(synced));
             setMistakes(synced);
@@ -766,7 +821,12 @@ export default function MistakesBankPage() {
         </div>
 
         {/* Mistakes List */}
-        {filteredMistakes.length > 0 ? (
+        {!isClientReady ? (
+          <div className="bg-white rounded-2xl border border-slate-200 p-10 flex flex-col items-center justify-center text-slate-400 text-xs gap-2">
+            <Loader2 className="w-6 h-6 animate-spin text-indigo-500" />
+            <span>正在加载并校验本地错题档案…</span>
+          </div>
+        ) : filteredMistakes.length > 0 ? (
           <div className="space-y-5">
             {filteredMistakes.map((item, index) => {
               const q = item.question;
@@ -879,7 +939,46 @@ export default function MistakesBankPage() {
                     </div>
                   )}
 
-                  {/* Question Stem */}
+                  {/* Local Cloze / Part B Context Snippet + Question Stem */}
+                  {(() => {
+                    const p = q.passageContent || "";
+                    let localSnippet: string | null = null;
+                    if (
+                      p &&
+                      q.number &&
+                      (q.isCloze ||
+                        q.content.trim().length < 40 ||
+                        /Blank\s*\d+|填入第\s*\d+\s*空|^\s*\[\s*\d+\s*\]/i.test(q.content))
+                    ) {
+                      const n = q.number;
+                      const pats = [
+                        new RegExp(`\\[\\s*${n}\\s*\\]`),
+                        new RegExp(`_{2,}\\s*${n}\\s*_{2,}`),
+                        new RegExp(`\\(\\s*${n}\\s*\\)`),
+                      ];
+                      for (const pat of pats) {
+                        const m = p.match(pat);
+                        if (m && typeof m.index === "number") {
+                          const idx = m.index;
+                          const start = Math.max(0, p.lastIndexOf(".", Math.max(0, idx - 1)) + 1);
+                          let end = p.indexOf(".", idx + m[0].length);
+                          if (end === -1 || end - start > 320) end = Math.min(p.length, idx + 180);
+                          else end += 1;
+                          const seg = p.slice(Math.max(start, idx - 150), end).replace(/\s+/g, " ").trim();
+                          if (seg.length > 10) {
+                            localSnippet = seg;
+                            break;
+                          }
+                        }
+                      }
+                    }
+                    return localSnippet ? (
+                      <div className="mb-2.5 px-3 py-2 rounded-xl bg-sky-50/70 border border-sky-200/80 text-xs text-slate-700 leading-relaxed">
+                        <span className="font-bold text-sky-800 mr-1.5">空格前后语境：</span>
+                        <span>{localSnippet}</span>
+                      </div>
+                    ) : null;
+                  })()}
                   <div className="text-sm font-bold text-slate-900 leading-relaxed mb-3">
                     <MathText content={q.content} />
                   </div>

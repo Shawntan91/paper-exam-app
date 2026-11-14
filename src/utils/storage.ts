@@ -264,6 +264,36 @@ export function updateStoredExamResultSilent(result: ExamResult): void {
       sessionStorage.setItem(`${KEYS.RESULT_PREFIX}${result.examId}`, serialized);
     } catch {}
     safeSetLocalStorage(`${KEYS.RESULT_PREFIX}${result.examId}`, serialized);
+
+    // Sync score & totalQuestions back into KEYS.RECENTS so homepage / bank / result always match
+    const recentsRaw = localStorage.getItem(KEYS.RECENTS);
+    if (recentsRaw) {
+      const recents: RecentExamItem[] = JSON.parse(recentsRaw);
+      let recMutated = false;
+      const cleanId = result.examId.replace(/^ielts-/, "").replace(/-retake-.*$/, "");
+      const nextRecents = recents.map((item) => {
+        const itemClean = (item.id || "").replace(/^ielts-/, "").replace(/-retake-.*$/, "");
+        if (
+          item.id === result.examId ||
+          itemClean === cleanId ||
+          (item.title && result.title && item.title.trim() === result.title.trim())
+        ) {
+          if (item.score !== result.score || item.questionCount !== result.totalQuestions || item.status !== "submitted") {
+            recMutated = true;
+            return {
+              ...item,
+              status: "submitted" as const,
+              score: result.score,
+              questionCount: result.totalQuestions || item.questionCount,
+            };
+          }
+        }
+        return item;
+      });
+      if (recMutated) {
+        safeSetLocalStorage(KEYS.RECENTS, JSON.stringify(nextRecents));
+      }
+    }
   } catch (e) {
     console.error("Failed to silently update stored exam result", e);
   }
@@ -716,8 +746,9 @@ export function findVerifiedExamResult(
 
   let bestMatch: { result: ExamResult; resultExamId: string } | null = null;
 
-  const updateBest = (res: ExamResult, idKey: string) => {
-    if (!res) return;
+  const updateBest = (rawRes: ExamResult, idKey: string) => {
+    if (!rawRes) return;
+    const res = sanitizeAndRepairExamResult(rawRes);
     if (
       !bestMatch ||
       (res.submittedAt || 0) >= (bestMatch.result.submittedAt || 0)
@@ -771,64 +802,163 @@ export function findVerifiedExamResult(
   return bestMatch;
 }
 
+function getCanonicalKaoyanEnglishSectionTitle(num: number): string {
+  if (num >= 1 && num <= 20) return "Section I Use of English (考研英语完形填空)";
+  if (num >= 21 && num <= 25) return "Section II Reading Comprehension Part A · Text 1";
+  if (num >= 26 && num <= 30) return "Section II Reading Comprehension Part A · Text 2";
+  if (num >= 31 && num <= 35) return "Section II Reading Comprehension Part A · Text 3";
+  if (num >= 36 && num <= 40) return "Section II Reading Comprehension Part A · Text 4";
+  return "Section II Part B 新题型专项（客观选择题）";
+}
+
 function sanitizeAndRepairExamResult(res: ExamResult): ExamResult {
   if (!res || !Array.isArray(res.questionDetails)) return res;
-  let scoreDiff = 0;
-  let correctDiff = 0;
-  let wrongDiff = 0;
   let mutated = false;
+  let recalculatedByOfficial = Boolean((res as any).recalculatedByOfficialAnswer);
 
-  const nextDetails = res.questionDetails.map((d) => {
-    const q = d.question;
+  const isKaoyanEng2012 =
+    (res.examId && res.examId.includes("2012") && (res.examId.includes("english") || res.examId.includes("eng-"))) ||
+    (typeof res.title === "string" && res.title.includes("2012") && res.title.includes("英语") && !res.title.includes("英语二"));
+  const isKaoyanEng =
+    isKaoyanEng2012 ||
+    ((res.examId?.includes("kaoyan-english-") || (typeof res.title === "string" && res.title.includes("考研英语（一）"))) &&
+      !res.examId?.includes("english2"));
+
+  // 1. Deduplicate questionDetails by question.number (preferring answered item)
+  const dedupMap = new Map<number, (typeof res.questionDetails)[number]>();
+  for (const d of res.questionDetails) {
+    const num = d?.question?.number;
+    if (!num) continue;
+    const prev = dedupMap.get(num);
+    if (!prev) {
+      dedupMap.set(num, d);
+    } else {
+      mutated = true;
+      const prevHasAns = Boolean(prev.userAnswer && prev.userAnswer !== "未作答");
+      const curHasAns = Boolean(d.userAnswer && d.userAnswer !== "未作答");
+      if (!prevHasAns && curHasAns) {
+        dedupMap.set(num, d);
+      }
+    }
+  }
+  const sourceDetails =
+    dedupMap.size > 0 && dedupMap.size < res.questionDetails.length
+      ? Array.from(dedupMap.values()).sort((a, b) => (a.question?.number || 0) - (b.question?.number || 0))
+      : res.questionDetails;
+
+  const partBKeys2012: Record<number, string> = {
+    41: "C",
+    42: "D",
+    43: "A",
+    44: "F",
+    45: "G",
+  };
+
+  const nextDetails = sourceDetails.map((d) => {
+    let q = d.question ? { ...d.question } : d.question;
+    let nextDetail = { ...d };
+
+    if (q && isKaoyanEng) {
+      const canonicalTitle = getCanonicalKaoyanEnglishSectionTitle(q.number);
+      if (q.passageTitle !== canonicalTitle) {
+        q.passageTitle = canonicalTitle;
+        mutated = true;
+      }
+    }
+
+    if (q && isKaoyanEng2012 && q.number >= 41 && q.number <= 45) {
+      // Repair swapped D/G options if old cache had G in D's slot
+      if (
+        q.options &&
+        typeof q.options.D === "string" &&
+        typeof q.options.G === "string" &&
+        q.options.D.trim().startsWith("The networked computer offers") &&
+        q.options.G.trim().startsWith("This is because")
+      ) {
+        q = {
+          ...q,
+          options: {
+            ...q.options,
+            D: q.options.G,
+            G: q.options.D,
+          },
+        };
+        mutated = true;
+      }
+      const targetAns = partBKeys2012[q.number];
+      if (targetAns && (q.officialAnswer !== targetAns || nextDetail.effectiveAnswer !== targetAns)) {
+        const userAns = (nextDetail.userAnswer || "").trim().toUpperCase();
+        const isUnans = !userAns || userAns === "未作答";
+        const nowCorrect = !isUnans && res.answerMode !== "practice" && userAns === targetAns;
+        const maxPt = nextDetail.maxPoints || q.points || 2;
+        q = { ...q, officialAnswer: targetAns };
+        nextDetail = {
+          ...nextDetail,
+          effectiveAnswer: targetAns,
+          isCorrect: nowCorrect,
+          isUnanswered: isUnans,
+          maxPoints: maxPt,
+          pointsEarned: nowCorrect ? maxPt : 0,
+        };
+        mutated = true;
+        recalculatedByOfficial = true;
+      }
+    }
+
     if (
       q &&
       (q.id === "xutao-set1-q1" ||
         (typeof q.content === "string" && q.content.includes("民心是最大的政治")))
     ) {
-      if (d.effectiveAnswer !== "D" || q.officialAnswer !== "D") {
+      if (nextDetail.effectiveAnswer !== "D" || q.officialAnswer !== "D") {
         mutated = true;
-        const userAns = (d.userAnswer || "").trim().toUpperCase();
-        const wasCorrect = !!d.isCorrect;
-        const nowCorrect = userAns === "D";
-        const maxPt = d.maxPoints || q.points || 1;
-        const oldEarned = d.pointsEarned || 0;
-        const newEarned = nowCorrect ? maxPt : 0;
-        scoreDiff += newEarned - oldEarned;
-        if (!wasCorrect && nowCorrect) {
-          correctDiff += 1;
-          if (userAns) wrongDiff -= 1;
-        } else if (wasCorrect && !nowCorrect) {
-          correctDiff -= 1;
-          if (userAns) wrongDiff += 1;
-        }
-        return {
-          ...d,
+        recalculatedByOfficial = true;
+        const userAns = (nextDetail.userAnswer || "").trim().toUpperCase();
+        const isUnans = !userAns || userAns === "未作答";
+        const nowCorrect = !isUnans && res.answerMode !== "practice" && userAns === "D";
+        const maxPt = nextDetail.maxPoints || q.points || 1;
+        q = { ...q, officialAnswer: "D" };
+        nextDetail = {
+          ...nextDetail,
           effectiveAnswer: "D",
           isCorrect: nowCorrect,
-          pointsEarned: newEarned,
-          question: {
-            ...q,
-            officialAnswer: "D",
-          },
+          isUnanswered: isUnans,
+          maxPoints: maxPt,
+          pointsEarned: nowCorrect ? maxPt : 0,
         };
       }
     }
-    return d;
+
+    if (q !== d.question) {
+      nextDetail.question = q;
+    }
+    return nextDetail;
   });
 
   if (!mutated) return res;
-  const newScore = Math.max(0, (res.score || 0) + scoreDiff);
-  const newCorrect = Math.max(0, (res.correctCount || 0) + correctDiff);
-  const newWrong = Math.max(0, (res.wrongCount || 0) + wrongDiff);
-  const totalQ = res.totalQuestions || nextDetails.length || 1;
+
+  const newScore = Math.round(nextDetails.reduce((s, d) => s + (d.pointsEarned || 0), 0) * 10) / 10;
+  const newTotalScore = Math.round(nextDetails.reduce((s, d) => s + (d.maxPoints || d.question?.points || 1), 0) * 10) / 10;
+  const newCorrect = nextDetails.filter((d) => d.isCorrect).length;
+  const newUnanswered = nextDetails.filter((d) => d.isUnanswered).length;
+  const newAnswered = nextDetails.length - newUnanswered;
+  const newWrong = nextDetails.filter((d) => !d.isCorrect && !d.isUnanswered).length;
+  const totalQ = nextDetails.length || res.totalQuestions || 1;
+
   return {
     ...res,
-    score: newScore,
+    totalQuestions: totalQ,
+    answeredCount: newAnswered,
     correctCount: newCorrect,
     wrongCount: newWrong,
-    accuracyRate: Math.round((newCorrect / totalQ) * 100),
+    unansweredCount: newUnanswered,
+    score: newScore,
+    totalScore: newTotalScore || res.totalScore,
+    scoreRate: newTotalScore > 0 ? Math.round((newScore / newTotalScore) * 100) : res.scoreRate,
+    accuracyRate: newAnswered > 0 ? Math.round((newCorrect / newAnswered) * 100) : 0,
     questionDetails: nextDetails,
-  };
+    ...(recalculatedByOfficial ? { recalculatedByOfficialAnswer: true } : {}),
+  } as ExamResult;
 }
 
 /**
@@ -1083,13 +1213,14 @@ export function getRecentExams(): RecentExamItem[] {
       if (item.status === "submitted") {
         if (
           summary.status === "submitted" &&
-          summary.score !== undefined &&
-          item.score !== summary.score
+          ((summary.score !== undefined && item.score !== summary.score) ||
+            (summary.totalQuestions && item.questionCount !== summary.totalQuestions))
         ) {
           mutated = true;
           return {
             ...item,
-            score: summary.score,
+            score: summary.score !== undefined ? summary.score : item.score,
+            questionCount: summary.totalQuestions || item.questionCount,
           };
         }
       } else if (item.status === "ready" || item.status === "draft") {
@@ -1101,12 +1232,14 @@ export function getRecentExams(): RecentExamItem[] {
             id: summary.resultExamId || item.id,
             status: "submitted" as const,
             score: summary.score,
+            questionCount: summary.totalQuestions || item.questionCount,
           };
         } else if (summary.status === "in_progress") {
           mutated = true;
           return {
             ...item,
             status: "in_progress" as const,
+            questionCount: summary.totalQuestions || item.questionCount,
           };
         }
       }

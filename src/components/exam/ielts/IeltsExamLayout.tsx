@@ -302,7 +302,7 @@ export const IeltsExamLayout: React.FC<IeltsExamLayoutProps> = ({
   const passageQuestionRangeText = `Questions ${startNum} – ${endNum}`;
 
   return (
-    <div className="fixed inset-0 z-20 flex flex-col bg-slate-100 overflow-hidden select-none font-sans">
+    <div className="ielts-exam-root fixed inset-0 z-20 flex flex-col bg-slate-100 overflow-hidden select-none font-sans">
       {/* 1. IELTS Official Header */}
       <IeltsHeader
         title={exam.title}

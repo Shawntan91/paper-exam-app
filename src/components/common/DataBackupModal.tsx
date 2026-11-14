@@ -19,6 +19,7 @@ import {
   getLocalDataStats,
   exportBackupToFile,
   restoreFromBackup,
+  countBackupSummary,
   RestoreStats,
   BackupDataPayload,
 } from "@/utils/backupRestore";
@@ -81,9 +82,10 @@ export const DataBackupModal: React.FC<DataBackupModalProps> = ({
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
+    e.target.value = "";
     if (!file) return;
 
-    if (!file.name.endsWith(".json")) {
+    if (!file.name.toLowerCase().endsWith(".json")) {
       setErrorMsg("请上传 .json 格式的备份文件");
       return;
     }
@@ -100,30 +102,15 @@ export const DataBackupModal: React.FC<DataBackupModalProps> = ({
         const parsed = JSON.parse(text);
         if (parsed?.meta?.app === "paper-exam-app") {
           const lsData = parsed.localStorageData || {};
-          let realExamCount = parsed.meta.summary?.examCount || 0;
-          let realMistakeCount = parsed.meta.summary?.mistakeCount || 0;
-          let realVocabCount = parsed.meta.summary?.vocabCount || 0;
-          try {
-            if (lsData["paper_exam_recents"]) {
-              const r = JSON.parse(lsData["paper_exam_recents"]);
-              if (Array.isArray(r)) realExamCount = r.length;
-            }
-            if (lsData["paper_mistake_bank"]) {
-              const m = JSON.parse(lsData["paper_mistake_bank"]);
-              if (Array.isArray(m)) realMistakeCount = m.length;
-            }
-            if (lsData["paper_vocab_records_v1"]) {
-              const v = JSON.parse(lsData["paper_vocab_records_v1"]);
-              if (v && typeof v === "object") realVocabCount = Object.keys(v).length;
-            }
-          } catch {}
+          const unified = countBackupSummary(lsData, parsed.meta.summary);
           setFilePreview({
             ...parsed.meta,
             summary: {
               ...parsed.meta.summary,
-              examCount: realExamCount,
-              mistakeCount: realMistakeCount,
-              vocabCount: realVocabCount,
+              examCount: unified.examCount,
+              resultCount: unified.resultCount,
+              mistakeCount: unified.mistakeCount,
+              vocabCount: unified.vocabCount,
             },
           });
         } else {
@@ -441,9 +428,17 @@ export const DataBackupModal: React.FC<DataBackupModalProps> = ({
                     ) : restoreResult.newExamsAdded === 0 &&
                       restoreResult.newMistakesAdded === 0 &&
                       restoreResult.newVocabAdded === 0 ? (
-                      "没有新增记录，本地数据保持不变"
+                      `没有新增记录，本地数据保持不变${
+                        (restoreResult.existingExamsSkipped || 0) > 0
+                          ? `（已存在 ${restoreResult.existingExamsSkipped} 套试卷，未重复新增）`
+                          : ""
+                      }`
                     ) : (
-                      `已成功导入恢复：新增 ${restoreResult.newExamsAdded} 套试卷、${restoreResult.newMistakesAdded} 道错题、${restoreResult.newVocabAdded} 条词汇背诵记录`
+                      `已成功导入恢复：新增 ${restoreResult.newExamsAdded} 套试卷、${restoreResult.newMistakesAdded} 道错题、${restoreResult.newVocabAdded} 条词汇背诵记录${
+                        (restoreResult.existingExamsSkipped || 0) > 0
+                          ? `（已存在 ${restoreResult.existingExamsSkipped} 套，未重复新增）`
+                          : ""
+                      }`
                     )}
                     {restoreResult.vipRestored ? "、VIP 权益已同步" : ""}
                     {restoreResult.themeRestored ? "、外观设置已还原" : ""}。

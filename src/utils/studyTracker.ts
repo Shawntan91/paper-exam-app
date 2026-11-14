@@ -53,6 +53,14 @@ export interface DayMetric {
   timeMinutes: number;
 }
 
+export interface SubjectDrilldownItem {
+  label: string;
+  dateStr: string;
+  questions: number;
+  correct: number;
+  type: "exam" | "practice" | "legacy";
+}
+
 export interface SubjectReportItem {
   key: string;
   name: string;
@@ -61,6 +69,7 @@ export interface SubjectReportItem {
   questions: number;
   correct: number;
   accuracyRate: number;
+  details?: SubjectDrilldownItem[];
 }
 
 export interface WeeklyReportData {
@@ -538,6 +547,66 @@ export function getWeeklyReport(weekOffset = 0): WeeklyReportData {
     综合真题: { icon: "📝", color: "purple" },
   };
 
+  // Collect detailed contributing items per subject within this week
+  const weekDateSet = new Set(dailyMetrics.map((d) => d.dateStr));
+  const detailsBySubject: Record<string, SubjectDrilldownItem[]> = {};
+  const addDetail = (subjName: string, item: SubjectDrilldownItem) => {
+    if (!detailsBySubject[subjName]) detailsBySubject[subjName] = [];
+    detailsBySubject[subjName].push(item);
+  };
+
+  try {
+    const recents = getRecentExams();
+    const seen = new Set<string>();
+    recents.forEach((r) => {
+      if (r.status !== "submitted") return;
+      const res = loadExamResult(r.id);
+      if (!res) return;
+      const cid = res.examId || r.id;
+      if (seen.has(cid)) return;
+      seen.add(cid);
+      const ds = formatLocalDate(new Date(res.submittedAt || r.updatedAt));
+      if (!weekDateSet.has(ds)) return;
+      const answered = (res.questionDetails || []).filter(
+        (q) => !q.isUnanswered && q.userAnswer && q.userAnswer !== "未作答"
+      ).length;
+      const qCount = res.answeredCount !== undefined ? res.answeredCount : answered;
+      if (qCount <= 0) return;
+      const subjName = detectSubject(res.title || r.title || r.id);
+      addDetail(subjName, {
+        label: res.title || r.title || cid,
+        dateStr: ds,
+        questions: qCount,
+        correct: res.correctCount || 0,
+        type: "exam",
+      });
+    });
+
+    const progress = getAllQuestionProgress();
+    const practiceBySubjDate: Record<string, { subj: string; dateStr: string; q: number; c: number }> = {};
+    Object.entries(progress).forEach(([qid, p]) => {
+      if (!p.lastAttemptAt || p.attemptCount <= 0) return;
+      const ds = formatLocalDate(new Date(p.lastAttemptAt));
+      if (!weekDateSet.has(ds)) return;
+      const subjName = detectSubject(qid);
+      const k = `${subjName}__${ds}`;
+      if (!practiceBySubjDate[k]) {
+        practiceBySubjDate[k] = { subj: subjName, dateStr: ds, q: 0, c: 0 };
+      }
+      practiceBySubjDate[k].q += 1;
+      if (p.lastResult) practiceBySubjDate[k].c += 1;
+    });
+    Object.values(practiceBySubjDate).forEach((entry) => {
+      addDetail(entry.subj, {
+        label: `${entry.subj} · 单题专项练习`,
+        dateStr: entry.dateStr,
+        questions: entry.q,
+        correct: entry.c,
+        type: "practice",
+      });
+    });
+  } catch {}
+
   const subjectBreakdown: SubjectReportItem[] = Object.entries(subjectMap).map(
     ([name, data]) => {
       const conf = SUBJECT_COLORS[name] || { icon: "📚", color: "slate" };
@@ -550,6 +619,7 @@ export function getWeeklyReport(weekOffset = 0): WeeklyReportData {
         correct: data.correct,
         accuracyRate:
           data.questions > 0 ? Math.round((data.correct / data.questions) * 100) : 0,
+        details: detailsBySubject[name] || [],
       };
     }
   );
@@ -560,6 +630,23 @@ export function getWeeklyReport(weekOffset = 0): WeeklyReportData {
   if (totalQuestions > subjSumQ) {
     const diffQ = totalQuestions - subjSumQ;
     const diffC = Math.max(0, Math.min(diffQ, totalCorrect - subjSumC));
+    const legacyDetails: SubjectDrilldownItem[] = [];
+    for (let i = 0; i < 7; i++) {
+      const ds = dailyMetrics[i].dateStr;
+      const r = records[ds];
+      if (!r) continue;
+      const daySubjQ = Object.values(r.subjectStats || {}).reduce((s, v) => s + v.questions, 0);
+      const daySubjC = Object.values(r.subjectStats || {}).reduce((s, v) => s + v.correct, 0);
+      if (r.questionsCount > daySubjQ) {
+        legacyDetails.push({
+          label: `${ds} 历史无科目标签作答 / 专项单题缓存`,
+          dateStr: ds,
+          questions: r.questionsCount - daySubjQ,
+          correct: Math.max(0, r.correctCount - daySubjC),
+          type: "legacy",
+        });
+      }
+    }
     subjectBreakdown.push({
       key: "未归类/其他",
       name: "未归类/其他",
@@ -568,6 +655,7 @@ export function getWeeklyReport(weekOffset = 0): WeeklyReportData {
       questions: diffQ,
       correct: diffC,
       accuracyRate: diffQ > 0 ? Math.round((diffC / diffQ) * 100) : 0,
+      details: legacyDetails.length > 0 ? legacyDetails : detailsBySubject["综合真题"] || [],
     });
   }
 
@@ -754,6 +842,18 @@ export function autoBackfillFromHistory(): Record<string, DailyStudyRecord> {
         records[dateStr].questionsCount += 1;
         if (p.lastResult) records[dateStr].correctCount += 1;
         records[dateStr].timeSpentSeconds += 45;
+        const subj = detectSubject(qid);
+        if (!records[dateStr].subjectStats) records[dateStr].subjectStats = {};
+        const prevS = records[dateStr].subjectStats![subj] || {
+          questions: 0,
+          correct: 0,
+          timeSeconds: 0,
+        };
+        records[dateStr].subjectStats![subj] = {
+          questions: prevS.questions + 1,
+          correct: prevS.correct + (p.lastResult ? 1 : 0),
+          timeSeconds: prevS.timeSeconds + 45,
+        };
       }
     });
 

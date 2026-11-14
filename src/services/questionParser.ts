@@ -126,6 +126,53 @@ const FIRST_OPT_REGEX = new RegExp(
 );
 
 
+export interface ParsedPointRules {
+  singlePoints: number;
+  multiPoints: number;
+}
+
+/**
+ * Extracts single-choice and multiple-choice point values per question from paper headers/instructions.
+ */
+export function extractSectionPointsFromHeader(rawText: string): ParsedPointRules {
+  let singlePoints = 1;
+  let multiPoints = 2;
+
+  const headChunk = rawText.slice(0, 4000);
+
+  // Explicit single-choice section score rule, e.g. "单项选择题，每题2分" or "单选题（每小题1.5分）"
+  const singleMatch =
+    headChunk.match(/(?:单项选择(?:题)?|单选(?:题)?)[^。\n\r]{0,40}?每(?:小)?题\s*(\d+(?:\.\d+)?)\s*分/i) ||
+    headChunk.match(/(?:^|\n)[^\n]{0,30}选择题[^\n]{0,40}?每(?:小)?题\s*(\d+(?:\.\d+)?)\s*分/i);
+  if (singleMatch) {
+    const val = parseFloat(singleMatch[1]);
+    if (val > 0 && val <= 20) singlePoints = val;
+  } else {
+    const genericPerQ = headChunk.match(/每(?:小)?题\s*(\d+(?:\.\d+)?)\s*分/i);
+    if (genericPerQ && !/(?:多项选择|多选题)/.test(headChunk.slice(0, (genericPerQ.index || 0) + 20))) {
+      const val = parseFloat(genericPerQ[1]);
+      if (val > 0 && val <= 20) singlePoints = val;
+    } else {
+      const totalInfer = headChunk.match(/共\s*(\d+)\s*(?:小)?题[^。\n\r]{0,20}?共\s*(\d+(?:\.\d+)?)\s*分/);
+      if (totalInfer) {
+        const cnt = parseInt(totalInfer[1], 10);
+        const tot = parseFloat(totalInfer[2]);
+        if (cnt > 0 && tot > 0 && tot % cnt === 0) {
+          singlePoints = tot / cnt;
+        }
+      }
+    }
+  }
+
+  const multiMatch = headChunk.match(/(?:多项选择(?:题)?|多选(?:题)?)[^。\n\r]{0,40}?每(?:小)?题\s*(\d+(?:\.\d+)?)\s*分/i);
+  if (multiMatch) {
+    const val = parseFloat(multiMatch[1]);
+    if (val > 0 && val <= 20) multiPoints = val;
+  }
+
+  return { singlePoints, multiPoints };
+}
+
 /**
  * Extracts multiple choice questions from document text.
  * Highly resilient to English & Chinese exam formatting variations.
@@ -136,6 +183,7 @@ export function extractMultipleChoiceQuestions(
   pageMapping?: Record<number, number>
 ): Question[] {
   let text = rawText;
+  const pointRules = extractSectionPointsFromHeader(rawText);
 
   // Detect multiple choice sections (多选题)
   const multiSectionRegex = /(?:[一二三四五六七八九\d]+[、\.\s]+(?:多项选择题|多选题|多项选择))([\s\S]*)/i;
@@ -190,7 +238,8 @@ export function extractMultipleChoiceQuestions(
       officialAnswerMap,
       inferredType,
       matchedPassage,
-      pageMapping
+      pageMapping,
+      pointRules
     );
 
     if (parsedQuestion) {
@@ -201,7 +250,7 @@ export function extractMultipleChoiceQuestions(
   // Fallback scanner if numbered split yielded 0 questions
   if (questions.length === 0) {
     console.warn("Standard question number split yielded 0 questions, running fallback option-cluster scanner...");
-    return parseQuestionsByOptionClusters(text, officialAnswerMap, passages);
+    return parseQuestionsByOptionClusters(text, officialAnswerMap, passages, pointRules);
   }
 
   return questions;
@@ -213,7 +262,8 @@ function parseQuestionBlock(
   officialAnswerMap: Record<number, string>,
   inferredType: QuestionType,
   matchedPassage: PassageInfo | null,
-  pageMapping?: Record<number, number>
+  pageMapping?: Record<number, number>,
+  pointRules: ParsedPointRules = { singlePoints: 1, multiPoints: 2 }
 ): Question | null {
   FIRST_OPT_REGEX.lastIndex = 0;
   const firstOptionMatch = FIRST_OPT_REGEX.exec(block);
@@ -254,7 +304,7 @@ function parseQuestionBlock(
     }
   }
 
-  const trailingSectionRegex = /(?:^|\s+)(?:(?:Part\s+[IVX\d]+)|(?:Section\s+[A-Z\d]+)|(?:第[一二三四五六七八九\d]+部分)|(?:[一二三四五六七八九\d]+[、\.\s]+(?:简答|填空|计算|论述|作文|翻译|写作|书面表达|非选择题|主观题|解答题|分析题|选做题)))[\s\S]*/i;
+  const trailingSectionRegex = /(?:^|\s+)(?:(?:Part\s+[IVX\d]+)|(?:Section\s+[A-Z\d]+)|(?:第[一二三四五六七八九\d]+[部分卷节章])|(?:[一二三四五六七八九\d]+[、．.\s]+(?:[ABabⅠⅡ]卷\s*)?(?:单项|多项)?(?:选择题|简答|填空|计算|论述|作文|翻译|写作|书面表达|非选择题|主观题|解答题|分析题|选做题|辨析题|材料分析题)))[\s\S]*/i;
   for (const optKey of ["E", "D", "C", "B", "A"] as const) {
     if (options[optKey]) {
       options[optKey] = options[optKey]!.replace(trailingSectionRegex, "").trim();
@@ -280,11 +330,15 @@ function parseQuestionBlock(
   }
 
   const officialAns = officialAnswerMap[expectedNumber] || null;
+  const hasExplicitMultiFlag =
+    /(?:（多选(?:题)?）|\(多选\)|\【多选题\】|至少有两个选项正确)/.test(block);
   if (officialAns && officialAns.length > 1) {
     finalType = "multiple_choice";
+  } else if (officialAns && /^[A-H]$/.test(officialAns) && !hasExplicitMultiFlag && inferredType !== "multiple_choice") {
+    finalType = "single_choice";
   }
 
-  const points = finalType === "multiple_choice" ? 2 : 1;
+  const points = finalType === "multiple_choice" ? pointRules.multiPoints : pointRules.singlePoints;
 
   return {
     id: `q-${expectedNumber}-${Date.now().toString(36)}`,
@@ -316,7 +370,8 @@ function parseQuestionBlock(
 function parseQuestionsByOptionClusters(
   text: string,
   officialAnswerMap: Record<number, string>,
-  passages: PassageInfo[]
+  passages: PassageInfo[],
+  pointRules: ParsedPointRules = { singlePoints: 1, multiPoints: 2 }
 ): Question[] {
   const lines = text.split("\n").map((l) => l.trim()).filter(Boolean);
   const questions: Question[] = [];
@@ -342,7 +397,7 @@ function parseQuestionsByOptionClusters(
             id: `q-${qNum}-${Date.now().toString(36)}`,
             number: qNum,
             type: isMulti ? "multiple_choice" : "single_choice",
-            points: isMulti ? 2 : 1,
+            points: isMulti ? pointRules.multiPoints : pointRules.singlePoints,
             content: normalizeMathFormulas(currentStem),
             options: {
               A: currentOptions.A || "",

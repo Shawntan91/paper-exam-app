@@ -585,7 +585,7 @@ export default function VocabPage() {
               }`}
             >
               <BookOpen className="w-3.5 h-3.5 shrink-0" />
-              <span>词表 ({baseFilteredWords.length})</span>
+              <span>浏览词表</span>
             </button>
           </div>
 

@@ -108,10 +108,42 @@ export default function FeCPhaseDiagramPage() {
       <main className="flex-1 w-full h-[calc(100vh-56px)] bg-slate-950 relative">
         <div
           id="fec-loading-overlay"
-          className="absolute inset-0 flex flex-col items-center justify-center bg-slate-950 text-slate-300 gap-3 pointer-events-none transition-opacity duration-300 z-10"
+          className="absolute inset-0 bg-slate-950 text-slate-300 pointer-events-none transition-opacity duration-300 z-10 p-4 sm:p-6 grid grid-cols-1 lg:grid-cols-12 gap-4"
         >
-          <div className="w-8 h-8 border-2 border-indigo-400 border-t-transparent rounded-full animate-spin" />
-          <span className="text-xs font-medium text-slate-400">正在加载铁碳相图交互实验台...</span>
+          {/* Left parameter sidebar skeleton */}
+          <div className="hidden lg:flex lg:col-span-3 flex-col gap-3 rounded-2xl bg-slate-900/90 border border-slate-800 p-4">
+            <div className="h-5 w-32 rounded bg-slate-800 animate-pulse" />
+            <div className="h-16 rounded-xl bg-slate-800/70 animate-pulse" />
+            <div className="h-16 rounded-xl bg-slate-800/70 animate-pulse" />
+            <div className="h-24 rounded-xl bg-slate-800/70 animate-pulse mt-auto" />
+          </div>
+
+          {/* Right Fe-C canvas skeleton */}
+          <div className="lg:col-span-9 rounded-2xl bg-slate-900/80 border border-slate-800 p-6 flex flex-col justify-between relative overflow-hidden">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2.5">
+                <div className="w-5 h-5 border-2 border-emerald-400 border-t-transparent rounded-full animate-spin" />
+                <span className="text-xs font-semibold text-emerald-300">
+                  正在初始化铁碳相图交互实验台与热力学探针…
+                </span>
+              </div>
+              <div className="flex gap-2">
+                <div className="h-6 w-16 rounded-lg bg-slate-800 animate-pulse" />
+                <div className="h-6 w-16 rounded-lg bg-slate-800 animate-pulse" />
+              </div>
+            </div>
+
+            <div className="my-6 flex-1 rounded-xl border border-dashed border-slate-700/80 bg-slate-950/60 flex items-center justify-center">
+              <div className="w-3/4 h-48 flex flex-col justify-between opacity-40">
+                <div className="h-px bg-slate-700 w-full" />
+                <div className="h-px bg-slate-700 w-full" />
+                <div className="h-px bg-slate-700 w-full" />
+                <div className="h-px bg-slate-700 w-full" />
+              </div>
+            </div>
+
+            <div className="h-10 rounded-xl bg-slate-800/70 animate-pulse" />
+          </div>
         </div>
         <iframe
           src="/tools/fec/index.html"

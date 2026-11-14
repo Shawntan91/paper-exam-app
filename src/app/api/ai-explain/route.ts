@@ -115,7 +115,7 @@ export async function POST(req: NextRequest) {
 
         const parseLetters = (str: string): string[] => {
           if (!str || str === "未作答") return [];
-          return Array.from(new Set(str.toUpperCase().replace(/[^A-E]/g, "").split(""))).sort();
+          return Array.from(new Set(str.toUpperCase().replace(/[^A-G]/g, "").split(""))).sort();
         };
         const uKeys = parseLetters(userAnswer);
         const cKeys = parseLetters(correctAnswer);
@@ -333,6 +333,65 @@ const ENGLISH_CLOZE_WORD_NOTES: Record<string, string> = {
   while: "既可表时间上的“与此同时”，也可表让步或对比（“而、尽管”）",
 };
 
+function extractShortTopic(rawStem: string): string {
+  const cleaned = String(rawStem || "")
+    .replace(/（\s*）|\(\s*\)|_{2,}/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+  if (!cleaned) return "题干核心概念";
+  const clauses = cleaned
+    .split(/[，。；：、?!？！]/)
+    .map((s) => s.trim())
+    .filter((s) => s.length >= 2);
+  let chosen = clauses[clauses.length - 1] || cleaned;
+  if (/^(下列|以下|其中|该|这)?(说法|表述|选项)?(正确|错误|不准确|不恰当|正确的是|错误的是|的是)?$/.test(chosen) && clauses.length >= 2) {
+    chosen = clauses[clauses.length - 2];
+  }
+  if (chosen.length <= 24) return chosen;
+  // Never slice mid-word for Latin/ASCII identifiers
+  const slice = chosen.slice(0, 24);
+  if (/[A-Za-z0-9]$/.test(slice) && /^[A-Za-z0-9]/.test(chosen.slice(24))) {
+    const lastSpace = slice.lastIndexOf(" ");
+    if (lastSpace > 8) return `${slice.slice(0, lastSpace)}…`;
+  }
+  return `${slice}…`;
+}
+
+function computePaulingIonicCharacterNote(question: any): string | null {
+  const stem = `${question?.content || ""} ${Object.values(question?.options || {}).join(" ")}`;
+  if (!/(电负性|Pauling|鲍林|离子键百分|离子性百分|%IC)/i.test(stem)) return null;
+
+  const numMatches = Array.from(stem.matchAll(/\b([0-4]\.\d{1,2})\b/g)).map((m) => parseFloat(m[1]));
+  let xA: number | null = null;
+  let xB: number | null = null;
+  if (numMatches.length >= 2) {
+    xA = numMatches[0];
+    xB = numMatches[1];
+  } else {
+    const PAULING: Record<string, number> = {
+      Cs: 0.79, K: 0.82, Na: 0.93, Li: 0.98, Ba: 0.89, Ca: 1.00, Mg: 1.31,
+      Al: 1.61, Ti: 1.54, Zn: 1.65, Fe: 1.83, Si: 1.90, Cu: 1.90, C: 2.55,
+      N: 3.04, Cl: 3.16, O: 3.44, F: 3.98, S: 2.58, Ga: 1.81, As: 2.18,
+    };
+    const found: number[] = [];
+    for (const [el, val] of Object.entries(PAULING)) {
+      if (new RegExp(`\\b${el}\\b`).test(stem)) found.push(val);
+    }
+    if (found.length >= 2) {
+      xA = found[0];
+      xB = found[1];
+    }
+  }
+
+  if (xA === null || xB === null) {
+    return `🧪 **Pauling 电负性定量公式**：按鲍林（Pauling）经验公式 $\\%IC = \\left[1 - e^{-0.25(\\chi_A - \\chi_B)^2}\\right] \\times 100\\%$ 核算：两原子电负性差值 $\\Delta\\chi = |\\chi_A - \\chi_B|$ 越大，离子键成分越高。`;
+  }
+
+  const diff = Math.abs(xA - xB);
+  const icPct = (1 - Math.exp(-0.25 * diff * diff)) * 100;
+  return `🧪 **Pauling 电负性定量计算**：由已知电负性 $\\chi_1 = ${xA}$、$\\chi_2 = ${xB}$，差值 $\\Delta\\chi = |${xA} - ${xB}| = ${diff.toFixed(2)}$；代入 Pauling 公式 $\\%IC = \\left[1 - e^{-0.25 \\times ${diff.toFixed(2)}^2}\\right] \\times 100\\% \\approx ${icPct.toFixed(1)}\\%$（$\\Delta\\chi \\ge 1.7$ 时通常以离子键为主）。`;
+}
+
 function buildSpecificOptionAnalysis(
   optKey: string,
   optVal: string | undefined,
@@ -342,10 +401,7 @@ function buildSpecificOptionAnalysis(
 ): string {
   const val = (optVal || optKey).trim();
   const lowerVal = val.toLowerCase();
-  const stem = String(question?.content || "")
-    .replace(/（\s*）|\(\s*\)/g, "")
-    .trim();
-  const shortStem = stem.slice(-24).replace(/^[，。、；：,\s]+/, "") || "题干核心概念";
+  const shortStem = extractShortTopic(question?.content || "");
 
   if (subject === "考研英语") {
     if (ENGLISH_CLOZE_WORD_NOTES[lowerVal]) {
@@ -455,7 +511,7 @@ function buildSpecificOptionAnalysis(
   if (role === "wrong") {
     return `⚠️ **命题干扰辨析（${optKey}）**：选项「${val}」与题干「${shortStem}」的限定条件存在偏差，属于概念偷换或范围错位干扰项。`;
   }
-  return `📌 **核心考点依据（${optKey}）**：选项「${val}」准确契合题干「${shortStem}」的考查重点与学科规范结论。`;
+  return `📌 **正选逻辑支撑（${optKey}）**：选项「${val}」准确契合题干「${shortStem}」的考查重点与学科规范结论。`;
 }
 
 /**
@@ -478,10 +534,10 @@ function generateAcademicDiagnosis({
   const options = question.options || {};
   const explanation = hydrateServerExplanation(question);
 
-  // Helper to parse letter sets (supporting multi-choice like "ABC" or "A, B, C")
+  // Helper to parse letter sets (supporting multi-choice & Part B A-G)
   const parseLetterList = (str: string): string[] => {
     if (!str || str === "未作答") return [];
-    return Array.from(new Set(str.toUpperCase().replace(/[^A-E]/g, "").split(""))).sort();
+    return Array.from(new Set(str.toUpperCase().replace(/[^A-G]/g, "").split(""))).sort();
   };
 
   const userKeys = parseLetterList(userAnswer);
@@ -558,7 +614,12 @@ function generateAcademicDiagnosis({
   }
 
   // 3. 正确选项逐项权威机理依据
-  parts.push(`#### ✅ 标准答案【${correctKeys.length > 0 ? correctKeys.join("") : correctAnswer}】的核心解题依据`);
+  const correctLabel = correctKeys.length > 0 ? correctKeys.join("") : correctAnswer;
+  parts.push(`#### ✅ 正选【${correctLabel}】核心解题机理`);
+  const paulingNote = subject === "苏州大学858材料学" ? computePaulingIonicCharacterNote(question) : null;
+  if (paulingNote) {
+    parts.push(`- ${paulingNote}`);
+  }
   if (correctKeys.length > 0) {
     for (const optKey of correctKeys) {
       const optVal = options[optKey];
@@ -574,10 +635,16 @@ function generateAcademicDiagnosis({
     }
   }
 
-  // 4. 引用试卷题库标准解析（注明出处，规范引用）
+  // 4. 引用试卷题库补充解析（仅在包含额外干货时追加，避免与上方逐项依据重复）
   if (explanation && explanation.trim()) {
     const cleanExp = explanation.replace(/[：:]\s*详见解析说明/g, "").slice(0, 360).trim();
-    parts.push(`\n> **【参考解析】**：${cleanExp}${explanation.length > 360 ? "..." : ""}`);
+    const isRedundant =
+      correctKeys.length === 1 &&
+      Boolean(extractOptionAnalysis(explanation, correctKeys[0])) &&
+      cleanExp.length < 90;
+    if (cleanExp && !isRedundant) {
+      parts.push(`\n> **【题库补充说明】**：${cleanExp}${explanation.length > 360 ? "..." : ""}`);
+    }
   }
 
   // 5. 专属避坑与提分心法

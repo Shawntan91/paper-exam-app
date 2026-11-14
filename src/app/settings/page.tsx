@@ -5,6 +5,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import Header from "@/components/common/Header";
 import {
   loadDraftExam,
+  deleteDraftExam,
   loadExam,
   loadExamResult,
   saveActiveExam,
@@ -432,11 +433,14 @@ function SettingsForm() {
     };
 
     saveActiveExam(exam);
+    if (!examIdParam) {
+      deleteDraftExam();
+    }
     router.push(`/exam/${examId}`);
   };
 
   return (
-    <div className="bg-white rounded-3xl border border-slate-200 p-8 shadow-sm space-y-8">
+    <div className="bg-white rounded-3xl border border-slate-200 p-4 sm:p-8 shadow-sm space-y-8 min-w-0 max-w-full overflow-x-hidden">
       {/* Remember My Options Card */}
       <div className="bg-gradient-to-r from-blue-50 via-indigo-50 to-blue-50/60 border border-blue-200/80 rounded-2xl p-4 sm:p-5 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="flex items-start sm:items-center gap-3">
@@ -489,13 +493,13 @@ function SettingsForm() {
       </div>
 
       {/* Section 1: Title */}
-      <div>
+      <div className="min-w-0">
         <label className="block text-sm font-bold text-slate-800 mb-2">试卷名称</label>
         <input
           type="text"
           value={title}
           onChange={(e) => setTitle(e.target.value)}
-          className="w-full px-4 py-3 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-blue-500 font-medium text-slate-900"
+          className="w-full min-w-0 max-w-full box-border px-4 py-3 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-blue-500 font-medium text-slate-900"
         />
       </div>
 
@@ -742,9 +746,9 @@ function SettingsForm() {
 
 export default function SettingsPage() {
   return (
-    <div className="flex-1 flex flex-col bg-slate-50">
+    <div className="flex-1 flex flex-col bg-slate-50 min-w-0 overflow-x-hidden">
       <Header title="考试设置" subtitle="配置题量、考试时长与答题规则" />
-      <main className="flex-1 max-w-3xl mx-auto w-full px-4 sm:px-6 py-8">
+      <main className="flex-1 max-w-3xl mx-auto w-full min-w-0 px-4 sm:px-6 py-8">
         <Suspense fallback={<div className="p-8 text-center text-slate-500">正在准备考试设置...</div>}>
           <SettingsForm />
         </Suspense>

@@ -77,10 +77,19 @@ function extractCleanTopic(stem: string): string {
     }
     return out || words.slice(0, 5).join(" ");
   }
-  // For Chinese stems, prefer the clause after the last major punctuation if concise
-  const clauses = cleaned.split(/[，。；：、?!？！]/).map((s) => s.trim()).filter(Boolean);
-  const lastClause = clauses[clauses.length - 1] || cleaned;
-  return lastClause.length > 24 ? lastClause.slice(-20) : lastClause;
+  // For Chinese stems, prefer the clause after the last major punctuation if concise (never slice tail mid-word)
+  const clauses = cleaned.split(/[，。；：、?!？！]/).map((s) => s.trim()).filter((s) => s.length >= 2);
+  let chosen = clauses[clauses.length - 1] || cleaned;
+  if (/^(下列|以下|其中|该|这)?(说法|表述|选项)?(正确|错误|不准确|不恰当|正确的是|错误的是|的是)?$/.test(chosen) && clauses.length >= 2) {
+    chosen = clauses[clauses.length - 2];
+  }
+  if (chosen.length <= 24) return chosen;
+  const slice = chosen.slice(0, 22);
+  if (/[A-Za-z0-9]$/.test(slice) && /^[A-Za-z0-9]/.test(chosen.slice(22))) {
+    const lastSpace = slice.lastIndexOf(" ");
+    if (lastSpace > 8) return `${slice.slice(0, lastSpace)}…`;
+  }
+  return `${slice}…`;
 }
 
 function buildDefaultStructuredExplanation(q: Question, correctAnsStr?: string): string {
@@ -214,17 +223,68 @@ export function getMistakeBank(): MistakeItem[] {
         }
       }
 
-      // 修复题干末尾未闭合的括号与 OCR 残留文案
-      if (updatedQuestion && typeof updatedQuestion.content === "string") {
-        const cleanedContent = updatedQuestion.content
-          .replace(/解析册的P\d+可获取本套题目的文字版及视频版解[析]?。/g, "")
-          .replace(/\(\s*$/, "（）")
-          .replace(/（\s*$/, "（）")
-          .replace(/\(\s*）$/, "（）")
-          .trim();
-        if (cleanedContent !== updatedQuestion.content) {
-          updatedQuestion.content = cleanedContent;
-          hasCleaned = true;
+  // 修复题干与选项中 OCR 错字、空格及末尾未闭合括号
+      if (updatedQuestion) {
+        if (typeof updatedQuestion.content === "string") {
+          const cleanedContent = updatedQuestion.content
+            .replace(/解析册的P\d+可获取本套题目的文字版及视频版解[析]?。/g, "")
+            .replace(/融人/g, "融入")
+            .replace(/白立自强/g, "自立自强")
+            .replace(/关键技术问隧/g, "关键技术问题")
+            .replace(/在现阶段，爱主义/g, "在现阶段，爱国主义")
+            .replace(/权衡利、解决问题/g, "权衡利弊、解决问题")
+            .replace(/我国宪法C$/g, "我国宪法（）")
+            .replace(/内核是C$/g, "内核是（）")
+            .replace(/\(）\./g, "（）")
+            .replace(/\(\s*$/, "（）")
+            .replace(/（\s*$/, "（）")
+            .replace(/\(\s*）$/, "（）")
+            .trim();
+          if (cleanedContent !== updatedQuestion.content) {
+            updatedQuestion.content = cleanedContent;
+            hasCleaned = true;
+          }
+        }
+        // 修复 2012 考研英语 Part B 历史上错位交换的 D/G 选项与 42=D, 45=G 答案键
+        const is2012Eng =
+          item.examId?.includes("kaoyan-english-2012") ||
+          (item.examTitle?.includes("2012") && item.examTitle?.includes("英语"));
+        const qNum = updatedQuestion.number;
+        if (is2012Eng && qNum >= 41 && qNum <= 45) {
+          const CANONICAL_2012_PART_B: Record<number, string> = {
+            41: "C",
+            42: "D",
+            43: "A",
+            44: "F",
+            45: "G",
+          };
+          const canonical = CANONICAL_2012_PART_B[qNum];
+          if (canonical && (updatedCorrectAnswer !== canonical || updatedQuestion.officialAnswer !== canonical)) {
+            updatedCorrectAnswer = canonical;
+            updatedQuestion.officialAnswer = canonical;
+            hasCleaned = true;
+          }
+          if (
+            updatedQuestion.options?.D?.startsWith("The networked computer") &&
+            updatedQuestion.options?.G?.startsWith("This is because")
+          ) {
+            const oldD = updatedQuestion.options.D;
+            const oldG = updatedQuestion.options.G;
+            updatedQuestion.options = {
+              ...updatedQuestion.options,
+              D: oldG,
+              G: oldD,
+            };
+            hasCleaned = true;
+          }
+        }
+        if (typeof updatedQuestion.explanation === "string") {
+          const cleanedExp = updatedQuestion.explanation
+            .replace(/【参考答案】\s+([A-G])/g, "【参考答案】$1");
+          if (cleanedExp !== updatedQuestion.explanation) {
+            updatedQuestion.explanation = cleanedExp;
+            hasCleaned = true;
+          }
         }
       }
 
@@ -265,11 +325,21 @@ export function getMistakeBank(): MistakeItem[] {
       };
     });
 
+    const finalList = cleanedList.filter((item) => {
+      const uAns = (item.userAnswer || "").toUpperCase().replace(/[^A-G]/g, "").split("").sort().join("");
+      const cAns = (item.correctAnswer || "").toUpperCase().replace(/[^A-G]/g, "").split("").sort().join("");
+      if (uAns && cAns && uAns === cAns) {
+        hasCleaned = true;
+        return false;
+      }
+      return true;
+    });
+
     if (hasCleaned) {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(cleanedList));
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(finalList));
     }
 
-    return cleanedList;
+    return finalList;
   } catch (e) {
     console.error("Failed to load mistake bank", e);
     return [];

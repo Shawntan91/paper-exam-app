@@ -6,6 +6,93 @@
 import { getUploadedWallpaper, saveUploadedWallpaper } from "./backgroundStorage";
 import { pruneStorageToFreeSpace, isQuotaExceededError } from "./storage";
 
+function isBuiltinStaticExamKey(key: string): boolean {
+  const id = key.replace(/^paper_exam_/, "");
+  return (
+    id.startsWith("kaoyan-english-") ||
+    id.startsWith("suda858-") ||
+    id.startsWith("xutao-") ||
+    id.startsWith("math2027-") ||
+    id.startsWith("english2-") ||
+    id.startsWith("gmat-")
+  );
+}
+
+function getRecentDedupeKey(item: any): string {
+  const id = String(item?.id || "").trim();
+  const t = String(item?.title || "").trim().toLowerCase();
+  const s = `${id} ${t}`.toLowerCase();
+  let cat = "other";
+  if (s.includes("858") || s.includes("材料学") || s.includes("suda858")) cat = "suda858";
+  else if (s.includes("english2") || s.includes("英语二")) cat = "english2";
+  else if (s.includes("英语") || s.includes("english")) cat = "english";
+  else if (s.includes("政治") || s.includes("xutao") || s.includes("徐涛")) cat = "politics";
+  else if (s.includes("数学") || s.includes("math")) cat = "math";
+  return cat !== "other" && t ? `${cat}__${t}` : `id__${id}`;
+}
+
+export function normalizeAndDedupeRecents(list: any[]): any[] {
+  if (!Array.isArray(list)) return [];
+  const statusRank: Record<string, number> = { submitted: 3, in_progress: 2, ready: 1, draft: 0 };
+  const map = new Map<string, any>();
+  const seenIds = new Set<string>();
+
+  for (const item of list) {
+    if (!item || !item.id) continue;
+    const key = getRecentDedupeKey(item);
+    const prev = map.get(key);
+    if (!prev) {
+      if (!seenIds.has(item.id)) {
+        map.set(key, item);
+        seenIds.add(item.id);
+      }
+    } else {
+      const prevRank = statusRank[prev.status] ?? 0;
+      const curRank = statusRank[item.status] ?? 0;
+      if (curRank > prevRank || (curRank === prevRank && (item.updatedAt || 0) > (prev.updatedAt || 0))) {
+        seenIds.delete(prev.id);
+        map.set(key, item);
+        seenIds.add(item.id);
+      }
+    }
+  }
+  return Array.from(map.values());
+}
+
+export function countBackupSummary(
+  lsData: Record<string, string>,
+  fallback?: { examCount?: number; resultCount?: number; mistakeCount?: number; vocabCount?: number }
+) {
+  let examCount = fallback?.examCount || 0;
+  let resultCount = fallback?.resultCount || 0;
+  let mistakeCount = fallback?.mistakeCount || 0;
+  let vocabCount = fallback?.vocabCount || 0;
+
+  try {
+    if (lsData["paper_exam_recents"]) {
+      const r = normalizeAndDedupeRecents(JSON.parse(lsData["paper_exam_recents"]));
+      examCount = r.length;
+    }
+    const rKeys = Object.keys(lsData).filter((k) => k.startsWith("paper_result_"));
+    if (rKeys.length > 0 || lsData["paper_exam_recents"]) {
+      resultCount = rKeys.length;
+    }
+    if (lsData["paper_mistake_bank"]) {
+      const m = JSON.parse(lsData["paper_mistake_bank"]);
+      if (Array.isArray(m)) {
+        const mIds = new Set(m.map((x: any) => x?.id).filter(Boolean));
+        mistakeCount = mIds.size || m.length;
+      }
+    }
+    if (lsData["paper_vocab_records_v1"]) {
+      const v = JSON.parse(lsData["paper_vocab_records_v1"]);
+      if (v && typeof v === "object") vocabCount = Object.keys(v).length;
+    }
+  } catch {}
+
+  return { examCount, resultCount, mistakeCount, vocabCount };
+}
+
 export interface BackupMetadata {
   version: string;
   app: string;
@@ -37,10 +124,13 @@ export interface RestoreStats {
   newExamsAdded: number;
   newMistakesAdded: number;
   newVocabAdded: number;
+  existingExamsSkipped?: number;
+  existingMistakesUpdated?: number;
+  existingVocabUpdated?: number;
 }
 
 /**
- * 获取当前浏览器本地存储的统计概况（试卷套数统一取自可见历史 recents 长度）
+ * 获取当前浏览器本地存储的统计概况（试卷套数统一取自去重后的可见历史 recents 长度）
  */
 export function getLocalDataStats() {
   if (typeof window === "undefined") {
@@ -62,8 +152,8 @@ export function getLocalDataStats() {
 
       if (key === "paper_exam_recents") {
         try {
-          const parsed = JSON.parse(val);
-          if (Array.isArray(parsed)) examCount = parsed.length;
+          const parsed = normalizeAndDedupeRecents(JSON.parse(val));
+          examCount = parsed.length;
         } catch {}
       } else if (key.startsWith("paper_result_")) {
         resultCount++;
@@ -107,7 +197,12 @@ export async function createBackupPayload(): Promise<BackupDataPayload> {
           key.startsWith("paper_exam_") &&
           key !== "paper_exam_recents" &&
           key !== "paper_exam_draft" &&
-          key !== "paper_exam_current"
+          key !== "paper_exam_current" &&
+          key !== "paper_exam_saved_options" &&
+          key !== "paper_exam_remember_options" &&
+          key !== "paper_exam_vip_status" &&
+          key !== "paper_exam_bg_settings" &&
+          isBuiltinStaticExamKey(key)
         ) {
           try {
             const raw = localStorage.getItem(key);
@@ -300,8 +395,11 @@ export async function restoreFromBackup(
   }
 
   let addedExams = 0;
+  let existingExamsSkipped = 0;
   let addedMistakes = 0;
+  let existingMistakesUpdated = 0;
   let addedVocab = 0;
+  let existingVocabUpdated = 0;
 
   // 1. 处理错题本合并
   if (localStorageData["paper_mistake_bank"]) {
@@ -322,6 +420,7 @@ export async function restoreFromBackup(
                 mistakeMap.set(m.id, m);
                 addedMistakes++;
               } else {
+                existingMistakesUpdated++;
                 const existing = mistakeMap.get(m.id);
                 mistakeMap.set(m.id, {
                   ...existing,
@@ -360,6 +459,7 @@ export async function restoreFromBackup(
               currentVocab[word] = imp;
               addedVocab++;
             } else {
+              existingVocabUpdated++;
               // 保留掌握度更高状态与 SM-2 进度
               currentVocab[word] = {
                 status: imp.status === "mastered" || cur.status === "mastered" ? "mastered" : imp.status,
@@ -392,18 +492,29 @@ export async function restoreFromBackup(
   for (const [key, val] of Object.entries(localStorageData)) {
     if (key === "paper_mistake_bank" || key === "paper_vocab_records_v1") continue;
 
-    if (key.startsWith("paper_exam_") && key !== "paper_exam_recents") {
+    if (
+      key.startsWith("paper_exam_") &&
+      key !== "paper_exam_recents" &&
+      key !== "paper_exam_saved_options" &&
+      key !== "paper_exam_remember_options" &&
+      key !== "paper_exam_vip_status" &&
+      key !== "paper_exam_bg_settings"
+    ) {
       examCount++;
-      // 关键防爆仓：无用户作答或已交卷的静态题库试卷不写入 localStorage（开考时从后端实时拉取，省下数兆空间）
-      let hasUserAnswers = false;
-      let isSubmitted = false;
-      try {
-        const parsed = JSON.parse(val);
-        hasUserAnswers = Object.keys(parsed?.answers || {}).length > 0;
-        isSubmitted = parsed?.status === "submitted" || parsed?.status === "ready";
-      } catch {}
+      // 仅对静态内置题库的大体积未作答/已提交会话进行瘦身；用户自定义上传试卷与作答偏好完整保留
+      let shouldSkipStatic = false;
+      if (isBuiltinStaticExamKey(key)) {
+        try {
+          const parsed = JSON.parse(val);
+          const hasUserAnswers = Object.keys(parsed?.answers || {}).length > 0;
+          const isSubmitted = parsed?.status === "submitted" || parsed?.status === "ready";
+          if (!hasUserAnswers || isSubmitted) {
+            shouldSkipStatic = true;
+          }
+        } catch {}
+      }
 
-      if (!hasUserAnswers || isSubmitted) {
+      if (shouldSkipStatic) {
         continue;
       }
 
@@ -416,45 +527,45 @@ export async function restoreFromBackup(
       }
     } else if (key.startsWith("paper_result_")) {
       resultCount++;
-      safeRestoreSet(key, val);
-    } else if (key === "paper_exam_recents") {
       if (mode === "merge") {
-        try {
-          const impRecents: any[] = JSON.parse(val);
-          const curRecents: any[] = JSON.parse(localStorage.getItem("paper_exam_recents") || "[]");
-          const mergedList: any[] = [];
+        if (!localStorage.getItem(key)) {
+          safeRestoreSet(key, val);
+        }
+      } else {
+        safeRestoreSet(key, val);
+      }
+    } else if (key === "paper_exam_recents") {
+      try {
+        const impRecents = normalizeAndDedupeRecents(JSON.parse(val));
+        if (mode === "merge") {
+          const curRaw = localStorage.getItem("paper_exam_recents") || "[]";
+          const curRecents = normalizeAndDedupeRecents(JSON.parse(curRaw));
+          const mergedList: any[] = [...curRecents];
           const seenKey = new Set<string>();
+          const seenId = new Set<string>();
 
-          // 优先保留本地已存在的最新做题记录
           for (const item of curRecents) {
-            if (!item || !item.id) continue;
-            const tNorm = (item.title || "").trim();
-            const dedupeTag = `${tNorm}_${item.status}_${item.score ?? "none"}`;
-            if (!seenKey.has(dedupeTag) && !seenKey.has(item.id)) {
-              seenKey.add(dedupeTag);
-              seenKey.add(item.id);
-              mergedList.push(item);
-            }
+            seenId.add(item.id);
+            seenKey.add(getRecentDedupeKey(item));
           }
 
-          // 增量合入备份中的记录，同试卷同状态同分数绝不产生重复卡片
           for (const item of impRecents) {
-            if (!item || !item.id) continue;
-            const tNorm = (item.title || "").trim();
-            const dedupeTag = `${tNorm}_${item.status}_${item.score ?? "none"}`;
-            if (!seenKey.has(dedupeTag) && !seenKey.has(item.id)) {
-              seenKey.add(dedupeTag);
-              seenKey.add(item.id);
+            const dKey = getRecentDedupeKey(item);
+            if (!seenKey.has(dKey) && !seenId.has(item.id)) {
+              seenKey.add(dKey);
+              seenId.add(item.id);
               mergedList.push(item);
               addedExams++;
+            } else {
+              existingExamsSkipped++;
             }
           }
 
           safeRestoreSet("paper_exam_recents", JSON.stringify(mergedList));
-        } catch {
-          safeRestoreSet(key, val);
+        } else {
+          safeRestoreSet("paper_exam_recents", JSON.stringify(impRecents));
         }
-      } else {
+      } catch {
         safeRestoreSet(key, val);
       }
     } else {
@@ -468,7 +579,7 @@ export async function restoreFromBackup(
   let finalRecentsCount = 0;
   try {
     const rRaw = localStorage.getItem("paper_exam_recents");
-    if (rRaw) finalRecentsCount = JSON.parse(rRaw).length;
+    if (rRaw) finalRecentsCount = normalizeAndDedupeRecents(JSON.parse(rRaw)).length;
   } catch {}
 
   let finalMistakesCount = 0;
@@ -492,10 +603,12 @@ export async function restoreFromBackup(
     stats.newExamsAdded = addedExams;
     stats.newMistakesAdded = addedMistakes;
     stats.newVocabAdded = addedVocab;
+    stats.existingExamsSkipped = existingExamsSkipped;
+    stats.existingMistakesUpdated = existingMistakesUpdated;
+    stats.existingVocabUpdated = existingVocabUpdated;
   } else {
-    // 覆盖后用备份的 recents 长度校验可见列表，校验不一致时报错提示
     const expectedRecentsCount = localStorageData["paper_exam_recents"]
-      ? JSON.parse(localStorageData["paper_exam_recents"]).length
+      ? normalizeAndDedupeRecents(JSON.parse(localStorageData["paper_exam_recents"])).length
       : 0;
     if (finalRecentsCount !== expectedRecentsCount) {
       throw new Error(
