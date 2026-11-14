@@ -59,7 +59,15 @@ export default function ResultPage() {
         (loaded.title && loaded.title.includes("2012") && loaded.title.includes("英语"));
       const isMissingQuestions = isEnglish2012 && (loaded.questionDetails?.length || 0) < 45;
 
-      const needsHydration = hasPlaceholderOptions || hasGenericExplanation || isMissingQuestions;
+      const isBuiltInExam =
+        examId.includes("suda858") ||
+        examId.includes("xutao") ||
+        examId.includes("english") ||
+        examId.startsWith("eng-") ||
+        examId.includes("math2027") ||
+        isEnglish2012;
+
+      const needsHydration = hasPlaceholderOptions || hasGenericExplanation || isMissingQuestions || isBuiltInExam;
 
       if (needsHydration) {
         (async () => {
@@ -80,13 +88,22 @@ export default function ResultPage() {
                 freshQuestions = data.questions || [];
               }
             } else if (examId.includes("suda858")) {
-              const res = await fetch(`/api/suda858?id=${examId}`);
+              const baseId = examId.replace(/-retake-.*$/, "");
+              const res = await fetch(`/api/suda858?id=${encodeURIComponent(baseId)}`);
               if (res.ok) {
                 const data = await res.json();
                 freshQuestions = data.questions || [];
               }
             } else if (examId.includes("xutao")) {
-              const res = await fetch(`/api/xutao?id=${examId}`);
+              const baseId = examId.replace(/-retake-.*$/, "");
+              const res = await fetch(`/api/xutao?id=${encodeURIComponent(baseId)}`);
+              if (res.ok) {
+                const data = await res.json();
+                freshQuestions = data.questions || [];
+              }
+            } else if (examId.includes("math2027")) {
+              const baseId = examId.replace(/-retake-.*$/, "");
+              const res = await fetch(`/api/math2027?id=${encodeURIComponent(baseId)}`);
               if (res.ok) {
                 const data = await res.json();
                 freshQuestions = data.questions || [];
