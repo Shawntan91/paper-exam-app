@@ -106,11 +106,22 @@ export default function FeCPhaseDiagramPage() {
 
       {/* Main Interactive Canvas (Iframe) */}
       <main className="flex-1 w-full h-[calc(100vh-56px)] bg-slate-950 relative">
+        <div
+          id="fec-loading-overlay"
+          className="absolute inset-0 flex flex-col items-center justify-center bg-slate-950 text-slate-300 gap-3 pointer-events-none transition-opacity duration-300 z-10"
+        >
+          <div className="w-8 h-8 border-2 border-indigo-400 border-t-transparent rounded-full animate-spin" />
+          <span className="text-xs font-medium text-slate-400">正在加载铁碳相图交互实验台...</span>
+        </div>
         <iframe
           src="/tools/fec/index.html"
-          className="w-full h-full border-0 block"
+          className="w-full h-full border-0 block relative z-20"
           title="材料科学基础铁碳相图交互研学平台"
           allow="fullscreen"
+          onLoad={() => {
+            const el = document.getElementById("fec-loading-overlay");
+            if (el) el.style.opacity = "0";
+          }}
         />
       </main>
     </div>

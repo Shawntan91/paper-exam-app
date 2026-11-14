@@ -99,7 +99,33 @@ export const DataBackupModal: React.FC<DataBackupModalProps> = ({
       try {
         const parsed = JSON.parse(text);
         if (parsed?.meta?.app === "paper-exam-app") {
-          setFilePreview(parsed.meta);
+          const lsData = parsed.localStorageData || {};
+          let realExamCount = parsed.meta.summary?.examCount || 0;
+          let realMistakeCount = parsed.meta.summary?.mistakeCount || 0;
+          let realVocabCount = parsed.meta.summary?.vocabCount || 0;
+          try {
+            if (lsData["paper_exam_recents"]) {
+              const r = JSON.parse(lsData["paper_exam_recents"]);
+              if (Array.isArray(r)) realExamCount = r.length;
+            }
+            if (lsData["paper_mistake_bank"]) {
+              const m = JSON.parse(lsData["paper_mistake_bank"]);
+              if (Array.isArray(m)) realMistakeCount = m.length;
+            }
+            if (lsData["paper_vocab_records_v1"]) {
+              const v = JSON.parse(lsData["paper_vocab_records_v1"]);
+              if (v && typeof v === "object") realVocabCount = Object.keys(v).length;
+            }
+          } catch {}
+          setFilePreview({
+            ...parsed.meta,
+            summary: {
+              ...parsed.meta.summary,
+              examCount: realExamCount,
+              mistakeCount: realMistakeCount,
+              vocabCount: realVocabCount,
+            },
+          });
         } else {
           setErrorMsg("该文件不属于本站备份数据，缺少 paper-exam-app 标识");
           setFilePreview(null);

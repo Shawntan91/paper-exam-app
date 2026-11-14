@@ -812,7 +812,7 @@ export default function VocabPage() {
                     <span className="whitespace-nowrap shrink-0">考研真题核心词</span>
                     {currentCard.exam_years && (
                       <span
-                        className="bg-slate-100 px-2.5 py-0.5 rounded-full text-slate-500 font-normal truncate max-w-[260px]"
+                        className="bg-slate-100 px-2.5 py-0.5 rounded-full text-slate-500 font-normal leading-relaxed break-words"
                         title={`考查年份: ${currentCard.exam_years}`}
                       >
                         考查年份: {currentCard.exam_years}

@@ -22,6 +22,7 @@ import {
   Layers,
   ChevronRight,
   RotateCcw,
+  Sparkles,
 } from "lucide-react";
 import Link from "next/link";
 
@@ -118,20 +119,58 @@ export default function ResultPage() {
                 fqNumMap.set(fq.number, fq);
               });
 
+              const dedupedByNum = new Map<number, typeof loaded.questionDetails[number]>();
+              for (const qd of loaded.questionDetails) {
+                const num = qd.question?.number;
+                if (!num) continue;
+                const existing = dedupedByNum.get(num);
+                if (!existing || (!existing.userAnswer && qd.userAnswer)) {
+                  dedupedByNum.set(num, qd);
+                }
+              }
+
               const existingNums = new Set<number>();
-              let newDetails = loaded.questionDetails.map((qd) => {
+              const newDetails = Array.from(dedupedByNum.values()).map((qd) => {
                 const num = qd.question?.number;
                 if (num) existingNums.add(num);
-                const freshQ = (qd.question?.id ? fqMap.get(qd.question.id) : null) || (num ? fqNumMap.get(num) : null);
+                const freshQ =
+                  (isEnglish2012 && num ? fqNumMap.get(num) : null) ||
+                  (qd.question?.id ? fqMap.get(qd.question.id) : null) ||
+                  (num ? fqNumMap.get(num) : null);
                 if (!freshQ) return qd;
 
-                const freshOptions = freshQ.options && Object.keys(freshQ.options).length > 0 ? freshQ.options : qd.question.options;
+                const freshOptions =
+                  freshQ.options && Object.keys(freshQ.options).length > 0
+                    ? freshQ.options
+                    : qd.question.options;
                 const freshExp = freshQ.explanation || qd.question.explanation;
                 const freshAnswer = freshQ.officialAnswer || qd.question.officialAnswer || qd.effectiveAnswer;
+                const maxPoints = freshQ.points !== undefined ? freshQ.points : qd.maxPoints || (freshQ.isCloze ? 0.5 : freshQ.type === "multiple_choice" ? 2 : 1);
+                const userAns = (qd.userAnswer || "").trim();
+                const isUnans = !userAns || userAns === "未作答";
+                const canon = (s?: string) => (s || "").toUpperCase().replace(/[^A-Z]/g, "").split("").sort().join("");
+                const canonUser = canon(userAns);
+                const canonTarget = canon(freshAnswer);
+                const isCorr = !isUnans && loaded.answerMode !== "practice" && canonTarget.length > 0 && canonUser === canonTarget;
+                let isPartial = false;
+                let pointsEarned = isCorr ? maxPoints : 0;
+                if (!isCorr && !isUnans && loaded.answerMode !== "practice" && freshQ.type === "multiple_choice" && canonUser.length > 0 && canonTarget.length > 0) {
+                  const uLetters = canonUser.split("");
+                  const tLetters = canonTarget.split("");
+                  if (uLetters.every((c) => tLetters.includes(c)) && uLetters.length < tLetters.length) {
+                    isPartial = true;
+                    pointsEarned = Math.round((maxPoints / 2) * 10) / 10;
+                  }
+                }
 
                 return {
                   ...qd,
                   effectiveAnswer: freshAnswer,
+                  isCorrect: isCorr,
+                  isPartial,
+                  isUnanswered: isUnans,
+                  maxPoints,
+                  pointsEarned,
                   question: {
                     ...qd.question,
                     ...freshQ,
@@ -142,30 +181,43 @@ export default function ResultPage() {
                 };
               });
 
-              // 补齐缺失题目（如 2012 真题中缺失的 Q42、Q43 等）
-              if (isEnglish2012 && freshQuestions.length > newDetails.length) {
-                freshQuestions.forEach((fq) => {
-                  if (!existingNums.has(fq.number)) {
-                    newDetails.push({
-                      question: fq,
-                      userAnswer: "",
-                      effectiveAnswer: fq.officialAnswer || "见题目设定",
-                      isCorrect: false,
-                      pointsEarned: 0,
-                      maxPoints: fq.points || 2,
-                      isUnanswered: true,
-                    });
-                    existingNums.add(fq.number);
-                  }
-                });
-              }
+              // 补齐所有缺失题目（避免旧缓存缺题或重复题号导致总数/明细不一致）
+              freshQuestions.forEach((fq) => {
+                if (!existingNums.has(fq.number)) {
+                  newDetails.push({
+                    question: fq,
+                    userAnswer: "",
+                    effectiveAnswer: fq.officialAnswer || "见题目设定",
+                    isCorrect: false,
+                    pointsEarned: 0,
+                    maxPoints: fq.points !== undefined ? fq.points : fq.isCloze ? 0.5 : fq.type === "multiple_choice" ? 2 : 1,
+                    isUnanswered: true,
+                  });
+                  existingNums.add(fq.number);
+                }
+              });
 
               // 按题号升序排序保证题号连续无跳号
               newDetails.sort((a, b) => (a.question?.number || 0) - (b.question?.number || 0));
 
+              const recalcScore = Math.round(newDetails.reduce((s, d) => s + (d.pointsEarned || 0), 0) * 10) / 10;
+              const recalcTotalScore = Math.round(newDetails.reduce((s, d) => s + (d.maxPoints || 1), 0) * 10) / 10;
+              const recalcCorrect = newDetails.filter((d) => d.isCorrect).length;
+              const recalcUnanswered = newDetails.filter((d) => d.isUnanswered).length;
+              const recalcAnswered = newDetails.length - recalcUnanswered;
+              const recalcWrong = newDetails.filter((d) => !d.isCorrect && !d.isUnanswered).length;
+              const recalcRate = recalcTotalScore > 0 ? Math.round((recalcScore / recalcTotalScore) * 100) : 0;
+
               const updatedResult = {
                 ...loaded,
-                totalQuestions: Math.max(loaded.totalQuestions || 0, newDetails.length),
+                totalQuestions: newDetails.length,
+                answeredCount: recalcAnswered,
+                correctCount: recalcCorrect,
+                wrongCount: recalcWrong,
+                unansweredCount: recalcUnanswered,
+                score: recalcScore,
+                totalScore: recalcTotalScore,
+                scoreRate: recalcRate,
                 questionDetails: newDetails,
               };
               setResult(updatedResult);
@@ -293,6 +345,80 @@ export default function ResultPage() {
       <main className="flex-1 max-w-5xl mx-auto w-full px-4 sm:px-6 py-8">
         {/* Score Overview Card */}
         <ScoreOverview result={result} />
+
+        {/* Overall Diagnostic Summary Card (全卷知识维度与整体诊断) */}
+        {totalCount > 0 && (() => {
+          const is858 = result.examId.includes("suda858") || result.title.includes("858") || result.title.includes("材料");
+          const buckets = new Map<string, { total: number; correct: number; wrong: number }>();
+          for (const d of result.questionDetails) {
+            const text = `${d.question.passageTitle || ""} ${d.question.content || ""}`;
+            let dim = "综合核心概念";
+            if (is858) {
+              if (/杂化|键合|离子键|共价键|电负性|分子|晶体|晶胞|点阵|晶系|密排|滑移|配位/.test(text)) dim = "晶体结构与化学键";
+              else if (/缺陷|空位|位错|晶界|固溶|强化|塑性|变形/.test(text)) dim = "晶体缺陷与强化";
+              else if (/扩散|菲克|Fick|激活能/.test(text)) dim = "扩散动力学";
+              else if (/相图|相律|共晶|包晶|形核|过冷|热力学|铁碳|奥氏体|马氏体/.test(text)) dim = "相平衡与相变";
+              else if (/玻璃|陶瓷|高分子|聚合物|烧结/.test(text)) dim = "非金属与高分子";
+            } else if (d.question.passageTitle) {
+              dim = d.question.passageTitle.split("·")[0].trim().slice(0, 22);
+            } else if (d.question.type === "multiple_choice") {
+              dim = "多项选择题";
+            } else {
+              dim = "单项选择题";
+            }
+            const cur = buckets.get(dim) || { total: 0, correct: 0, wrong: 0 };
+            cur.total += 1;
+            if (d.isCorrect) cur.correct += 1;
+            else if (!d.isUnanswered) cur.wrong += 1;
+            buckets.set(dim, cur);
+          }
+          const dimList = Array.from(buckets.entries());
+          const weakDims = dimList.filter(([, v]) => v.wrong > 0).sort((a, b) => (b[1].wrong / b[1].total) - (a[1].wrong / a[1].total));
+          const acc = totalCount > 0 ? Math.round((correctCount / totalCount) * 100) : 0;
+
+          return (
+            <div className="bg-white rounded-2xl border border-slate-200/90 p-5 mb-6 shadow-sm">
+              <div className="flex flex-wrap items-center justify-between gap-2 mb-3 pb-3 border-b border-slate-100">
+                <div className="flex items-center gap-2">
+                  <Sparkles className="w-4 h-4 text-indigo-600" />
+                  <h4 className="text-sm font-bold text-slate-900">全卷能力维度与 AI 诊断总览</h4>
+                </div>
+                <span className="text-xs font-medium text-slate-500">
+                  综合正确率 <strong className="text-slate-800">{acc}%</strong>（做对 {correctCount} / 错 {wrongCount} / 未答 {unansweredCount}）
+                </span>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 mb-3">
+                {dimList.map(([dimName, stat]) => {
+                  const pct = stat.total > 0 ? Math.round((stat.correct / stat.total) * 100) : 0;
+                  return (
+                    <div key={dimName} className="p-3 rounded-xl bg-slate-50 border border-slate-200/70">
+                      <div className="flex items-center justify-between text-xs mb-1.5">
+                        <span className="font-bold text-slate-800 truncate">{dimName}</span>
+                        <span className="font-mono text-slate-600 shrink-0">{stat.correct}/{stat.total} ({pct}%)</span>
+                      </div>
+                      <div className="w-full h-1.5 bg-slate-200 rounded-full overflow-hidden">
+                        <div
+                          className={`h-full rounded-full ${pct >= 80 ? "bg-emerald-500" : pct >= 50 ? "bg-amber-500" : "bg-red-500"}`}
+                          style={{ width: `${pct}%` }}
+                        />
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+
+              <div className="text-xs text-slate-600 bg-indigo-50/60 border border-indigo-100 rounded-xl px-3.5 py-2.5 leading-relaxed">
+                <strong className="text-indigo-800">整体诊断建议：</strong>
+                {wrongCount === 0 && unansweredCount === 0
+                  ? "本次测评全部题目回答正确，知识掌握非常扎实！可进一步挑战高阶预测卷或历年真题。"
+                  : weakDims.length > 0
+                  ? `当前主要失分集中在「${weakDims.slice(0, 2).map(([n]) => n).join("、")}」模块（共错 ${wrongCount} 题）。建议点击下方错题卡片的「AI 诊断我的错选原因」逐题定位知识盲区，并加入错题本强化复盘。`
+                  : `本次作答已答题目正确率较高，尚有 ${unansweredCount} 题未作答，建议补全剩余题目以获得更完整的知识图谱评估。`}
+              </div>
+            </div>
+          );
+        })()}
 
         {/* Question Navigator Matrix Card (题号导航矩阵) */}
         <div className="bg-white rounded-2xl border border-slate-200/90 p-5 mb-6 shadow-sm">

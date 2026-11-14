@@ -22,7 +22,7 @@ import { Clock, Sliders, Play, Shuffle, Flag, Undo2, CheckSquare, BookmarkCheck,
 function SettingsForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const examIdParam = searchParams.get("examId");
+  const examIdParam = searchParams.get("examId") || searchParams.get("id");
 
   const [rawQuestions, setRawQuestions] = useState<Question[]>([]);
   const [title, setTitle] = useState("在线选择题练习");
@@ -59,38 +59,10 @@ function SettingsForm() {
         examIdParam.includes("858") ||
         examIdParam.startsWith("xutao") ||
         examIdParam.includes("xutao") ||
+        examIdParam.includes("english2") ||
         examIdParam.includes("english") ||
-        examIdParam.startsWith("eng-");
-
-      if (isBuiltin) {
-        let isSubscribed = true;
-        (async () => {
-          try {
-            let apiUrl = "";
-            if (examIdParam.startsWith("suda858") || examIdParam.includes("858")) {
-              apiUrl = `/api/suda858?id=${encodeURIComponent(examIdParam)}`;
-            } else if (examIdParam.startsWith("xutao") || examIdParam.includes("xutao")) {
-              apiUrl = `/api/xutao?id=${encodeURIComponent(examIdParam)}`;
-            } else if (examIdParam.includes("english") || examIdParam.startsWith("eng-")) {
-              apiUrl = `/api/english?id=${encodeURIComponent(examIdParam)}`;
-            }
-            if (apiUrl) {
-              const res = await fetch(apiUrl);
-              if (res.ok) {
-                const data = await res.json();
-                const qs = data.questions || [];
-                if (qs.length > 0 && isSubscribed) {
-                  setRawQuestions(qs);
-                  setTitle(data.title || "在线选择题练习");
-                  setAnswerMode("official");
-                  setCustomCount(Math.min(10, qs.length));
-                  return;
-                }
-              }
-            }
-          } catch {}
-        })();
-      }
+        examIdParam.startsWith("eng-") ||
+        examIdParam.includes("math2027");
 
       const existing = loadExam(examIdParam);
       if (existing) {
@@ -110,6 +82,48 @@ function SettingsForm() {
         if (existingRes && existingRes.questionDetails && existingRes.questionDetails.length > 0) {
           questionsToUse = existingRes.questionDetails.map((d) => d.question).filter(Boolean);
           titleToUse = existingRes.title || titleToUse;
+        }
+      }
+
+      if (isBuiltin) {
+        let isSubscribed = true;
+        (async () => {
+          try {
+            let apiUrl = "";
+            if (examIdParam.startsWith("suda858") || examIdParam.includes("858")) {
+              apiUrl = `/api/suda858?id=${encodeURIComponent(examIdParam.replace(/-retake-.*$/, ""))}`;
+            } else if (examIdParam.startsWith("xutao") || examIdParam.includes("xutao")) {
+              apiUrl = `/api/xutao?id=${encodeURIComponent(examIdParam.replace(/-retake-.*$/, ""))}`;
+            } else if (examIdParam.includes("english2")) {
+              apiUrl = `/api/english2-mutual?id=${encodeURIComponent(examIdParam.replace(/^ielts-/, ""))}`;
+            } else if (examIdParam.includes("english") || examIdParam.startsWith("eng-")) {
+              apiUrl = `/api/english?id=${encodeURIComponent(examIdParam)}`;
+            } else if (examIdParam.includes("math2027")) {
+              apiUrl = `/api/math2027?id=${encodeURIComponent(examIdParam.replace(/-retake-.*$/, ""))}`;
+            }
+            if (apiUrl) {
+              const res = await fetch(apiUrl);
+              if (res.ok) {
+                const data = await res.json();
+                const qs = data.questions || [];
+                if (qs.length > 0 && isSubscribed) {
+                  setRawQuestions(qs);
+                  setTitle(data.title || "在线选择题练习");
+                  setAnswerMode("official");
+                  setCustomCount(Math.min(10, qs.length));
+                  return;
+                }
+              }
+            }
+          } catch {}
+          if (questionsToUse.length === 0 && isSubscribed) {
+            router.replace("/upload");
+          }
+        })();
+        if (questionsToUse.length === 0) {
+          return () => {
+            isSubscribed = false;
+          };
         }
       }
     }
@@ -465,7 +479,11 @@ function SettingsForm() {
               onChange={(e) => handleToggleRememberOptions(e.target.checked)}
               className="sr-only peer"
             />
-            <div className="w-11 h-6 bg-slate-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-blue-600"></div>
+            <div
+              className={`w-11 h-6 rounded-full peer peer-focus:outline-none peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all ${
+                rememberOptions ? "!bg-blue-600" : "bg-slate-200"
+              }`}
+            ></div>
           </label>
         </div>
       </div>

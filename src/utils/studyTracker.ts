@@ -554,6 +554,23 @@ export function getWeeklyReport(weekOffset = 0): WeeklyReportData {
     }
   );
 
+  // 确保各科目题数与正确数之和严格等于总计（将历史无科目标签的记录归入“未归类/其他”）
+  const subjSumQ = subjectBreakdown.reduce((s, item) => s + item.questions, 0);
+  const subjSumC = subjectBreakdown.reduce((s, item) => s + item.correct, 0);
+  if (totalQuestions > subjSumQ) {
+    const diffQ = totalQuestions - subjSumQ;
+    const diffC = Math.max(0, Math.min(diffQ, totalCorrect - subjSumC));
+    subjectBreakdown.push({
+      key: "未归类/其他",
+      name: "未归类/其他",
+      icon: "📚",
+      color: "slate",
+      questions: diffQ,
+      correct: diffC,
+      accuracyRate: diffQ > 0 ? Math.round((diffC / diffQ) * 100) : 0,
+    });
+  }
+
   // 格式化日期显示
   const startMonth = baseMonday.getMonth() + 1;
   const startDay = baseMonday.getDate();

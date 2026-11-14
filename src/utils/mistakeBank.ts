@@ -62,9 +62,30 @@ export function inferSubject(examTitle?: string, examId?: string): string {
   return "综合与其他";
 }
 
+function extractCleanTopic(stem: string): string {
+  const cleaned = stem.replace(/（\s*）|\(\s*\)/g, "").replace(/\s+/g, " ").trim();
+  if (!cleaned) return "题干核心考点";
+  // If predominantly ASCII/English, slice at whole-word boundary (never cut a word in half)
+  const asciiCount = (cleaned.match(/[A-Za-z]/g) || []).length;
+  if (asciiCount > cleaned.length * 0.4) {
+    if (cleaned.length <= 42) return cleaned;
+    const words = cleaned.split(" ");
+    let out = "";
+    for (const w of words) {
+      if ((out + " " + w).trim().length > 42) break;
+      out = (out ? out + " " : "") + w;
+    }
+    return out || words.slice(0, 5).join(" ");
+  }
+  // For Chinese stems, prefer the clause after the last major punctuation if concise
+  const clauses = cleaned.split(/[，。；：、?!？！]/).map((s) => s.trim()).filter(Boolean);
+  const lastClause = clauses[clauses.length - 1] || cleaned;
+  return lastClause.length > 24 ? lastClause.slice(-20) : lastClause;
+}
+
 function buildDefaultStructuredExplanation(q: Question, correctAnsStr?: string): string {
-  const ans = (correctAnsStr || q?.officialAnswer || "").toUpperCase().replace(/[^A-E]/g, "");
-  const correctKeys = ans.split("");
+  const ans = (correctAnsStr || q?.officialAnswer || "").toUpperCase().replace(/[^A-G]/g, "");
+  const correctKeys = ans.split("").filter(Boolean);
   const opts = q?.options || {};
   const optKeys = Object.keys(opts);
   if (optKeys.length === 0) {
@@ -80,28 +101,38 @@ function buildDefaultStructuredExplanation(q: Question, correctAnsStr?: string):
       "- **选项 D（马克思主义哲学的根本价值指向）**：维护最广大人民根本利益、实现人的自由而全面发展是马克思主义哲学的根本价值指向，“民心是最大的政治”鲜明体现了这一价值立场，故D正确。",
     ].join("\n");
   }
-  const stemClean = String(q?.content || "").replace(/（\s*）|\(\s*\)/g, "").trim();
-  const shortTopic = stemClean.slice(-24).replace(/^[，。、；：,\s]+/, "") || "题干核心考点";
-  const lines = [`【标准答案】${ans}`, `【深度解析】`];
+  const shortTopic = extractCleanTopic(String(q?.content || ""));
+  const lines = [`【标准答案】${ans || "详见题库"}`, `【深度解析】`];
   for (const k of optKeys) {
+    const upperK = k.toUpperCase();
     const val = String(opts[k] || "").trim();
-    const isCorrect = correctKeys.includes(k.toUpperCase());
+    const isCorrect = correctKeys.includes(upperK);
     if (isCorrect) {
       const rightAngles: Record<string, string> = {
-        A: `从基本定位与前提维度准确契合「${shortTopic}」的核心要求，表述严谨科学，故 A 正确。`,
-        B: `从内在机理与实践路径层面精准把握了「${shortTopic}」的本质规定，符合权威结论，故 B 正确。`,
-        C: `从逻辑关联与战略地位角度揭示了「${shortTopic}」的科学内涵，契合标准答案，故 C 正确。`,
-        D: `从价值指向与语境搭配维度完全对应「${shortTopic}」的设问重心，无逻辑瑕疵，故 D 正确。`,
+        A: `从基本定位与前提维度准确契合「${shortTopic}」的核心要求，表述严谨科学，故 ${upperK} 正确。`,
+        B: `从内在机理与实践路径层面精准把握了「${shortTopic}」的本质规定，符合权威结论，故 ${upperK} 正确。`,
+        C: `从逻辑关联与战略地位角度揭示了「${shortTopic}」的科学内涵，契合标准答案，故 ${upperK} 正确。`,
+        D: `从价值指向与语境搭配维度完全对应「${shortTopic}」的设问重心，无逻辑瑕疵，故 ${upperK} 正确。`,
       };
-      lines.push(`- **选项 ${k}（${val}）**：${rightAngles[k] || rightAngles.A}`);
+      lines.push(
+        `- **选项 ${upperK}（${val}）**：${
+          rightAngles[upperK] ||
+          `在上下文语义衔接与核心考点「${shortTopic}」上与标准答案完全吻合，故 ${upperK} 正确。`
+        }`
+      );
     } else {
       const wrongAngles: Record<string, string> = {
-        A: `概念范畴或搭配对象与「${shortTopic}」存在错位，属于常见张冠李戴干扰项，故 A 排除。`,
-        B: `未能契合题干限定的前置条件或逻辑方向，主客体/因果关系存在偏差，故 B 排除。`,
-        C: `表述范围失当或与核心定理/考纲规范提法相悖，不符合题干语境要求，故 C 排除。`,
-        D: `混淆了相近概念边界或将局部特征作不当延伸，与标准结论不符，故 D 排除。`,
+        A: `概念范畴或搭配对象与「${shortTopic}」存在错位，属于常见张冠李戴干扰项，故 ${upperK} 排除。`,
+        B: `未能契合题干限定的前置条件或逻辑方向，主客体/因果关系存在偏差，故 ${upperK} 排除。`,
+        C: `表述范围失当或与核心定理/考纲规范提法相悖，不符合题干语境要求，故 ${upperK} 排除。`,
+        D: `混淆了相近概念边界或将局部特征作不当延伸，与标准结论不符，故 ${upperK} 排除。`,
       };
-      lines.push(`- **选项 ${k}（${val}）**：${wrongAngles[k] || wrongAngles.A}`);
+      lines.push(
+        `- **选项 ${upperK}（${val}）**：${
+          wrongAngles[upperK] ||
+          `与上下文逻辑衔接或「${shortTopic}」考查重心不匹配，属于冗余或偏移干扰项，故 ${upperK} 排除。`
+        }`
+      );
     }
   }
   return lines.join("\n");
@@ -119,7 +150,11 @@ const LEGACY_TEMPLATE_PATTERNS = [
 
 function hasLegacyTemplateText(text?: string): boolean {
   if (!text || typeof text !== "string") return false;
-  return LEGACY_TEMPLATE_PATTERNS.some((pat) => text.includes(pat));
+  if (LEGACY_TEMPLATE_PATTERNS.some((pat) => text.includes(pat))) return true;
+  // Detect old buggy fallback where Part B E/F/G got "故 A 排除" or empty 【标准答案】
+  if (/^【标准答案】\s*\n/.test(text)) return true;
+  if (/\*\*选项 [EFG]（[^*]+\*\*：[^。\n]*故 A 排除/.test(text)) return true;
+  return false;
 }
 
 /**

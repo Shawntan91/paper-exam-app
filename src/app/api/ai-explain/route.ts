@@ -421,16 +421,35 @@ function buildSpecificOptionAnalysis(
   }
 
   if (subject === "苏州大学858材料学") {
+    const stem = question.content || "";
+    const isBonding = /杂化|sp|分子|电负性|离子键|共价键|金属键|范德华|氢键|极性|键角|轨道/i.test(stem);
+    const isCrystal = /晶体|晶胞|点阵|布拉菲|滑移|密排|配位数|晶向|晶面|致密度/i.test(stem);
+    const isDefect = /缺陷|空位|位错|柏氏矢量|晶界|层错|孪晶|固溶|强化/i.test(stem);
+    const isDiffusion = /扩散|菲克|Fick|阿伦尼乌斯|激活能/i.test(stem);
+    const isPhase = /相图|相律|共晶|包晶|形核|过冷|热力学|吉布斯|自由能|杠杆/i.test(stem);
+
     if (role === "wrong") {
-      const matWrong: Record<string, string> = {
-        A: `⚠️ **晶体结构/缺陷判据不符**：选项「${val}」混淆了晶系点阵几何特征或位错柏氏矢量守恒条件，故 A 错误。`,
-        B: `⚠️ **热力学驱动力方向相反**：选项「${val}」违背了吉布斯自由能降低判据或相律平衡自由度约束，故 B 错误。`,
-        C: `⚠️ **扩散与相变动力学误区**：选项「${val}」将扩散型相变与无扩散切变型相变的动力学特征混同，故 C 错误。`,
-        D: `⚠️ **微观组织与性能关系错配**：选项「${val}」对晶界强化、固溶强化或杠杆定律相比例的计算结论有误，故 D 错误。`,
-      };
-      return matWrong[optKey] || matWrong.A;
+      if (isBonding) {
+        return `⚠️ **原子结构与化学键辨析偏差（${optKey}）**：选项「${val}」在杂化轨道类型、空间构型或化学键本质特征上与题干「${shortStem}」的对应关系不符，故 ${optKey} 错误。`;
+      }
+      if (isCrystal) {
+        return `⚠️ **晶体几何与对称性判据偏差（${optKey}）**：选项「${val}」在晶系点阵特征、密排面/方向或配位数规律上与题干「${shortStem}」的要求不匹配，故 ${optKey} 错误。`;
+      }
+      if (isDefect) {
+        return `⚠️ **晶体缺陷与强化机理偏差（${optKey}）**：选项「${val}」混淆了点缺陷/位错/界面行为或对应强化机制的约束条件，不符合「${shortStem}」的题意，故 ${optKey} 错误。`;
+      }
+      if (isDiffusion) {
+        return `⚠️ **扩散机制与动力学判据偏差（${optKey}）**：选项「${val}」对扩散驱动力、温度依赖性或扩散系数影响因素的判断与题干「${shortStem}」相悖，故 ${optKey} 错误。`;
+      }
+      if (isPhase) {
+        return `⚠️ **相平衡与热力学判据偏差（${optKey}）**：选项「${val}」与吉布斯自由能判据、相律自由度或相图组织演化规律不符，故 ${optKey} 错误。`;
+      }
+      return `⚠️ **材料物理化学概念辨析偏差（${optKey}）**：选项「${val}」与题干「${shortStem}」的核心限定条件存在错位，属于概念边界混淆干扰项，故 ${optKey} 错误。`;
     }
-    return `📌 **物理化学机理依据**：选项「${val}」符合晶体学对称性、缺陷能量判据及相变热力学/动力学规律，故 ${optKey} 正确。`;
+    if (isBonding) {
+      return `📌 **原子结构与化学键依据**：选项「${val}」准确符合轨道杂化理论、空间几何构型及化学键合规律，故 ${optKey} 正确。`;
+    }
+    return `📌 **材料学核心机理依据**：选项「${val}」严格契合题干「${shortStem}」涉及的微观结构特征与材料物理化学规律，故 ${optKey} 正确。`;
   }
 
   if (role === "wrong") {
@@ -587,9 +606,9 @@ function generateAcademicDiagnosis({
       parts.push(
         `- **强化机理与微观缺陷要诀**：固溶强化主要源于溶质原子引起的晶格畸变及其与位错的交互作用（弹性、电学、模量气团锁定），阻碍位错滑移运动，从而提高强度与硬度；细晶强化则是唯一能同时提升强度和韧性的机制。`
       );
-    } else if (/键合|电负性|离子键|共价键|范德华/i.test(content)) {
+    } else if (/杂化|sp|分子|键角|轨道|键合|电负性|离子键|共价键|范德华/i.test(content)) {
       parts.push(
-        `- **化学键与原子结合能要诀**：离子键无饱和性与方向性，依靠库仑静电引力结合；共价键由共用电子对构成，具有显著的方向性与饱和性；两元素电负性差值越大，离子键比例越高。`
+        `- **原子轨道杂化与化学键要诀**：$sp$ 杂化呈直线形（$180^\\circ$，如 $BeCl_2$、$CO_2$、$C_2H_2$），$sp^2$ 呈平面三角形（$120^\\circ$），$sp^3$ 呈正四面体（$109.5^\\circ$，如 $CH_4$、金刚石、$SiO_2$ 四面体）；离子键无方向性与饱和性，共价键具有显著的方向性与饱和性。`
       );
     } else if (/配位数|密排|晶胞|点阵|晶体结构|滑移/i.test(content)) {
       parts.push(

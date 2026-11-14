@@ -136,10 +136,12 @@ export default function MistakesBankPage() {
 
   useEffect(() => {
     loadData();
-    // Auto-sync authoritative officialAnswer & explanation for Xutao / built-in items in mistake bank
+    // Auto-sync authoritative officialAnswer & explanation for Xutao / Suda858 / English built-in items in mistake bank
     (async () => {
       try {
         const current = getMistakeBank();
+        const qMap = new Map<string, any>();
+
         const hasXutao = current.some(
           (m) => m.examId?.startsWith("xutao-") || m.question?.id?.startsWith("xutao-")
         );
@@ -147,39 +149,78 @@ export default function MistakesBankPage() {
           const res = await fetch("/api/xutao?all=true");
           if (res.ok) {
             const data = await res.json();
-            const qMap = new Map<string, any>();
             for (const s of data.sets || []) {
               for (const q of s.questions || []) {
                 qMap.set(q.id, q);
               }
             }
-            let updated = false;
-            const synced = current.map((item) => {
-              const authQ = qMap.get(item.question?.id);
-              if (authQ) {
-                const needUpdateAns =
-                  authQ.officialAnswer && item.correctAnswer !== authQ.officialAnswer;
-                const needUpdateExp =
-                  authQ.explanation && item.question?.explanation !== authQ.explanation;
-                if (needUpdateAns || needUpdateExp) {
-                  updated = true;
-                  return {
-                    ...item,
-                    correctAnswer: authQ.officialAnswer || item.correctAnswer,
-                    question: {
-                      ...item.question,
-                      officialAnswer: authQ.officialAnswer || item.question.officialAnswer,
-                      explanation: authQ.explanation || item.question.explanation,
-                    },
-                  };
-                }
+          }
+        }
+
+        const hasSuda858 = current.some(
+          (m) => m.examId?.includes("suda858") || m.question?.id?.includes("suda858")
+        );
+        if (hasSuda858) {
+          const res = await fetch("/api/suda858?all=true");
+          if (res.ok) {
+            const data = await res.json();
+            for (const s of data.exams || []) {
+              for (const q of s.questions || []) {
+                qMap.set(q.id, q);
               }
-              return item;
-            });
-            if (updated) {
-              localStorage.setItem("paper_mistake_bank", JSON.stringify(synced));
-              setMistakes(synced);
             }
+          }
+        }
+
+        const hasEnglish = current.some(
+          (m) => m.examId?.includes("kaoyan-english-") || m.examId?.startsWith("eng-")
+        );
+        if (hasEnglish) {
+          const res = await fetch("/api/english?all=true");
+          if (res.ok) {
+            const data = await res.json();
+            for (const s of data.exams || []) {
+              for (const q of s.questions || []) {
+                qMap.set(q.id, q);
+              }
+            }
+          }
+        }
+
+        if (qMap.size > 0) {
+          let updated = false;
+          const synced = current.map((item) => {
+            const authQ = qMap.get(item.question?.id);
+            if (authQ) {
+              const needUpdateAns =
+                authQ.officialAnswer && item.correctAnswer !== authQ.officialAnswer;
+              const needUpdateExp =
+                authQ.explanation && item.question?.explanation !== authQ.explanation;
+              const needUpdateStem =
+                authQ.content && item.question?.content !== authQ.content;
+              if (needUpdateAns || needUpdateExp || needUpdateStem) {
+                updated = true;
+                return {
+                  ...item,
+                  correctAnswer: authQ.officialAnswer || item.correctAnswer,
+                  question: {
+                    ...item.question,
+                    content: authQ.content || item.question.content,
+                    options:
+                      authQ.options && Object.keys(authQ.options).length > 0
+                        ? authQ.options
+                        : item.question.options,
+                    officialAnswer: authQ.officialAnswer || item.question.officialAnswer,
+                    explanation: authQ.explanation || item.question.explanation,
+                  },
+                };
+              }
+            }
+            return item;
+          });
+          if (updated) {
+            localStorage.setItem("paper_mistake_bank", JSON.stringify(synced));
+            setMistakes(synced);
           }
         }
       } catch {
@@ -906,7 +947,10 @@ export default function MistakesBankPage() {
                         content={(
                           q.explanation ||
                           `【标准答案】${item.correctAnswer || q.officialAnswer || "详见题库"}\n【深度解析】本题聚焦学科核心概念与考纲基础规律，建议结合题干限定条件逐项排查干扰项。`
-                        ).replace(/[：:]\s*详见解析说明/g, "")}
+                        )
+                          .replace(/[：:]\s*详见解析说明/g, "")
+                          .replace(/【参考答案】\s+([A-G])/g, "【参考答案】$1")
+                          .replace(/【逐项深度辨析】\s+-\s*/g, "【逐项深度辨析】\n- ")}
                       />
                     </div>
                   </div>

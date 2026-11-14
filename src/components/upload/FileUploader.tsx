@@ -55,12 +55,12 @@ export const FileUploader: React.FC<FileUploaderProps> = ({
   const answerInputRef = useRef<HTMLInputElement>(null);
   const multiInputRef = useRef<HTMLInputElement>(null);
 
-  const allowedExtensions = [".pdf", ".docx", ".jpg", ".jpeg", ".png", ".txt"];
+  const allowedExtensions = [".pdf", ".docx", ".jpg", ".jpeg", ".png", ".txt", ".md"];
 
   const validateFile = (file: File): boolean => {
-    const ext = "." + file.name.split(".").pop()?.toLowerCase();
+    const ext = "." + (file.name.split(".").pop()?.toLowerCase() || "");
     if (!allowedExtensions.includes(ext)) {
-      setError(`文件 ${file.name} 格式不被支持，仅限 PDF / DOCX / JPG / PNG / TXT`);
+      setError(`文件 ${file.name} 格式不被支持，仅限 PDF / DOCX / JPG / PNG / TXT / MD`);
       return false;
     }
     if (file.size > 50 * 1024 * 1024) {
@@ -72,6 +72,10 @@ export const FileUploader: React.FC<FileUploaderProps> = ({
 
   const isAnswerFileName = (name: string): boolean => {
     const lower = name.toLowerCase();
+    // 如果文件名明确包含试卷/真题/选择题/模拟/预测/仿真，优先判定为主试卷而非纯答案
+    if (/试卷|真题|模拟|预测|仿真|选择题/.test(lower)) {
+      return false;
+    }
     return (
       lower.includes("答") ||
       lower.includes("ans") ||
@@ -198,12 +202,13 @@ export const FileUploader: React.FC<FileUploaderProps> = ({
           ref={multiInputRef}
           type="file"
           multiple
-          accept=".pdf,.docx,.jpg,.jpeg,.png,.txt"
+          accept=".pdf,.docx,.jpg,.jpeg,.png,.txt,.md"
           className="hidden"
           onChange={(e) => {
-            if (e.target.files) {
+            if (e.target.files && e.target.files.length > 0) {
               handleMultipleFiles(Array.from(e.target.files));
             }
+            e.target.value = "";
           }}
         />
 
@@ -314,14 +319,16 @@ export const FileUploader: React.FC<FileUploaderProps> = ({
             <input
               ref={paperInputRef}
               type="file"
-              accept=".pdf,.docx,.jpg,.jpeg,.png,.txt"
+              accept=".pdf,.docx,.jpg,.jpeg,.png,.txt,.md"
               className="hidden"
               onChange={(e) => {
                 if (e.target.files && e.target.files[0]) {
+                  setError(null);
                   if (validateFile(e.target.files[0])) {
                     setPaperFile(e.target.files[0]);
                   }
                 }
+                e.target.value = "";
               }}
             />
           </div>
@@ -388,14 +395,16 @@ export const FileUploader: React.FC<FileUploaderProps> = ({
             <input
               ref={answerInputRef}
               type="file"
-              accept=".pdf,.docx,.jpg,.jpeg,.png,.txt"
+              accept=".pdf,.docx,.jpg,.jpeg,.png,.txt,.md"
               className="hidden"
               onChange={(e) => {
                 if (e.target.files && e.target.files[0]) {
+                  setError(null);
                   if (validateFile(e.target.files[0])) {
                     setAnswerFile(e.target.files[0]);
                   }
                 }
+                e.target.value = "";
               }}
             />
           </div>

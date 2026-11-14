@@ -299,6 +299,10 @@ export async function restoreFromBackup(
     } catch {}
   }
 
+  let addedExams = 0;
+  let addedMistakes = 0;
+  let addedVocab = 0;
+
   // 1. 处理错题本合并
   if (localStorageData["paper_mistake_bank"]) {
     try {
@@ -316,6 +320,7 @@ export async function restoreFromBackup(
               // 优先保留掌握度更高或最新的状态
               if (!mistakeMap.has(m.id)) {
                 mistakeMap.set(m.id, m);
+                addedMistakes++;
               } else {
                 const existing = mistakeMap.get(m.id);
                 mistakeMap.set(m.id, {
@@ -353,6 +358,7 @@ export async function restoreFromBackup(
             const cur = currentVocab[word];
             if (!cur) {
               currentVocab[word] = imp;
+              addedVocab++;
             } else {
               // 保留掌握度更高状态与 SM-2 进度
               currentVocab[word] = {
@@ -440,6 +446,7 @@ export async function restoreFromBackup(
               seenKey.add(dedupeTag);
               seenKey.add(item.id);
               mergedList.push(item);
+              addedExams++;
             }
           }
 
@@ -482,9 +489,9 @@ export async function restoreFromBackup(
   stats.resultCount = resultCount;
 
   if (mode === "merge") {
-    stats.newExamsAdded = Math.max(0, finalRecentsCount - beforeRecentsCount);
-    stats.newMistakesAdded = Math.max(0, finalMistakesCount - beforeMistakesCount);
-    stats.newVocabAdded = Math.max(0, finalVocabCount - beforeVocabCount);
+    stats.newExamsAdded = addedExams;
+    stats.newMistakesAdded = addedMistakes;
+    stats.newVocabAdded = addedVocab;
   } else {
     // 覆盖后用备份的 recents 长度校验可见列表，校验不一致时报错提示
     const expectedRecentsCount = localStorageData["paper_exam_recents"]

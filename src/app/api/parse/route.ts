@@ -88,13 +88,13 @@ export async function POST(req: NextRequest) {
         extractedText = ocrRes.text;
       }
       console.log(`[API/PARSE] Image OCR parsed: textLen=${extractedText.length}`);
-    } else if (lowerName.endsWith(".txt")) {
+    } else if (lowerName.endsWith(".txt") || lowerName.endsWith(".md")) {
       extractedText = fileBuffer.toString("utf8");
       totalPages = 1;
-      console.log(`[API/PARSE] TXT parsed: textLen=${extractedText.length}`);
+      console.log(`[API/PARSE] TXT/MD parsed: textLen=${extractedText.length}`);
     } else {
       return NextResponse.json(
-        { error: "试卷仅支持 PDF / DOCX / JPG / JPEG / PNG / TXT 格式" },
+        { error: "试卷仅支持 PDF / DOCX / JPG / JPEG / PNG / TXT / MD 格式" },
         { status: 400 }
       );
     }
@@ -215,7 +215,7 @@ export async function POST(req: NextRequest) {
       } else if (ansLower.endsWith(".docx")) {
         const dRes = await parseDocxBuffer(ansBuffer);
         ansText = dRes.text;
-      } else if (ansLower.endsWith(".txt")) {
+      } else if (ansLower.endsWith(".txt") || ansLower.endsWith(".md")) {
         ansText = ansBuffer.toString("utf8");
       } else if (ansLower.endsWith(".jpg") || ansLower.endsWith(".jpeg") || ansLower.endsWith(".png")) {
         const mime = ansLower.endsWith(".png") ? "image/png" : "image/jpeg";
