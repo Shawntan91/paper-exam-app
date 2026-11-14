@@ -338,7 +338,7 @@
         "number": 4,
         "type": "single_choice",
         "points": 2,
-        "content": "已知正长石（$\\text{KAlSi}_3\\text{O}_8$）的晶格常数 $a\ne b\ne c$，角度 $\\alpha = 116^\\circ$、$\\beta = \\gamma = 90^\\circ$，该物质属于什么晶系？（ ）",
+        "content": "已知正长石（$\\text{KAlSi}_3\\text{O}_8$）的晶格常数 $a\\ne b\\ne c$，角度 $\\alpha = 116^\\circ$、$\\beta = \\gamma = 90^\\circ$，该物质属于什么晶系？（ ）",
         "options": {
           "A": "单斜",
           "B": "三斜",
@@ -347,7 +347,7 @@
         },
         "officialAnswer": "A",
         "verifiedAnswer": "A",
-        "explanation": "单斜晶系晶胞特征为 $a\ne b\ne c$，两个夹角等于 $90^\\circ$，一个夹角不等于 $90^\\circ$。"
+        "explanation": "单斜晶系晶胞特征为 $a\\ne b\\ne c$，两个夹角等于 $90^\\circ$，一个夹角不等于 $90^\\circ$。"
       },
       {
         "id": "suda858-real-2019-q5",
@@ -594,7 +594,7 @@
         "number": 9,
         "type": "single_choice",
         "points": 2,
-        "content": "已知正长石（$\\text{KAlSi}_3\\text{O}_8$）的晶格常数 $a\ne b\ne c$，角度 $\\alpha = 116^\\circ, \\beta = \\gamma = 90^\\circ$，该物质属于（ ）晶系。",
+        "content": "已知正长石（$\\text{KAlSi}_3\\text{O}_8$）的晶格常数 $a\\ne b\\ne c$，角度 $\\alpha = 116^\\circ, \\beta = \\gamma = 90^\\circ$，该物质属于（ ）晶系。",
         "options": {
           "A": "单斜",
           "B": "三斜",
@@ -635,7 +635,7 @@
         },
         "officialAnswer": "C",
         "verifiedAnswer": "C",
-        "explanation": "BCC 晶胞中八面体间隙位于 6 个面心（贡献 $6     imes 1/2 = 3$）和 12 条棱心（贡献 $12     imes 1/4 = 3$），每个晶胞共有 6 个八面体间隙。"
+        "explanation": "BCC 晶胞中八面体间隙位于 6 个面心（贡献 $6\\times 1/2 = 3$）和 12 条棱心（贡献 $12\\times 1/4 = 3$），每个晶胞共有 6 个八面体间隙。"
       },
       {
         "id": "suda858-real-2020-q12",
@@ -859,7 +859,7 @@
         },
         "officialAnswer": "C",
         "verifiedAnswer": "C",
-        "explanation": "三轴互不相等但夹角均为 $90^\\circ$（$a\ne b\ne c, \\alpha = \\beta = \\gamma = 90^\\circ$）为正交晶系。"
+        "explanation": "三轴互不相等但夹角均为 $90^\\circ$（$a\\ne b\\ne c, \\alpha = \\beta = \\gamma = 90^\\circ$）为正交晶系。"
       },
       {
         "id": "suda858-real-2021-q5",
@@ -1019,7 +1019,7 @@
         },
         "officialAnswer": "C",
         "verifiedAnswer": "C",
-        "explanation": "FCC 滑移系为 $\\{111\\}\\langle110\nangle$，共 $4     imes 3 = 12$ 个；HCP 基面滑移系为 $(0001)\\langle11\\bar{2}0\nangle$，共 $1     imes 3 = 3$ 个。"
+        "explanation": "FCC 滑移系为 $\\{111\\}\\langle110\\rangle$，共 $4\\times 3 = 12$ 个；HCP 基面滑移系为 $(0001)\\langle11\\bar{2}0\\rangle$，共 $1\\times 3 = 3$ 个。"
       },
       {
         "id": "suda858-real-2021-q15",
@@ -1202,7 +1202,7 @@
         "number": 5,
         "type": "single_choice",
         "points": 2,
-        "content": "正长石结构（$a\ne b\ne c, \\alpha = \\beta = \\gamma = 90^\\circ$）属于以下哪一种晶系（ ）",
+        "content": "正长石结构（$a\\ne b\\ne c, \\alpha = \\beta = \\gamma = 90^\\circ$）属于以下哪一种晶系（ ）",
         "options": {
           "A": "单斜",
           "B": "菱方",
@@ -1316,14 +1316,14 @@
         "points": 2,
         "content": "以下哪一个是密排六方的滑移系（ ）",
         "options": {
-          "A": "$(0001)\\langle10\\bar{1}0",
-          "B": "$(10\\bar{1}0)\\langle10\\bar{1}0",
-          "C": "$(10\\bar{1}0)\\langle11\\bar{2}0",
-          "D": "$(0001)\\langle11\\bar{2}0"
+          "A": "$(0001)\\langle10\\bar{1}0\\rangle$",
+          "B": "$(10\\bar{1}0)\\langle10\\bar{1}0\\rangle$",
+          "C": "$(10\\bar{1}0)\\langle11\\bar{2}0\\rangle$",
+          "D": "$(0001)\\langle11\\bar{2}0\\rangle$"
         },
         "officialAnswer": "D",
         "verifiedAnswer": "D",
-        "explanation": "HCP 密排面为底面 $(0001)$，最密排晶向为 $\\langle11\\bar{2}0\nangle$。"
+        "explanation": "HCP 密排面为底面 $(0001)$，最密排晶向为 $\\langle11\\bar{2}0\\rangle$。"
       },
       {
         "id": "suda858-real-2022-q13",
@@ -1643,7 +1643,7 @@
         },
         "officialAnswer": "A",
         "verifiedAnswer": "A",
-        "explanation": "晶胞参数满足 $a=b\ne c, \\alpha=\\beta=90^\\circ, \\gamma=120^\\circ$ 是六方晶系的特征。"
+        "explanation": "晶胞参数满足 $a=b\\ne c, \\alpha=\\beta=90^\\circ, \\gamma=120^\\circ$ 是六方晶系的特征。"
       },
       {
         "id": "suda858-real-2023-q7",
@@ -1653,13 +1653,13 @@
         "content": "下列哪项表示晶向族（ ）",
         "options": {
           "A": "$[111]$",
-          "B": "$\\langle111",
+          "B": "$\\langle111\\rangle$",
           "C": "$(111)$",
           "D": "$\\{111\\}$"
         },
         "officialAnswer": "B",
         "verifiedAnswer": "B",
-        "explanation": "$[hkl]$ 表示具体晶向，$\\langle hkl\nangle$ 表示晶向族；$(hkl)$ 表示具体晶面，$\\{hkl\\}$ 表示晶面族。"
+        "explanation": "$[hkl]$ 表示具体晶向，$\\langle hkl\\rangle$ 表示晶向族；$(hkl)$ 表示具体晶面，$\\{hkl\\}$ 表示晶面族。"
       },
       {
         "id": "suda858-real-2023-q8",
@@ -1851,7 +1851,7 @@
         },
         "officialAnswer": "B",
         "verifiedAnswer": "B",
-        "explanation": "扩散的本质热力学驱动力是化学势梯度（$\nabla \\mu$），当存在负偏离或第二相析出驱动时，甚至会出现逆浓度梯度的“上坡扩散”。"
+        "explanation": "扩散的本质热力学驱动力是化学势梯度（$\\nabla \\mu$），当存在负偏离或第二相析出驱动时，甚至会出现逆浓度梯度的“上坡扩散”。"
       },
       {
         "id": "suda858-real-2023-q20",
@@ -2034,7 +2034,7 @@
         "number": 5,
         "type": "single_choice",
         "points": 2,
-        "content": "在正方晶系（四方晶系 $a=b\ne c, \\alpha=\\beta=\\gamma=90^\\circ$）中，哪个晶向与 $[211]$ 不属于同一晶向族？（ ）",
+        "content": "在正方晶系（四方晶系 $a=b\\ne c, \\alpha=\\beta=\\gamma=90^\\circ$）中，哪个晶向与 $[211]$ 不属于同一晶向族？（ ）",
         "options": {
           "A": "$[211]$",
           "B": "$[121]$",
@@ -2411,7 +2411,7 @@
         },
         "officialAnswer": "A",
         "verifiedAnswer": "A",
-        "explanation": "抗热震因子 $R = \\frac{\\sigma_f (1-\nu)}{E \\alpha}$，较大的弹性模量 $E$ 会导致热应力大幅上升，显著恶化抗热震性。"
+        "explanation": "抗热震因子 $R = \\frac{\\sigma_f (1-\\nu)}{E \\alpha}$，较大的弹性模量 $E$ 会导致热应力大幅上升，显著恶化抗热震性。"
       },
       {
         "id": "suda858-real-2024-q29",
@@ -2514,7 +2514,7 @@
         "number": 4,
         "type": "single_choice",
         "points": 2,
-        "content": "金红石的晶胞参数为 $a=b\ne c$，且 $\\alpha=\\beta=\\gamma=90^\\circ$，其属于（ ）晶系。",
+        "content": "金红石的晶胞参数为 $a=b\\ne c$，且 $\\alpha=\\beta=\\gamma=90^\\circ$，其属于（ ）晶系。",
         "options": {
           "A": "正方晶系 / 斜方晶系",
           "B": "六方晶系",
@@ -2523,7 +2523,7 @@
         },
         "officialAnswer": "C",
         "verifiedAnswer": "C",
-        "explanation": "$a=b\ne c, \\alpha=\\beta=\\gamma=90^\\circ$ 为四方（正方）晶系。"
+        "explanation": "$a=b\\ne c, \\alpha=\\beta=\\gamma=90^\\circ$ 为四方（正方）晶系。"
       },
       {
         "id": "suda858-real-2025-q5",
@@ -2932,10 +2932,10 @@
         "points": 2,
         "content": "下列晶系以及对应的晶胞参数正确的是（ ）",
         "options": {
-          "A": "六方晶系：$a_1 = a_2 = a_3",
+          "A": "六方晶系：$a_1 = a_2 = a_3 \\ne c, \\alpha = \\beta = 90^\\circ, \\gamma = 120^\\circ$",
           "B": "单斜晶系：$a=b=c, \\alpha=\\beta=90^\\circ$",
           "C": "四方晶系：$a=b=c, \\alpha=\\beta=\\gamma=90^\\circ$",
-          "D": "立方晶系：$a=b"
+          "D": "立方晶系：$a=b \\ne c, \\alpha=\\beta=\\gamma=90^\\circ$"
         },
         "officialAnswer": "A",
         "verifiedAnswer": "A",
@@ -3074,11 +3074,11 @@
         "number": 13,
         "type": "single_choice",
         "points": 2,
-        "content": "影响固体中热扩散扩散通量的最根本物理本质是（ ）",
+        "content": "影响固体中热扩散通量的最根本物理本质是（ ）",
         "options": {
           "A": "位错线张力",
           "B": "机械变形",
-          "C": "化学势梯度（$",
+          "C": "化学势梯度（$\\nabla\\mu$）",
           "D": "几何表面积"
         },
         "officialAnswer": "C",
@@ -7261,7 +7261,7 @@
         },
         "officialAnswer": "D",
         "verifiedAnswer": "D",
-        "explanation": "【参考答案】D\n【逐项深度辨析】 \n- **A 选项** 错误。扩散型相变（如珠光体、铁素体析出）需要铁原子及碳原子的长程热激活扩散；马氏体相变在液氮深冷极低温度下依然能以接近声速瞬间完成，无原子扩散扩散发生。\n- **B 选项** 错误。马氏体相变伴随明显的相变潜热吸收/释放以及体积突变，属于热力学一级相变（一级非平衡固态相变）。\n- **C 选项** 错误。马氏体转变发生在固态母相奥氏体中，冷却转变为固态马氏体，属于固-固态相变，非液-固相变。\n- **D 选项** 正确。马氏体相变是典型的非扩散型无扩散剪切相变，母相与新相成分完全相同，原子仅发生微小的有规则协同切变位移，两相保持严格共格或半共格惯习面。"
+        "explanation": "【参考答案】D\n【逐项深度辨析】 \n- **A 选项** 错误。扩散型相变（如珠光体、铁素体析出）需要铁原子及碳原子的长程热激活扩散；马氏体相变在液氮深冷极低温度下依然能以接近声速瞬间完成，无原子扩散发生。\n- **B 选项** 错误。马氏体相变伴随明显的相变潜热吸收/释放以及体积突变，属于热力学一级相变（一级非平衡固态相变）。\n- **C 选项** 错误。马氏体转变发生在固态母相奥氏体中，冷却转变为固态马氏体，属于固-固态相变，非液-固相变。\n- **D 选项** 正确。马氏体相变是典型的非扩散型无扩散剪切相变，母相与新相成分完全相同，原子仅发生微小的有规则协同切变位移，两相保持严格共格或半共格惯习面。"
       },
       {
         "id": "suda858-sprint-2-q11",

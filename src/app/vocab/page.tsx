@@ -590,7 +590,7 @@ export default function VocabPage() {
           </div>
 
           {/* Category Filter Pills (熟词僻义、学术概念、核心高频、收藏) */}
-          <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1 sm:pb-0 text-xs w-full sm:w-auto -mx-1 px-1">
+          <div className="flex items-center flex-wrap gap-1.5 text-xs w-full sm:w-auto">
             <button
               onClick={() => setCategoryFilter("all")}
               className={`px-3 py-1.5 rounded-full font-medium transition whitespace-nowrap shrink-0 ${
@@ -808,10 +808,13 @@ export default function VocabPage() {
                   onClick={() => setIsFlipped(!isFlipped)}
                   className="bg-white rounded-3xl border border-slate-200/90 shadow-xl shadow-slate-200/50 p-8 sm:p-10 cursor-pointer select-none transition-all hover:border-indigo-400 min-h-[380px] flex flex-col justify-between relative group"
                 >
-                  <div className="flex items-center justify-between text-[11px] text-slate-400 uppercase tracking-wider font-bold">
-                    <span>考研真题核心词</span>
+                  <div className="flex items-center justify-between gap-2 flex-wrap text-[11px] text-slate-400 uppercase tracking-wider font-bold">
+                    <span className="whitespace-nowrap shrink-0">考研真题核心词</span>
                     {currentCard.exam_years && (
-                      <span className="bg-slate-100 px-2.5 py-0.5 rounded-full text-slate-500 font-normal">
+                      <span
+                        className="bg-slate-100 px-2.5 py-0.5 rounded-full text-slate-500 font-normal truncate max-w-[260px]"
+                        title={`考查年份: ${currentCard.exam_years}`}
+                      >
                         考查年份: {currentCard.exam_years}
                       </span>
                     )}

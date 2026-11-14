@@ -214,3 +214,43 @@ export function isExamFree(
   }
   return true;
 }
+
+/**
+ * 根据具体的 examId 统一校验当前用户是否有权访问该试卷（含直链访问守卫）
+ */
+export function isExamIdUnlocked(examId: string): boolean {
+  if (!examId) return true;
+  if (getVipStatus().isVip) return true;
+
+  // 1. 考研英语一真题
+  const englishMatch = examId.match(/^(?:kaoyan-english-|eng-)(\d{4})/);
+  if (englishMatch) {
+    const year = parseInt(englishMatch[1], 10);
+    return isExamFree("english", year);
+  }
+
+  // 2. 考研英语二互刷题库
+  if (examId.startsWith("english2-") || examId.startsWith("ielts-english2-")) {
+    const cleanId = examId.replace(/^ielts-/, "");
+    return isExamFree("english2", cleanId);
+  }
+
+  // 3. 徐涛政治核心模拟卷
+  if (examId.startsWith("xutao-set-") || examId.includes("xutao")) {
+    const match = examId.match(/(\d+)/);
+    const setNum = match ? parseInt(match[1], 10) : 1;
+    return isExamFree("xutao", setNum);
+  }
+
+  // 4. 苏州大学 858 材料学
+  if (examId.startsWith("suda858-")) {
+    const realMatch = examId.match(/^suda858-real-(\d{4})/);
+    if (realMatch) {
+      const year = parseInt(realMatch[1], 10);
+      return isExamFree("suda858", year);
+    }
+    return isExamFree("suda858", examId);
+  }
+
+  return true;
+}

@@ -13,7 +13,9 @@ import ResumeExamModal from "@/components/exam/ResumeExamModal";
 import IeltsExamLayout from "@/components/exam/ielts/IeltsExamLayout";
 import { calculateExamResult } from "@/services/scoringService";
 import { recordExamSubmission } from "@/utils/studyTracker";
-import { Send, CheckCircle2, AlertCircle, BookOpen, Loader2, Columns, Clock } from "lucide-react";
+import { isExamIdUnlocked } from "@/utils/license";
+import ActivationModal from "@/components/common/ActivationModal";
+import { Send, CheckCircle2, AlertCircle, BookOpen, Loader2, Columns, Clock, Lock } from "lucide-react";
 import Link from "next/link";
 
 export default function ExamRoomPage() {
@@ -32,6 +34,8 @@ export default function ExamRoomPage() {
   const [loadError, setLoadError] = useState<string | null>(null);
   const [showStandardTimeAdjust, setShowStandardTimeAdjust] = useState(false);
   const [showMobileNavigator, setShowMobileNavigator] = useState(false);
+  const [vipBlocked, setVipBlocked] = useState(false);
+  const [showActivationModal, setShowActivationModal] = useState(false);
 
   const examRef = useRef<Exam | null>(null);
   examRef.current = exam;
@@ -146,7 +150,30 @@ export default function ExamRoomPage() {
   }, [router]);
 
   useEffect(() => {
+    if (!showStandardTimeAdjust) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setShowStandardTimeAdjust(false);
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [showStandardTimeAdjust]);
+
+  useEffect(() => {
     if (!examId) return;
+
+    if (!isExamIdUnlocked(examId)) {
+      setVipBlocked(true);
+      const handleVipUnlocked = () => {
+        if (isExamIdUnlocked(examId)) {
+          setVipBlocked(false);
+          setShowActivationModal(false);
+        }
+      };
+      window.addEventListener("vip-status-changed", handleVipUnlocked);
+      return () => window.removeEventListener("vip-status-changed", handleVipUnlocked);
+    }
+
+    setVipBlocked(false);
 
     // 1. Try local/session/memory storage
     const loaded = loadExam(examId);
@@ -263,7 +290,7 @@ export default function ExamRoomPage() {
     return () => {
       isMounted = false;
     };
-  }, [examId, initExamState]);
+  }, [examId, initExamState, vipBlocked]);
 
   const handleAdjustDuration = useCallback((additionalMinutes: number) => {
     setExam((prev) => {
@@ -397,6 +424,42 @@ export default function ExamRoomPage() {
     }
   };
 
+  if (vipBlocked) {
+    return (
+      <div className="flex-1 flex flex-col items-center justify-center bg-slate-50 min-h-screen p-4">
+        <div className="bg-white p-8 rounded-3xl border border-amber-200 shadow-lg max-w-md w-full text-center">
+          <div className="w-14 h-14 bg-amber-50 text-amber-600 rounded-2xl flex items-center justify-center mx-auto mb-4 border border-amber-200">
+            <Lock className="w-7 h-7" />
+          </div>
+          <h2 className="text-xl font-black text-slate-900 mb-2">VIP 专属试卷</h2>
+          <p className="text-slate-500 text-sm mb-6 leading-relaxed">
+            该试卷属于 VIP 专享题库内容，激活卡密后即可解锁全站真题与模拟卷模考功能。
+          </p>
+          <div className="flex flex-col gap-2.5">
+            <button
+              type="button"
+              onClick={() => setShowActivationModal(true)}
+              className="w-full px-5 py-3 bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-white rounded-xl text-sm font-bold transition shadow-md cursor-pointer"
+            >
+              立即输入卡密激活 VIP
+            </button>
+            <Link
+              href="/"
+              className="inline-flex items-center justify-center gap-2 w-full px-5 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-sm font-semibold transition"
+            >
+              <span>返回主页面</span>
+            </Link>
+          </div>
+        </div>
+        <ActivationModal
+          isOpen={showActivationModal}
+          onClose={() => setShowActivationModal(false)}
+          targetTitle="解锁全站 VIP 题库"
+        />
+      </div>
+    );
+  }
+
   if (loadError) {
     return (
       <div className="flex-1 flex flex-col items-center justify-center bg-slate-50 min-h-screen p-4">
@@ -518,7 +581,13 @@ export default function ExamRoomPage() {
                   </button>
 
                   {showStandardTimeAdjust && (
-                    <div className="absolute top-full mt-2 right-0 w-60 bg-white border border-slate-200 rounded-2xl shadow-xl p-3 z-50 text-slate-800 animate-in fade-in zoom-in-95 duration-150">
+                    <>
+                      <div
+                        className="fixed inset-0 z-40"
+                        onClick={() => setShowStandardTimeAdjust(false)}
+                        aria-hidden="true"
+                      />
+                      <div className="absolute top-full mt-2 right-0 w-60 bg-white border border-slate-200 rounded-2xl shadow-xl p-3 z-50 text-slate-800 animate-in fade-in zoom-in-95 duration-150">
                       <div className="text-xs font-bold text-slate-800 mb-2 pb-1.5 border-b border-slate-100 flex items-center justify-between">
                         <span>⏱️ 调整考试倒计时</span>
                         <button
@@ -572,6 +641,7 @@ export default function ExamRoomPage() {
                         </button>
                       </div>
                     </div>
+                    </>
                   )}
                 </div>
 
@@ -588,7 +658,7 @@ export default function ExamRoomPage() {
           </header>
 
           {/* Main Exam View Area */}
-          <main className="flex-1 max-w-7xl mx-auto w-full px-3 sm:px-6 py-4 sm:py-6 pb-20 lg:pb-6 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          <main className="flex-1 max-w-7xl mx-auto w-full px-3 sm:px-6 py-4 sm:py-6 pb-28 lg:pb-8 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
             {/* Question Card */}
             <div className="lg:col-span-8 w-full">
               {currentQ ? (

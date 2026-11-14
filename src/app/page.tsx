@@ -929,8 +929,8 @@ export default function HomePage() {
 
         {/* 1. 吸顶科目 Tab 切换导航栏 (Sticky Tab Navigation) */}
         <div className="sticky top-0 z-30 bg-slate-50/95 backdrop-blur-md py-3 mb-8 border-b border-slate-200/80 -mx-4 sm:-mx-6 px-4 sm:px-6 shadow-2xs">
-          <div className="max-w-4xl mx-auto flex items-center justify-between gap-2 overflow-x-auto pb-1 no-scrollbar">
-            <div className="flex items-center gap-1.5 sm:gap-2 flex-nowrap">
+          <div className="max-w-5xl mx-auto flex items-center justify-start sm:justify-center gap-2 overflow-x-auto sm:overflow-visible pb-1 no-scrollbar">
+            <div className="flex items-center gap-1.5 sm:gap-2 flex-nowrap sm:flex-wrap sm:justify-center">
               <button
                 type="button"
                 onClick={() => handleSelectTab("english")}

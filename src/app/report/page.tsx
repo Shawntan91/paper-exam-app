@@ -230,7 +230,7 @@ export default function StudyReportPage() {
                 <Target className="w-4 h-4 text-indigo-500" />
                 <span>刷题总量</span>
               </span>
-              <span className="text-[10px] text-slate-400 font-mono">文题数</span>
+              <span className="text-[10px] text-slate-400 font-mono">总题数</span>
             </div>
             <div className="text-2xl sm:text-3xl font-black text-slate-900 font-mono">
               {report.totalQuestions}

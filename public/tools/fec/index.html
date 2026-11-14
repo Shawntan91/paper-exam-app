@@ -220,6 +220,14 @@ nav.nav-tabs {
   display: none;
 }
 
+@media (min-width: 769px) {
+  .nav-container {
+    flex-wrap: wrap;
+    overflow-x: visible;
+    justify-content: center;
+  }
+}
+
 .tab-btn {
   flex: 0 0 auto;
   scroll-snap-align: center;
@@ -2670,9 +2678,9 @@ var PhaseSVG = (function () {
         d_g: [0.085, 1440],
         L_g: [2.2, 1310],
         gamma: [1.05, 1020],
-        L_fe3c: [5.55, 1175],
+        L_fe3c: [5.85, 1210],
         g_fe3c: [4.2, 940],
-        a_g: [0.32, 790],
+        a_g: [0.24, 765],
         alpha: [0.011, 630],
         a_fe3c: [3.4, 560]
       };
@@ -2816,7 +2824,7 @@ var PhaseSVG = (function () {
           var ey = t2y(ev.T, b.tMin, b.tMax);
           if (ey >= PAD_TOP && ey <= PAD_TOP + PLOT_H) {
             svg.push('  <circle cx="' + cx0.toFixed(1) + '" cy="' + ey.toFixed(1) + '" r="5.5" fill="#f59e0b" stroke="#fff" stroke-width="2"><title>' + ev.title + '</title></circle>');
-            svg.push('  <text x="' + (cx0 + 10).toFixed(1) + '" y="' + (ey + 4).toFixed(1) + '" font-size="11" font-weight="700" fill="#b45309">①②③④⑤⑥⑦⑧'.charAt(idx) + ' ' + Math.round(ev.T) + '℃</text>');
+            svg.push('  <text x="' + (cx0 + 10).toFixed(1) + '" y="' + (ey + 4).toFixed(1) + '" font-size="11" font-weight="700" fill="#b45309">' + '①②③④⑤⑥⑦⑧'.charAt(idx) + ' ' + Math.round(ev.T) + '℃</text>');
           }
         });
       }
@@ -2926,11 +2934,12 @@ var PhaseSVG = (function () {
       var cx = c2x(pt.c, b.cMin, b.cMax);
       var cy = t2y(plotT, b.tMin, b.tMax);
       var dx = 8, dy = -8;
-      if (k === 'A' || k === 'N' || k === 'G' || k === 'TA') { dx = 9; dy = 4; }
+      if (k === 'A' || k === 'N') { dx = -16; dy = 4; }
+      else if (k === 'G' || k === 'TA') { dx = 9; dy = 4; }
       else if (k === 'P' || k === 'Q') { dx = 7; dy = 18; }
       else if (k === 'S') { dx = 4; dy = 16; }
-      else if (k === 'H') { dx = -14; dy = -7; }
-      else if (k === 'J') { dx = 0; dy = 15; }
+      else if (k === 'H') { dx = -4; dy = -10; }
+      else if (k === 'J') { dx = 8; dy = 14; }
       else if (k === 'D' || k === 'F' || k === 'K' || k === 'TB') { dx = -18; dy = -7; }
 
       var hideName = blankOpts.hidePointName && !revealed['pt_' + k];
