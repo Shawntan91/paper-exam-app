@@ -29,9 +29,27 @@ import {
   recalibrateStudyStats,
 } from "@/utils/studyTracker";
 
+const DEFAULT_STUDY_GOAL_SSR: StudyGoal = {
+  targetExamName: "2027 考研初试",
+  targetDate: "2026-12-20",
+  targetScore: 380,
+  dailyWordGoal: 20,
+  dailyTimeGoalMinutes: 45,
+  dailyQuestionsGoal: 30,
+};
+
+const DEFAULT_DAILY_RECORD_SSR: DailyStudyRecord = {
+  date: "",
+  questionsCount: 0,
+  correctCount: 0,
+  timeSpentSeconds: 0,
+  vocabCount: 0,
+  examsCompleted: 0,
+};
+
 export const StudyDashboardBanner: React.FC = () => {
-  const [goal, setGoal] = useState<StudyGoal>(getStudyGoal());
-  const [todayRecord, setTodayRecord] = useState<DailyStudyRecord>(getDailyRecord());
+  const [goal, setGoal] = useState<StudyGoal>(DEFAULT_STUDY_GOAL_SSR);
+  const [todayRecord, setTodayRecord] = useState<DailyStudyRecord>(DEFAULT_DAILY_RECORD_SSR);
   const [streak, setStreak] = useState<number>(0);
   const [heatmap, setHeatmap] = useState<HeatmapDayItem[]>([]);
   const [daysUntil, setDaysUntil] = useState<number>(50);

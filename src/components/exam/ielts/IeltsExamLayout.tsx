@@ -48,22 +48,27 @@ export const IeltsExamLayout: React.FC<IeltsExamLayoutProps> = ({
   onAdjustDuration,
   onSetDuration,
 }) => {
-  // Themes & font sizes
-  const [theme, setTheme] = useState<IeltsTheme>(() => loadIeltsTheme());
-  const [fontSize, setFontSize] = useState<IeltsFontSize>(() => loadIeltsFontSize());
+  // Mobile view switcher (passage vs question)
+  const [mobilePane, setMobilePane] = useState<"passage" | "question">("question");
+
+  // Themes & font sizes (hydrated in useEffect to avoid SSR mismatch)
+  const [theme, setTheme] = useState<IeltsTheme>("standard");
+  const [fontSize, setFontSize] = useState<IeltsFontSize>("standard");
 
   // Splitter ratio (percentage of left pane, default 50%)
-  const [leftPercent, setLeftPercent] = useState<number>(() => {
-    if (typeof window === "undefined") return 50;
+  const [leftPercent, setLeftPercent] = useState<number>(50);
+
+  useEffect(() => {
+    setTheme(loadIeltsTheme());
+    setFontSize(loadIeltsFontSize());
     try {
       const saved = localStorage.getItem("paper_ielts_split_percent");
       if (saved) {
         const parsed = parseFloat(saved);
-        if (parsed >= 20 && parsed <= 80) return parsed;
+        if (parsed >= 20 && parsed <= 80) setLeftPercent(parsed);
       }
     } catch {}
-    return 50;
-  });
+  }, []);
   const [isDragging, setIsDragging] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
 
@@ -285,6 +290,7 @@ export const IeltsExamLayout: React.FC<IeltsExamLayoutProps> = ({
       const targetIdx = exam.questions.findIndex((q) => q.number === qNum);
       if (targetIdx !== -1) {
         onSelectQuestionIndex(targetIdx);
+        setMobilePane("question");
       }
     },
     [exam.questions, onSelectQuestionIndex]
@@ -315,6 +321,32 @@ export const IeltsExamLayout: React.FC<IeltsExamLayoutProps> = ({
         onSetDuration={onSetDuration}
       />
 
+      {/* Mobile Passage / Question Switcher Bar (< md) */}
+      <div className="md:hidden flex items-center bg-slate-200/90 border-b border-slate-300 px-3 py-1.5 gap-2 flex-shrink-0">
+        <button
+          type="button"
+          onClick={() => setMobilePane("passage")}
+          className={`flex-1 py-1.5 rounded-lg text-xs font-bold transition text-center ${
+            mobilePane === "passage"
+              ? "bg-white text-blue-700 shadow-xs"
+              : "text-slate-600 hover:text-slate-900"
+          }`}
+        >
+          📄 查看英文原文
+        </button>
+        <button
+          type="button"
+          onClick={() => setMobilePane("question")}
+          className={`flex-1 py-1.5 rounded-lg text-xs font-bold transition text-center ${
+            mobilePane === "question"
+              ? "bg-white text-blue-700 shadow-xs"
+              : "text-slate-600 hover:text-slate-900"
+          }`}
+        >
+          ✍️ 题目作答区 ({currentIndex + 1}/{exam.questions.length})
+        </button>
+      </div>
+
       {/* 2. Main Resizable 2-Pane Split Body */}
       <div
         ref={containerRef}
@@ -332,10 +364,10 @@ export const IeltsExamLayout: React.FC<IeltsExamLayoutProps> = ({
 
         {/* Left Pane: Reading Passage with Highlight & Note Tools */}
         <div
-          style={{ width: `${leftPercent}%` }}
-          className={`h-full hidden md:block overflow-hidden relative flex-shrink-0 ${
-            isDragging ? "pointer-events-none select-none" : ""
-          }`}
+          style={{ ["--left-pane-width" as any]: `${leftPercent}%` }}
+          className={`h-full overflow-hidden relative flex-shrink-0 w-full md:w-[var(--left-pane-width)] ${
+            mobilePane === "passage" ? "block flex-1 md:flex-none" : "hidden md:block"
+          } ${isDragging ? "pointer-events-none select-none" : ""}`}
         >
           <IeltsPassagePane
             passageId={activeGroup.passageId}
@@ -377,8 +409,8 @@ export const IeltsExamLayout: React.FC<IeltsExamLayoutProps> = ({
         {/* Right Pane: Question Card & Options */}
         <div
           className={`flex-1 min-w-0 h-full overflow-hidden ${
-            isDragging ? "pointer-events-none select-none" : ""
-          }`}
+            mobilePane === "question" ? "block" : "hidden md:block"
+          } ${isDragging ? "pointer-events-none select-none" : ""}`}
         >
           {currentQ ? (
             <IeltsQuestionPane

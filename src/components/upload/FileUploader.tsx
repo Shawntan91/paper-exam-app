@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useRef } from "react";
+import React, { useState, useRef, useEffect } from "react";
 import {
   UploadCloud,
   FileText,
@@ -39,7 +39,17 @@ export const FileUploader: React.FC<FileUploaderProps> = ({
   const [error, setError] = useState<string | null>(null);
   const [autoDetectedMsg, setAutoDetectedMsg] = useState<string | null>(null);
   const [showAiModal, setShowAiModal] = useState(false);
-  const [aiConfig, setAiConfig] = useState<AiConfig>(() => loadStoredAiConfig());
+  const [aiConfig, setAiConfig] = useState<AiConfig>({
+    enabled: false,
+    provider: "deepseek",
+    apiKey: "",
+    baseUrl: "https://api.deepseek.com/v1",
+    model: "deepseek-chat",
+  });
+
+  useEffect(() => {
+    setAiConfig(loadStoredAiConfig());
+  }, []);
 
   const paperInputRef = useRef<HTMLInputElement>(null);
   const answerInputRef = useRef<HTMLInputElement>(null);

@@ -95,11 +95,11 @@ export const IeltsHeader: React.FC<IeltsHeaderProps> = ({
 
   return (
     <header className="w-full bg-slate-900 text-white border-b border-slate-800 select-none shadow-md z-30 flex-shrink-0">
-      <div className="max-w-[1920px] mx-auto px-3 sm:px-5 h-14 flex items-center justify-between gap-3 text-xs overflow-hidden">
+      <div className="max-w-[1920px] mx-auto px-2 sm:px-5 h-14 flex items-center justify-between gap-1.5 sm:gap-3 text-xs">
         {/* Left: Brand & Candidate Info */}
-        <div className="flex items-center gap-3 sm:gap-4 min-w-0 flex-shrink">
+        <div className="flex items-center gap-2 sm:gap-4 min-w-0 flex-shrink">
           <div className="flex items-center gap-2 flex-shrink-0">
-            <span className="px-2 py-0.5 bg-red-600 text-white font-extrabold text-[12px] tracking-wider rounded font-mono shadow-sm flex-shrink-0">
+            <span className="px-1.5 sm:px-2 py-0.5 bg-red-600 text-white font-extrabold text-[11px] sm:text-[12px] tracking-wider rounded font-mono shadow-sm flex-shrink-0 whitespace-nowrap">
               {title.includes("GMAT")
                 ? "GMAT 英语"
                 : title.includes("英语") || title.includes("English") || title.includes("考研")
@@ -136,7 +136,7 @@ export const IeltsHeader: React.FC<IeltsHeaderProps> = ({
         </div>
 
         {/* Center: Timer with Hide/Show Toggle & Time Adjust */}
-        <div className="relative flex items-center gap-2 bg-slate-800/80 px-3 py-1.5 rounded-lg border border-slate-700/60 flex-shrink-0">
+        <div className="relative flex items-center gap-1 sm:gap-2 bg-slate-800/80 px-2 sm:px-3 py-1 sm:py-1.5 rounded-lg border border-slate-700/60 flex-shrink-0">
           <span className="text-[11px] text-slate-400 font-medium hidden sm:inline">剩余时间:</span>
           {hideTimer ? (
             <span className="font-mono text-xs font-bold text-slate-400 tracking-wider px-1">
@@ -266,9 +266,9 @@ export const IeltsHeader: React.FC<IeltsHeaderProps> = ({
         </div>
 
         {/* Right: Accessibility Controls & Finish */}
-        <div className="flex items-center gap-2 sm:gap-3 flex-shrink-0">
+        <div className="flex items-center gap-1.5 sm:gap-3 flex-shrink-0">
           {/* Font Size Toggle */}
-          <div className="flex items-center bg-slate-800 rounded-lg p-0.5 border border-slate-700">
+          <div className="hidden sm:flex items-center bg-slate-800 rounded-lg p-0.5 border border-slate-700">
             <button
               type="button"
               onClick={() => onChangeFontSize("standard")}
@@ -302,7 +302,7 @@ export const IeltsHeader: React.FC<IeltsHeaderProps> = ({
           </div>
 
           {/* Theme Dropdown */}
-          <div className="relative">
+          <div className="relative hidden sm:block">
             <button
               type="button"
               onClick={() => setShowThemeMenu(!showThemeMenu)}
@@ -378,10 +378,10 @@ export const IeltsHeader: React.FC<IeltsHeaderProps> = ({
             type="button"
             onClick={onHelpClick}
             title="机考考场操作指南与快捷键"
-            className="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white border border-slate-700 transition flex items-center gap-1 text-[11px]"
+            className="hidden sm:flex p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white border border-slate-700 transition items-center gap-1 text-[11px]"
           >
             <HelpCircle className="w-3.5 h-3.5 text-amber-400" />
-            <span className="hidden sm:inline">考场说明</span>
+            <span className="hidden md:inline">考场说明</span>
           </button>
 
           {/* Switch to Standard Mode */}
@@ -389,7 +389,7 @@ export const IeltsHeader: React.FC<IeltsHeaderProps> = ({
             type="button"
             onClick={onToggleLayout}
             title="切换到经典卡片答题模式"
-            className="px-2 sm:px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white border border-slate-700 transition inline-flex items-center gap-1 text-[11px]"
+            className="px-2 sm:px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white border border-slate-700 transition inline-flex items-center gap-1 text-[11px] flex-shrink-0"
           >
             <LayoutGrid className="w-3.5 h-3.5 text-blue-400" />
             <span className="hidden sm:inline">卡片模式</span>
@@ -399,7 +399,7 @@ export const IeltsHeader: React.FC<IeltsHeaderProps> = ({
           <button
             type="button"
             onClick={onSubmitClick}
-            className="px-3.5 py-1.5 rounded-lg bg-red-600 hover:bg-red-700 text-white font-bold transition shadow-sm flex items-center gap-1.5 text-xs"
+            className="px-2.5 sm:px-3.5 py-1.5 rounded-lg bg-red-600 hover:bg-red-700 text-white font-bold transition shadow-sm flex items-center gap-1 text-xs whitespace-nowrap flex-shrink-0"
           >
             <Send className="w-3.5 h-3.5" />
             <span>交卷</span>

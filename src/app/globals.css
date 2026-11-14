@@ -90,23 +90,32 @@ body.dark-theme {
   color: #f1f5f9 !important;
 }
 
-body.dark-theme .bg-slate-50,
+body.dark-theme [class*="bg-slate-50"],
 body.dark-theme main,
 body.dark-theme .min-h-screen {
   background-color: #0f172a !important;
 }
 
-body.dark-theme .bg-white {
+body.dark-theme [class*="bg-white"] {
   background-color: rgba(30, 41, 59, 0.95) !important;
   border-color: rgba(255, 255, 255, 0.14) !important;
   color: #f8fafc !important;
 }
 
+body.dark-theme [class*="from-blue-50"],
+body.dark-theme [class*="from-slate-50"],
+body.dark-theme [class*="from-indigo-50"],
+body.dark-theme [class*="via-white"] {
+  background-image: none !important;
+  background-color: rgba(30, 41, 59, 0.96) !important;
+}
+
 /* 浅色卡片与药丸徽章在深色模式下的自适应暗底高对比转换 */
-body.dark-theme .bg-slate-100 {
-  background-color: rgba(51, 65, 85, 0.75) !important;
+body.dark-theme [class*="bg-slate-100"],
+body.dark-theme .bg-slate-200 {
+  background-color: rgba(51, 65, 85, 0.85) !important;
   color: #f8fafc !important;
-  border-color: rgba(255, 255, 255, 0.15) !important;
+  border-color: rgba(255, 255, 255, 0.16) !important;
 }
 
 body.dark-theme .bg-blue-50,
@@ -170,6 +179,10 @@ body.dark-theme .text-slate-600 {
 }
 
 body.dark-theme .text-slate-500 {
+  color: #cbd5e1 !important;
+}
+
+body.dark-theme .text-slate-400 {
   color: #94a3b8 !important;
 }
 

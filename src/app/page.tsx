@@ -696,6 +696,9 @@ export default function HomePage() {
     try {
       const res = await fetch(`/api/sample?type=${type}`);
       const data = await res.json();
+      if (!res.ok || !data?.questions?.length) {
+        throw new Error(data?.error || "示例试卷加载失败");
+      }
       saveDraftExam({
         title: data.title,
         questions: data.questions,
@@ -712,8 +715,9 @@ export default function HomePage() {
         answerMode: data.hasOfficialAnswers ? "official" : "ai",
       });
       router.push("/review");
-    } catch (e) {
+    } catch (e: any) {
       console.error("Failed to load sample", e);
+      setToastMsg(e?.message || "加载示例试卷失败，请重试");
     } finally {
       setLoadingSample(false);
     }

@@ -67,7 +67,7 @@ export const IeltsBottomBar: React.FC<IeltsBottomBarProps> = ({
                     : "bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white border border-slate-700"
                 }`}
               >
-                <span>{group.passageTitle || `篇章 ${gIdx + 1}`}</span>
+                <span className="max-w-[160px] sm:max-w-[260px] truncate">{group.passageTitle || `篇章 ${gIdx + 1}`}</span>
                 <span className={`text-[10px] px-1.5 py-0.2 rounded font-mono ${
                   isActive ? "bg-blue-700 text-blue-100" : "bg-slate-900 text-slate-400"
                 }`}>

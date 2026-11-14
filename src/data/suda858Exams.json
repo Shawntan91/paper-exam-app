@@ -1211,7 +1211,7 @@
         },
         "officialAnswer": "D",
         "verifiedAnswer": "D",
-        "explanation": "三轴不相等且三轴夹角互为 $90^\\circ$ 为正交晶系。"
+        "explanation": "三轴不相等且三轴夹角互为 $90^\\circ$ 为正交晶系（注：按题干所给晶胞参数判定选 D；实际天然正长石通常为单斜晶系 $\\alpha=\\gamma=90^\\circ, \\beta\\ne 90^\\circ$）。"
       },
       {
         "id": "suda858-real-2022-q6",

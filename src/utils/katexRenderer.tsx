@@ -57,9 +57,14 @@ export const MathText: React.FC<MathTextProps> = ({
       return saveMath(`<div class="my-2 overflow-x-auto">${renderKatex(math, true)}</div>`);
     });
 
-    // Extract inline math $...$ or \(...\)
-    text = text.replace(/\$([^\$\n]+?)\$/g, (_, math) => {
-      return saveMath(renderKatex(math, false));
+    // Extract inline math $...$ (supports single-newline wrapped formulas, avoids double-newline paragraph breaks & currency)
+    text = text.replace(/\$([^$]+?)\$/g, (full, math) => {
+      if (math.includes("\n\n")) return full;
+      // Avoid matching currency pairs like "$10 ... $20" in English prose
+      if (/^\d/.test(math.trim()) && /[a-zA-Z\u4e00-\u9fa5]{4,}/.test(math) && !/\\/.test(math)) {
+        return full;
+      }
+      return saveMath(renderKatex(math.replace(/\s*\n\s*/g, " "), false));
     });
     text = text.replace(/\\\(([\s\S]*?)\\\)/g, (_, math) => {
       return saveMath(renderKatex(math, false));
