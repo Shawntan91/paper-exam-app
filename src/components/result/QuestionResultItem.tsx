@@ -647,9 +647,14 @@ export const QuestionResultItem: React.FC<QuestionResultItemProps> = ({
           {(() => {
             const hasOfficialExp = Boolean(question.explanation && question.explanation.trim().length > 0);
             const officialRaw = (question.explanation || "").trim();
+            const passageLower = (question.passageContent || "").toLowerCase();
+            const quoteMatches = [
+              ...Array.from(officialRaw.matchAll(/[“"']([A-Za-z][^“"']{18,})[”"']/g)).map((m) => m[1]),
+              ...Array.from(officialRaw.matchAll(/`([A-Za-z][^`]{18,})`/g)).map((m) => m[1]),
+            ];
             const hasEnglishQuote =
-              /[“"'][A-Za-z][^“"']{18,}[”"']/.test(officialRaw) ||
-              /`[A-Za-z][^`]{18,}`/.test(officialRaw);
+              Boolean(passageLower) &&
+              quoteMatches.some((span) => passageLower.includes(span.trim().toLowerCase()));
             const evidenceAppend =
               hasOfficialExp && passageEvidence !== null && !hasEnglishQuote
                 ? passageEvidence
