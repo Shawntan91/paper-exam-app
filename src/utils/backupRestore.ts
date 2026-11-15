@@ -429,16 +429,20 @@ export async function restoreFromBackup(
 
   const { localStorageData, wallpaperData } = payload;
 
-  // 记录恢复操作前的基线数量，用于精准计算增量新增
+  // 记录恢复操作前的基线数量与快照（用于增量新增计算与合并失败回滚保护）
   let beforeRecentsCount = 0;
   let beforeMistakesCount = 0;
   let beforeVocabCount = 0;
+  const mergeRollbackSnapshot: Record<string, string | null> = {};
   try {
     const rawR = localStorage.getItem("paper_exam_recents");
-    if (rawR) beforeRecentsCount = JSON.parse(rawR).length;
+    mergeRollbackSnapshot["paper_exam_recents"] = rawR;
+    if (rawR) beforeRecentsCount = normalizeAndDedupeRecents(JSON.parse(rawR)).length;
     const rawM = localStorage.getItem("paper_mistake_bank");
+    mergeRollbackSnapshot["paper_mistake_bank"] = rawM;
     if (rawM) beforeMistakesCount = JSON.parse(rawM).length;
     const rawV = localStorage.getItem("paper_vocab_records_v1");
+    mergeRollbackSnapshot["paper_vocab_records_v1"] = rawV;
     if (rawV) beforeVocabCount = Object.keys(JSON.parse(rawV)).length;
   } catch {}
 
@@ -828,6 +832,25 @@ export async function restoreFromBackup(
   stats.resultCount = mode === "merge" ? finalResultCount : resultCount;
 
   if (mode === "merge") {
+    if (
+      finalRecentsCount < beforeRecentsCount ||
+      finalMistakesCount < beforeMistakesCount ||
+      finalVocabCount < beforeVocabCount
+    ) {
+      // 安全回滚：增量合并严禁减少本机已有记录
+      try {
+        for (const [snapK, snapV] of Object.entries(mergeRollbackSnapshot)) {
+          if (snapV === null) {
+            localStorage.removeItem(snapK);
+          } else {
+            localStorage.setItem(snapK, snapV);
+          }
+        }
+      } catch {}
+      throw new Error(
+        `增量合并校验失败并已自动回滚：本机记录不得减少（试卷 ${beforeRecentsCount}→${finalRecentsCount}，错题 ${beforeMistakesCount}→${finalMistakesCount}，词汇 ${beforeVocabCount}→${finalVocabCount}）`
+      );
+    }
     stats.newExamsAdded = addedExams;
     stats.newMistakesAdded = addedMistakes;
     stats.newVocabAdded = addedVocab;

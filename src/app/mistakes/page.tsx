@@ -147,20 +147,21 @@ export default function MistakesBankPage() {
 
         const hasXutao = current.some(
           (m) =>
-            m.examId?.startsWith("xutao-") ||
-            m.question?.id?.startsWith("xutao-") ||
-            m.examTitle?.includes("徐涛")
+            m.examId?.includes("xutao") ||
+            m.question?.id?.includes("xutao") ||
+            m.examTitle?.includes("徐涛") ||
+            m.examTitle?.includes("考研政治")
         );
         if (hasXutao) {
           const res = await fetch("/api/xutao?all=true");
           if (res.ok) {
             const data = await res.json();
             for (const s of data.sets || []) {
-              const setNumMatch = String(s.id || s.title || "").match(/\d+/);
+              const setNum = s.setNum || String(s.id || s.title || "").match(/\d+/)?.[0];
               for (const q of s.questions || []) {
                 qMap.set(q.id, q);
-                if (setNumMatch) {
-                  aliasMap.set(`xutao_${setNumMatch[0]}_${q.number}`, q);
+                if (setNum) {
+                  aliasMap.set(`xutao_${setNum}_${q.number}`, q);
                 }
               }
             }
@@ -215,14 +216,16 @@ export default function MistakesBankPage() {
 
         if (qMap.size > 0 || aliasMap.size > 0) {
           let updated = false;
+          const cnMap: Record<string, string> = { 一: "1", 二: "2", 三: "3", 四: "4", 五: "5", 六: "6" };
           const syncedRaw = current.map((item) => {
             let authQ = qMap.get(item.question?.id);
             if (!authQ && item.question?.number) {
               const titleOrId = `${item.examTitle || ""} ${item.examId || ""}`;
               const yMatch = titleOrId.match(/20\d{2}/);
-              if (titleOrId.includes("徐涛")) {
-                const setM = titleOrId.match(/第?\s*(\d+)\s*套|set-?(\d+)/i);
-                const sn = setM ? (setM[1] || setM[2]) : "";
+              if (titleOrId.includes("徐涛") || titleOrId.includes("政治")) {
+                const setM = titleOrId.match(/第?\s*([1-6一二三四五六])\s*套|set-?(\d+)/i);
+                const rawSn = setM ? (setM[1] || setM[2]) : "1";
+                const sn = cnMap[rawSn] || rawSn;
                 if (sn) authQ = aliasMap.get(`xutao_${sn}_${item.question.number}`);
               } else if (titleOrId.includes("858") || titleOrId.includes("suda858")) {
                 if (yMatch) authQ = aliasMap.get(`858_${yMatch[0]}_${item.question.number}`);

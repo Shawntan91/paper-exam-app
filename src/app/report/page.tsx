@@ -378,16 +378,29 @@ export default function StudyReportPage() {
                     onClick={() => setSelectedDayIndex(idx)}
                     className="cursor-pointer group"
                   >
-                    {/* 背景透明触发区 */}
+                    {/* 背景透明触发区（不绘制贯穿全高的竖带，避免 0 题日看起来像柱子） */}
                     <rect
                       x={xCenter - 40}
                       y="15"
                       width="80"
                       height="190"
-                      fill={isSelected ? "rgba(99, 102, 241, 0.06)" : "transparent"}
+                      fill="transparent"
                       rx="12"
-                      className="transition-colors group-hover:fill-slate-50"
+                      className="transition-colors group-hover:fill-slate-100/50"
                     />
+                    {/* 选中日底部标签胶囊高亮（与数据柱视觉彻底分离） */}
+                    {isSelected && (
+                      <rect
+                        x={xCenter - 22}
+                        y="185"
+                        width="44"
+                        height="20"
+                        rx="6"
+                        fill="rgba(99, 102, 241, 0.12)"
+                        stroke="#6366f1"
+                        strokeWidth="1.2"
+                      />
+                    )}
 
                     {/* 实体柱：仅在当日本周有做题时绘制高度 > 0 的蓝色柱子 */}
                     {day.questions > 0 ? (

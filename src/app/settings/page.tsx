@@ -199,6 +199,10 @@ function SettingsForm() {
     setAnswerMode(modeToUse);
     setCustomCount(Math.min(10, questionsToUse.length));
 
+    const qLen = questionsToUse.length;
+    const recommendedDuration =
+      qLen <= 15 ? 20 : qLen <= 25 ? 30 : qLen <= 45 ? 60 : qLen <= 70 ? 120 : 180;
+
     // Load remembered options
     const shouldRemember = isRememberOptionsEnabled();
     setRememberOptions(shouldRemember);
@@ -218,21 +222,43 @@ function SettingsForm() {
         if (typeof saved.customCount === "number") setCustomCount(Math.min(saved.customCount, questionsToUse.length));
 
         if (typeof saved.selectedDurationOption === "number") {
-          if (DURATION_PRESETS.includes(saved.selectedDurationOption) || saved.selectedDurationOption === -1) {
+          if (DURATION_PRESETS.includes(saved.selectedDurationOption)) {
             setSelectedDurationOption(saved.selectedDurationOption);
-          } else {
+          } else if (saved.selectedDurationOption === -1) {
+            if (typeof saved.customDuration === "number" && saved.customDuration >= 1 && saved.customDuration < 300) {
+              setSelectedDurationOption(-1);
+              setCustomDuration(saved.customDuration);
+            } else {
+              setSelectedDurationOption(recommendedDuration);
+            }
+          } else if (saved.selectedDurationOption >= 1 && saved.selectedDurationOption < 300) {
             // 若之前保存为自定义分钟数，规范化映射为 -1 并回填自定义输入框，避免多项同时高亮或无高亮
             setSelectedDurationOption(-1);
             setCustomDuration(saved.selectedDurationOption);
+          } else {
+            // 过滤旧测试遗留的 999 等异常占位分钟数，按题量推算默认时长
+            setSelectedDurationOption(recommendedDuration);
           }
+        } else {
+          setSelectedDurationOption(recommendedDuration);
         }
-        if (typeof saved.customDuration === "number") setCustomDuration(saved.customDuration);
+        if (typeof saved.customDuration === "number" && saved.customDuration >= 1 && saved.customDuration < 300) {
+          setCustomDuration(saved.customDuration);
+        } else {
+          setCustomDuration(recommendedDuration);
+        }
         if (typeof saved.allowPrev === "boolean") setAllowPrev(saved.allowPrev);
         if (typeof saved.allowMark === "boolean") setAllowMark(saved.allowMark);
         if (typeof saved.autoSubmit === "boolean") setAutoSubmit(saved.autoSubmit);
         if (typeof saved.shuffleQuestions === "boolean") setShuffleQuestions(saved.shuffleQuestions);
         if (typeof saved.shuffleOptions === "boolean") setShuffleOptions(saved.shuffleOptions);
+      } else {
+        setSelectedDurationOption(recommendedDuration);
+        setCustomDuration(recommendedDuration);
       }
+    } else {
+      setSelectedDurationOption(recommendedDuration);
+      setCustomDuration(recommendedDuration);
     }
     setHasLoadedSavedOptions(true);
   }, [examIdParam, isContinueParam, isRetakeParam, router]);

@@ -34,6 +34,7 @@ export const QuestionResultItem: React.FC<QuestionResultItemProps> = ({
   const isAiMode = answerMode === "ai";
   const isMulti = question.type === "multiple_choice";
   const [showPassage, setShowPassage] = useState(false);
+  const [expandQuote, setExpandQuote] = useState(false);
 
   // AI 错因诊断状态
   const [diagnosing, setDiagnosing] = useState(false);
@@ -99,7 +100,9 @@ export const QuestionResultItem: React.FC<QuestionResultItemProps> = ({
   }, [question.passageContent, question.number, question.isCloze, question.content]);
 
   const tailoredFallbackExplanation = useMemo(() => {
-    if (question.explanation && question.explanation.trim().length > 0) return "";
+    if (question.explanation && question.explanation.trim().length > 0) {
+      return { text: "", canExpand: false };
+    }
     const stemClean = String(question.content || "")
       .replace(/（\s*）|\(\s*\)|_{2,}/g, " ")
       .replace(/\s+/g, " ")
@@ -132,32 +135,82 @@ export const QuestionResultItem: React.FC<QuestionResultItemProps> = ({
       subjTag.includes("马原") ||
       subjTag.includes("毛中特");
 
-    let domainHint = "紧扣题干核心限定词与概念内涵进行比对，排除因果倒置或范围错位的干扰项";
+    let domainHint = "";
     if (is858Subject) {
       if (/晶体|点阵|晶胞|密排|滑移|布拉菲|配位|晶向|晶面/.test(stemClean)) {
-        domainHint = "结合晶体学几何规律（空间点阵、密排面/方向及配位数约束）核对结构对应关系";
+        domainHint = "结合晶体学几何规律（空间点阵、密排面/方向及配位数约束）核对结构对应关系。";
       } else if (/位错|空位|缺陷|晶界|固溶|强化|塑性|滑移系/.test(stemClean)) {
-        domainHint = "从点缺陷热力学平衡、位错应力场与强化障碍机理的因果关系入手辨析";
+        domainHint = "从点缺陷热力学平衡、位错应力场与强化障碍机理的因果关系入手辨析。";
       } else if (/相图|相律|共晶|包晶|过冷|形核|自由能|杠杆|铁碳|奥氏体/.test(stemClean)) {
-        domainHint = "运用恒压相律 $f=C-P+1$、自由能判据及二元相图杠杆定律定量核验";
+        domainHint = "运用恒压相律 $f=C-P+1$、自由能判据及二元相图杠杆定律定量核验。";
       } else if (/电负性|键|杂化|极性|范德华|氢键|玻璃/.test(stemClean)) {
-        domainHint = "依据原子轨道杂化、Pauling 电负性差值与化学键方向性/饱和性规律判定";
+        domainHint = "依据原子轨道杂化、Pauling 电负性差值与化学键方向性/饱和性规律判定。";
       } else if (/扩散|菲克|Fick|激活能|阿伦尼乌斯/.test(stemClean)) {
-        domainHint = "根据菲克第一/第二定律及扩散系数与温度、激活能的指数依赖关系判断";
+        domainHint = "根据菲克第一/第二定律及扩散系数与温度、激活能的指数依赖关系判断。";
       }
     } else if (isPoliticsSubject) {
-      domainHint = "紧扣考纲核心政治论断与辩证逻辑定位，注意区分根本前提、核心原则与具体政策举措，排除绝对化或范畴错位选项";
+      domainHint = "紧扣考纲核心政治论断与辩证逻辑定位，注意区分根本前提、核心原则与具体政策举措，排除绝对化或范畴错位选项。";
     }
 
-    const stemFocus = stemClean.length > 60 ? `${stemClean.slice(0, 60)}…` : stemClean;
+    // 针对阅读/英语题干：从本题自身 passageContent 中检索匹配度最高的原文定位句（禁止跨题复用模板句）
+    let evidenceSentence = "";
+    if (question.passageContent && !is858Subject && !isPoliticsSubject) {
+      const stopWords = new Set([
+        "the", "and", "that", "this", "with", "from", "have", "what", "which",
+        "according", "paragraph", "author", "text", "following", "true", "best",
+        "most", "likely", "often", "can", "are", "was", "were", "for", "into",
+      ]);
+      const queryWords = `${stemClean} ${targetTexts}`
+        .toLowerCase()
+        .split(/[^a-z0-9]+/)
+        .filter((w) => w.length >= 4 && !stopWords.has(w));
+      const sentences = question.passageContent
+        .replace(/\n+/g, " ")
+        .split(/(?<=[.!?])\s+/)
+        .map((s) => s.trim())
+        .filter((s) => s.length >= 20);
+      let bestScore = 0;
+      for (const sent of sentences) {
+        const lowerSent = sent.toLowerCase();
+        let score = 0;
+        for (const w of queryWords) {
+          if (lowerSent.includes(w)) score += 1;
+        }
+        if (score > bestScore) {
+          bestScore = score;
+          evidenceSentence = sent;
+        }
+      }
+    }
+
+    const stemLimit = 180;
+    const isStemTruncated = stemClean.length > stemLimit;
+    const stemDisplay = isStemTruncated
+      ? `${stemClean.slice(0, stemLimit).replace(/\s+\S*$/, "")}…`
+      : stemClean;
+
+    const evidenceLimit = 200;
+    const isEvidenceTruncated = evidenceSentence.length > evidenceLimit;
+    const evidenceDisplay = isEvidenceTruncated
+      ? `${evidenceSentence.slice(0, evidenceLimit).replace(/\s+\S*$/, "")}…`
+      : evidenceSentence;
+
     const ansClause = targetTexts
-      ? `本题考查「${stemFocus}」，正选为 **${targetTexts}**。${domainHint}。`
-      : `本题考查「${stemFocus}」。${domainHint}。`;
-    const errClause = wrongUserTexts
-      ? ` 你错选的 **${wrongUserTexts}** 未满足题干的上述核心限定条件。`
+      ? `本题考查「${expandQuote ? stemClean : stemDisplay}」，正选为 **${targetTexts}**。`
+      : `本题考查「${expandQuote ? stemClean : stemDisplay}」。`;
+    const evidenceClause = evidenceSentence
+      ? ` 原文定位句：“${expandQuote ? evidenceSentence : evidenceDisplay}”。`
+      : domainHint
+      ? ` ${domainHint}`
       : "";
-    return `${ansClause}${errClause}`;
-  }, [question, targetLetters, userLetters, isCorrect, isUnanswered, userAnswer, examId, examTitle]);
+    const errClause = wrongUserTexts
+      ? ` 你错选的 **${wrongUserTexts}** 与正确选项 **${targetTexts || cleanStandardAnswer}** 的语义指向不符。`
+      : "";
+    return {
+      text: `${ansClause}${evidenceClause}${errClause}`.trim(),
+      canExpand: isStemTruncated || isEvidenceTruncated,
+    };
+  }, [question, targetLetters, userLetters, isCorrect, isUnanswered, userAnswer, examId, examTitle, expandQuote, cleanStandardAnswer]);
 
   // Load highlights if examId is provided
   const highlights = React.useMemo(() => {
@@ -535,8 +588,17 @@ export const QuestionResultItem: React.FC<QuestionResultItemProps> = ({
                 <span className="w-1.5 h-1.5 rounded-full bg-blue-600"></span>
                 <span>官方参考答案：{cleanStandardAnswer}</span>
               </div>
-              <div className="text-slate-600 leading-relaxed">
-                <MathText content={tailoredFallbackExplanation} />
+              <div className="text-slate-600 leading-relaxed space-y-1.5">
+                <MathText content={tailoredFallbackExplanation.text} />
+                {tailoredFallbackExplanation.canExpand && (
+                  <button
+                    type="button"
+                    onClick={() => setExpandQuote((v) => !v)}
+                    className="inline-flex items-center text-[11px] font-semibold text-blue-600 hover:text-blue-700 hover:underline cursor-pointer"
+                  >
+                    {expandQuote ? "收起完整引用" : "展开完整引用"}
+                  </button>
+                )}
               </div>
             </div>
           )}

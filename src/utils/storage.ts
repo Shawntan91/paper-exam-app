@@ -505,7 +505,20 @@ export function saveExamResult(result: ExamResult): void {
       localStorage.removeItem(legacyKey);
     }
 
-    // 清理同一试卷在重考前可能遗留的不同 ID 旧成绩单（同科目且同规范主键，绝不按标题误删其他试卷）
+    // 清理同一试卷在重考前可能遗留的不同 ID 旧成绩单（同科目且同规范主键，绝不按标题误删其他试卷，且绝不删除 recents 仍在引用的其他 ID）
+    const activeRecentIds = new Set<string>();
+    try {
+      const recRaw = localStorage.getItem(KEYS.RECENTS);
+      if (recRaw) {
+        const recList: RecentExamItem[] = JSON.parse(recRaw);
+        for (const r of recList) {
+          if (r?.id && r.id !== enriched.examId) {
+            activeRecentIds.add(r.id);
+          }
+        }
+      }
+    } catch {}
+
     const cleanTargetBase = enriched.examId.replace(/^ielts-/, "").replace(/-retake-.*$/, "");
     const cleanDuplicateResults = (storage: Storage) => {
       const toRemove: string[] = [];
@@ -516,9 +529,14 @@ export function saveExamResult(result: ExamResult): void {
             const raw = storage.getItem(k);
             if (raw) {
               const parsed: ExamResult = JSON.parse(raw);
+              const parsedId = parsed.examId || stripResultPrefixAndNamespace(k);
+              // 白名单保护：若 recents 仍在引用该独立 ID，任何清理逻辑不得删除
+              if (parsedId && parsedId !== enriched.examId && activeRecentIds.has(parsedId)) {
+                continue;
+              }
               const parsedSubj = parsed.subject || classifyExamSubject(parsed.examId, parsed.title, k);
               if (parsedSubj !== subject) continue;
-              const parsedBase = (parsed.examId || stripResultPrefixAndNamespace(k))
+              const parsedBase = parsedId
                 .replace(/^ielts-/, "")
                 .replace(/-retake-.*$/, "");
               const samePaper =
@@ -611,11 +629,6 @@ function doesResultMatchTarget(
   const targetSubject = classifyExamSubject(examId);
   const recordSubject = parsed.subject || classifyExamSubject(parsed.examId, parsed.title, storageKey);
 
-  // 第 0 道防线（绝对命名空间隔离）：科目不一致直接拦截，连同精确 ID 碰撞也不得绕过
-  if (targetSubject !== recordSubject) {
-    return false;
-  }
-
   const cleanTarget = examId.replace(/^ielts-/, "").toLowerCase();
   const pExamId = (parsed.examId || "").replace(/^ielts-/, "").toLowerCase();
   const pTitle = (parsed.title || "").toLowerCase();
@@ -623,11 +636,24 @@ function doesResultMatchTarget(
     .replace(/^ielts-/, "")
     .toLowerCase();
 
-  // 1. 同一科目命名空间下的精准 ID 匹配
-  if (
+  const isExactIdMatch =
     (pExamId && (pExamId === cleanTarget || pExamId === `exam-${cleanTarget}` || cleanTarget === pExamId.replace(/^exam-/, ""))) ||
-    (cleanKey && (cleanKey === cleanTarget || cleanKey === `exam-${cleanTarget}` || cleanTarget === cleanKey.replace(/^exam-/, "")))
-  ) {
+    (cleanKey && (cleanKey === cleanTarget || cleanKey === `exam-${cleanTarget}` || cleanTarget === cleanKey.replace(/^exam-/, "")));
+
+  // 对无科目前缀的旧版裸生成 ID（如 exam-mw6bua9a-ka79）：若 ID 精确相等，允许跨出 "custom" 命名空间命中已迁移的记录
+  const isBareLegacyId =
+    targetSubject === "custom" && !/^(?:custom|retest)-custom-/i.test(examId);
+  if (isBareLegacyId && isExactIdMatch) {
+    return true;
+  }
+
+  // 第 0 道防线（绝对命名空间隔离）：科目不一致直接拦截，连同精确 ID 碰撞也不得绕过
+  if (targetSubject !== recordSubject) {
+    return false;
+  }
+
+  // 1. 同一科目命名空间下的精准 ID 匹配
+  if (isExactIdMatch) {
     return true;
   }
 
@@ -897,7 +923,7 @@ export function findVerifiedExamResult(
       if (raw) {
         const parsed: ExamResult = JSON.parse(raw);
         if (doesResultMatchTarget(examId, parsed, k)) {
-          updateBest(parsed, k.replace(KEYS.RESULT_PREFIX, ""));
+          updateBest(parsed, stripResultPrefixAndNamespace(k));
         }
       }
     } catch {}
@@ -922,7 +948,7 @@ export function findVerifiedExamResult(
         if (!raw) continue;
         const parsed: ExamResult = JSON.parse(raw);
         if (doesResultMatchTarget(examId, parsed, key)) {
-          const candidateId = key.replace(KEYS.RESULT_PREFIX, "");
+          const candidateId = stripResultPrefixAndNamespace(key);
           updateBest(parsed, candidateId);
         }
       } catch {}

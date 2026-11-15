@@ -9,8 +9,9 @@ import ExportMistakesButton from "@/components/common/ExportMistakesButton";
 import AiTutorModal from "@/components/tutor/AiTutorModal";
 import { ExamResult } from "@/types/exam";
 import { Question } from "@/types/question";
-import { loadExamResult, updateStoredExamResultSilent } from "@/utils/storage";
-import { convertQuestionDetailsToMistakes } from "@/utils/mistakeBank";
+import { loadExamResult, updateStoredExamResultSilent, getRecentExams, RecentExamItem } from "@/utils/storage";
+import { convertQuestionDetailsToMistakes, getMistakeBank } from "@/utils/mistakeBank";
+import { evaluateStrongestDimension } from "@/utils/examDiagnosis";
 import {
   ArrowLeft,
   BookOpen,
@@ -246,6 +247,20 @@ export default function ResultPage() {
 
   // Friendly Empty State when result is missing (never silently bounce back to home)
   if (!result) {
+    const cleanTarget = (examId || "").replace(/^ielts-/, "");
+    const recentSummary: RecentExamItem | undefined =
+      typeof window !== "undefined"
+        ? getRecentExams().find(
+            (r) => r.id === examId || r.id.replace(/^ielts-/, "") === cleanTarget
+          )
+        : undefined;
+    const relatedMistakesCount =
+      typeof window !== "undefined"
+        ? getMistakeBank().filter(
+            (m) => m.examId === examId || (m.examId || "").replace(/^ielts-/, "") === cleanTarget
+          ).length
+        : 0;
+
     return (
       <div className="flex-1 flex flex-col bg-slate-50 min-h-screen font-sans">
         <Header
@@ -268,18 +283,56 @@ export default function ResultPage() {
               <AlertCircle className="w-7 h-7" />
             </div>
 
-            <h2 className="text-xl font-bold text-slate-900 mb-2">未找到该场考试的成绩单</h2>
+            <h2 className="text-xl font-bold text-slate-900 mb-2">未找到该场考试的完整成绩单</h2>
             <p className="text-sm text-slate-500 leading-relaxed max-w-md mx-auto mb-6">
-              考试成绩与作答详情保存在您完成交卷时的本地浏览器缓存中。如果您是在新设备、无痕模式打开，或本地缓存已被清理，暂无法读取该场考试数据。
+              该场考试的详细作答缓存（<code className="text-xs bg-slate-100 px-1.5 py-0.5 rounded">{examId}</code>）可能未同步到当前浏览器，或曾被旧版清理。
             </p>
 
+            {recentSummary && (
+              <div className="mb-6 p-4 rounded-2xl bg-slate-50 border border-slate-200/90 text-left space-y-2">
+                <div className="text-xs font-bold text-slate-500 uppercase tracking-wider">历史记录摘要</div>
+                <div className="text-sm font-bold text-slate-900">{recentSummary.title}</div>
+                <div className="flex flex-wrap items-center gap-3 text-xs text-slate-600">
+                  <span>
+                    历史得分：
+                    <strong className="text-emerald-700 font-bold">
+                      {recentSummary.score !== undefined ? `${recentSummary.score} 分` : "暂无"}
+                    </strong>
+                  </span>
+                  <span>·</span>
+                  <span>题数：{recentSummary.questionCount || "-"} 题</span>
+                  <span>·</span>
+                  <span>
+                    记录日期：
+                    {recentSummary.updatedAt
+                      ? new Date(recentSummary.updatedAt).toLocaleDateString("zh-CN")
+                      : "-"}
+                  </span>
+                  {relatedMistakesCount > 0 && (
+                    <>
+                      <span>·</span>
+                      <Link href="/mistakes" className="text-indigo-600 font-semibold hover:underline">
+                        错题本已有 {relatedMistakesCount} 道关联错题 →
+                      </Link>
+                    </>
+                  )}
+                </div>
+              </div>
+            )}
+
             <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
+              <Link
+                href="/upload"
+                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-sm font-bold shadow-md shadow-indigo-500/20 transition"
+              >
+                <span>重新导入试卷 / 备份恢复</span>
+                <ChevronRight className="w-4 h-4" />
+              </Link>
               <Link
                 href="/"
                 className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-sm font-bold shadow-md shadow-blue-500/20 transition"
               >
                 <span>返回题库首页</span>
-                <ChevronRight className="w-4 h-4" />
               </Link>
               <Link
                 href="/?tab=recents"
@@ -565,16 +618,18 @@ export default function ResultPage() {
                   <p>本次测评全部 {totalCount} 题回答正确（100%），各能力维度表现均衡扎实！建议开启计时冲刺更高难度真题或导出成绩归档。</p>
                 ) : (
                   <ul className="list-disc pl-4 space-y-1">
-                    {strongestDim && strongestDim[1].correct > 0 ? (
-                      <li>
-                        <strong>优势板块：</strong>「{strongestDim[0]}」掌握度最优（{strongestDim[1].correct}/{strongestDim[1].total}，
-                        {strongestDim[1].total > 0 ? Math.round((strongestDim[1].correct / strongestDim[1].total) * 100) : 0}%），保持现有做题手感即可。
-                      </li>
-                    ) : (
-                      <li>
-                        <strong>当前现状诊断：</strong>本次尚无得分优势板块（各维度答对题数均为 0），建议先从错题与未作答题逐项夯实基础概念后再计时模拟。
-                      </li>
-                    )}
+                    {(() => {
+                      const adv = evaluateStrongestDimension(dimList);
+                      return adv.hasAdvantage ? (
+                        <li>
+                          <strong>优势板块：</strong>{adv.message}
+                        </li>
+                      ) : (
+                        <li>
+                          <strong>当前现状诊断：</strong>{adv.message}
+                        </li>
+                      );
+                    })()}
                     {weakDims.length > 0 && (
                       <li>
                         <strong>优先提分靶向：</strong>失分主要集中在「{weakDims.slice(0, 2).map(([n]) => n).join("、")}」，错题题号：

@@ -363,7 +363,7 @@ export const StudyDashboardBanner: React.FC = () => {
               </span>
               <span>·</span>
               <span>
-                累计做题:{" "}
+                近35天累计做题:{" "}
                 <strong className="text-slate-900 font-bold font-mono">{totalHeatmapQuestions}</strong> 题
               </span>
               <span>·</span>
