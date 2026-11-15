@@ -154,17 +154,35 @@ export const QuestionResultItem: React.FC<QuestionResultItemProps> = ({
 
     // 针对阅读/英语题干：从本题自身 passageContent 中检索匹配度最高的原文定位句（禁止跨题复用模板句）
     let evidenceSentence = "";
+    let searchedPassage = false;
     if (question.passageContent && !is858Subject && !isPoliticsSubject) {
+      searchedPassage = true;
       const stopWords = new Set([
         "the", "and", "that", "this", "with", "from", "have", "what", "which",
         "according", "paragraph", "author", "text", "following", "true", "best",
         "most", "likely", "often", "can", "are", "was", "were", "for", "into",
       ]);
-      const queryWords = `${stemClean} ${targetTexts}`
+      const allOptionsText = Object.values(question.options || {}).join(" ");
+      const queryWords = `${stemClean} ${targetTexts} ${allOptionsText}`
         .toLowerCase()
         .split(/[^a-z0-9]+/)
         .filter((w) => w.length >= 4 && !stopWords.has(w));
-      const sentences = question.passageContent
+      const paragraphs = question.passageContent
+        .split(/\n{2,}/)
+        .map((p) => p.trim())
+        .filter(Boolean);
+      const paraMatch = stemClean.match(/(?:paragraph|para\.?)\s*(\d+)|第\s*([一二三四五六七八九\d]+)\s*段/i);
+      const cnNum: Record<string, number> = { 一: 1, 二: 2, 三: 3, 四: 4, 五: 5, 六: 6, 七: 7, 八: 8, 九: 9 };
+      let targetParaIdx = -1;
+      if (paraMatch) {
+        const rawP = paraMatch[1] || paraMatch[2];
+        targetParaIdx = cnNum[rawP] ? cnNum[rawP] - 1 : Math.max(0, parseInt(rawP, 10) - 1);
+      }
+      const searchPool =
+        targetParaIdx >= 0 && paragraphs[targetParaIdx]
+          ? paragraphs[targetParaIdx]
+          : question.passageContent;
+      const sentences = searchPool
         .replace(/\n+/g, " ")
         .split(/(?<=[.!?])\s+/)
         .map((s) => s.trim())
@@ -183,23 +201,13 @@ export const QuestionResultItem: React.FC<QuestionResultItemProps> = ({
       }
     }
 
-    const stemLimit = 180;
-    const isStemTruncated = stemClean.length > stemLimit;
-    const stemDisplay = isStemTruncated
-      ? `${stemClean.slice(0, stemLimit).replace(/\s+\S*$/, "")}…`
-      : stemClean;
-
-    const evidenceLimit = 200;
-    const isEvidenceTruncated = evidenceSentence.length > evidenceLimit;
-    const evidenceDisplay = isEvidenceTruncated
-      ? `${evidenceSentence.slice(0, evidenceLimit).replace(/\s+\S*$/, "")}…`
-      : evidenceSentence;
-
     const ansClause = targetTexts
-      ? `本题考查「${expandQuote ? stemClean : stemDisplay}」，正选为 **${targetTexts}**。`
-      : `本题考查「${expandQuote ? stemClean : stemDisplay}」。`;
+      ? `本题考查「${stemClean}」，正选为 **${targetTexts}**。`
+      : `本题考查「${stemClean}」。`;
     const evidenceClause = evidenceSentence
-      ? ` 原文定位句：“${expandQuote ? evidenceSentence : evidenceDisplay}”。`
+      ? ` 原文定位句：“${evidenceSentence}”。`
+      : searchedPassage
+      ? " （暂未在原文中自动匹配到高置信度定位句，可点击上方「展开英文原文」对照阅读。）"
       : domainHint
       ? ` ${domainHint}`
       : "";
@@ -208,7 +216,7 @@ export const QuestionResultItem: React.FC<QuestionResultItemProps> = ({
       : "";
     return {
       text: `${ansClause}${evidenceClause}${errClause}`.trim(),
-      canExpand: isStemTruncated || isEvidenceTruncated,
+      canExpand: false,
     };
   }, [question, targetLetters, userLetters, isCorrect, isUnanswered, userAnswer, examId, examTitle, expandQuote, cleanStandardAnswer]);
 
@@ -575,33 +583,55 @@ export const QuestionResultItem: React.FC<QuestionResultItemProps> = ({
 
         {/* Explanation */}
         <div className="pt-2 border-t border-slate-200">
-          {question.explanation && question.explanation.trim().length > 0 ? (
-            <>
-              <span className="font-semibold text-slate-700">题目官方解析：</span>
-              <div className="text-slate-600 mt-1 leading-relaxed">
-                <MathText content={question.explanation} />
+          {(() => {
+            const hasOfficialExp = Boolean(question.explanation && question.explanation.trim().length > 0);
+            const rawExpText = hasOfficialExp
+              ? question.explanation!.trim()
+              : tailoredFallbackExplanation.text;
+            const expLimit = 280;
+            const isLongExp = rawExpText.length > expLimit;
+            const displayExp =
+              isLongExp && !expandQuote
+                ? `${rawExpText.slice(0, expLimit).replace(/\s+\S*$/, "")}…`
+                : rawExpText;
+
+            return hasOfficialExp ? (
+              <>
+                <span className="font-semibold text-slate-700">题目官方解析：</span>
+                <div className="text-slate-600 mt-1 leading-relaxed space-y-1.5">
+                  <MathText content={displayExp} />
+                  {isLongExp && (
+                    <button
+                      type="button"
+                      onClick={() => setExpandQuote((v) => !v)}
+                      className="inline-flex items-center text-[11px] font-semibold text-blue-600 hover:text-blue-700 hover:underline cursor-pointer"
+                    >
+                      {expandQuote ? "收起完整解析" : "展开完整解析"}
+                    </button>
+                  )}
+                </div>
+              </>
+            ) : (
+              <div className="bg-slate-50/80 rounded-xl p-3 border border-slate-200/80 text-xs space-y-2 mt-1">
+                <div className="flex items-center gap-1.5 font-bold text-slate-800">
+                  <span className="w-1.5 h-1.5 rounded-full bg-blue-600"></span>
+                  <span>官方参考答案：{cleanStandardAnswer}</span>
+                </div>
+                <div className="text-slate-600 leading-relaxed space-y-1.5">
+                  <MathText content={displayExp} />
+                  {isLongExp && (
+                    <button
+                      type="button"
+                      onClick={() => setExpandQuote((v) => !v)}
+                      className="inline-flex items-center text-[11px] font-semibold text-blue-600 hover:text-blue-700 hover:underline cursor-pointer"
+                    >
+                      {expandQuote ? "收起完整引用" : "展开完整引用"}
+                    </button>
+                  )}
+                </div>
               </div>
-            </>
-          ) : (
-            <div className="bg-slate-50/80 rounded-xl p-3 border border-slate-200/80 text-xs space-y-2 mt-1">
-              <div className="flex items-center gap-1.5 font-bold text-slate-800">
-                <span className="w-1.5 h-1.5 rounded-full bg-blue-600"></span>
-                <span>官方参考答案：{cleanStandardAnswer}</span>
-              </div>
-              <div className="text-slate-600 leading-relaxed space-y-1.5">
-                <MathText content={tailoredFallbackExplanation.text} />
-                {tailoredFallbackExplanation.canExpand && (
-                  <button
-                    type="button"
-                    onClick={() => setExpandQuote((v) => !v)}
-                    className="inline-flex items-center text-[11px] font-semibold text-blue-600 hover:text-blue-700 hover:underline cursor-pointer"
-                  >
-                    {expandQuote ? "收起完整引用" : "展开完整引用"}
-                  </button>
-                )}
-              </div>
-            </div>
-          )}
+            );
+          })()}
         </div>
       </div>
     </div>

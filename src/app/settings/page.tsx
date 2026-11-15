@@ -296,10 +296,13 @@ function SettingsForm() {
   ]);
 
   const handleResetToDefaults = () => {
+    const qLen = rawQuestions.length;
+    const recDuration =
+      qLen <= 15 ? 20 : qLen <= 25 ? 30 : qLen <= 45 ? 60 : qLen <= 70 ? 120 : 180;
     setSelectedCountOption(DEFAULT_USER_EXAM_OPTIONS.selectedCountOption);
-    setCustomCount(10);
-    setSelectedDurationOption(DEFAULT_USER_EXAM_OPTIONS.selectedDurationOption);
-    setCustomDuration(DEFAULT_USER_EXAM_OPTIONS.customDuration);
+    setCustomCount(Math.min(10, qLen || 10));
+    setSelectedDurationOption(recDuration);
+    setCustomDuration(recDuration);
     setAllowPrev(DEFAULT_USER_EXAM_OPTIONS.allowPrev);
     setAllowMark(DEFAULT_USER_EXAM_OPTIONS.allowMark);
     setAutoSubmit(DEFAULT_USER_EXAM_OPTIONS.autoSubmit);

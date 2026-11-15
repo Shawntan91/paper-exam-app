@@ -1039,7 +1039,13 @@ export default function MistakesBankPage() {
                               {key}
                             </span>
                             <div className="flex-1">
-                              <MathText content={value} />
+                              {/^Paragraph\s*\/\s*Subheading\s*[A-G]$/i.test(String(value || "").trim()) ? (
+                                <span className="text-slate-400 italic">
+                                  选项 {key} 原文段落文本待补充（请展开上方阅读材料对照 [A-G] 段落核对）
+                                </span>
+                              ) : (
+                                <MathText content={value} />
+                              )}
                             </div>
                             {isCorrectAnswer && (
                               <span className="text-[10px] font-bold text-emerald-600 px-1.5 py-0.5 rounded bg-emerald-100 flex-shrink-0">
@@ -1074,21 +1080,32 @@ export default function MistakesBankPage() {
                     </div>
 
                     <div className="pt-2 border-t border-slate-200/60 mt-2 text-slate-600 leading-relaxed">
-                      <strong className="text-slate-800">【官方深度解析】：</strong>
-                      <MathText
-                        content={(
-                          q.explanation ||
-                          `【标准答案】${item.correctAnswer || q.officialAnswer || "详见题库"}\n【深度解析】本题聚焦学科核心概念与考纲基础规律，建议结合题干限定条件逐项排查干扰项。`
-                        )
-                          .replace(/[：:]\s*详见解析说明/g, "")
-                          .replace(
-                            /^【标准答案】[：:\s]*(?=\n|$)/m,
-                            `【标准答案】${item.correctAnswer || q.officialAnswer || "详见题库"}`
-                          )
-                          .replace(/【(参考|标准)答案】[：:\s]+([A-G]+)/g, "【$1答案】$2")
-                          .replace(/【核心考点】[：:\s]+/g, "【核心考点】")
-                          .replace(/【逐项深度辨析】\s+-\s*/g, "【逐项深度辨析】\n- ")}
-                      />
+                      {q.explanation && q.explanation.trim().length > 0 ? (
+                        <>
+                          <strong className="text-slate-800">【官方深度解析】：</strong>
+                          <MathText
+                            content={q.explanation
+                              .replace(/[：:]\s*详见解析说明/g, "")
+                              .replace(
+                                /^【标准答案】[：:\s]*(?=\n|$)/m,
+                                `【标准答案】${item.correctAnswer || q.officialAnswer || "详见题库"}`
+                              )
+                              .replace(/【(参考|标准)答案】[：:\s]+([A-G]+)/g, "【$1答案】$2")
+                              .replace(/【核心考点】[：:\s]+/g, "【核心考点】")
+                              .replace(/【逐项深度辨析】\s+-\s*/g, "【逐项深度辨析】\n- ")}
+                          />
+                        </>
+                      ) : (
+                        <div className="text-slate-500">
+                          <strong className="text-slate-700">【暂无官方文字解析】：</strong>
+                          <span>
+                            参考答案为 <strong className="text-emerald-700">{item.correctAnswer || q.officialAnswer || "详见题库"}</strong>。
+                            {q.passageContent
+                              ? "可展开上方「所属英文原文阅读材料」核对上下文，或点击下方「AI 智能名师深度答疑」获取本题专属解析。"
+                              : "可点击下方「AI 智能名师深度答疑」获取本题专属解析。"}
+                          </span>
+                        </div>
+                      )}
                     </div>
                   </div>
 

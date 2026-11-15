@@ -64,6 +64,15 @@ export default function UploadPage() {
   }, []);
 
   const handleStartParsing = (paperFile: File, answerFile: File | null) => {
+    const existingDraft = loadDraftExam();
+    if (
+      existingDraft &&
+      !window.confirm(
+        `当前已有未确认的试卷草稿《${existingDraft.title || "未命名草稿"}》，继续解析新文件将替换该草稿，是否继续？`
+      )
+    ) {
+      return;
+    }
     setIsLoading(true);
     setUploadedFiles(paperFile, answerFile);
     router.push("/parsing");

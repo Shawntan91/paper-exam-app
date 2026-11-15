@@ -457,7 +457,10 @@ export function updateStoredExamResultSilent(result: ExamResult): void {
         const itemSubj = item.subject || classifyExamSubject(item.id, item.title);
         if (itemSubj !== subject) return item;
         const itemClean = (item.id || "").replace(/^ielts-/, "").replace(/-retake-.*$/, "");
-        if (item.id === enriched.examId || itemClean === cleanId) {
+        const sameTitleInSubject = Boolean(
+          item.title && enriched.title && item.title.trim() === enriched.title.trim()
+        );
+        if (item.id === enriched.examId || itemClean === cleanId || sameTitleInSubject) {
           if (item.score !== enriched.score || item.questionCount !== enriched.totalQuestions || item.status !== "submitted") {
             recMutated = true;
             return {
@@ -1135,8 +1138,11 @@ export function loadExamResult(id: string): ExamResult | null {
     return mem;
   }
   const subj = classifyExamSubject(id);
+  const allNamespaces: ExamSubject[] = Array.from(
+    new Set<ExamSubject>([subj, "suda858", "english1", "english2", "math", "xutao", "gmat", "custom"])
+  );
   const candidateKeys = [
-    getResultStorageKey(subj, id),
+    ...allNamespaces.map((ns) => getResultStorageKey(ns, id)),
     `${KEYS.RESULT_PREFIX}${id}`,
   ];
   for (const ck of candidateKeys) {
@@ -1383,9 +1389,10 @@ function getRecentGroupKey(item: RecentExamItem): string {
 
 export function runLegacyStorageMigration(): void {
   if (typeof window === "undefined") return;
-  const MIGRATION_FLAG = "paper_exam_ns_migrated_v2";
+  const MIGRATION_FLAG = "paper_exam_ns_migrated_v3";
   try {
     if (localStorage.getItem(MIGRATION_FLAG) === "1") return;
+    localStorage.removeItem("paper_exam_ns_migrated_v2");
     const allKeys: string[] = [];
     for (let i = 0; i < localStorage.length; i++) {
       const k = localStorage.key(i);
@@ -1462,6 +1469,69 @@ export function runLegacyStorageMigration(): void {
         } catch {}
       }
     }
+
+    // 3) 迁移并同步 paper_exam_recents：将旧版 2012 快照 ID 转为规范 ID，并用规范成绩单回填真实分数与题数
+    try {
+      const recRaw = localStorage.getItem(KEYS.RECENTS);
+      if (recRaw) {
+        const parsedRecents: RecentExamItem[] = JSON.parse(recRaw);
+        if (Array.isArray(parsedRecents)) {
+          let recChanged = false;
+          const nextRecents = parsedRecents.map((item) => {
+            if (!item || !item.id) return item;
+            let nextId = canonicalizeBuiltinExamId(item.id, item.title);
+            if (isLegacyIncomplete2012EnglishOne(item.id, item)) {
+              nextId = "kaoyan-english-2012";
+            }
+            const nextSubj = item.subject || classifyExamSubject(nextId, item.title);
+            const nextSrc = inferExamSource(nextId, item.source);
+            let nextScore = item.score;
+            let nextQCount = item.questionCount;
+
+            if (item.status === "submitted") {
+              const canonNsKey = getResultStorageKey(nextSubj, nextId);
+              const canonRaw =
+                localStorage.getItem(canonNsKey) ||
+                localStorage.getItem(`${KEYS.RESULT_PREFIX}${nextId}`);
+              if (canonRaw) {
+                try {
+                  const resObj = sanitizeAndRepairExamResult(JSON.parse(canonRaw));
+                  if (resObj.score !== undefined) nextScore = resObj.score;
+                  if (resObj.totalQuestions) nextQCount = resObj.totalQuestions;
+                } catch {}
+              }
+            }
+
+            if (
+              nextId !== item.id ||
+              nextSubj !== item.subject ||
+              nextSrc !== item.source ||
+              nextScore !== item.score ||
+              nextQCount !== item.questionCount
+            ) {
+              recChanged = true;
+            }
+            return {
+              ...item,
+              id: nextId,
+              subject: nextSubj,
+              source: nextSrc,
+              score: nextScore,
+              questionCount: nextQCount,
+            };
+          });
+          if (recChanged) {
+            safeSetLocalStorage(KEYS.RECENTS, JSON.stringify(nextRecents));
+          }
+        }
+      }
+    } catch {}
+
+    // 4) 清除旧版周统计缓存快照，确保下次读取时按迁移后的规范成绩单重新聚合
+    try {
+      localStorage.removeItem("paper_study_daily_records_v1");
+    } catch {}
+
     localStorage.setItem(MIGRATION_FLAG, "1");
   } catch {}
 }

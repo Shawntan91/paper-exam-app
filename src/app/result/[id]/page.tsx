@@ -396,6 +396,12 @@ export default function ResultPage() {
       />
 
       <main className="flex-1 max-w-5xl mx-auto w-full px-4 sm:px-6 py-8">
+        {result.submittedAt && (
+          <div className="mb-3 flex items-center justify-between text-xs text-slate-500 px-1">
+            <span>交卷时间：{new Date(result.submittedAt).toLocaleString("zh-CN")}</span>
+            <span className="font-mono text-slate-400">ID: {result.examId}</span>
+          </div>
+        )}
         {/* Score Overview Card */}
         <ScoreOverview result={result} />
 
