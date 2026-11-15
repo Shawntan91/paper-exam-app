@@ -652,24 +652,24 @@ export const QuestionResultItem: React.FC<QuestionResultItemProps> = ({
               ...Array.from(officialRaw.matchAll(/[“"']([A-Za-z][^“"']{18,})[”"']/g)).map((m) => m[1]),
               ...Array.from(officialRaw.matchAll(/`([A-Za-z][^`]{18,})`/g)).map((m) => m[1]),
             ];
-            const hasEnglishQuote =
-              Boolean(passageLower) &&
-              quoteMatches.some((span) => passageLower.includes(span.trim().toLowerCase()));
-            const evidenceAppend =
-              hasOfficialExp && passageEvidence !== null && !hasEnglishQuote
-                ? passageEvidence
-                  ? `\n\n**原文定位参考：**“${passageEvidence}”`
-                  : "\n\n**原文定位参考：**（暂未在原文中自动匹配到高置信度定位句，可点击上方「展开英文原文」对照阅读）"
+            const matchedPassageQuote = passageLower
+              ? quoteMatches.find((span) => passageLower.includes(span.trim().toLowerCase()))?.trim()
+              : undefined;
+            const resolvedEvidence =
+              hasOfficialExp && passageEvidence !== null
+                ? matchedPassageQuote
+                  ? `**原文定位参考：**“${matchedPassageQuote}”`
+                  : passageEvidence
+                  ? `**原文定位参考：**“${passageEvidence}”`
+                  : "**原文定位参考：**（暂未在原文中自动匹配到高置信度定位句，可点击上方「展开英文原文」对照阅读）"
                 : "";
-            const rawExpText = hasOfficialExp
-              ? `${officialRaw}${evidenceAppend}`
-              : tailoredFallbackExplanation.text;
+            const rawMainText = hasOfficialExp ? officialRaw : tailoredFallbackExplanation.text;
             const expLimit = 280;
-            const isLongExp = rawExpText.length > expLimit;
+            const isLongExp = rawMainText.length > expLimit;
             const displayExp =
               isLongExp && !expandQuote
-                ? `${rawExpText.slice(0, expLimit).replace(/\s+\S*$/, "")}…`
-                : rawExpText;
+                ? `${rawMainText.slice(0, expLimit).replace(/\s+\S*$/, "")}…`
+                : rawMainText;
 
             return hasOfficialExp ? (
               <>
@@ -684,6 +684,11 @@ export const QuestionResultItem: React.FC<QuestionResultItemProps> = ({
                     >
                       {expandQuote ? "收起完整解析" : "展开完整解析"}
                     </button>
+                  )}
+                  {resolvedEvidence && (
+                    <div className="pt-1.5 mt-1 border-t border-slate-200/70 text-slate-600">
+                      <MathText content={resolvedEvidence} />
+                    </div>
                   )}
                 </div>
               </>
