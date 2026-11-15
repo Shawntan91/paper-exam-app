@@ -35,6 +35,11 @@ export default function UploadPage() {
   const [recents, setRecents] = useState<RecentExamItem[]>([]);
   const [draft, setDraft] = useState<any>(null);
   const [toastMsg, setToastMsg] = useState<string | null>(null);
+  const [pendingDraftReplace, setPendingDraftReplace] = useState<{
+    paperFile: File;
+    answerFile: File | null;
+    existingTitle: string;
+  } | null>(null);
 
   const showToast = (msg: string) => {
     setToastMsg(msg);
@@ -63,19 +68,23 @@ export default function UploadPage() {
     }
   }, []);
 
-  const handleStartParsing = (paperFile: File, answerFile: File | null) => {
-    const existingDraft = loadDraftExam();
-    if (
-      existingDraft &&
-      !window.confirm(
-        `当前已有未确认的试卷草稿《${existingDraft.title || "未命名草稿"}》，继续解析新文件将替换该草稿，是否继续？`
-      )
-    ) {
-      return;
-    }
+  const proceedToParsing = (paperFile: File, answerFile: File | null) => {
     setIsLoading(true);
     setUploadedFiles(paperFile, answerFile);
     router.push("/parsing");
+  };
+
+  const handleStartParsing = (paperFile: File, answerFile: File | null) => {
+    const existingDraft = loadDraftExam();
+    if (existingDraft && !draft?.isConfirmed) {
+      setPendingDraftReplace({
+        paperFile,
+        answerFile,
+        existingTitle: existingDraft.title || "未命名草稿",
+      });
+      return;
+    }
+    proceedToParsing(paperFile, answerFile);
   };
 
   const handleLoadSample = async (type: "math" | "material" | "separate_answer" | "english" | "multi") => {
@@ -349,6 +358,37 @@ export default function UploadPage() {
           )}
         </div>
       </main>
+
+      {pendingDraftReplace && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs">
+          <div className="bg-white rounded-2xl border border-slate-200 shadow-2xl max-w-md w-full p-6 space-y-4">
+            <h3 className="text-base font-bold text-slate-900">替换未确认草稿？</h3>
+            <p className="text-xs text-slate-600 leading-relaxed">
+              当前已有未确认的试卷草稿《<strong className="text-slate-800">{pendingDraftReplace.existingTitle}</strong>》，继续解析新文件将覆盖该草稿。
+            </p>
+            <div className="flex items-center justify-end gap-2.5 pt-2">
+              <button
+                type="button"
+                onClick={() => setPendingDraftReplace(null)}
+                className="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 transition cursor-pointer"
+              >
+                取消
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  const next = pendingDraftReplace;
+                  setPendingDraftReplace(null);
+                  proceedToParsing(next.paperFile, next.answerFile);
+                }}
+                className="px-4 py-2 rounded-xl text-xs font-bold text-white bg-blue-600 hover:bg-blue-700 transition cursor-pointer"
+              >
+                继续解析并替换
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

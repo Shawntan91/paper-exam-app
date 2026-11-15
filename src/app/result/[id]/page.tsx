@@ -396,12 +396,26 @@ export default function ResultPage() {
       />
 
       <main className="flex-1 max-w-5xl mx-auto w-full px-4 sm:px-6 py-8">
-        {result.submittedAt && (
-          <div className="mb-3 flex items-center justify-between text-xs text-slate-500 px-1">
-            <span>交卷时间：{new Date(result.submittedAt).toLocaleString("zh-CN")}</span>
-            <span className="font-mono text-slate-400">ID: {result.examId}</span>
-          </div>
-        )}
+        {(() => {
+          const fallbackUpdatedAt =
+            !result.submittedAt && typeof window !== "undefined"
+              ? getRecentExams().find(
+                  (r) =>
+                    r.id === result.examId ||
+                    r.id === examId ||
+                    r.id.replace(/^ielts-/, "") === (result.examId || examId).replace(/^ielts-/, "")
+                )?.updatedAt
+              : undefined;
+          const displaySubmittedAt = result.submittedAt || fallbackUpdatedAt;
+          return (
+            <div className="mb-3 flex items-center justify-between text-xs text-slate-500 px-1">
+              <span>
+                交卷时间：{displaySubmittedAt ? new Date(displaySubmittedAt).toLocaleString("zh-CN") : "暂无记录"}
+              </span>
+              <span className="font-mono text-slate-400">ID: {result.examId}</span>
+            </div>
+          );
+        })()}
         {/* Score Overview Card */}
         <ScoreOverview result={result} />
 

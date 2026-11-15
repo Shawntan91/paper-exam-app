@@ -99,6 +99,67 @@ export const QuestionResultItem: React.FC<QuestionResultItemProps> = ({
     return null;
   }, [question.passageContent, question.number, question.isCloze, question.content]);
 
+  const passageEvidence = useMemo(() => {
+    if (!question.passageContent) return null;
+    const subjTag = `${examId || ""} ${examTitle || ""} ${(question as any).subject || ""}`.toLowerCase();
+    if (
+      subjTag.includes("suda858") ||
+      subjTag.includes("858") ||
+      subjTag.includes("xutao") ||
+      subjTag.includes("政治")
+    ) {
+      return null;
+    }
+    const stopWords = new Set([
+      "the", "and", "that", "this", "with", "from", "have", "what", "which",
+      "according", "paragraph", "author", "text", "following", "true", "best",
+      "most", "likely", "often", "can", "are", "was", "were", "for", "into",
+    ]);
+    const stemClean = String(question.content || "").replace(/\s+/g, " ").trim();
+    const allOptionsText = Object.values(question.options || {}).join(" ");
+    const expHintText = String(question.explanation || "");
+    const queryWords = `${stemClean} ${allOptionsText} ${expHintText}`
+      .toLowerCase()
+      .split(/[^a-z0-9]+/)
+      .filter((w) => w.length >= 4 && !stopWords.has(w));
+    const paragraphs = question.passageContent
+      .split(/\n{2,}/)
+      .map((p) => p.trim())
+      .filter(Boolean);
+    const paraMatch = `${stemClean} ${expHintText}`.match(
+      /(?:paragraph|para\.?)\s*(\d+)|第\s*([一二三四五六七八九\d]+)\s*段/i
+    );
+    const cnNum: Record<string, number> = { 一: 1, 二: 2, 三: 3, 四: 4, 五: 5, 六: 6, 七: 7, 八: 8, 九: 9 };
+    let targetParaIdx = -1;
+    if (paraMatch) {
+      const rawP = paraMatch[1] || paraMatch[2];
+      targetParaIdx = cnNum[rawP] ? cnNum[rawP] - 1 : Math.max(0, parseInt(rawP, 10) - 1);
+    }
+    const searchPool =
+      targetParaIdx >= 0 && paragraphs[targetParaIdx]
+        ? paragraphs[targetParaIdx]
+        : question.passageContent;
+    const sentences = searchPool
+      .replace(/\n+/g, " ")
+      .split(/(?<=[.!?])\s+/)
+      .map((s) => s.trim())
+      .filter((s) => s.length >= 20);
+    let bestScore = 0;
+    let bestSent = "";
+    for (const sent of sentences) {
+      const lowerSent = sent.toLowerCase();
+      let score = 0;
+      for (const w of queryWords) {
+        if (lowerSent.includes(w)) score += 1;
+      }
+      if (score > bestScore) {
+        bestScore = score;
+        bestSent = sent;
+      }
+    }
+    return bestSent || "";
+  }, [question, examId, examTitle]);
+
   const tailoredFallbackExplanation = useMemo(() => {
     if (question.explanation && question.explanation.trim().length > 0) {
       return { text: "", canExpand: false };
@@ -585,8 +646,18 @@ export const QuestionResultItem: React.FC<QuestionResultItemProps> = ({
         <div className="pt-2 border-t border-slate-200">
           {(() => {
             const hasOfficialExp = Boolean(question.explanation && question.explanation.trim().length > 0);
+            const officialRaw = (question.explanation || "").trim();
+            const hasEnglishQuote =
+              /[“"'][A-Za-z][^“"']{18,}[”"']/.test(officialRaw) ||
+              /`[A-Za-z][^`]{18,}`/.test(officialRaw);
+            const evidenceAppend =
+              hasOfficialExp && passageEvidence !== null && !hasEnglishQuote
+                ? passageEvidence
+                  ? `\n\n**原文定位参考：**“${passageEvidence}”`
+                  : "\n\n**原文定位参考：**（暂未在原文中自动匹配到高置信度定位句，可点击上方「展开英文原文」对照阅读）"
+                : "";
             const rawExpText = hasOfficialExp
-              ? question.explanation!.trim()
+              ? `${officialRaw}${evidenceAppend}`
               : tailoredFallbackExplanation.text;
             const expLimit = 280;
             const isLongExp = rawExpText.length > expLimit;
