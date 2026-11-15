@@ -88,7 +88,11 @@ export async function POST(req: NextRequest) {
         extractedText = ocrRes.text;
       }
       console.log(`[API/PARSE] Image OCR parsed: textLen=${extractedText.length}`);
-    } else if (lowerName.endsWith(".txt") || lowerName.endsWith(".md")) {
+    } else if (
+      lowerName.endsWith(".txt") ||
+      lowerName.endsWith(".md") ||
+      (file.type || "").toLowerCase().startsWith("text/")
+    ) {
       extractedText = fileBuffer.toString("utf8");
       totalPages = 1;
       console.log(`[API/PARSE] TXT/MD parsed: textLen=${extractedText.length}`);

@@ -388,10 +388,17 @@ export default function ResultPage() {
           const acc = totalCount > 0 ? Math.round((correctCount / totalCount) * 100) : 0;
 
           // Build 3-6 axes for SVG 能力雷达图
+          const toShortRadarLabel = (name: string): string => {
+            if (name.includes("完形填空") || name.includes("Use of English")) return "完形填空";
+            const textMatch = name.match(/Text\s*(\d+)/i);
+            if (textMatch) return `阅读 Text ${textMatch[1]}`;
+            if (name.includes("新题型") || name.includes("Part B")) return "新题型";
+            return name.replace(/^Section\s+[IVX]+\s+Part\s+[AB]\s*·\s*/, "");
+          };
           const radarAxes: { label: string; value: number }[] =
             dimList.length >= 3
               ? dimList.slice(0, 6).map(([name, stat]) => ({
-                  label: name.length > 10 ? name.replace(/^Section\s+[IVX]+\s+Part\s+[AB]\s*·\s*/, "") : name,
+                  label: toShortRadarLabel(name),
                   value: stat.total > 0 ? Math.round((stat.correct / stat.total) * 100) : 0,
                 }))
               : (() => {
@@ -476,7 +483,7 @@ export default function ResultPage() {
                 {radarAxes.map((ax, idx) => {
                   const outer = getPoint(idx, 1);
                   const lbl = getPoint(idx, 1.24);
-                  const shortLbl = ax.label.length > 7 ? `${ax.label.slice(0, 7)}…` : ax.label;
+                  const shortLbl = ax.label.length > 9 ? `${ax.label.slice(0, 8)}…` : ax.label;
                   return (
                     <g key={ax.label}>
                       <line
@@ -522,7 +529,7 @@ export default function ResultPage() {
                   <h4 className="text-sm font-bold text-slate-900">全卷能力维度、能力雷达图与 AI 诊断总览</h4>
                 </div>
                 <span className="text-xs font-medium text-slate-500">
-                  综合正确率 <strong className="text-slate-800">{acc}%</strong>（做对 {correctCount} / 错 {wrongCount} / 未答 {unansweredCount}）
+                  全卷综合正确率 <strong className="text-slate-800">{acc}%</strong>（做对 {correctCount} / 全卷 {totalCount} 题，其中错 {wrongCount}、未答 {unansweredCount}）
                 </span>
               </div>
 
@@ -558,10 +565,14 @@ export default function ResultPage() {
                   <p>本次测评全部 {totalCount} 题回答正确（100%），各能力维度表现均衡扎实！建议开启计时冲刺更高难度真题或导出成绩归档。</p>
                 ) : (
                   <ul className="list-disc pl-4 space-y-1">
-                    {strongestDim && (
+                    {strongestDim && strongestDim[1].correct > 0 ? (
                       <li>
                         <strong>优势板块：</strong>「{strongestDim[0]}」掌握度最优（{strongestDim[1].correct}/{strongestDim[1].total}，
                         {strongestDim[1].total > 0 ? Math.round((strongestDim[1].correct / strongestDim[1].total) * 100) : 0}%），保持现有做题手感即可。
+                      </li>
+                    ) : (
+                      <li>
+                        <strong>当前现状诊断：</strong>本次尚无得分优势板块（各维度答对题数均为 0），建议先从错题与未作答题逐项夯实基础概念后再计时模拟。
                       </li>
                     )}
                     {weakDims.length > 0 && (

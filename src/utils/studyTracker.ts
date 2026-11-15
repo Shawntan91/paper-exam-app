@@ -9,6 +9,7 @@
 
 import { ExamResult } from "../types/exam";
 import { getRecentExams, loadExamResult } from "./storage";
+import { isLegacyIncomplete2012EnglishOne } from "./examSubject";
 import { getVocabRecords } from "./vocabStorage";
 import { getAllQuestionProgress } from "./userProgress";
 
@@ -562,14 +563,16 @@ export function getWeeklyReport(weekOffset = 0): WeeklyReportData {
       if (r.status !== "submitted") return;
       const res = loadExamResult(r.id);
       if (!res) return;
-      const cid = res.examId || r.id;
+      const rawCid = res.examId || r.id;
+      const cid = rawCid === "exam-mw0rratp-4i0a" ? "kaoyan-english-2012" : rawCid;
       if (seen.has(cid)) return;
       seen.add(cid);
       const ds = formatLocalDate(new Date(res.submittedAt || r.updatedAt));
       if (!weekDateSet.has(ds)) return;
-      const answered = (res.questionDetails || []).filter(
+      const answeredDetails = (res.questionDetails || []).filter(
         (q) => !q.isUnanswered && q.userAnswer && q.userAnswer !== "未作答"
-      ).length;
+      );
+      const answered = answeredDetails.length;
       const qCount = res.answeredCount !== undefined ? res.answeredCount : answered;
       if (qCount <= 0) return;
       const subjName = detectSubject(res.title || r.title || r.id);
@@ -577,7 +580,7 @@ export function getWeeklyReport(weekOffset = 0): WeeklyReportData {
         label: res.title || r.title || cid,
         dateStr: ds,
         questions: qCount,
-        correct: res.correctCount || 0,
+        correct: res.questionDetails ? answeredDetails.filter((q) => q.isCorrect).length : (res.correctCount || 0),
         type: "exam",
       });
     });
@@ -712,7 +715,10 @@ export function autoBackfillFromHistory(): Record<string, DailyStudyRecord> {
       if (item.status === "submitted" && item.updatedAt) {
         const res = loadExamResult(item.id);
         if (!res) return;
-        const canonicalId = res.examId || item.id;
+        const rawCid = res.examId || item.id;
+        const canonicalId = isLegacyIncomplete2012EnglishOne(rawCid, res)
+          ? "kaoyan-english-2012"
+          : rawCid;
         if (countedExamIds.has(canonicalId)) return;
         countedExamIds.add(canonicalId);
 
@@ -741,7 +747,12 @@ export function autoBackfillFromHistory(): Record<string, DailyStudyRecord> {
             ? res.answeredCount
             : validAnsweredDetails.length;
         const qCount = Math.max(0, answeredCount);
-        const cCount = qCount > 0 ? Math.max(0, res.correctCount || 0) : 0;
+        const cCount =
+          qCount > 0
+            ? res.questionDetails && res.questionDetails.length > 0
+              ? validAnsweredDetails.filter((d) => d.isCorrect).length
+              : Math.max(0, res.correctCount || 0)
+            : 0;
         const timeSec = qCount > 0 ? Math.max(0, res.timeSpentSeconds || 0) : 0;
         const subj = detectSubject(res.title || item.title || item.id);
 

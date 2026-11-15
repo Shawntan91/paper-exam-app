@@ -133,10 +133,13 @@ export default function HomePage() {
   };
 
   const resolveCanonicalExamId = (id: string, title?: string): string => {
+    if (id === "exam-mw0rratp-4i0a") return "kaoyan-english-2012";
     if (!id.startsWith("exam-")) return id;
     const t = title || "";
     const yr = t.match(/(20\d{2})/)?.[1];
-    if (yr && t.includes("英语（一）")) return `kaoyan-english-${yr}`;
+    if (yr && (t.includes("英语（一）") || t.includes("英语(一)") || (t.includes("英语") && !t.includes("英语二") && !t.includes("英语（二）") && !t.includes("英语(二)")))) {
+      return `kaoyan-english-${yr}`;
+    }
     if (yr && t.includes("858") && t.includes("真题")) return `suda858-real-${yr}`;
     const xtSet = t.match(/徐涛[^0-9]*第?(\d+)套/);
     if (xtSet) return `xutao-set-${xtSet[1]}`;
@@ -3073,7 +3076,7 @@ export default function HomePage() {
                       {item.status === "submitted" ? (
                         <>
                           <Link
-                            href={`/result/${item.id}`}
+                            href={`/result/${resolveCanonicalExamId(item.id, item.title)}`}
                             className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition shadow-xs cursor-pointer"
                           >
                             <FileCheck2 className="w-3.5 h-3.5" />
@@ -3089,7 +3092,7 @@ export default function HomePage() {
                         </>
                       ) : item.status === "in_progress" ? (
                         <Link
-                          href={`/exam/${item.id}`}
+                          href={`/exam/${resolveCanonicalExamId(item.id, item.title)}`}
                           className="inline-flex items-center gap-1 px-3.5 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold transition shadow-xs cursor-pointer"
                         >
                           <span>继续答题</span>
@@ -3097,7 +3100,7 @@ export default function HomePage() {
                         </Link>
                       ) : (
                         <Link
-                          href={`/exam/${item.id}`}
+                          href={`/exam/${resolveCanonicalExamId(item.id, item.title)}`}
                           className="inline-flex items-center gap-1 px-3.5 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold transition shadow-xs cursor-pointer"
                         >
                           <span>立即开考</span>

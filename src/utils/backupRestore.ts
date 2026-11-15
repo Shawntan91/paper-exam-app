@@ -5,30 +5,38 @@
 
 import { getUploadedWallpaper, saveUploadedWallpaper } from "./backgroundStorage";
 import { pruneStorageToFreeSpace, isQuotaExceededError } from "./storage";
+import {
+  classifyExamSubject,
+  getResultStorageKey,
+  inferExamSource,
+  isBuiltinExamId,
+  isLegacyIncomplete2012EnglishOne,
+  stripResultPrefixAndNamespace,
+} from "./examSubject";
 
 function isBuiltinStaticExamKey(key: string): boolean {
-  const id = key.replace(/^paper_exam_/, "");
-  return (
-    id.startsWith("kaoyan-english-") ||
-    id.startsWith("suda858-") ||
-    id.startsWith("xutao-") ||
-    id.startsWith("math2027-") ||
-    id.startsWith("english2-") ||
-    id.startsWith("gmat-")
-  );
+  return isBuiltinExamId(key);
+}
+
+function isLegacy2012EnglishThirtyQKey(keyOrId: string, parsed?: any): boolean {
+  return isLegacyIncomplete2012EnglishOne(keyOrId, parsed);
 }
 
 function getRecentDedupeKey(item: any): string {
-  const id = String(item?.id || "").trim();
-  const t = String(item?.title || "").trim().toLowerCase();
-  const s = `${id} ${t}`.toLowerCase();
-  let cat = "other";
-  if (s.includes("858") || s.includes("材料学") || s.includes("suda858")) cat = "suda858";
-  else if (s.includes("english2") || s.includes("英语二")) cat = "english2";
-  else if (s.includes("英语") || s.includes("english")) cat = "english";
-  else if (s.includes("政治") || s.includes("xutao") || s.includes("徐涛")) cat = "politics";
-  else if (s.includes("数学") || s.includes("math")) cat = "math";
-  return cat !== "other" && t ? `${cat}__${t}` : `id__${id}`;
+  const rawId = String(item?.id || "").trim();
+  const cid = isLegacyIncomplete2012EnglishOne(rawId, item) ? "kaoyan-english-2012" : rawId;
+  const subject = item?.subject || classifyExamSubject(cid, item?.title);
+  const canonicalBase = cid.replace(/-retake-.*$/, "");
+  // 严格按「科目 + 规范试卷 ID」去重；绝不按标题归并不同 ID 试卷（彻底修复 H1 合并丢卷）
+  return `${subject}__${canonicalBase}`;
+}
+
+export function estimateBackupSizeBytes(payload: BackupDataPayload | Record<string, string>): number {
+  try {
+    return new TextEncoder().encode(JSON.stringify(payload)).length;
+  } catch {
+    return JSON.stringify(payload).length * 2;
+  }
 }
 
 export function normalizeAndDedupeRecents(list: any[]): any[] {
@@ -37,8 +45,12 @@ export function normalizeAndDedupeRecents(list: any[]): any[] {
   const map = new Map<string, any>();
   const seenIds = new Set<string>();
 
-  for (const item of list) {
-    if (!item || !item.id) continue;
+  for (const rawItem of list) {
+    if (!rawItem || !rawItem.id) continue;
+    const isLegacy2012 = isLegacy2012EnglishThirtyQKey(String(rawItem.id), rawItem);
+    const item = isLegacy2012
+      ? { ...rawItem, id: "kaoyan-english-2012", questionCount: Math.max(45, Number(rawItem.questionCount || 0)) }
+      : rawItem;
     const key = getRecentDedupeKey(item);
     const prev = map.get(key);
     if (!prev) {
@@ -47,9 +59,19 @@ export function normalizeAndDedupeRecents(list: any[]): any[] {
         seenIds.add(item.id);
       }
     } else {
+      const prevIsCanonical = prev.id === "kaoyan-english-2012" && Number(prev.questionCount || 0) >= 45;
+      const curIsCanonical = item.id === "kaoyan-english-2012" && Number(item.questionCount || 0) >= 45;
       const prevRank = statusRank[prev.status] ?? 0;
       const curRank = statusRank[item.status] ?? 0;
-      if (curRank > prevRank || (curRank === prevRank && (item.updatedAt || 0) > (prev.updatedAt || 0))) {
+      const shouldReplace =
+        (curIsCanonical && !prevIsCanonical && curRank >= prevRank) ||
+        (curRank > prevRank) ||
+        (curRank === prevRank &&
+          Number(item.questionCount || 0) > Number(prev.questionCount || 0)) ||
+        (curRank === prevRank &&
+          Number(item.questionCount || 0) === Number(prev.questionCount || 0) &&
+          (item.updatedAt || 0) > (prev.updatedAt || 0));
+      if (shouldReplace) {
         seenIds.delete(prev.id);
         map.set(key, item);
         seenIds.add(item.id);
@@ -91,6 +113,94 @@ export function countBackupSummary(
   } catch {}
 
   return { examCount, resultCount, mistakeCount, vocabCount };
+}
+
+export interface BackupMergePreview {
+  totalExamsInBackup: number;
+  newExams: number;
+  existingExams: number;
+  conflictExams: number;
+  newMistakes: number;
+  existingMistakes: number;
+  newVocab: number;
+  existingVocab: number;
+}
+
+/**
+ * 在执行增量合并前，预览“新增 / 已存在 / 冲突”条目统计
+ */
+export function previewBackupMerge(lsData: Record<string, string>): BackupMergePreview {
+  const preview: BackupMergePreview = {
+    totalExamsInBackup: 0,
+    newExams: 0,
+    existingExams: 0,
+    conflictExams: 0,
+    newMistakes: 0,
+    existingMistakes: 0,
+    newVocab: 0,
+    existingVocab: 0,
+  };
+  if (typeof window === "undefined") return preview;
+
+  try {
+    const impRecents = lsData["paper_exam_recents"]
+      ? normalizeAndDedupeRecents(JSON.parse(lsData["paper_exam_recents"]))
+      : [];
+    preview.totalExamsInBackup = impRecents.length;
+    const curRecents = normalizeAndDedupeRecents(
+      JSON.parse(localStorage.getItem("paper_exam_recents") || "[]")
+    );
+    const byId = new Map<string, any>();
+    const byKey = new Map<string, any>();
+    for (const c of curRecents) {
+      byId.set(c.id, c);
+      byKey.set(getRecentDedupeKey(c), c);
+    }
+    for (const imp of impRecents) {
+      const localMatch = byId.get(imp.id) || byKey.get(getRecentDedupeKey(imp));
+      if (!localMatch) {
+        preview.newExams++;
+      } else {
+        const sameStatus = localMatch.status === imp.status;
+        const sameScore = (localMatch.score ?? null) === (imp.score ?? null);
+        const sameQCount = (localMatch.questionCount ?? 0) === (imp.questionCount ?? 0);
+        if (sameStatus && sameScore && sameQCount) {
+          preview.existingExams++;
+        } else {
+          preview.conflictExams++;
+        }
+      }
+    }
+  } catch {}
+
+  try {
+    const impMistakes = lsData["paper_mistake_bank"] ? JSON.parse(lsData["paper_mistake_bank"]) : [];
+    const curMistakes = JSON.parse(localStorage.getItem("paper_mistake_bank") || "[]");
+    const curIds = new Set(Array.isArray(curMistakes) ? curMistakes.map((m: any) => m?.id).filter(Boolean) : []);
+    if (Array.isArray(impMistakes)) {
+      const seen = new Set<string>();
+      for (const m of impMistakes) {
+        if (!m?.id || seen.has(m.id)) continue;
+        seen.add(m.id);
+        if (curIds.has(m.id)) preview.existingMistakes++;
+        else preview.newMistakes++;
+      }
+    }
+  } catch {}
+
+  try {
+    const impVocab = lsData["paper_vocab_records_v1"] ? JSON.parse(lsData["paper_vocab_records_v1"]) : {};
+    const curVocab = JSON.parse(localStorage.getItem("paper_vocab_records_v1") || "{}");
+    const curSet = new Set(curVocab && typeof curVocab === "object" ? Object.keys(curVocab) : []);
+    if (impVocab && typeof impVocab === "object") {
+      for (const k of Object.keys(impVocab)) {
+        if (curSet.has(k)) preview.existingVocab++;
+        else preview.newVocab++;
+      }
+    }
+  } catch {}
+
+  return preview;
 }
 
 export interface BackupMetadata {
@@ -332,8 +442,10 @@ export async function restoreFromBackup(
     if (rawV) beforeVocabCount = Object.keys(JSON.parse(rawV)).length;
   } catch {}
 
-  // 恢复前先执行一轮主动瘦身，清理无用户答案的大体积静态试卷缓存，腾出空间
-  pruneStorageToFreeSpace();
+  // 仅在“覆盖恢复”模式下预先清理未作答缓存；增量合并模式绝不主动删除本机已有试卷
+  if (mode === "replace") {
+    pruneStorageToFreeSpace();
+  }
 
   const safeRestoreSet = (key: string, val: string): boolean => {
     if (typeof window === "undefined") return false;
@@ -519,20 +631,74 @@ export async function restoreFromBackup(
       }
 
       if (mode === "merge") {
+        // 清理/跳过旧 30 题 2012 英语（一）残余快照，防止与规范 45 题版本闪烁
+        let impExamParsed: any = null;
+        try {
+          impExamParsed = JSON.parse(val);
+        } catch {}
+        if (isLegacy2012EnglishThirtyQKey(key, impExamParsed)) {
+          continue;
+        }
         if (!localStorage.getItem(key)) {
           safeRestoreSet(key, val);
         }
       } else {
-        safeRestoreSet(key, val);
+        let impExamParsed: any = null;
+        try {
+          impExamParsed = JSON.parse(val);
+        } catch {}
+        if (!isLegacy2012EnglishThirtyQKey(key, impExamParsed)) {
+          safeRestoreSet(key, val);
+        }
       }
     } else if (key.startsWith("paper_result_")) {
+      let impResParsed: any = null;
+      try {
+        impResParsed = JSON.parse(val);
+      } catch {}
+      // 严禁把旧版 <45 题 2012 英语快照覆盖/混入当前规范 45 题版本
+      if (isLegacy2012EnglishThirtyQKey(key, impResParsed)) {
+        const hasCanonical2012 =
+          Boolean(localStorage.getItem("paper_result_english1_kaoyan-english-2012")) ||
+          Boolean(localStorage.getItem("paper_result_kaoyan-english-2012")) ||
+          Boolean(localStorageData["paper_result_english1_kaoyan-english-2012"]) ||
+          Boolean(localStorageData["paper_result_kaoyan-english-2012"]);
+        if (hasCanonical2012 || mode === "merge") {
+          continue;
+        }
+      }
       resultCount++;
+      const resSubj =
+        impResParsed?.subject ||
+        classifyExamSubject(impResParsed?.examId, impResParsed?.title, key);
+      const rawResId =
+        impResParsed?.examId || stripResultPrefixAndNamespace(key);
+      const nsResultKey = getResultStorageKey(resSubj, rawResId);
+      const legacyUnNsKey = `paper_result_${rawResId}`;
+
       if (mode === "merge") {
-        if (!localStorage.getItem(key)) {
-          safeRestoreSet(key, val);
+        // 本地优先策略：先检查本机命名空间键与旧键；本机已有有效记录则绝不覆盖
+        const curRaw = localStorage.getItem(nsResultKey) || localStorage.getItem(legacyUnNsKey);
+        if (!curRaw) {
+          const outVal = impResParsed
+            ? JSON.stringify({
+                ...impResParsed,
+                subject: resSubj,
+                source: inferExamSource(rawResId, impResParsed.source),
+              })
+            : val;
+          safeRestoreSet(nsResultKey, outVal);
+        } else {
+          try {
+            const curParsed = JSON.parse(curRaw);
+            // 仅当本机是旧版 <45 题残余快照且备份为完整规范版时才升级补齐，其他冲突一律本机优先
+            if (isLegacy2012EnglishThirtyQKey(key, curParsed) && !isLegacy2012EnglishThirtyQKey(key, impResParsed)) {
+              safeRestoreSet(nsResultKey, val);
+            }
+          } catch {}
         }
       } else {
-        safeRestoreSet(key, val);
+        safeRestoreSet(nsResultKey, val);
       }
     } else if (key === "paper_exam_recents") {
       try {
@@ -540,39 +706,94 @@ export async function restoreFromBackup(
         if (mode === "merge") {
           const curRaw = localStorage.getItem("paper_exam_recents") || "[]";
           const curRecents = normalizeAndDedupeRecents(JSON.parse(curRaw));
-          const mergedList: any[] = [...curRecents];
-          const seenKey = new Set<string>();
-          const seenId = new Set<string>();
+          const mergedMap = new Map<string, any>();
 
           for (const item of curRecents) {
-            seenId.add(item.id);
-            seenKey.add(getRecentDedupeKey(item));
+            mergedMap.set(getRecentDedupeKey(item), item);
           }
 
           for (const item of impRecents) {
             const dKey = getRecentDedupeKey(item);
-            if (!seenKey.has(dKey) && !seenId.has(item.id)) {
-              seenKey.add(dKey);
-              seenId.add(item.id);
-              mergedList.push(item);
+            const existing = mergedMap.get(dKey);
+            if (!existing) {
+              mergedMap.set(dKey, item);
               addedExams++;
             } else {
               existingExamsSkipped++;
+              // 增量合并严格坚持“本地优先”：只有本机是旧版残缺 2012 (<45题) 时才用备份规范版补全
+              if (
+                isLegacy2012EnglishThirtyQKey(existing.id, existing) &&
+                !isLegacy2012EnglishThirtyQKey(item.id, item)
+              ) {
+                mergedMap.set(dKey, { ...existing, ...item });
+              }
             }
           }
 
-          safeRestoreSet("paper_exam_recents", JSON.stringify(mergedList));
+          safeRestoreSet("paper_exam_recents", JSON.stringify(Array.from(mergedMap.values())));
         } else {
           safeRestoreSet("paper_exam_recents", JSON.stringify(impRecents));
         }
       } catch {
+        if (mode === "replace" || !localStorage.getItem(key)) {
+          safeRestoreSet(key, val);
+        }
+      }
+    } else if (key === "paper_upload_history" || key === "paper_exam_upload_history") {
+      if (mode === "merge") {
+        try {
+          const curRaw = localStorage.getItem(key);
+          const curList = curRaw ? JSON.parse(curRaw) : [];
+          const impList = JSON.parse(val);
+          if (Array.isArray(curList) && Array.isArray(impList)) {
+            const byKey = new Map<string, any>();
+            for (const item of curList) {
+              if (!item) continue;
+              byKey.set(String(item.id || `${item.title || ""}_${item.questionCount || ""}`), item);
+            }
+            for (const item of impList) {
+              if (!item) continue;
+              const k = String(item.id || `${item.title || ""}_${item.questionCount || ""}`);
+              if (!byKey.has(k)) {
+                byKey.set(k, item);
+              }
+            }
+            safeRestoreSet(key, JSON.stringify(Array.from(byKey.values())));
+          }
+        } catch {
+          if (!localStorage.getItem(key)) safeRestoreSet(key, val);
+        }
+      } else {
         safeRestoreSet(key, val);
       }
     } else {
-      // 其他配置项（VIP凭证、背景设置、作答偏好）直接写入
-      safeRestoreSet(key, val);
-      if (key === "paper_exam_vip_status") stats.vipRestored = true;
-      if (key === "paper_exam_bg_settings") stats.themeRestored = true;
+      // 增量合并模式：严禁覆盖当前外观主题/壁纸、学习打卡汇总、草稿、作答偏好及已激活 VIP
+      if (mode === "merge") {
+        if (
+          key === "paper_exam_bg_settings" ||
+          key === "paper_exam_draft" ||
+          key === "paper_exam_current" ||
+          key === "paper_exam_saved_options" ||
+          key === "paper_study_daily_records_v1" ||
+          key === "paper_study_goal_v1"
+        ) {
+          if (key !== "paper_exam_bg_settings" && !localStorage.getItem(key)) {
+            safeRestoreSet(key, val);
+          }
+        } else if (key === "paper_exam_vip_status") {
+          if (!localStorage.getItem(key)) {
+            safeRestoreSet(key, val);
+            stats.vipRestored = true;
+          }
+        } else if (!localStorage.getItem(key)) {
+          safeRestoreSet(key, val);
+        }
+      } else {
+        // 覆盖模式：配置项（VIP凭证、背景设置、作答偏好）直接写入
+        safeRestoreSet(key, val);
+        if (key === "paper_exam_vip_status") stats.vipRestored = true;
+        if (key === "paper_exam_bg_settings") stats.themeRestored = true;
+      }
     }
   }
 
@@ -594,10 +815,17 @@ export async function restoreFromBackup(
     if (vRaw) finalVocabCount = Object.keys(JSON.parse(vRaw)).length;
   } catch {}
 
+  // 统计当前最终有效成绩单数量
+  let finalResultCount = 0;
+  for (let i = 0; i < localStorage.length; i++) {
+    const k = localStorage.key(i);
+    if (k && k.startsWith("paper_result_")) finalResultCount++;
+  }
+
   stats.examCount = finalRecentsCount;
   stats.mistakeCount = finalMistakesCount;
   stats.vocabCount = finalVocabCount;
-  stats.resultCount = resultCount;
+  stats.resultCount = mode === "merge" ? finalResultCount : resultCount;
 
   if (mode === "merge") {
     stats.newExamsAdded = addedExams;
@@ -617,12 +845,22 @@ export async function restoreFromBackup(
     }
   }
 
-  // 4. 恢复自定义壁纸至 IndexedDB
+  // 4. 恢复自定义壁纸至 IndexedDB（仅在覆盖模式或增量合并且本机无自定义壁纸时执行）
   if (wallpaperData) {
     try {
-      await saveUploadedWallpaper(wallpaperData);
+      if (mode === "replace") {
+        await saveUploadedWallpaper(wallpaperData);
+      }
     } catch {}
   }
+
+  // 清理内存缓存以确保成绩单/试卷状态读取最新合并结果
+  try {
+    const { clearAllMemoryStores } = require("./storage");
+    if (typeof clearAllMemoryStores === "function") {
+      clearAllMemoryStores();
+    }
+  } catch {}
 
   // 5. 立即重新校准今日学习统计与周报数据，避免导入后出现数字漂移
   try {
@@ -637,12 +875,14 @@ export async function restoreFromBackup(
   window.dispatchEvent(new Event("mistake-bank-changed"));
   window.dispatchEvent(new Event("vocab-records-changed"));
   window.dispatchEvent(new CustomEvent("paper-recent-exams-changed", { detail: { restored: true } }));
-  try {
-    const bgRaw = localStorage.getItem("paper_exam_bg_settings");
-    if (bgRaw) {
-      window.dispatchEvent(new CustomEvent("paper-exam-bg-changed", { detail: JSON.parse(bgRaw) }));
-    }
-  } catch {}
+  if (mode === "replace" || stats.themeRestored) {
+    try {
+      const bgRaw = localStorage.getItem("paper_exam_bg_settings");
+      if (bgRaw) {
+        window.dispatchEvent(new CustomEvent("paper-exam-bg-changed", { detail: JSON.parse(bgRaw) }));
+      }
+    } catch {}
+  }
 
   return stats;
 }

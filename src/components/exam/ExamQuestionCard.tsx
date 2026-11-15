@@ -112,12 +112,16 @@ export const ExamQuestionCard: React.FC<ExamQuestionCardProps> = ({
             ) : isMulti ? (
               <span className="px-2.5 py-0.5 bg-purple-100 text-purple-800 border border-purple-200 rounded-full text-[11px] sm:text-xs font-bold flex items-center gap-1">
                 <span>多项选择题</span>
-                <span className="text-[10px] font-medium text-purple-700">(2分 · 可多选)</span>
+                <span className="text-[10px] font-medium text-purple-700">
+                  ({question.points !== undefined ? question.points : 2}分 · 可多选)
+                </span>
               </span>
             ) : (
               <span className="px-2.5 py-0.5 bg-slate-100 text-slate-700 border border-slate-200 rounded-full text-[11px] sm:text-xs font-medium flex items-center gap-1">
                 <span>单项选择题</span>
-                <span className="text-[10px] text-slate-500">(1分 · 4选1)</span>
+                <span className="text-[10px] text-slate-500">
+                  ({question.points !== undefined ? question.points : 1}分 · 4选1)
+                </span>
               </span>
             )}
           </div>

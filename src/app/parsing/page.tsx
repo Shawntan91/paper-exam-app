@@ -102,8 +102,13 @@ export default function ParsingPage() {
 
         const baseTitle = paper!.name.replace(/\.[^/.]+$/, "");
         const examTitle = answer ? `${baseTitle}（含独立答案绑定）` : `${baseTitle}`;
+        const { classifyExamSubject, createNamespacedExamId } = await import("@/utils/examSubject");
+        const detectedSubject = classifyExamSubject(undefined, `${examTitle} ${paper!.name}`);
 
         saveDraftExam({
+          id: createNamespacedExamId(detectedSubject, "custom"),
+          subject: detectedSubject,
+          source: "uploaded",
           title: examTitle,
           originalFileName: answer ? `${paper!.name} + ${answer.name}` : paper!.name,
           questions: data.questions,

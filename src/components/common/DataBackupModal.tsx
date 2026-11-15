@@ -20,6 +20,8 @@ import {
   exportBackupToFile,
   restoreFromBackup,
   countBackupSummary,
+  previewBackupMerge,
+  BackupMergePreview,
   RestoreStats,
   BackupDataPayload,
 } from "@/utils/backupRestore";
@@ -49,6 +51,7 @@ export const DataBackupModal: React.FC<DataBackupModalProps> = ({
   const [restoreMode, setRestoreMode] = useState<"merge" | "replace">("merge");
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [filePreview, setFilePreview] = useState<BackupDataPayload["meta"] | null>(null);
+  const [mergePreview, setMergePreview] = useState<BackupMergePreview | null>(null);
   const [rawJsonText, setRawJsonText] = useState<string>("");
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [restoreResult, setRestoreResult] = useState<RestoreStats | null>(null);
@@ -103,6 +106,7 @@ export const DataBackupModal: React.FC<DataBackupModalProps> = ({
         if (parsed?.meta?.app === "paper-exam-app") {
           const lsData = parsed.localStorageData || {};
           const unified = countBackupSummary(lsData, parsed.meta.summary);
+          setMergePreview(previewBackupMerge(lsData));
           setFilePreview({
             ...parsed.meta,
             summary: {
@@ -116,10 +120,12 @@ export const DataBackupModal: React.FC<DataBackupModalProps> = ({
         } else {
           setErrorMsg("该文件不属于本站备份数据，缺少 paper-exam-app 标识");
           setFilePreview(null);
+          setMergePreview(null);
         }
       } catch {
         setErrorMsg("JSON 语法解析失败，文件可能已损坏");
         setFilePreview(null);
+        setMergePreview(null);
       }
     };
     reader.readAsText(file);
@@ -148,6 +154,12 @@ export const DataBackupModal: React.FC<DataBackupModalProps> = ({
       const res = await restoreFromBackup(rawJsonText, restoreMode);
       setRestoreResult(res);
       setStats(getLocalDataStats());
+      try {
+        const parsed = JSON.parse(rawJsonText);
+        if (parsed?.localStorageData) {
+          setMergePreview(previewBackupMerge(parsed.localStorageData));
+        }
+      } catch {}
       if (onRestored) onRestored();
     } catch (err: any) {
       const msg = err?.message || "";
@@ -322,7 +334,18 @@ export const DataBackupModal: React.FC<DataBackupModalProps> = ({
                     </div>
                     <button
                       type="button"
-                      onClick={() => fileInputRef.current?.click()}
+                      onClick={() => {
+                        if (fileInputRef.current) {
+                          fileInputRef.current.value = "";
+                        }
+                        setSelectedFile(null);
+                        setFilePreview(null);
+                        setMergePreview(null);
+                        setRawJsonText("");
+                        setRestoreResult(null);
+                        setErrorMsg(null);
+                        fileInputRef.current?.click();
+                      }}
                       className="text-xs text-indigo-600 hover:text-indigo-800 font-bold cursor-pointer"
                     >
                       重新选择
@@ -367,7 +390,7 @@ export const DataBackupModal: React.FC<DataBackupModalProps> = ({
                       >
                         <div className="font-bold text-xs">✨ 增量合并（推荐）</div>
                         <div className="text-[10px] text-slate-500 mt-0.5">
-                          保留本机现有做题记录，取两者最新掌握状态
+                          保留本机现有做题记录与当前主题外观，仅合并缺失/更新数据
                         </div>
                       </button>
 
@@ -387,6 +410,37 @@ export const DataBackupModal: React.FC<DataBackupModalProps> = ({
                       </button>
                     </div>
                   </div>
+
+                  {(() => {
+                    const backupBytes = selectedFile?.size || new TextEncoder().encode(rawJsonText || "").length;
+                    const isOversized = backupBytes > 4 * 1024 * 1024;
+                    if (!isOversized) return null;
+                    return (
+                      <div className="rounded-xl bg-amber-50 border border-amber-300 p-2.5 text-[11px] text-amber-900 leading-relaxed">
+                        ⚠️ 检测到备份文件体积较大（<strong>{(backupBytes / (1024 * 1024)).toFixed(2)} MB</strong>，接近 Safari 5MB 本地存储上限），建议导入前先清理旧缓存或使用“增量合并”模式，避免触发浏览器配额限制。
+                      </div>
+                    );
+                  })()}
+
+                  {restoreMode === "merge" && mergePreview && (
+                    <div className="rounded-xl bg-white/90 border border-indigo-100 p-2.5 text-[11px] text-slate-600 space-y-1">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="font-bold text-indigo-900">合并对比预览（本地优先，不覆盖主题与独有试卷）：</span>
+                        <span className="text-[10px] font-mono text-slate-500">
+                          {((selectedFile?.size || rawJsonText.length) / 1024).toFixed(1)} KB
+                        </span>
+                      </div>
+                      <div className="flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-[10px]">
+                        <span className="text-emerald-700 font-semibold">试卷新增 {mergePreview.newExams} 套</span>
+                        <span className="text-slate-500">已存在 {mergePreview.existingExams} 套</span>
+                        <span className="text-amber-700 font-semibold">冲突保留较新 {mergePreview.conflictExams} 套</span>
+                      </div>
+                      <div className="flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-[10px] text-slate-500">
+                        <span>错题：+{mergePreview.newMistakes} / 已有 {mergePreview.existingMistakes}</span>
+                        <span>词汇：+{mergePreview.newVocab} / 已有 {mergePreview.existingVocab}</span>
+                      </div>
+                    </div>
+                  )}
 
                   <button
                     type="button"

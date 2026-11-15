@@ -60,10 +60,21 @@ export const FileUploader: React.FC<FileUploaderProps> = ({
   const allowedExtensions = [".pdf", ".docx", ".jpg", ".jpeg", ".png", ".txt", ".md"];
 
   const validateFile = (file: File): boolean => {
-    const cleanName = (file.name || "").normalize("NFC").trim();
+    let cleanName = (file.name || "").normalize("NFC").trim();
+    try {
+      if (/%[0-9A-Fa-f]{2}/.test(cleanName)) {
+        cleanName = decodeURIComponent(cleanName).normalize("NFC").trim();
+      }
+    } catch {}
     const dotIdx = cleanName.lastIndexOf(".");
     const ext = dotIdx >= 0 ? cleanName.slice(dotIdx).toLowerCase() : "";
-    if (!allowedExtensions.includes(ext)) {
+    const mime = (file.type || "").toLowerCase();
+    const mimeSupported =
+      mime.startsWith("text/") ||
+      mime === "application/pdf" ||
+      mime.includes("wordprocessingml") ||
+      mime.startsWith("image/");
+    if (!allowedExtensions.includes(ext) && !(ext === "" && mimeSupported)) {
       setError(`文件《${cleanName || "未知文件"}》格式不被支持，仅限 PDF / DOCX / JPG / PNG / TXT / MD`);
       return false;
     }
@@ -232,13 +243,14 @@ export const FileUploader: React.FC<FileUploaderProps> = ({
           ref={multiInputRef}
           type="file"
           multiple
-          accept=".pdf,.docx,.jpg,.jpeg,.png,.txt,.md,text/plain,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,image/*"
-          className="hidden"
+          accept=".pdf,.docx,.jpg,.jpeg,.png,.txt,.md"
+          className="sr-only"
           onChange={(e) => {
-            if (e.target.files && e.target.files.length > 0) {
-              handleMultipleFiles(Array.from(e.target.files));
-            }
+            const files = Array.from(e.target.files || []);
             e.target.value = "";
+            if (files.length > 0) {
+              handleMultipleFiles(files);
+            }
           }}
         />
 
@@ -327,7 +339,13 @@ export const FileUploader: React.FC<FileUploaderProps> = ({
 
                 <button
                   type="button"
-                  onClick={() => setPaperFile(null)}
+                  onClick={() => {
+                    setPaperFile(null);
+                    setError(null);
+                    setAutoDetectedMsg(null);
+                    if (paperInputRef.current) paperInputRef.current.value = "";
+                    if (multiInputRef.current) multiInputRef.current.value = "";
+                  }}
                   className="p-1 text-slate-400 hover:text-red-600 transition"
                   title="移除此试卷"
                 >
@@ -371,13 +389,14 @@ export const FileUploader: React.FC<FileUploaderProps> = ({
             <input
               ref={paperInputRef}
               type="file"
-              accept=".pdf,.docx,.jpg,.jpeg,.png,.txt,.md,text/plain,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,image/*"
-              className="hidden"
+              accept=".pdf,.docx,.jpg,.jpeg,.png,.txt,.md"
+              className="sr-only"
               onChange={(e) => {
-                if (e.target.files && e.target.files[0]) {
-                  handleSlotFile(e.target.files[0], "paper");
-                }
+                const file = e.target.files?.[0];
                 e.target.value = "";
+                if (file) {
+                  handleSlotFile(file, "paper");
+                }
               }}
             />
           </div>
@@ -422,7 +441,13 @@ export const FileUploader: React.FC<FileUploaderProps> = ({
 
                 <button
                   type="button"
-                  onClick={() => setAnswerFile(null)}
+                  onClick={() => {
+                    setAnswerFile(null);
+                    setError(null);
+                    setAutoDetectedMsg(null);
+                    if (answerInputRef.current) answerInputRef.current.value = "";
+                    if (multiInputRef.current) multiInputRef.current.value = "";
+                  }}
                   className="p-1 text-slate-400 hover:text-red-600 transition"
                   title="移除答案文件"
                 >
@@ -466,13 +491,14 @@ export const FileUploader: React.FC<FileUploaderProps> = ({
             <input
               ref={answerInputRef}
               type="file"
-              accept=".pdf,.docx,.jpg,.jpeg,.png,.txt,.md,text/plain,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,image/*"
-              className="hidden"
+              accept=".pdf,.docx,.jpg,.jpeg,.png,.txt,.md"
+              className="sr-only"
               onChange={(e) => {
-                if (e.target.files && e.target.files[0]) {
-                  handleSlotFile(e.target.files[0], "answer");
-                }
+                const file = e.target.files?.[0];
                 e.target.value = "";
+                if (file) {
+                  handleSlotFile(file, "answer");
+                }
               }}
             />
           </div>

@@ -1,7 +1,8 @@
 "use client";
 
-import React from "react";
+import React, { useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { ExamResult } from "@/types/exam";
 import { formatTime } from "@/utils/timer";
 import { CheckCircle, XCircle, AlertCircle, Clock, Award, RotateCcw, BookOpen } from "lucide-react";
@@ -11,8 +12,19 @@ interface ScoreOverviewProps {
 }
 
 export const ScoreOverview: React.FC<ScoreOverviewProps> = ({ result }) => {
+  const router = useRouter();
+  const [showRetakeChoiceModal, setShowRetakeChoiceModal] = useState(false);
   const isPracticeMode = result.answerMode === "practice";
   const isAiMode = result.answerMode === "ai";
+
+  // 动态计算单/多选题平均分值文案（避免自定义 2分/题 卷仍显示 “1分/题”）
+  const singleDetails = (result.questionDetails || []).filter(
+    (d) => d.question?.type !== "multiple_choice" && !d.question?.isCloze
+  );
+  const singlePointsEach =
+    singleDetails.length > 0 && singleDetails.every((d) => (d.maxPoints || d.question?.points || 1) === (singleDetails[0].maxPoints || singleDetails[0].question?.points || 1))
+      ? singleDetails[0].maxPoints || singleDetails[0].question?.points || 1
+      : null;
 
   return (
     <div className="bg-white rounded-3xl border border-slate-200 p-5 sm:p-8 shadow-sm mb-8">
@@ -42,7 +54,7 @@ export const ScoreOverview: React.FC<ScoreOverviewProps> = ({ result }) => {
             <div className="text-xs uppercase font-bold text-blue-600 tracking-wider mb-1">试卷得分</div>
             <div className="text-3xl sm:text-4xl font-black text-blue-700 font-mono">
               {result.score}
-              <span className="text-base sm:text-lg text-slate-500 font-semibold result-score-denom"> / {result.totalScore}</span>
+              <span className="text-base sm:text-lg text-slate-600 font-semibold result-score-denom"> / {result.totalScore}</span>
             </div>
             <div className="text-[11px] text-blue-500 mt-1 font-medium">
               得分率 {result.scoreRate !== undefined ? result.scoreRate : (result.totalScore > 0 ? Math.round((result.score / result.totalScore) * 100) : 0)}%
@@ -55,7 +67,7 @@ export const ScoreOverview: React.FC<ScoreOverviewProps> = ({ result }) => {
               {result.accuracyRate}%
             </div>
             <div className="text-[11px] text-emerald-600 mt-1 font-medium">
-              答对 {result.correctCount} / 已答 {result.answeredCount} 题
+              答对 {result.correctCount} / 已答 {result.answeredCount} 题（分母：已作答题数）
             </div>
           </div>
 
@@ -84,9 +96,9 @@ export const ScoreOverview: React.FC<ScoreOverviewProps> = ({ result }) => {
         <div className="flex flex-wrap items-center justify-center gap-3 -mt-3 mb-8 text-xs">
           <div className="px-4 py-2 bg-blue-50/80 border border-blue-200/60 rounded-xl text-slate-700 flex items-center gap-2 shadow-xs">
             <span className="w-2 h-2 rounded-full bg-blue-500"></span>
-            <span>单选题（1分/题）：</span>
+            <span>{singlePointsEach ? `单选题（${singlePointsEach}分/题）：` : "单选题："}</span>
             <strong className="text-blue-700 font-mono text-sm">{result.singleChoiceScore}</strong>
-            <span className="text-slate-400">/ {result.singleChoiceTotal} 分</span>
+            <span className="text-slate-500">/ {result.singleChoiceTotal} 分</span>
           </div>
           <div className="px-4 py-2 bg-purple-50/80 border border-purple-200/60 rounded-xl text-slate-700 flex items-center gap-2 shadow-xs">
             <span className="w-2 h-2 rounded-full bg-purple-500"></span>
@@ -148,13 +160,14 @@ export const ScoreOverview: React.FC<ScoreOverviewProps> = ({ result }) => {
           </Link>
         )}
 
-        <Link
-          href={`/settings?examId=${result.examId}`}
-          className="flex items-center justify-center gap-2 px-6 py-3 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold rounded-2xl transition text-center"
+        <button
+          type="button"
+          onClick={() => setShowRetakeChoiceModal(true)}
+          className="flex items-center justify-center gap-2 px-6 py-3 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold rounded-2xl transition text-center cursor-pointer"
         >
           <RotateCcw className="w-4 h-4" />
           <span>再练一次</span>
-        </Link>
+        </button>
 
         <Link
           href="/"
@@ -163,6 +176,63 @@ export const ScoreOverview: React.FC<ScoreOverviewProps> = ({ result }) => {
           <span>返回首页</span>
         </Link>
       </div>
+
+      {/* Retake Mode Prompt Modal */}
+      {showRetakeChoiceModal && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-fade-in"
+          onClick={() => setShowRetakeChoiceModal(false)}
+        >
+          <div
+            className="bg-white rounded-3xl shadow-2xl border border-slate-200 max-w-sm w-full p-6 space-y-4 text-left"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center shrink-0">
+                <RotateCcw className="w-5 h-5" />
+              </div>
+              <div>
+                <h3 className="text-base font-bold text-slate-900">选择重考方式</h3>
+                <p className="text-xs text-slate-500 mt-0.5 line-clamp-1">{result.title}</p>
+              </div>
+            </div>
+
+            <p className="text-xs text-slate-600 leading-relaxed bg-slate-50 p-3 rounded-xl border border-slate-100">
+              推荐选择<strong className="text-slate-900">「全新重考」</strong>，将清空上次作答与剩余计时；如需参考历史作答继续修改，可选择「继续上次作答」。
+            </p>
+
+            <div className="flex flex-col gap-2 pt-1">
+              <button
+                type="button"
+                onClick={() => {
+                  setShowRetakeChoiceModal(false);
+                  router.push(`/settings?examId=${encodeURIComponent(result.examId)}&retake=true`);
+                }}
+                className="w-full py-2.5 px-4 bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold rounded-xl shadow-sm transition cursor-pointer"
+              >
+                全新重考（清空作答与计时）
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setShowRetakeChoiceModal(false);
+                  router.push(`/settings?examId=${encodeURIComponent(result.examId)}&continue=true`);
+                }}
+                className="w-full py-2.5 px-4 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold rounded-xl transition cursor-pointer"
+              >
+                继续上次作答（保留历史答案）
+              </button>
+              <button
+                type="button"
+                onClick={() => setShowRetakeChoiceModal(false)}
+                className="w-full py-2 text-xs text-slate-400 hover:text-slate-600 transition cursor-pointer"
+              >
+                取消
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

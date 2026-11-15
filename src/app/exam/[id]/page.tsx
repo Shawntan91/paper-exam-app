@@ -160,6 +160,10 @@ export default function ExamRoomPage() {
 
   useEffect(() => {
     if (!examId) return;
+    if (examId === "exam-mw0rratp-4i0a") {
+      router.replace("/exam/kaoyan-english-2012");
+      return;
+    }
 
     if (!isExamIdUnlocked(examId)) {
       setVipBlocked(true);
@@ -177,9 +181,34 @@ export default function ExamRoomPage() {
 
     // 1. Try local/session/memory storage
     const loaded = loadExam(examId);
-    if (loaded) {
+    if (loaded && loaded.questions && loaded.questions.length > 0) {
       initExamState(loaded);
       return;
+    }
+
+    // 1b. If uploaded exam was slimmed into IndexedDB, hydrate asynchronously before server fallback
+    if (loaded && (!loaded.questions || loaded.questions.length === 0)) {
+      const { inferExamSource } = require("@/utils/examSubject");
+      const { loadExamAsync } = require("@/utils/storage");
+      if (inferExamSource(loaded.id, loaded.source) === "uploaded") {
+        let active = true;
+        setLoadingServerExam(true);
+        Promise.resolve(loadExamAsync(examId))
+          .then((hydrated: Exam | null) => {
+            if (!active) return;
+            if (hydrated && hydrated.questions && hydrated.questions.length > 0) {
+              initExamState(hydrated);
+            } else {
+              setLoadError("未能从本地离线库恢复该上传试卷题目，请重新上传原文件或从数据备份恢复。");
+            }
+          })
+          .finally(() => {
+            if (active) setLoadingServerExam(false);
+          });
+        return () => {
+          active = false;
+        };
+      }
     }
 
     // 2. Server API fallback for built-in exams
@@ -241,22 +270,31 @@ export default function ExamRoomPage() {
         if (!isMounted) return;
 
         if (fetchedData && fetchedData.questions && fetchedData.questions.length > 0) {
-          const durationMinutes = Math.round(defaultDuration / 60) || 60;
+          let hydratedQuestions = fetchedData.questions;
+          if (loaded?.questionIds && loaded.questionIds.length > 0) {
+            const qMap = new Map(hydratedQuestions.map((q: any) => [q.id, q]));
+            const filtered = loaded.questionIds.map((qid: string) => qMap.get(qid)).filter(Boolean);
+            if (filtered.length > 0) hydratedQuestions = filtered;
+          }
+          const durationMinutes = Math.round((loaded?.duration || defaultDuration) / 60) || 60;
+          const { classifyExamSubject, inferExamSource } = require("@/utils/examSubject");
           const recoveredExam: Exam = {
             id: examId,
-            title: fetchedData.title,
-            originalFileName: `${fetchedData.title}.docx`,
-            questions: fetchedData.questions,
-            duration: defaultDuration,
-            startTime: Date.now(),
-            answers: {},
-            markedQuestions: [],
-            currentQuestion: 0,
-            status: "in_progress",
-            answerMode: "official",
-            settings: {
+            subject: loaded?.subject || classifyExamSubject(examId, fetchedData.title),
+            source: inferExamSource(examId, loaded?.source),
+            title: loaded?.title || fetchedData.title,
+            originalFileName: loaded?.originalFileName || `${fetchedData.title}.docx`,
+            questions: hydratedQuestions,
+            duration: loaded?.duration || defaultDuration,
+            startTime: loaded?.startTime || Date.now(),
+            answers: loaded?.answers || {},
+            markedQuestions: loaded?.markedQuestions || [],
+            currentQuestion: loaded?.currentQuestion || 0,
+            status: loaded?.status || "in_progress",
+            answerMode: loaded?.answerMode || "official",
+            settings: loaded?.settings || {
               title: fetchedData.title,
-              questionCount: fetchedData.questions.length,
+              questionCount: hydratedQuestions.length,
               durationMinutes,
               allowPrev: true,
               allowMark: true,

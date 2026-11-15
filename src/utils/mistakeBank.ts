@@ -122,6 +122,9 @@ function buildDefaultStructuredExplanation(q: Question, correctAnsStr?: string):
         B: `从内在机理与实践路径层面精准把握了「${shortTopic}」的本质规定，符合权威结论，故 ${upperK} 正确。`,
         C: `从逻辑关联与战略地位角度揭示了「${shortTopic}」的科学内涵，契合标准答案，故 ${upperK} 正确。`,
         D: `从价值指向与语境搭配维度完全对应「${shortTopic}」的设问重心，无逻辑瑕疵，故 ${upperK} 正确。`,
+        E: `紧承前文逻辑脉络并与后续论述自然过渡，准确回应「${shortTopic}」语境要求，故 ${upperK} 正确。`,
+        F: `精准衔接上下文论证主题与关键指代关系，完整填补「${shortTopic}」处语义空缺，故 ${upperK} 正确。`,
+        G: `与「${shortTopic}」所在段落的核心论点及篇章转折照应严密，语义贯通，故 ${upperK} 正确。`,
       };
       lines.push(
         `- **选项 ${upperK}（${val}）**：${
@@ -135,6 +138,9 @@ function buildDefaultStructuredExplanation(q: Question, correctAnsStr?: string):
         B: `未能契合题干限定的前置条件或逻辑方向，主客体/因果关系存在偏差，故 ${upperK} 排除。`,
         C: `表述范围失当或与核心定理/考纲规范提法相悖，不符合题干语境要求，故 ${upperK} 排除。`,
         D: `混淆了相近概念边界或将局部特征作不当延伸，与标准结论不符，故 ${upperK} 排除。`,
+        E: `话题重心或指代关系与「${shortTopic}」上下段落脱节，代入后逻辑不连贯，故 ${upperK} 排除。`,
+        F: `该段落论证方向与「${shortTopic}」所在位置语义衔接不匹配，属于多余干扰段，故 ${upperK} 排除。`,
+        G: `前后承接关系及转折重心偏离「${shortTopic}」上下文脉络，故 ${upperK} 排除。`,
       };
       lines.push(
         `- **选项 ${upperK}（${val}）**：${
@@ -229,10 +235,22 @@ export function getMistakeBank(): MistakeItem[] {
           const cleanedContent = updatedQuestion.content
             .replace(/解析册的P\d+可获取本套题目的文字版及视频版解[析]?。/g, "")
             .replace(/融人/g, "融入")
+            .replace(/若千/g, "若干")
+            .replace(/收人/g, "收入")
+            .replace(/主又/g, "主义")
+            .replace(/步化/g, "变化")
+            .replace(/摩画/g, "擘画")
+            .replace(/机（）构/g, "机构")
+            .replace(/第一-次/g, "第一次")
+            .replace(/完全--致/g, "完全一致")
             .replace(/白立自强/g, "自立自强")
             .replace(/关键技术问隧/g, "关键技术问题")
             .replace(/在现阶段，爱主义/g, "在现阶段，爱国主义")
             .replace(/权衡利、解决问题/g, "权衡利弊、解决问题")
+            .replace(
+              /^观的重要文献中，阐明了）$/,
+              "1845年春，马克思在《关于费尔巴哈的提纲》这一标志着科学世界观形成的重要文献中，阐明了（）"
+            )
             .replace(/我国宪法C$/g, "我国宪法（）")
             .replace(/内核是C$/g, "内核是（）")
             .replace(/\(）\./g, "（）")
@@ -279,8 +297,16 @@ export function getMistakeBank(): MistakeItem[] {
           }
         }
         if (typeof updatedQuestion.explanation === "string") {
+          const fallbackAns = updatedCorrectAnswer || updatedQuestion.officialAnswer || "详见题库";
           const cleanedExp = updatedQuestion.explanation
-            .replace(/【参考答案】\s+([A-G])/g, "【参考答案】$1");
+            .replace(/^【标准答案】[：:\s]*(?=\n|$)/m, `【标准答案】${fallbackAns}`)
+            .replace(/【(参考|标准)答案】[：:\s]+([A-G]+)/g, "【$1答案】$2")
+            .replace(/【核心考点】[：:\s]+/g, "【核心考点】")
+            .replace(/收人/g, "收入")
+            .replace(/主又/g, "主义")
+            .replace(/若千/g, "若干")
+            .replace(/\r(angle|ightarrow)/g, "\\r$1")
+            .replace(/(\\langle[^$\n]*?)(?:\r|[ \t]*)angle\b/g, "$1\\rangle");
           if (cleanedExp !== updatedQuestion.explanation) {
             updatedQuestion.explanation = cleanedExp;
             hasCleaned = true;

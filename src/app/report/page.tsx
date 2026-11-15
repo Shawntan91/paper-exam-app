@@ -338,15 +338,21 @@ export default function StudyReportPage() {
               viewBox="0 0 700 240"
               className="w-full min-w-[550px] h-56 select-none font-sans"
             >
-              {/* 背景参考横线 */}
-              <line x1="40" y1="30" x2="680" y2="30" stroke="#f1f5f9" strokeWidth="1" />
-              <line x1="40" y1="80" x2="680" y2="80" stroke="#f1f5f9" strokeWidth="1" />
-              <line x1="40" y1="130" x2="680" y2="130" stroke="#f1f5f9" strokeWidth="1" />
-              <line x1="40" y1="180" x2="680" y2="180" stroke="#e2e8f0" strokeWidth="1" />
+              {/* 背景参考横线与左侧Y轴标签 */}
+              <line x1="72" y1="30" x2="680" y2="30" stroke="#f1f5f9" strokeWidth="1" />
+              <text x="66" y="34" textAnchor="end" fill="#94a3b8" fontSize="9" fontFamily="monospace">
+                100%
+              </text>
+              <line x1="72" y1="80" x2="680" y2="80" stroke="#f1f5f9" strokeWidth="1" />
+              <line x1="72" y1="130" x2="680" y2="130" stroke="#f1f5f9" strokeWidth="1" />
+              <line x1="72" y1="180" x2="680" y2="180" stroke="#e2e8f0" strokeWidth="1" />
+              <text x="66" y="183" textAnchor="end" fill="#94a3b8" fontSize="9" fontFamily="monospace">
+                0%
+              </text>
 
-              {/* 60% 及格基准线 */}
+              {/* 60% 及格基准线（左侧独立轴区标注，避免与周一柱状图/数值重叠） */}
               <line
-                x1="40"
+                x1="72"
                 y1="90"
                 x2="680"
                 y2="90"
@@ -354,15 +360,15 @@ export default function StudyReportPage() {
                 strokeDasharray="4 4"
                 strokeWidth="1.5"
               />
-              <text x="45" y="85" fill="#10b981" fontSize="10" fontWeight="bold">
-                及格基准 60%
+              <text x="66" y="93" textAnchor="end" fill="#059669" fontSize="9.5" fontWeight="bold">
+                及格 60%
               </text>
 
               {/* 1. 柱状图：每日做题量 */}
               {report.dailyMetrics.map((day, idx) => {
-                const xCenter = 80 + 88 * idx;
+                const xCenter = 114 + 86 * idx;
                 const barWidth = 32;
-                const barHeight = (day.questions / maxQuestions) * 110;
+                const barHeight = day.questions > 0 ? Math.max(6, (day.questions / maxQuestions) * 110) : 0;
                 const barY = 180 - barHeight;
                 const isSelected = selectedDayIndex === idx;
 
@@ -383,16 +389,28 @@ export default function StudyReportPage() {
                       className="transition-colors group-hover:fill-slate-50"
                     />
 
-                    {/* 实体柱 */}
-                    <rect
-                      x={xCenter - barWidth / 2}
-                      y={barY}
-                      width={barWidth}
-                      height={Math.max(4, barHeight)}
-                      rx="8"
-                      fill={isSelected ? "#3b82f6" : "#93c5fd"}
-                      className="transition-all duration-300 group-hover:fill-blue-500"
-                    />
+                    {/* 实体柱：仅在当日本周有做题时绘制高度 > 0 的蓝色柱子 */}
+                    {day.questions > 0 ? (
+                      <rect
+                        x={xCenter - barWidth / 2}
+                        y={barY}
+                        width={barWidth}
+                        height={barHeight}
+                        rx="8"
+                        fill={isSelected ? "#3b82f6" : "#93c5fd"}
+                        className="transition-all duration-300 group-hover:fill-blue-500"
+                      />
+                    ) : (
+                      <line
+                        x1={xCenter - barWidth / 2}
+                        y1="180"
+                        x2={xCenter + barWidth / 2}
+                        y2="180"
+                        stroke="#cbd5e1"
+                        strokeWidth="2"
+                        strokeLinecap="round"
+                      />
+                    )}
 
                     {/* 柱顶数字 */}
                     {day.questions > 0 && (
@@ -439,7 +457,7 @@ export default function StudyReportPage() {
                 const points: { x: number; y: number; acc: number }[] = [];
                 report.dailyMetrics.forEach((d, idx) => {
                   if (d.accuracy !== null) {
-                    const x = 80 + 88 * idx;
+                    const x = 114 + 86 * idx;
                     const y = 180 - (d.accuracy / 100) * 150;
                     points.push({ x, y, acc: d.accuracy });
                   }

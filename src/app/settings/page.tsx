@@ -23,7 +23,10 @@ import { Clock, Sliders, Play, Shuffle, Flag, Undo2, CheckSquare, BookmarkCheck,
 function SettingsForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const examIdParam = searchParams.get("examId") || searchParams.get("id");
+  const rawExamIdParam = searchParams.get("examId") || searchParams.get("id");
+  const examIdParam = rawExamIdParam === "exam-mw0rratp-4i0a" ? "kaoyan-english-2012" : rawExamIdParam;
+  const isRetakeParam = searchParams.get("retake") === "true";
+  const isContinueParam = searchParams.get("continue") === "true";
 
   const [rawQuestions, setRawQuestions] = useState<Question[]>([]);
   const [title, setTitle] = useState("在线选择题练习");
@@ -76,7 +79,21 @@ function SettingsForm() {
         modeToUse = existing.answerMode;
         if (existing.answers && Object.keys(existing.answers).length > 0) {
           setExistingAnswers(existing.answers);
-          setKeepPastAnswers(true); // Default to keeping past answers when retaking
+          // 仅在显式点击“继续上次作答”且非重考模式时保留历史作答；默认/全新重考必须清空作答与计时
+          setKeepPastAnswers(isContinueParam && !isRetakeParam);
+        }
+        if (questionsToUse.length === 0) {
+          const { loadExamAsync } = require("@/utils/storage");
+          Promise.resolve(loadExamAsync(examIdParam)).then((hydrated: any) => {
+            const hqs =
+              hydrated?.masterQuestions && hydrated.masterQuestions.length > (hydrated?.questions?.length || 0)
+                ? hydrated.masterQuestions
+                : hydrated?.questions || [];
+            if (hqs.length > 0) {
+              setRawQuestions(hqs);
+              setCustomCount(Math.min(10, hqs.length));
+            }
+          });
         }
       } else {
         const existingRes = loadExamResult(examIdParam);
@@ -218,7 +235,7 @@ function SettingsForm() {
       }
     }
     setHasLoadedSavedOptions(true);
-  }, [examIdParam, router]);
+  }, [examIdParam, isContinueParam, isRetakeParam, router]);
 
   // 实时自动持久化用户选项（只要开启了“记忆我选项”，用户任何点击调整立即自动保存，刷新不丢失）
   useEffect(() => {
@@ -382,10 +399,16 @@ function SettingsForm() {
       selectedDurationOption === -1 ? Math.max(1, customDuration) : selectedDurationOption;
 
     const draftExam = loadDraftExam();
+    const { classifyExamSubject, createNamespacedExamId, inferExamSource } = require("@/utils/examSubject");
+    const targetSubject = classifyExamSubject(
+      examIdParam || draftExam?.id,
+      draftExam?.title || title
+    );
     const examId =
       examIdParam ||
       (draftExam?.id && !draftExam.id.startsWith("exam-") ? draftExam.id : null) ||
-      `exam-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`;
+      createNamespacedExamId(targetSubject, "custom");
+    const examSource = inferExamSource(examId, draftExam?.source);
 
     // Save user exam options if remember options is enabled
     if (rememberOptions) {
@@ -408,6 +431,8 @@ function SettingsForm() {
 
     const exam: Exam = {
       id: examId,
+      subject: targetSubject,
+      source: examSource,
       title,
       questions: finalQuestions,
       masterQuestions: rawQuestions,
@@ -484,8 +509,9 @@ function SettingsForm() {
               className="sr-only peer"
             />
             <div
+              style={rememberOptions ? { backgroundColor: "#2563eb" } : undefined}
               className={`w-11 h-6 rounded-full peer peer-focus:outline-none peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all ${
-                rememberOptions ? "!bg-blue-600" : "bg-slate-200"
+                rememberOptions ? "!bg-blue-600 remember-toggle-active" : "bg-slate-200"
               }`}
             ></div>
           </label>

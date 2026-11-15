@@ -187,9 +187,19 @@ ${userPrompt ? `【考生的专项疑问】：${userPrompt}` : "请重点剖析�
 }
 
 function inferSubject(subject: string, examTitle: string, question: any): string {
+  const qId = String(question?.id || "").toLowerCase();
+  const titleLower = String(examTitle || "").toLowerCase();
+  // 0. Strong examId / examTitle precedence to prevent Politics "材料" false positive
+  if (qId.startsWith("xutao-") || titleLower.includes("徐涛") || titleLower.includes("考研政治")) {
+    return "考研政治";
+  }
+  if (qId.startsWith("suda858-") || titleLower.includes("858") || titleLower.includes("材料科学")) {
+    return "苏州大学858材料学";
+  }
+
   // 1. Direct explicit match
   const explicit = `${subject || ""} ${question?.subject || ""}`.trim().toLowerCase();
-  if (explicit.includes("858") || explicit.includes("材料")) return "苏州大学858材料学";
+  if (explicit.includes("858") || explicit.includes("材料科学") || explicit.includes("材料学")) return "苏州大学858材料学";
   if (explicit.includes("英语") || explicit.includes("english")) return "考研英语";
   if (
     explicit.includes("政治") ||
@@ -215,7 +225,6 @@ function inferSubject(subject: string, examTitle: string, question: any): string
   const content = question?.content || "";
   const passageTitle = question?.passageTitle || "";
   const pId = question?.passageId || "";
-  const qId = question?.id || "";
   const combined = `${subject} ${examTitle} ${content} ${passageTitle} ${pId} ${qId}`.toLowerCase();
 
   // Politics check (check first to prevent philosophy / dialectics from being misclassified)
@@ -413,20 +422,26 @@ function buildSpecificOptionAnalysis(
     }
     if (role === "wrong") {
       const engWrongAngles: Record<string, string> = {
-        A: `⚠️ **语境搭配偏差**：选项「${val}」代入原文后与空格前后的动宾/介词框架不匹配，属于字面义似是而非的词汇干扰，故排除 A。`,
+        A: `⚠️ **语境搭配偏差**：选项「${val}」代入原文后与空格前后的动宾/介词框架不匹配，属于字面义似是而非的干扰，故排除 A。`,
         B: `⚠️ **逻辑方向不符**：选项「${val}」未能呼应上下文句间的因果/转折线索，语义重心偏离段落主旨，故排除 B。`,
-        C: `⚠️ **语义范围失当**：选项「${val}」在篇章语境中存在概念外延扩大或感情色彩与作者态度相悖的问题，故排除 C。`,
-        D: `⚠️ **细节张冠李戴**：选项「${val}」将原文局部细节作不当延伸，不符合空格所在长难句的语法与修饰关系，故排除 D。`,
+        C: `⚠️ **语义范围失当**：选项「${val}」在篇章语境中存在概念外延扩大或与作者态度线索相悖的问题，故排除 C。`,
+        D: `⚠️ **细节张冠李戴**：选项「${val}」将原文局部信息作不当延伸，不符合所在段落或长难句的衔接逻辑，故排除 D。`,
       };
-      return engWrongAngles[optKey] || engWrongAngles.A;
+      return (
+        engWrongAngles[optKey] ||
+        `⚠️ **语篇衔接不匹配**：选项「${val}」未能与空前后的指代关系、逻辑连接或段落主题形成有效呼应，故排除 ${optKey}。`
+      );
     }
     const engCorrectAngles: Record<string, string> = {
-      A: `📌 **语境与搭配依据**：选项「${val}」在词义色彩与固定搭配上同原文空格前后高度契合，准确还原作者核心论点，故 A 正确。`,
-      B: `📌 **篇章逻辑复现**：选项「${val}」精准承接上下文的语义递进或转折呼应，符合考研英语完形/阅读的同义复现原则，故 B 正确。`,
-      C: `📌 **主旨与句法契合**：选项「${val}」完全符合所在句的主谓宾语义搭配及段落中心思想，无过度推断，故 C 正确。`,
-      D: `📌 **原文精准对应**：选项「${val}」是对原文关键信息与逻辑链条的准确概括与搭配选择，语法与语境双重合规，故 D 正确。`,
+      A: `📌 **语境与搭配依据**：选项「${val}」在词义色彩与上下文呼应上高度契合，准确还原作者核心论点，故 A 正确。`,
+      B: `📌 **篇章逻辑复现**：选项「${val}」精准承接上下文的语义递进或转折呼应，符合同义复现原则，故 B 正确。`,
+      C: `📌 **主旨与句法契合**：选项「${val}」完全符合所在句或段落间的衔接脉络与中心思想，无过度推断，故 C 正确。`,
+      D: `📌 **原文精准对应**：选项「${val}」是对原文关键信息与逻辑链条的准确衔接，语境与语法双重合规，故 D 正确。`,
     };
-    return engCorrectAngles[optKey] || engCorrectAngles.A;
+    return (
+      engCorrectAngles[optKey] ||
+      `📌 **篇章衔接依据**：选项「${val}」与上下文段落间的语义复现及逻辑脉络高度吻合，故 ${optKey} 正确。`
+    );
   }
 
   if (subject === "考研政治") {
@@ -635,15 +650,14 @@ function generateAcademicDiagnosis({
     }
   }
 
-  // 4. 引用试卷题库补充解析（仅在包含额外干货时追加，避免与上方逐项依据重复）
+  // 4. 避免与下方“题目官方解析”全文及上方逐项剖析重复截断堆砌；仅在无逐项析出且含额外补充要点时简要提示
   if (explanation && explanation.trim()) {
-    const cleanExp = explanation.replace(/[：:]\s*详见解析说明/g, "").slice(0, 360).trim();
-    const isRedundant =
-      correctKeys.length === 1 &&
-      Boolean(extractOptionAnalysis(explanation, correctKeys[0])) &&
-      cleanExp.length < 90;
-    if (cleanExp && !isRedundant) {
-      parts.push(`\n> **【题库补充说明】**：${cleanExp}${explanation.length > 360 ? "..." : ""}`);
+    const hasExtractedAny =
+      wrongSelected.some((k) => Boolean(extractOptionAnalysis(explanation, k))) ||
+      correctKeys.some((k) => Boolean(extractOptionAnalysis(explanation, k)));
+    const cleanExp = explanation.replace(/[：:]\s*详见解析说明/g, "").trim();
+    if (cleanExp && !hasExtractedAny && paulingNote === null) {
+      parts.push(`\n> **【解析要点补充】**：${cleanExp}`);
     }
   }
 

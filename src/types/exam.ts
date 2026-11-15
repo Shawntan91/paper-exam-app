@@ -2,6 +2,17 @@ import { Question } from "./question";
 
 export type AnswerMode = "official" | "ai" | "practice";
 
+export type ExamSubject =
+  | "suda858"
+  | "english1"
+  | "english2"
+  | "math"
+  | "xutao"
+  | "gmat"
+  | "custom";
+
+export type ExamSource = "builtin" | "uploaded";
+
 export interface ExamSettings {
   title: string;
   questionCount: number;
@@ -16,9 +27,13 @@ export interface ExamSettings {
 
 export interface Exam {
   id: string;
+  subject?: ExamSubject;
+  source?: ExamSource;
   title: string;
   originalFileName?: string;
   questions: Question[];
+  questionIds?: string[];
+  questionsInIndexedDb?: boolean;
   duration: number; // in seconds
   startTime?: number; // timestamp in ms
   submittedAt?: number;
@@ -48,6 +63,8 @@ export interface QuestionDetailResult {
 
 export interface ExamResult {
   examId: string;
+  subject?: ExamSubject;
+  source?: ExamSource;
   title: string;
   score: number;
   totalScore: number;

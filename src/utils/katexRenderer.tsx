@@ -24,11 +24,12 @@ export const MathText: React.FC<MathTextProps> = ({
     let text = raw
       // Auto-heal ASCII control chars accidentally produced from unescaped JSON LaTeX commands
       .replace(/\r(angle|ightarrow)/g, "\\r$1")
+      .replace(/(\\langle[^$\n]*?)(?:\r|[ \t]*)angle\b/g, "$1\\rangle")
       .replace(/\t(ext|heta|imes|o\b)/g, "\\t$1")
       .replace(/\x08(ar|eta)/g, "\\b$1")
       .replace(/\f(rac)/g, "\\f$1")
       // Heal common unclosed math fragments ending with \langle...\bar{x}y without closing \rangle$
-      .replace(/(\$\([^$\n]*\\langle[^$\n]*)\r?$/gm, (_, expr) => {
+      .replace(/(\$\([^$\n]*\\langle[^$\n]*?)[ \t\r]*$/gm, (_, expr) => {
         if (expr.split("$").length % 2 === 0) {
           const closed = expr.includes("\\rangle") ? expr : `${expr}\\rangle`;
           return `${closed}$`;
@@ -38,6 +39,8 @@ export const MathText: React.FC<MathTextProps> = ({
 
     // 0. Clean isolated colons and bracket colons: "】：", "）：", "**：", line-starting colons
     text = text
+      .replace(/【(参考|标准)答案】[：:\s]+([A-G]+)/g, "【$1答案】$2")
+      .replace(/【核心考点】[：:\s]+/g, "【核心考点】")
       .replace(/】[：:]\s*/g, "】 ")
       .replace(/）\*\*[：:]\s*/g, "）** ")
       .replace(/\*\*[：:]\s*/g, "** ")
@@ -89,6 +92,10 @@ export const MathText: React.FC<MathTextProps> = ({
       if (match.includes("<span") || match.includes("<div") || match.includes("@@MATH_TOKEN_")) return match;
       return saveMath(renderKatex(match, false));
     });
+
+    // Escape literal crystallographic direction brackets like <110> or <11-20> outside math tokens
+    // so dangerouslySetInnerHTML does not swallow them as unknown HTML tags.
+    text = text.replace(/<([0-9\-][^>\n]{0,24})>/g, "&lt;$1&gt;");
 
     // 2. Parse Markdown Formatting
     const lines = text.split("\n");

@@ -71,11 +71,27 @@ export const QuestionResultItem: React.FC<QuestionResultItemProps> = ({
       const m = passage.match(pat);
       if (m && typeof m.index === "number") {
         const idx = m.index;
-        const start = Math.max(0, passage.lastIndexOf(".", Math.max(0, idx - 1)) + 1);
+        // 向前回溯到完整句子边界，避免在长句中截断单词导致 "n the court" 这类半截词
+        const rawSentStart = Math.max(
+          passage.lastIndexOf("\n", Math.max(0, idx - 1)) + 1,
+          passage.lastIndexOf(". ", Math.max(0, idx - 1)) + 2,
+          passage.lastIndexOf("! ", Math.max(0, idx - 1)) + 2,
+          passage.lastIndexOf("? ", Math.max(0, idx - 1)) + 2
+        );
+        let start = rawSentStart >= 0 ? rawSentStart : 0;
+        if (idx - start > 260) {
+          const nextSpace = passage.indexOf(" ", idx - 220);
+          start = nextSpace !== -1 && nextSpace < idx ? nextSpace + 1 : Math.max(0, idx - 220);
+        }
         let end = passage.indexOf(".", idx + m[0].length);
-        if (end === -1 || end - start > 340) end = Math.min(passage.length, idx + 180);
-        else end += 1;
-        const snippet = passage.slice(Math.max(start, idx - 160), end).replace(/\s+/g, " ").trim();
+        if (end === -1 || end - idx > 220) {
+          const endSpace = passage.indexOf(" ", Math.min(passage.length, idx + m[0].length + 120));
+          end = endSpace !== -1 ? endSpace : Math.min(passage.length, idx + m[0].length + 140);
+        } else {
+          end += 1;
+        }
+        end = Math.max(end, Math.min(passage.length, idx + m[0].length + 24));
+        const snippet = passage.slice(start, end).replace(/\s+/g, " ").trim();
         if (snippet.length > 12) return snippet;
       }
     }
@@ -104,20 +120,36 @@ export const QuestionResultItem: React.FC<QuestionResultItemProps> = ({
           .join("、")
       : "";
 
+    const subjTag = `${examId || ""} ${examTitle || ""} ${(question as any).subject || ""}`.toLowerCase();
+    const is858Subject =
+      subjTag.includes("suda858") ||
+      subjTag.includes("858") ||
+      subjTag.includes("材料科学") ||
+      subjTag.includes("材料学");
+    const isPoliticsSubject =
+      subjTag.includes("xutao") ||
+      subjTag.includes("政治") ||
+      subjTag.includes("马原") ||
+      subjTag.includes("毛中特");
+
     let domainHint = "紧扣题干核心限定词与概念内涵进行比对，排除因果倒置或范围错位的干扰项";
-    if (/晶体|点阵|晶胞|密排|滑移|布拉菲|配位|晶向|晶面/.test(stemClean)) {
-      domainHint = "结合晶体学几何规律（空间点阵、密排面/方向及配位数约束）核对结构对应关系";
-    } else if (/位错|空位|缺陷|晶界|固溶|强化|塑性|滑移系/.test(stemClean)) {
-      domainHint = "从点缺陷热力学平衡、位错应力场与强化障碍机理的因果关系入手辨析";
-    } else if (/相图|相律|共晶|包晶|过冷|形核|自由能|杠杆|铁碳|奥氏体/.test(stemClean)) {
-      domainHint = "运用恒压相律 $f=C-P+1$、自由能判据及二元相图杠杆定律定量核验";
-    } else if (/电负性|键|杂化|极性|范德华|氢键|玻璃/.test(stemClean)) {
-      domainHint = "依据原子轨道杂化、Pauling 电负性差值与化学键方向性/饱和性规律判定";
-    } else if (/扩散|菲克|Fick|激活能|阿伦尼乌斯/.test(stemClean)) {
-      domainHint = "根据菲克第一/第二定律及扩散系数与温度、激活能的指数依赖关系判断";
+    if (is858Subject) {
+      if (/晶体|点阵|晶胞|密排|滑移|布拉菲|配位|晶向|晶面/.test(stemClean)) {
+        domainHint = "结合晶体学几何规律（空间点阵、密排面/方向及配位数约束）核对结构对应关系";
+      } else if (/位错|空位|缺陷|晶界|固溶|强化|塑性|滑移系/.test(stemClean)) {
+        domainHint = "从点缺陷热力学平衡、位错应力场与强化障碍机理的因果关系入手辨析";
+      } else if (/相图|相律|共晶|包晶|过冷|形核|自由能|杠杆|铁碳|奥氏体/.test(stemClean)) {
+        domainHint = "运用恒压相律 $f=C-P+1$、自由能判据及二元相图杠杆定律定量核验";
+      } else if (/电负性|键|杂化|极性|范德华|氢键|玻璃/.test(stemClean)) {
+        domainHint = "依据原子轨道杂化、Pauling 电负性差值与化学键方向性/饱和性规律判定";
+      } else if (/扩散|菲克|Fick|激活能|阿伦尼乌斯/.test(stemClean)) {
+        domainHint = "根据菲克第一/第二定律及扩散系数与温度、激活能的指数依赖关系判断";
+      }
+    } else if (isPoliticsSubject) {
+      domainHint = "紧扣考纲核心政治论断与辩证逻辑定位，注意区分根本前提、核心原则与具体政策举措，排除绝对化或范畴错位选项";
     }
 
-    const stemFocus = stemClean.length > 44 ? `${stemClean.slice(0, 44)}…` : stemClean;
+    const stemFocus = stemClean.length > 60 ? `${stemClean.slice(0, 60)}…` : stemClean;
     const ansClause = targetTexts
       ? `本题考查「${stemFocus}」，正选为 **${targetTexts}**。${domainHint}。`
       : `本题考查「${stemFocus}」。${domainHint}。`;
@@ -125,7 +157,7 @@ export const QuestionResultItem: React.FC<QuestionResultItemProps> = ({
       ? ` 你错选的 **${wrongUserTexts}** 未满足题干的上述核心限定条件。`
       : "";
     return `${ansClause}${errClause}`;
-  }, [question, targetLetters, userLetters, isCorrect, isUnanswered, userAnswer]);
+  }, [question, targetLetters, userLetters, isCorrect, isUnanswered, userAnswer, examId, examTitle]);
 
   // Load highlights if examId is provided
   const highlights = React.useMemo(() => {
@@ -178,6 +210,7 @@ export const QuestionResultItem: React.FC<QuestionResultItemProps> = ({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           question,
+          examId,
           examTitle: examTitle || "考试真题",
           subject: (question as any).subject || "",
           userAnswer: userAnswer || "未作答",
@@ -266,7 +299,9 @@ export const QuestionResultItem: React.FC<QuestionResultItemProps> = ({
             {question.isCloze
               ? "完形填空 (0.5分)"
               : isMulti
-              ? "多项选择题 (2分)"
+              ? `多项选择题 (${question.points ?? 2}分)`
+              : question.points !== undefined && question.points !== 1
+              ? `单项选择题 (${question.points}分)`
               : "单项选择题"}
           </span>
         </div>

@@ -472,6 +472,7 @@ export default function MistakesBankPage() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           question: item.question,
+          examId: item.examId,
           examTitle: item.examTitle,
           subject: item.subject || inferSubject(item.examTitle, item.examId),
           userAnswer: item.userAnswer || "未作答",
@@ -519,7 +520,12 @@ export default function MistakesBankPage() {
   const handleStartRetest = () => {
     if (filteredMistakes.length === 0) return;
 
-    const retestExamId = `retest-${Date.now().toString(36)}`;
+    const { classifyExamSubject, createNamespacedExamId } = require("@/utils/examSubject");
+    const retestSubject = classifyExamSubject(
+      selectedSubject === "all" ? filteredMistakes[0]?.examId : selectedSubject,
+      selectedSubject === "all" ? filteredMistakes[0]?.examTitle : selectedSubject
+    );
+    const retestExamId = createNamespacedExamId(retestSubject, "retest");
     const questions = filteredMistakes.map((m, idx) => ({
       ...m.question,
       number: idx + 1,
@@ -530,6 +536,8 @@ export default function MistakesBankPage() {
     const subjectLabel = selectedSubject !== "all" ? `【${selectedSubject}】` : "";
     const exam: Exam = {
       id: retestExamId,
+      subject: retestSubject,
+      source: "uploaded",
       title: `${subjectLabel}错题专项重练卷（${questions.length}题）`,
       questions,
       duration: durationMinutes * 60,
@@ -960,13 +968,35 @@ export default function MistakesBankPage() {
                         const m = p.match(pat);
                         if (m && typeof m.index === "number") {
                           const idx = m.index;
-                          const start = Math.max(0, p.lastIndexOf(".", Math.max(0, idx - 1)) + 1);
+                          let start = 0;
+                          for (let i = idx - 1; i >= Math.max(0, idx - 260); i--) {
+                            if (p[i] === "." || p[i] === "!" || p[i] === "?" || p[i] === "\n") {
+                              start = i + 1;
+                              break;
+                            }
+                          }
+                          let winStart = Math.max(start, idx - 180);
+                          if (winStart > start && !/\s/.test(p[winStart - 1])) {
+                            const nextSpace = p.indexOf(" ", winStart);
+                            if (nextSpace !== -1 && nextSpace < idx) {
+                              winStart = nextSpace + 1;
+                            }
+                          }
                           let end = p.indexOf(".", idx + m[0].length);
-                          if (end === -1 || end - start > 320) end = Math.min(p.length, idx + 180);
-                          else end += 1;
-                          const seg = p.slice(Math.max(start, idx - 150), end).replace(/\s+/g, " ").trim();
-                          if (seg.length > 10) {
-                            localSnippet = seg;
+                          if (end === -1 || end - idx > 220) {
+                            end = Math.min(p.length, idx + 180);
+                            if (end < p.length && !/\s/.test(p[end])) {
+                              const nextSpace = p.indexOf(" ", end);
+                              if (nextSpace !== -1 && nextSpace - end < 24) end = nextSpace;
+                            }
+                          } else {
+                            end += 1;
+                          }
+                          const prefix = winStart > start ? "…" : "";
+                          const suffix = end < p.length && !/[.!?。！？]$/.test(p.slice(winStart, end).trim()) ? "…" : "";
+                          const seg = p.slice(winStart, end).replace(/\s+/g, " ").trim();
+                          if (seg.length > 10 && seg.includes(String(n))) {
+                            localSnippet = `${prefix}${seg}${suffix}`;
                             break;
                           }
                         }
@@ -1048,7 +1078,12 @@ export default function MistakesBankPage() {
                           `【标准答案】${item.correctAnswer || q.officialAnswer || "详见题库"}\n【深度解析】本题聚焦学科核心概念与考纲基础规律，建议结合题干限定条件逐项排查干扰项。`
                         )
                           .replace(/[：:]\s*详见解析说明/g, "")
-                          .replace(/【参考答案】\s+([A-G])/g, "【参考答案】$1")
+                          .replace(
+                            /^【标准答案】[：:\s]*(?=\n|$)/m,
+                            `【标准答案】${item.correctAnswer || q.officialAnswer || "详见题库"}`
+                          )
+                          .replace(/【(参考|标准)答案】[：:\s]+([A-G]+)/g, "【$1答案】$2")
+                          .replace(/【核心考点】[：:\s]+/g, "【核心考点】")
                           .replace(/【逐项深度辨析】\s+-\s*/g, "【逐项深度辨析】\n- ")}
                       />
                     </div>
