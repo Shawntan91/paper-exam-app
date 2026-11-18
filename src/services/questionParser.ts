@@ -381,10 +381,22 @@ function parseQuestionsByOptionClusters(
 
   for (let i = 0; i < lines.length; i++) {
     const line = lines[i];
-    const optMatch = line.match(/^[\(\[（]?([A-D])[\)\]）]?[\.、．:：\s\-]\s*(.*)$/i);
+    const optMatch = line.match(/^[\(\[（]?([A-H])[\)\]）]?[\.、．:：\s\-]\s*(.*)$/i);
 
     if (optMatch) {
       const key = optMatch[1].toUpperCase();
+      // 若上一题刚在 D 处落库，紧接着出现 E-H 选项（如新题型 7 选 5），自动追加到上一题
+      if (
+        (key === "E" || key === "F" || key === "G" || key === "H") &&
+        !currentStem &&
+        Object.keys(currentOptions).length === 0 &&
+        questions.length > 0
+      ) {
+        (questions[questions.length - 1].options as Record<string, string>)[key] = normalizeMathFormulas(
+          optMatch[2]
+        );
+        continue;
+      }
       currentOptions[key] = optMatch[2];
 
       if (key === "D" || (currentOptions.A && currentOptions.B && currentOptions.C)) {
