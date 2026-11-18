@@ -112,8 +112,8 @@ const FULL_QUESTION_REGEX = new RegExp(
 );
 
 const OPT_DELIM = "(?:^|[\\n\\r]+|\\s+)";
-const BRACKET_OR_PUNCT_KEY = "(?:(?:\\[([A-E])\\])|(?:\\(([A-E])\\))|(?:（([A-E])）)|(?:([A-E])[\\)\\.\\:、．\\-]))";
-const NAKED_KEY = "(?:(?:^|[\\n\\r]+|\\s{2,})([A-E])\\s+)";
+const BRACKET_OR_PUNCT_KEY = "(?:(?:\\[([A-H])\\])|(?:\\(([A-H])\\))|(?:（([A-H])）)|(?:([A-H])[\\)\\.\\:、．\\-]))";
+const NAKED_KEY = "(?:(?:^|[\\n\\r]+|\\s{2,})([A-H])\\s+)";
 
 const FULL_OPTION_REGEX = new RegExp(
   "(?:" + OPT_DELIM + BRACKET_OR_PUNCT_KEY + "|" + NAKED_KEY + ")" +
@@ -287,7 +287,7 @@ function parseQuestionBlock(
   }
 
   const optionsSlice = block.slice(firstOptionMatch.index);
-  const options: { A: string; B: string; C: string; D: string; E?: string } = {
+  const options: { A: string; B: string; C: string; D: string; E?: string; F?: string; G?: string; H?: string } = {
     A: "",
     B: "",
     C: "",
@@ -297,15 +297,15 @@ function parseQuestionBlock(
   FULL_OPTION_REGEX.lastIndex = 0;
   let optMatch: RegExpExecArray | null;
   while ((optMatch = FULL_OPTION_REGEX.exec(optionsSlice)) !== null) {
-    const key = (optMatch[1] || optMatch[2] || optMatch[3] || optMatch[4] || optMatch[5])?.toUpperCase() as "A" | "B" | "C" | "D" | "E";
+    const key = (optMatch[1] || optMatch[2] || optMatch[3] || optMatch[4] || optMatch[5])?.toUpperCase() as "A" | "B" | "C" | "D" | "E" | "F" | "G" | "H";
     const content = (optMatch[6] || "").trim().replace(/\n+/g, " ");
-    if (key && (key in options || key === "E")) {
+    if (key && (key in options || key === "E" || key === "F" || key === "G" || key === "H")) {
       options[key] = normalizeMathFormulas(content);
     }
   }
 
-  const trailingSectionRegex = /(?:^|\s+)(?:(?:Part\s+[IVX\d]+)|(?:Section\s+[A-Z\d]+)|(?:第[一二三四五六七八九\d]+[部分卷节章])|(?:[一二三四五六七八九\d]+[、．.\s]+(?:[ABabⅠⅡ]卷\s*)?(?:单项|多项)?(?:选择题|简答|填空|计算|论述|作文|翻译|写作|书面表达|非选择题|主观题|解答题|分析题|选做题|辨析题|材料分析题)))[\s\S]*/i;
-  for (const optKey of ["E", "D", "C", "B", "A"] as const) {
+  const trailingSectionRegex = /(?:^|\s+)(?:(?:Part\s+(?:[IVX\d]+|[A-C]\b))|(?:Section\s+[A-Z\d]+)|(?:第[一二三四五六七八九\d]+[部分卷节章])|(?:[一二三四五六七八九\d]+[、．.\s]+(?:[ABabⅠⅡ]卷\s*)?(?:单项|多项)?(?:选择题|简答|填空|计算|论述|作文|翻译|写作|书面表达|非选择题|主观题|解答题|分析题|选做题|辨析题|材料分析题)))[\s\S]*/i;
+  for (const optKey of ["H", "G", "F", "E", "D", "C", "B", "A"] as const) {
     if (options[optKey]) {
       options[optKey] = options[optKey]!.replace(trailingSectionRegex, "").trim();
       break;
