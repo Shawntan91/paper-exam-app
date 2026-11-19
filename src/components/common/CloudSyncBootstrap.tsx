@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState, type PointerEvent } from 'react';
 import AuthModal, { type AuthModalMode } from './AuthModal';
 import {
   getAllowRegister,
@@ -19,13 +19,35 @@ function statusText(status: SyncStatus, user: SyncUser | null): string {
   return `${user.username} · 已同步 ${time}`;
 }
 
-/** 挂在根布局：启动同步引擎 + 右下角账号/同步状态入口。未登录时不产生同步流量。 */
+const POS_KEY = 'paper_sync_pill_pos';
+const HIDDEN_KEY = 'paper_sync_pill_hidden';
+
+type Pos = { x: number; y: number };
+
+/** 挂在根布局：启动同步引擎 + 账号/同步状态入口。未登录时不产生同步流量。
+ * 状态条可以拖到任意位置（位置只存本机，不会同步到别的设备），点 × 可隐藏，
+ * 隐藏后在原位置留一个小云朵圆钮，点它恢复。 */
 export default function CloudSyncBootstrap() {
   const [user, setUser] = useState<SyncUser | null>(null);
   const [status, setStatus] = useState<SyncStatus>({ state: 'logged-out' });
   const [modalOpen, setModalOpen] = useState(false);
   const [modalMode, setModalMode] = useState<AuthModalMode>('login');
   const [allowRegister, setAllowRegister] = useState(true);
+  const [pos, setPos] = useState<Pos | null>(null);
+  const [hidden, setHidden] = useState(false);
+  const wrapRef = useRef<HTMLDivElement>(null);
+  const posRef = useRef<Pos | null>(null);
+  const dragRef = useRef<{ startX: number; startY: number; origX: number; origY: number; moved: boolean } | null>(null);
+  const movedRef = useRef(false);
+
+  const clampPos = useCallback((p: Pos): Pos => {
+    const el = wrapRef.current;
+    const w = el ? el.offsetWidth : 220;
+    const h = el ? el.offsetHeight : 36;
+    const maxX = Math.max(8, window.innerWidth - w - 8);
+    const maxY = Math.max(8, window.innerHeight - h - 8);
+    return { x: Math.min(Math.max(8, p.x), maxX), y: Math.min(Math.max(8, p.y), maxY) };
+  }, []);
 
   useEffect(() => {
     const cleanup = startCloudSync((s) => {
@@ -34,23 +56,160 @@ export default function CloudSyncBootstrap() {
       setAllowRegister(getAllowRegister());
     });
     setUser(getCurrentUser());
+    try {
+      const raw = localStorage.getItem(POS_KEY);
+      if (raw) {
+        const p = JSON.parse(raw) as Pos;
+        if (typeof p.x === 'number' && typeof p.y === 'number') {
+          const c = clampPos(p);
+          posRef.current = c;
+          setPos(c);
+        }
+      }
+      if (localStorage.getItem(HIDDEN_KEY) === '1') setHidden(true);
+    } catch {
+      // 本地记录损坏时忽略，用默认位置
+    }
     return cleanup;
-  }, []);
+  }, [clampPos]);
+
+  useEffect(() => {
+    const onResize = () => {
+      if (posRef.current) {
+        const c = clampPos(posRef.current);
+        posRef.current = c;
+        setPos(c);
+      }
+    };
+    window.addEventListener('resize', onResize);
+    return () => window.removeEventListener('resize', onResize);
+  }, [clampPos]);
 
   const openModal = (mode: AuthModalMode) => {
     setModalMode(mode);
     setModalOpen(true);
   };
 
+  const handlePillClick = () => {
+    if (movedRef.current) {
+      movedRef.current = false;
+      return;
+    }
+    openModal(user ? 'account' : 'login');
+  };
+
+  const hidePill = () => {
+    setHidden(true);
+    try {
+      localStorage.setItem(HIDDEN_KEY, '1');
+    } catch {
+      // 忽略
+    }
+  };
+
+  const restorePill = () => {
+    if (movedRef.current) {
+      movedRef.current = false;
+      return;
+    }
+    setHidden(false);
+    try {
+      localStorage.removeItem(HIDDEN_KEY);
+    } catch {
+      // 忽略
+    }
+  };
+
+  const onPointerDown = (e: PointerEvent<HTMLDivElement>) => {
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    movedRef.current = false;
+    const el = wrapRef.current;
+    const rect = el ? el.getBoundingClientRect() : null;
+    const origin = posRef.current ?? (rect ? { x: rect.left, y: rect.top } : { x: 0, y: 0 });
+    dragRef.current = { startX: e.clientX, startY: e.clientY, origX: origin.x, origY: origin.y, moved: false };
+    el?.setPointerCapture(e.pointerId);
+  };
+
+  const onPointerMove = (e: PointerEvent<HTMLDivElement>) => {
+    const d = dragRef.current;
+    if (!d) return;
+    const dx = e.clientX - d.startX;
+    const dy = e.clientY - d.startY;
+    if (!d.moved && Math.hypot(dx, dy) > 6) {
+      d.moved = true;
+      movedRef.current = true;
+    }
+    if (d.moved) {
+      const c = clampPos({ x: d.origX + dx, y: d.origY + dy });
+      posRef.current = c;
+      setPos(c);
+    }
+  };
+
+  const onPointerUp = () => {
+    const d = dragRef.current;
+    dragRef.current = null;
+    if (d?.moved && posRef.current) {
+      try {
+        localStorage.setItem(POS_KEY, JSON.stringify(posRef.current));
+      } catch {
+        // 忽略
+      }
+    }
+  };
+
   return (
     <>
-      <button
-        onClick={() => openModal(user ? 'account' : 'login')}
-        className="fixed bottom-4 right-4 z-40 max-w-[70vw] truncate rounded-full bg-gray-900/85 px-4 py-2 text-xs text-white shadow-lg backdrop-blur hover:bg-gray-900"
-        title={user ? '账号与云同步' : '登录云同步，多设备互通'}
+      <div
+        ref={wrapRef}
+        onPointerDown={onPointerDown}
+        onPointerMove={onPointerMove}
+        onPointerUp={onPointerUp}
+        onPointerCancel={onPointerUp}
+        style={pos ? { left: pos.x, top: pos.y } : undefined}
+        className={
+          (pos ? 'fixed z-40 ' : 'fixed bottom-4 right-4 z-40 ') +
+          'touch-none select-none cursor-grab active:cursor-grabbing'
+        }
       >
-        {statusText(status, user)}
-      </button>
+        {hidden ? (
+          <button
+            type="button"
+            onClick={restorePill}
+            aria-label="显示同步状态"
+            title="显示同步状态"
+            className="flex h-9 w-9 items-center justify-center rounded-full bg-gray-900/85 text-white shadow-lg backdrop-blur hover:bg-gray-900"
+          >
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z" />
+            </svg>
+          </button>
+        ) : (
+          <div className="flex items-center rounded-full bg-gray-900/85 shadow-lg backdrop-blur">
+            <button
+              type="button"
+              onClick={handlePillClick}
+              className="max-w-[70vw] truncate rounded-full px-4 py-2 text-xs text-white hover:bg-gray-900"
+              title={user ? '账号与云同步' : '登录云同步，多设备互通'}
+            >
+              {statusText(status, user)}
+            </button>
+            <button
+              type="button"
+              aria-label="隐藏同步状态"
+              title="隐藏（点小圆钮可恢复）"
+              onPointerDown={(e) => e.stopPropagation()}
+              onClick={(e) => {
+                e.stopPropagation();
+                hidePill();
+              }}
+              className="mr-1 flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-sm leading-none text-white/70 hover:bg-white/10 hover:text-white"
+            >
+              ×
+            </button>
+          </div>
+        )}
+      </div>
       <AuthModal
         open={modalOpen}
         initialMode={modalMode}
