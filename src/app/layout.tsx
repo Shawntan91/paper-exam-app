@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import "katex/dist/katex.min.css";
 import GlobalBackground from "@/components/common/GlobalBackground";
+import CloudSyncBootstrap from "@/components/common/CloudSyncBootstrap";
 
 export const viewport: Viewport = {
   width: "device-width",
@@ -25,6 +26,7 @@ export default function RootLayout({
       <body className="flex flex-col min-h-screen relative antialiased">
         <GlobalBackground />
         {children}
+        <CloudSyncBootstrap />
       </body>
     </html>
   );
