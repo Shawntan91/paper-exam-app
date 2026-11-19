@@ -67,6 +67,7 @@ export default function HomePage() {
 
   const [loadingSample, setLoadingSample] = useState(false);
   const [loadingXutao, setLoadingXutao] = useState<number | null>(null);
+  const [loadingXiaoba, setLoadingXiaoba] = useState<number | null>(null);
   const [importingAll, setImportingAll] = useState(false);
   const [loadingEnglish, setLoadingEnglish] = useState<number | null>(null);
   const [importingAllEnglish, setImportingAllEnglish] = useState(false);
@@ -649,6 +650,60 @@ export default function HomePage() {
       showToast(e.message || "加载试卷失败");
     } finally {
       setLoadingXutao(null);
+    }
+  };
+
+  const handleStartXiaoba = async (setNum: number, target: "exam" | "review") => {
+    setLoadingXiaoba(setNum);
+    try {
+      const res = await fetch(`/api/xiaoba?set=${setNum}`);
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "获取试卷失败");
+
+      saveDraftExam({
+        id: data.id,
+        title: data.title,
+        questions: data.questions,
+        originalFileName: `${data.title}.md`,
+        answerMode: "official",
+      });
+
+      if (target === "exam") {
+        const examId = `xiaoba-set-${setNum}`;
+        const durationMinutes = 50;
+        const activeExam: Exam = {
+          id: examId,
+          title: data.title,
+          questions: data.questions,
+          duration: durationMinutes * 60,
+          startTime: Date.now(),
+          answers: {},
+          markedQuestions: [],
+          currentQuestion: 0,
+          status: "in_progress",
+          answerMode: "official",
+          settings: {
+            title: data.title,
+            questionCount: data.questions.length,
+            durationMinutes,
+            allowPrev: true,
+            allowMark: true,
+            autoSubmit: true,
+            shuffleQuestions: false,
+            shuffleOptions: false,
+            answerMode: "official",
+          },
+        };
+        saveActiveExam(activeExam);
+        router.push(`/exam/${examId}`);
+      } else {
+        router.push("/review");
+      }
+    } catch (e: any) {
+      console.error("Failed to load Xiaoba exam", e);
+      showToast(e.message || "加载试卷失败");
+    } finally {
+      setLoadingXiaoba(null);
     }
   };
 
@@ -1872,6 +1927,93 @@ export default function HomePage() {
           <div className="bg-gradient-to-br from-red-50 via-white to-amber-50/40 border-2 border-red-200/90 rounded-3xl p-6 sm:p-7 shadow-sm">
             <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 mb-6 pb-5 border-b border-red-100">
               <div className="min-w-0 flex-1">
+          {/* 2027 肖秀荣冲刺8套卷 */}
+          <div className="mb-8 rounded-3xl border border-rose-200/80 bg-gradient-to-br from-rose-50/70 via-white to-orange-50/40 p-5 sm:p-6 shadow-sm">
+            <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 mb-5">
+              <div>
+                <div className="flex items-center gap-2 mb-2 flex-wrap">
+                  <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-rose-600 text-white text-[11px] font-bold tracking-wide shadow-sm">
+                    <Flame className="w-3.5 h-3.5" />
+                    2027 考研政治重磅
+                  </span>
+                  <span className="text-xs font-bold text-rose-700 bg-rose-100/80 px-2.5 py-0.5 rounded-md border border-rose-200">
+                    🔥 肖秀荣冲刺8套卷 · 全8套已内置（共264题）
+                  </span>
+                </div>
+                <h3 className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight flex items-center gap-2">
+                  <GraduationCap className="w-6 h-6 text-rose-600 flex-shrink-0" />
+                  <span>2027 肖秀荣考研政治冲刺8套卷（1~8套完整题库）</span>
+                </h3>
+                <p className="text-xs sm:text-sm text-slate-600 mt-1.5 leading-relaxed">
+                  每套严格对标考研真题规格：含 <strong className="text-slate-800 font-semibold">16道单选题（各1分）+ 17道多选题（各2分）</strong>，满分 50 分。含官方答案与逐题解析！
+                </p>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+              {Array.from({ length: 8 }).map((_, idx) => {
+                const setNum = idx + 1;
+                const isLoading = loadingXiaoba === setNum;
+                const badge = getExamBadgeStatus(`xiaoba-set-${setNum}`);
+                const isSubmitted = badge?.type === "submitted";
+                const isInProgress = badge?.type === "in_progress";
+
+                return (
+                  <div
+                    key={setNum}
+                    className={`rounded-2xl border transition-all p-3 flex flex-col justify-between group relative ${
+                      isSubmitted
+                        ? "bg-gradient-to-b from-emerald-50/80 via-white to-emerald-50/30 border-emerald-300 ring-1 ring-emerald-300/60 shadow-xs"
+                        : isInProgress
+                        ? "bg-gradient-to-b from-blue-50/70 to-white border-blue-300 ring-1 ring-blue-300/60 shadow-xs"
+                        : "bg-white border-rose-100 hover:border-rose-400 hover:shadow-md"
+                    }`}
+                  >
+                    <div className="flex items-center justify-between gap-1 mb-2">
+                      <span className="text-xs font-bold text-rose-700 bg-rose-50 px-2 py-0.5 rounded-md border border-rose-100">
+                        第 {setNum} 套
+                      </span>
+                      {isSubmitted ? (
+                        <span className="text-[10px] font-bold text-emerald-700 bg-emerald-100 px-1.5 py-0.5 rounded">
+                          已完成 {badge?.score !== undefined ? `${badge.score}分` : ""}
+                        </span>
+                      ) : isInProgress ? (
+                        <span className="text-[10px] font-bold text-blue-700 bg-blue-100 px-1.5 py-0.5 rounded">
+                          进行中
+                        </span>
+                      ) : (
+                        <span className="text-[10px] font-semibold text-slate-400">
+                          33题·50分
+                        </span>
+                      )}
+                    </div>
+                    <div className="text-xs font-bold text-slate-800 mb-3 line-clamp-1">
+                      2027 肖八冲刺卷（{["一", "二", "三", "四", "五", "六", "七", "八"][idx]}）
+                    </div>
+                    <div className="flex items-center gap-1.5">
+                      <button
+                        type="button"
+                        disabled={isLoading}
+                        onClick={() => handleStartXiaoba(setNum, "exam")}
+                        className="flex-1 py-1.5 px-2 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold transition cursor-pointer disabled:opacity-50"
+                      >
+                        {isLoading ? "加载中..." : isInProgress ? "继续" : "刷题"}
+                      </button>
+                      <button
+                        type="button"
+                        disabled={isLoading}
+                        onClick={() => handleStartXiaoba(setNum, "review")}
+                        className="py-1.5 px-2.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition cursor-pointer disabled:opacity-50"
+                      >
+                        背题
+                      </button>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+
                 <div className="flex items-center gap-2 mb-2 flex-wrap">
                   <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-red-600 text-white text-[11px] font-bold tracking-wide shadow-sm">
                     <Flame className="w-3.5 h-3.5" />

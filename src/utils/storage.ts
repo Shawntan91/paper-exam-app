@@ -603,6 +603,7 @@ export type ExamSubjectCategory =
   | "suda858"
   | "math"
   | "xutao"
+  | "xiaoba"
   | "other";
 
 /**

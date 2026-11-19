@@ -67,6 +67,8 @@ function SettingsForm() {
         examIdParam.includes("858") ||
         examIdParam.startsWith("xutao") ||
         examIdParam.includes("xutao") ||
+        examIdParam.startsWith("xiaoba") ||
+        examIdParam.includes("xiaoba") ||
         examIdParam.includes("english2") ||
         examIdParam.includes("english") ||
         examIdParam.startsWith("eng-") ||
@@ -116,6 +118,8 @@ function SettingsForm() {
               apiUrl = `/api/suda858?id=${encodeURIComponent(examIdParam.replace(/-retake-.*$/, ""))}`;
             } else if (examIdParam.startsWith("xutao") || examIdParam.includes("xutao")) {
               apiUrl = `/api/xutao?id=${encodeURIComponent(examIdParam.replace(/-retake-.*$/, ""))}`;
+            } else if (examIdParam.startsWith("xiaoba") || examIdParam.includes("xiaoba")) {
+              apiUrl = `/api/xiaoba?id=${encodeURIComponent(examIdParam.replace(/-retake-.*$/, ""))}`;
             } else if (examIdParam.includes("english2")) {
               apiUrl = `/api/english2-mutual?id=${encodeURIComponent(examIdParam.replace(/^ielts-/, ""))}`;
             } else if (examIdParam.includes("english") || examIdParam.startsWith("eng-")) {
@@ -205,6 +209,8 @@ function SettingsForm() {
             apiUrl = `/api/suda858?id=${encodeURIComponent(examIdParam)}`;
           } else if (examIdParam.startsWith("xutao") || examIdParam.includes("xutao")) {
             apiUrl = `/api/xutao?id=${encodeURIComponent(examIdParam)}`;
+          } else if (examIdParam.startsWith("xiaoba") || examIdParam.includes("xiaoba")) {
+            apiUrl = `/api/xiaoba?id=${encodeURIComponent(examIdParam)}`;
           } else if (examIdParam.includes("english") || examIdParam.startsWith("eng-")) {
             apiUrl = `/api/english?id=${encodeURIComponent(examIdParam)}`;
           }

@@ -64,6 +64,7 @@ export default function ResultPage() {
       const isBuiltInExam =
         examId.includes("suda858") ||
         examId.includes("xutao") ||
+        examId.includes("xiaoba") ||
         examId.includes("english") ||
         examId.startsWith("eng-") ||
         examId.includes("math2027") ||
@@ -99,6 +100,13 @@ export default function ResultPage() {
             } else if (examId.includes("xutao")) {
               const baseId = examId.replace(/-retake-.*$/, "");
               const res = await fetch(`/api/xutao?id=${encodeURIComponent(baseId)}`);
+              if (res.ok) {
+                const data = await res.json();
+                freshQuestions = data.questions || [];
+              }
+            } else if (examId.includes("xiaoba")) {
+              const baseId = examId.replace(/-retake-.*$/, "");
+              const res = await fetch(`/api/xiaoba?id=${encodeURIComponent(baseId)}`);
               if (res.ok) {
                 const data = await res.json();
                 freshQuestions = data.questions || [];

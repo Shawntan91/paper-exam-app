@@ -259,6 +259,16 @@ export default function ExamRoomPage() {
             defaultDuration = 50 * 60;
           }
         }
+        // Check D2: 2027 肖秀荣冲刺8套卷
+        else if (examId.includes("xiaoba")) {
+          const match = examId.match(/(\d+)/);
+          const setNum = match ? parseInt(match[1], 10) : 1;
+          const res = await fetch(`/api/xiaoba?set=${setNum}`);
+          if (res.ok) {
+            fetchedData = await res.json();
+            defaultDuration = 50 * 60;
+          }
+        }
         // Check E: GMAT 英语集训
         else if (examId.includes("gmat")) {
           const res = await fetch(`/api/gmat-english?id=${examId}`);
