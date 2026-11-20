@@ -2123,7 +2123,13 @@ export default function HomePage() {
                               {short}
                             </span>
                             {badge && (
-                              <span className={`text-[10px] font-bold px-1.5 py-0.5 rounded-full ${badge.className}`}>
+                              <span
+                                className={`text-[10px] font-bold px-1.5 py-0.5 rounded-full ${
+                                  isSubmitted
+                                    ? "bg-emerald-100 text-emerald-700"
+                                    : "bg-blue-100 text-blue-700"
+                                }`}
+                              >
                                 {badge.label}
                               </span>
                             )}
