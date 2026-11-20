@@ -163,7 +163,10 @@ export default function ResultPage() {
                 const isCorr = !isUnans && loaded.answerMode !== "practice" && canonTarget.length > 0 && canonUser === canonTarget;
                 let isPartial = false;
                 let pointsEarned = isCorr ? maxPoints : 0;
-                if (!isCorr && !isUnans && loaded.answerMode !== "practice" && freshQ.type === "multiple_choice" && canonUser.length > 0 && canonTarget.length > 0) {
+                const isPoliticsExam =
+                  loaded.subject === "xutao" ||
+                  /xiaoba|xutao|politics2027|政治|肖八|徐涛/i.test(`${loaded.examId || ""} ${loaded.title || ""}`);
+                if (!isPoliticsExam && !isCorr && !isUnans && loaded.answerMode !== "practice" && freshQ.type === "multiple_choice" && canonUser.length > 0 && canonTarget.length > 0) {
                   const uLetters = canonUser.split("");
                   const tLetters = canonTarget.split("");
                   if (uLetters.every((c) => tLetters.includes(c)) && uLetters.length < tLetters.length) {
