@@ -6,6 +6,8 @@ export const BUILTIN_EXAM_PREFIXES = [
   "eng_",
   "suda858-",
   "xutao-",
+  "xiaoba-",
+  "politics2027-",
   "math2027-",
   "english2-",
   "ielts-",
@@ -146,6 +148,14 @@ export function getBuiltinExamApiUrl(examId: string): string | null {
   if (clean.startsWith("xutao-")) {
     const m = clean.match(/set[-_]?0*(\d+)/);
     return `/api/xutao?set=${m ? m[1] : "1"}`;
+  }
+  if (clean.startsWith("xiaoba-")) {
+    const m = clean.match(/set[-_]?0*(\d+)/);
+    return `/api/xiaoba?set=${m ? m[1] : "1"}`;
+  }
+  if (clean.startsWith("politics2027-")) {
+    const m = clean.match(/set[-_]?0*(\d+)/);
+    return `/api/politics-predict?set=${m ? m[1] : "1"}`;
   }
   if (clean.startsWith("math2027-")) {
     return `/api/math2027?id=${encodeURIComponent(examId)}`;

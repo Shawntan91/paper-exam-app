@@ -68,6 +68,7 @@ export default function HomePage() {
   const [loadingSample, setLoadingSample] = useState(false);
   const [loadingXutao, setLoadingXutao] = useState<number | null>(null);
   const [loadingXiaoba, setLoadingXiaoba] = useState<number | null>(null);
+  const [loadingPoliticsPredict, setLoadingPoliticsPredict] = useState<number | null>(null);
   const [importingAll, setImportingAll] = useState(false);
   const [loadingEnglish, setLoadingEnglish] = useState<number | null>(null);
   const [importingAllEnglish, setImportingAllEnglish] = useState(false);
@@ -650,6 +651,58 @@ export default function HomePage() {
       showToast(e.message || "加载试卷失败");
     } finally {
       setLoadingXutao(null);
+    }
+  };
+
+  const handleStartPoliticsPredict = async (setNum: number, target: "exam" | "review") => {
+    setLoadingPoliticsPredict(setNum);
+    try {
+      const res = await fetch(`/api/politics-predict?set=${setNum}`);
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "获取预测卷失败");
+
+      saveDraftExam({
+        id: data.id,
+        title: data.title,
+        questions: data.questions,
+        originalFileName: `${data.title}.md`,
+        answerMode: "official",
+      });
+
+      if (target === "exam") {
+        const examId = `politics2027-set-${setNum}`;
+        const activeExam: Exam = {
+          id: examId,
+          title: data.title,
+          questions: data.questions,
+          duration: 50 * 60,
+          startTime: Date.now(),
+          answers: {},
+          markedQuestions: [],
+          currentQuestion: 0,
+          status: "in_progress",
+          answerMode: "official",
+          settings: {
+            title: data.title,
+            questionCount: data.questions.length,
+            durationMinutes: 50,
+            allowPrev: true,
+            allowMark: true,
+            autoSubmit: true,
+            shuffleQuestions: false,
+            shuffleOptions: false,
+            answerMode: "official",
+          },
+        };
+        saveActiveExam(activeExam);
+        router.push(`/exam/${examId}`);
+      } else {
+        router.push("/review");
+      }
+    } catch (e: any) {
+      showToast(e.message || "加载预测卷失败");
+    } finally {
+      setLoadingPoliticsPredict(null);
     }
   };
 
@@ -2017,6 +2070,90 @@ export default function HomePage() {
                 <div className="flex items-center gap-2 mb-2 flex-wrap">
                   <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-red-600 text-white text-[11px] font-bold tracking-wide shadow-sm">
                     <Flame className="w-3.5 h-3.5" />
+                <div className="bg-gradient-to-br from-amber-50/70 via-white to-orange-50/40 border-2 border-amber-200/90 rounded-3xl p-6 sm:p-7 shadow-sm">
+                  <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 mb-6 pb-5 border-b border-amber-100">
+                    <div className="min-w-0 flex-1">
+                      <div className="flex items-center gap-2 mb-2 flex-wrap">
+                        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-amber-600 text-white text-[11px] font-bold tracking-wide shadow-sm">
+                          <Sparkles className="w-3.5 h-3.5" />
+                          2027 考研政治押题预测
+                        </span>
+                        <span className="text-xs font-bold text-amber-800 bg-amber-100/80 px-2.5 py-0.5 rounded-md border border-amber-200">
+                          ✨ 预测卷（一）～（三）+ A/B/C 卷 · 全 6 套已内置（共 198 题）
+                        </span>
+                      </div>
+                      <h3 className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight flex items-center gap-2">
+                        <GraduationCap className="w-6 h-6 text-amber-600 flex-shrink-0" />
+                        <span>2027 考研政治选择题预测卷（6 套全收录）</span>
+                      </h3>
+                      <p className="text-xs sm:text-sm text-slate-600 mt-1.5 leading-relaxed">
+                        每套严格对标考研政治客观题规格：含 <strong className="text-slate-800 font-semibold">16 道单选题（各 1 分）+ 17 道多选题（各 2 分）</strong>，满分 50 分，均附标准答案与逐题解析。
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                    {[
+                      { setNum: 1, short: "预测卷（一）", sub: "2027 选择题预测卷（一）" },
+                      { setNum: 2, short: "预测卷（二）", sub: "2027 选择题预测卷（二）" },
+                      { setNum: 3, short: "预测卷（三）", sub: "2027 选择题预测卷（三）" },
+                      { setNum: 4, short: "预测卷 A", sub: "十五五 + 党建 + 长征" },
+                      { setNum: 5, short: "预测卷 B", sub: "2027 政治预测卷 B" },
+                      { setNum: 6, short: "预测卷 C", sub: "2027 政治预测卷 C" },
+                    ].map(({ setNum, short, sub }) => {
+                      const isLoading = loadingPoliticsPredict === setNum;
+                      const cardExamId = `politics2027-set-${setNum}`;
+                      const badge = getExamBadgeStatus(cardExamId);
+                      const isSubmitted = badge?.type === "submitted";
+                      const isInProgress = badge?.type === "in_progress";
+
+                      return (
+                        <div
+                          key={setNum}
+                          className={`rounded-2xl border transition-all p-3 flex flex-col justify-between group relative ${
+                            isSubmitted
+                              ? "bg-gradient-to-b from-emerald-50/80 via-white to-emerald-50/30 border-emerald-300 ring-1 ring-emerald-300/60 shadow-xs"
+                              : isInProgress
+                              ? "bg-gradient-to-b from-blue-50/70 to-white border-blue-300 ring-1 ring-blue-300/60 shadow-xs"
+                              : "bg-white border-amber-100 hover:border-amber-400 hover:shadow-md"
+                          }`}
+                        >
+                          <div className="flex items-center justify-between gap-1 mb-2">
+                            <span className="text-xs font-bold text-amber-800 bg-amber-50 px-2 py-0.5 rounded-md border border-amber-100">
+                              {short}
+                            </span>
+                            {badge && (
+                              <span className={`text-[10px] font-bold px-1.5 py-0.5 rounded-full ${badge.className}`}>
+                                {badge.label}
+                              </span>
+                            )}
+                          </div>
+                          <div className="text-xs font-bold text-slate-900 mb-1 truncate">{sub}</div>
+                          <div className="text-[11px] text-slate-500 mb-3">33 题 · 满分 50 分</div>
+                          <div className="flex items-center gap-1.5">
+                            <button
+                              type="button"
+                              onClick={() => handleStartPoliticsPredict(setNum, "exam")}
+                              disabled={isLoading}
+                              className="flex-1 py-1.5 px-2.5 bg-amber-600 hover:bg-amber-700 text-white rounded-xl text-[11px] font-bold transition cursor-pointer disabled:opacity-50"
+                            >
+                              {isLoading ? "加载中..." : isSubmitted ? "重新模考" : isInProgress ? "继续作答" : "立即模考"}
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => handleStartPoliticsPredict(setNum, "review")}
+                              disabled={isLoading}
+                              className="py-1.5 px-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-[11px] font-semibold transition cursor-pointer disabled:opacity-50"
+                            >
+                              审题
+                            </button>
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+
                     2026 考研政治重磅
                   </span>
                   <span className="text-xs font-bold text-red-700 bg-red-100/80 px-2.5 py-0.5 rounded-md border border-red-200">
