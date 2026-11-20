@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useRef, useState, type PointerEvent } from 'react';
+import { useCallback, useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
 import AuthModal, { type AuthModalMode } from './AuthModal';
 import {
   getAllowRegister,
@@ -120,35 +120,33 @@ export default function CloudSyncBootstrap() {
     }
   };
 
-  const onPointerDown = (e: PointerEvent<HTMLDivElement>) => {
-    if (e.pointerType === 'mouse' && e.button !== 0) return;
-    movedRef.current = false;
-    const el = wrapRef.current;
-    const rect = el ? el.getBoundingClientRect() : null;
-    const origin = posRef.current ?? (rect ? { x: rect.left, y: rect.top } : { x: 0, y: 0 });
-    dragRef.current = { startX: e.clientX, startY: e.clientY, origX: origin.x, origY: origin.y, moved: false };
-    el?.setPointerCapture(e.pointerId);
-  };
+  // 注意：不要用 setPointerCapture —— 捕获后 click 会被改派到外层 div，
+  // 按钮收不到点击（2026-11-20 因此导致登录点不开）。改用 window 级监听。
+  const handleWindowMove = useCallback(
+    (e: PointerEvent) => {
+      const d = dragRef.current;
+      if (!d) return;
+      const dx = e.clientX - d.startX;
+      const dy = e.clientY - d.startY;
+      if (!d.moved && Math.hypot(dx, dy) > 6) {
+        d.moved = true;
+        movedRef.current = true;
+      }
+      if (d.moved) {
+        const c = clampPos({ x: d.origX + dx, y: d.origY + dy });
+        posRef.current = c;
+        setPos(c);
+      }
+    },
+    [clampPos],
+  );
 
-  const onPointerMove = (e: PointerEvent<HTMLDivElement>) => {
-    const d = dragRef.current;
-    if (!d) return;
-    const dx = e.clientX - d.startX;
-    const dy = e.clientY - d.startY;
-    if (!d.moved && Math.hypot(dx, dy) > 6) {
-      d.moved = true;
-      movedRef.current = true;
-    }
-    if (d.moved) {
-      const c = clampPos({ x: d.origX + dx, y: d.origY + dy });
-      posRef.current = c;
-      setPos(c);
-    }
-  };
-
-  const onPointerUp = () => {
+  const handleWindowUp = useCallback(() => {
     const d = dragRef.current;
     dragRef.current = null;
+    window.removeEventListener('pointermove', handleWindowMove);
+    window.removeEventListener('pointerup', handleWindowUp);
+    window.removeEventListener('pointercancel', handleWindowUp);
     if (d?.moved && posRef.current) {
       try {
         localStorage.setItem(POS_KEY, JSON.stringify(posRef.current));
@@ -156,6 +154,27 @@ export default function CloudSyncBootstrap() {
         // 忽略
       }
     }
+  }, [handleWindowMove]);
+
+  useEffect(
+    () => () => {
+      window.removeEventListener('pointermove', handleWindowMove);
+      window.removeEventListener('pointerup', handleWindowUp);
+      window.removeEventListener('pointercancel', handleWindowUp);
+    },
+    [handleWindowMove, handleWindowUp],
+  );
+
+  const onPointerDown = (e: ReactPointerEvent<HTMLDivElement>) => {
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    movedRef.current = false;
+    const el = wrapRef.current;
+    const rect = el ? el.getBoundingClientRect() : null;
+    const origin = posRef.current ?? (rect ? { x: rect.left, y: rect.top } : { x: 0, y: 0 });
+    dragRef.current = { startX: e.clientX, startY: e.clientY, origX: origin.x, origY: origin.y, moved: false };
+    window.addEventListener('pointermove', handleWindowMove);
+    window.addEventListener('pointerup', handleWindowUp);
+    window.addEventListener('pointercancel', handleWindowUp);
   };
 
   return (
@@ -163,9 +182,6 @@ export default function CloudSyncBootstrap() {
       <div
         ref={wrapRef}
         onPointerDown={onPointerDown}
-        onPointerMove={onPointerMove}
-        onPointerUp={onPointerUp}
-        onPointerCancel={onPointerUp}
         style={pos ? { left: pos.x, top: pos.y } : undefined}
         className={
           (pos ? 'fixed z-40 ' : 'fixed bottom-4 right-4 z-40 ') +
