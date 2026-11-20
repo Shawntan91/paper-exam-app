@@ -261,7 +261,7 @@ def main():
             if not ans:
                 missing_a.append(num)
 
-            q_type = "single_choice" if num <= 16 else "multi_choice"
+            q_type = "single_choice" if num <= 16 else "multiple_choice"
             points = 1 if num <= 16 else 2
 
             questions.append({
