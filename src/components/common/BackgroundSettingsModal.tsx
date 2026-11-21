@@ -39,8 +39,24 @@ const SAMPLE_WALLPAPERS = [
     url: "/wallpapers/sweet_collage.jpg",
   },
   {
-    name: "元气粉彩手帐",
-    url: "/wallpapers/aesthetic_journal.jpg",
+    name: "樱桃甜点拼贴",
+    url: "/wallpapers/cherry_dessert.jpg",
+  },
+  {
+    name: "无牙仔抱枕拼贴",
+    url: "/wallpapers/toothless_plush.jpg",
+  },
+  {
+    name: "舞台球衣拼贴",
+    url: "/wallpapers/stage_jersey.jpg",
+  },
+  {
+    name: "黑色写真拼贴",
+    url: "/wallpapers/black_look.jpg",
+  },
+  {
+    name: "薰衣草小店拼贴",
+    url: "/wallpapers/lavender_boutique.jpg",
   },
   {
     name: "静谧图书馆",
@@ -109,7 +125,7 @@ export const BackgroundSettingsModal: React.FC<BackgroundSettingsModalProps> = (
       // 若选择的是精选手帐壁纸，自动套用专为其调优的适配参数
       ...(target?.category === "wallpaper"
         ? {
-            fit: target.recommendedFit || "contain",
+            fit: target.recommendedFit || "cover",
             position: target.recommendedPosition || "center",
             maskColor: target.recommendedMaskColor || "light",
             opacityMask:
