@@ -2805,7 +2805,7 @@
         "options": {
           "A": "claim",
           "B": "prove",
-          "C": "mocked",
+          "C": "check",
           "D": "recall"
         },
         "officialAnswer": "C",
@@ -2827,7 +2827,7 @@
         "options": {
           "A": "threatened",
           "B": "ignored",
-          "C": "competition",
+          "C": "mocked",
           "D": "blamed"
         },
         "officialAnswer": "B",
@@ -2849,7 +2849,7 @@
         "options": {
           "A": "punctuality",
           "B": "hospitality",
-          "C": "Besides",
+          "C": "competition",
           "D": "innovation"
         },
         "officialAnswer": "A",
@@ -2871,7 +2871,7 @@
         "options": {
           "A": "Yet",
           "B": "So",
-          "C": "rewarded",
+          "C": "Besides",
           "D": "Still"
         },
         "officialAnswer": "B",
@@ -2893,7 +2893,7 @@
         "options": {
           "A": "hired",
           "B": "trained",
-          "C": "once",
+          "C": "rewarded",
           "D": "grouped"
         },
         "officialAnswer": "C",
@@ -2915,7 +2915,7 @@
         "options": {
           "A": "only",
           "B": "rather",
-          "C": "efficiency",
+          "C": "once",
           "D": "also"
         },
         "officialAnswer": "D",
@@ -2937,7 +2937,7 @@
         "options": {
           "A": "comfort",
           "B": "revenue",
-          "C": "cautious",
+          "C": "efficiency",
           "D": "security"
         },
         "officialAnswer": "B",
@@ -2959,7 +2959,7 @@
         "options": {
           "A": "friendly",
           "B": "quiet",
-          "C": "prejudice",
+          "C": "cautious",
           "D": "diligent"
         },
         "officialAnswer": "C",
@@ -2981,7 +2981,7 @@
         "options": {
           "A": "purpose",
           "B": "problem",
-          "C": "admitted",
+          "C": "prejudice",
           "D": "policy"
         },
         "officialAnswer": "B",
@@ -3003,7 +3003,7 @@
         "options": {
           "A": "reported",
           "B": "revealed",
-          "C": "departure",
+          "C": "admitted",
           "D": "noticed"
         },
         "officialAnswer": "D",
@@ -3025,7 +3025,7 @@
         "options": {
           "A": "break",
           "B": "trip",
-          "C": "style",
+          "C": "departure",
           "D": "transfer"
         },
         "officialAnswer": "B",
@@ -3047,7 +3047,7 @@
         "options": {
           "A": "moral",
           "B": "background",
-          "C": "sacrifice",
+          "C": "style",
           "D": "form"
         },
         "officialAnswer": "A",
@@ -3069,7 +3069,7 @@
         "options": {
           "A": "interpret",
           "B": "criticize",
-          "C": "product",
+          "C": "sacrifice",
           "D": "tolerate"
         },
         "officialAnswer": "C",
@@ -3091,7 +3091,7 @@
         "options": {
           "A": "task",
           "B": "secret",
-          "C": "relating to",
+          "C": "product",
           "D": "cost"
         },
         "officialAnswer": "D",
@@ -3113,7 +3113,7 @@
         "options": {
           "A": "leading to",
           "B": "calling for",
-          "C": "restore",
+          "C": "relating to",
           "D": "accounting for"
         },
         "officialAnswer": "C",
@@ -3135,7 +3135,7 @@
         "options": {
           "A": "specify",
           "B": "predict",
-          "C": "present",
+          "C": "restore",
           "D": "create"
         },
         "officialAnswer": "A",
