@@ -161,7 +161,10 @@ export const IeltsPassagePane: React.FC<IeltsPassagePaneProps> = ({
     : [];
 
   const hasExistingParagraphMarkers = rawParagraphs.some((p) =>
-    /^(?:\[?[A-H]\]?|\bParagraph\s+[A-H]\b)/i.test(p.trim())
+    /^(?:\[[A-H]\]|[A-H][\.\)\:]\s+|\bParagraph\s+[A-H]\b)/i.test(p.trim())
+  );
+  const isPartAPassage = Boolean(
+    passageTitle && /(?:Part\s*A|Text\s*[1-4])/i.test(passageTitle) && !/Part\s*B|IELTS/i.test(passageTitle)
   );
 
   // Theme styling
@@ -435,7 +438,7 @@ export const IeltsPassagePane: React.FC<IeltsPassagePaneProps> = ({
 
             return (
               <div key={pIdx} className="flex items-start gap-3 group">
-                {!hasExistingParagraphMarkers && !isClozePassage && rawParagraphs.length > 1 && (
+                {!hasExistingParagraphMarkers && !isClozePassage && !isPartAPassage && rawParagraphs.length > 1 && (
                   <span
                     className={`inline-block px-2 py-0.5 font-sans font-bold text-xs rounded border flex-shrink-0 select-none mt-1 shadow-2xs transition-colors ${
                       theme === "inverted"
