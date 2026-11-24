@@ -403,7 +403,7 @@ function SettingsForm() {
     if (selectedCountOption === "range") {
       if (selectedSectionKeys.length > 0) {
         pool = pool.filter((q) => {
-          const sKey = q.passageId || q.passageTitle || (q.isCloze ? "cloze" : q.isPartB ? "part-b" : "");
+          const sKey = q.passageId || q.passageTitle || (q.isCloze ? "cloze" : (q as any).isPartB ? "part-b" : "");
           return selectedSectionKeys.includes(sKey);
         });
       } else {
@@ -704,10 +704,10 @@ function SettingsForm() {
         {selectedCountOption === "range" && (() => {
           const sectionMap = new Map<string, { key: string; label: string; minNum: number; maxNum: number; count: number }>();
           rawQuestions.forEach((q) => {
-            const sKey = q.passageId || q.passageTitle || (q.isCloze ? "cloze" : q.isPartB ? "part-b" : "");
+            const sKey = q.passageId || q.passageTitle || (q.isCloze ? "cloze" : (q as any).isPartB ? "part-b" : "");
             if (!sKey) return;
             const num = q.originalNumber || q.number;
-            const rawTitle = q.passageTitle || (q.isCloze ? "完形填空" : q.isPartB ? "Part B 新题型" : sKey);
+            const rawTitle = q.passageTitle || (q.isCloze ? "完形填空" : (q as any).isPartB ? "Part B 新题型" : sKey);
             const shortTitle = rawTitle
               .replace(/^Section\s+[IVX]+\s+Use of English\s*/i, "")
               .replace(/^Section\s+[IVX]+\s+Reading Comprehension\s+Part\s+A\s*·\s*/i, "阅读 ")
@@ -729,7 +729,7 @@ function SettingsForm() {
             selectedSectionKeys.length > 0
               ? rawQuestions.filter((q) =>
                   selectedSectionKeys.includes(
-                    q.passageId || q.passageTitle || (q.isCloze ? "cloze" : q.isPartB ? "part-b" : "")
+                    q.passageId || q.passageTitle || (q.isCloze ? "cloze" : (q as any).isPartB ? "part-b" : "")
                   )
                 ).length
               : rawQuestions.filter((q) => {
