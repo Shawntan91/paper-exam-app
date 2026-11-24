@@ -97,7 +97,7 @@ export const IeltsHeader: React.FC<IeltsHeaderProps> = ({
     <header className="w-full bg-slate-900 text-white border-b border-slate-800 select-none shadow-md z-30 flex-shrink-0">
       <div className="max-w-[1920px] mx-auto px-2 sm:px-5 h-14 flex items-center justify-between gap-1.5 sm:gap-3 text-xs">
         {/* Left: Brand & Candidate Info */}
-        <div className="flex items-center gap-2 sm:gap-4 min-w-0 flex-shrink">
+        <div className="flex items-center gap-2 sm:gap-3 min-w-0 flex-1 overflow-hidden mr-2">
           <div className="flex items-center gap-2 flex-shrink-0">
             <span className="px-1.5 sm:px-2 py-0.5 bg-red-600 text-white font-extrabold text-[11px] sm:text-[12px] tracking-wider rounded font-mono shadow-sm flex-shrink-0 whitespace-nowrap">
               {title.includes("GMAT")
@@ -112,23 +112,23 @@ export const IeltsHeader: React.FC<IeltsHeaderProps> = ({
                 ? "考研数学"
                 : "全真机考"}
             </span>
-            <span className="font-semibold text-slate-200 hidden md:inline text-xs truncate max-w-[180px] lg:max-w-[260px] whitespace-nowrap">
+            <span className="font-semibold text-slate-200 hidden md:inline text-xs truncate max-w-[140px] lg:max-w-[200px] whitespace-nowrap">
               {title || "全真机考模拟试卷"}
             </span>
           </div>
 
-          <div className="hidden xl:flex items-center gap-2 text-slate-400 text-[11px] border-l border-slate-800 pl-3.5 whitespace-nowrap flex-shrink-0">
-            <span>考生: <strong>在线考生</strong></span>
-            <span className="text-slate-600">|</span>
-            <span>准考证: <strong className="font-mono text-slate-300">202684102</strong></span>
+          <div className="hidden xl:flex items-center gap-2 text-slate-400 text-[11px] border-l border-slate-800 pl-3 whitespace-nowrap min-w-0 flex-shrink overflow-hidden">
+            <span className="flex-shrink-0">考生: <strong>在线考生</strong></span>
+            <span className="text-slate-600 flex-shrink-0">|</span>
+            <span className="flex-shrink-0">准考证: <strong className="font-mono text-slate-300">202684102</strong></span>
             {activePassageTitle && (
               <>
-                <span className="text-slate-600">|</span>
-                <span className="text-amber-400 font-medium truncate max-w-[160px]">{activePassageTitle}</span>
+                <span className="text-slate-600 flex-shrink-0">|</span>
+                <span className="text-amber-400 font-medium truncate max-w-[140px]">{activePassageTitle}</span>
               </>
             )}
-            <span className="text-slate-600">|</span>
-            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 text-[10px]">
+            <span className="text-slate-600 hidden 2xl:inline flex-shrink-0">|</span>
+            <span className="hidden 2xl:inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 text-[10px] flex-shrink-0">
               <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
               <span>作答进度实时保存</span>
             </span>
