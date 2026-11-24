@@ -45,6 +45,9 @@ function SettingsForm() {
   // Settings states
   const [selectedCountOption, setSelectedCountOption] = useState<string>("all");
   const [customCount, setCustomCount] = useState<number>(10);
+  const [rangeStart, setRangeStart] = useState<number>(1);
+  const [rangeEnd, setRangeEnd] = useState<number>(20);
+  const [selectedSectionKeys, setSelectedSectionKeys] = useState<string[]>([]);
 
   const [selectedDurationOption, setSelectedDurationOption] = useState<number>(60);
   const [customDuration, setCustomDuration] = useState<number>(45);
@@ -397,7 +400,24 @@ function SettingsForm() {
         q.clozeBlankNumber || (q.isCloze ? q.originalNumber || q.number : undefined),
     }));
 
-    if (shuffleQuestions || selectedCountOption !== "all") {
+    if (selectedCountOption === "range") {
+      if (selectedSectionKeys.length > 0) {
+        pool = pool.filter((q) => {
+          const sKey = q.passageId || q.passageTitle || (q.isCloze ? "cloze" : q.isPartB ? "part-b" : "");
+          return selectedSectionKeys.includes(sKey);
+        });
+      } else {
+        const lo = Math.max(1, Math.min(rangeStart, rangeEnd));
+        const hi = Math.min(rawQuestions.length, Math.max(rangeStart, rangeEnd));
+        pool = pool.filter((q) => {
+          const num = q.originalNumber || q.number;
+          return num >= lo && num <= hi;
+        });
+      }
+      if (pool.length === 0) {
+        pool = [...rawQuestions];
+      }
+    } else if (shuffleQuestions || selectedCountOption !== "all") {
       if (selectedCountOption !== "all") {
         // Randomly pick targetCount questions
         const shuffled = [...pool].sort(() => Math.random() - 0.5);
@@ -655,10 +675,11 @@ function SettingsForm() {
             { label: "随机20题", val: "20" },
             { label: "随机30题", val: "30" },
             { label: "随机50题", val: "50" },
+            { label: "指定范围", val: "range" },
             { label: "自定义", val: "custom" },
           ]
             .filter((item) => {
-              if (item.val === "all" || item.val === "custom") return true;
+              if (item.val === "all" || item.val === "custom" || item.val === "range") return true;
               return parseInt(item.val, 10) < rawQuestions.length;
             })
             .map((item) => {
@@ -679,6 +700,108 @@ function SettingsForm() {
             );
           })}
         </div>
+
+        {selectedCountOption === "range" && (() => {
+          const sectionMap = new Map<string, { key: string; label: string; minNum: number; maxNum: number; count: number }>();
+          rawQuestions.forEach((q) => {
+            const sKey = q.passageId || q.passageTitle || (q.isCloze ? "cloze" : q.isPartB ? "part-b" : "");
+            if (!sKey) return;
+            const num = q.originalNumber || q.number;
+            const rawTitle = q.passageTitle || (q.isCloze ? "完形填空" : q.isPartB ? "Part B 新题型" : sKey);
+            const shortTitle = rawTitle
+              .replace(/^Section\s+[IVX]+\s+Use of English\s*/i, "")
+              .replace(/^Section\s+[IVX]+\s+Reading Comprehension\s+Part\s+A\s*·\s*/i, "阅读 ")
+              .replace(/^Section\s+[IVX]+\s+Part\s+B\s*/i, "Part B ")
+              .trim();
+            const existing = sectionMap.get(sKey);
+            if (!existing) {
+              sectionMap.set(sKey, { key: sKey, label: shortTitle || rawTitle, minNum: num, maxNum: num, count: 1 });
+            } else {
+              existing.minNum = Math.min(existing.minNum, num);
+              existing.maxNum = Math.max(existing.maxNum, num);
+              existing.count += 1;
+            }
+          });
+          const sections = Array.from(sectionMap.values());
+          const lo = Math.max(1, Math.min(rangeStart, rangeEnd));
+          const hi = Math.min(rawQuestions.length, Math.max(rangeStart, rangeEnd));
+          const activeCount =
+            selectedSectionKeys.length > 0
+              ? rawQuestions.filter((q) =>
+                  selectedSectionKeys.includes(
+                    q.passageId || q.passageTitle || (q.isCloze ? "cloze" : q.isPartB ? "part-b" : "")
+                  )
+                ).length
+              : rawQuestions.filter((q) => {
+                  const n = q.originalNumber || q.number;
+                  return n >= lo && n <= hi;
+                }).length;
+
+          return (
+            <div className="mt-3 p-3.5 rounded-2xl bg-blue-50/60 border border-blue-200/80 space-y-3">
+              {sections.length > 1 && (
+                <div>
+                  <div className="text-xs font-bold text-slate-700 mb-2">
+                    按篇/专项精准选择（可多选，不随机打乱）：
+                  </div>
+                  <div className="flex flex-wrap gap-2">
+                    {sections.map((sec) => {
+                      const active = selectedSectionKeys.includes(sec.key);
+                      return (
+                        <button
+                          key={sec.key}
+                          type="button"
+                          onClick={() => {
+                            setSelectedSectionKeys((prev) =>
+                              prev.includes(sec.key) ? prev.filter((k) => k !== sec.key) : [...prev, sec.key]
+                            );
+                          }}
+                          className={`px-3 py-1.5 rounded-xl text-xs font-semibold border transition cursor-pointer ${
+                            active
+                              ? "bg-blue-600 text-white border-blue-600 shadow-xs"
+                              : "bg-white text-slate-700 border-slate-200 hover:border-blue-300"
+                          }`}
+                        >
+                          {sec.label}（{sec.minNum}-{sec.maxNum}题）
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
+
+              <div className="flex flex-wrap items-center gap-2 text-xs text-slate-600">
+                <span className="font-semibold text-slate-700">或指定连续题号：</span>
+                <span>第</span>
+                <input
+                  type="number"
+                  min={1}
+                  max={rawQuestions.length}
+                  value={rangeStart}
+                  onChange={(e) => {
+                    setSelectedSectionKeys([]);
+                    setRangeStart(Math.min(rawQuestions.length, Math.max(1, Number(e.target.value) || 1)));
+                  }}
+                  className="w-16 px-2.5 py-1 border border-slate-300 rounded-lg text-xs bg-white font-mono"
+                />
+                <span>题 到 第</span>
+                <input
+                  type="number"
+                  min={1}
+                  max={rawQuestions.length}
+                  value={rangeEnd}
+                  onChange={(e) => {
+                    setSelectedSectionKeys([]);
+                    setRangeEnd(Math.min(rawQuestions.length, Math.max(1, Number(e.target.value) || 1)));
+                  }}
+                  className="w-16 px-2.5 py-1 border border-slate-300 rounded-lg text-xs bg-white font-mono"
+                />
+                <span>题</span>
+                <span className="ml-auto font-bold text-blue-700">已选 {activeCount} 题</span>
+              </div>
+            </div>
+          );
+        })()}
 
         {selectedCountOption === "custom" && (
           <div className="flex items-center gap-2 mt-2">
