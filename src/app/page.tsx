@@ -856,7 +856,7 @@ export default function HomePage() {
 
   const handleImportAllSuda858 = async () => {
     if (!vipStatus.isVip) {
-      setActivationTargetTitle("苏州大学858材料学历年真题及预测模拟题库 (全22套·685题)");
+      setActivationTargetTitle("苏州大学858材料学历年真题及预测模拟题库 (全30套·925题)");
       setActivationModalOpen(true);
       return;
     }
@@ -869,7 +869,7 @@ export default function HomePage() {
 
       importBatchExamsToRecents(data.exams);
       setRecents(getRecentExams());
-      showToast("🎉 已成功将苏州大学858材料学真题与冲刺/预测/仿真新卷全22套（685题）导入至最近试卷库！");
+      showToast("🎉 已成功将苏州大学858材料学真题与冲刺/预测/仿真新卷全30套（925题）导入至最近试卷库！");
     } catch (e: any) {
       console.error("Failed to import all SuDa 858 exams", e);
       showToast(e.message || "导入试卷失败");
@@ -1204,7 +1204,7 @@ export default function HomePage() {
                 <span className={`text-[10px] px-1.5 py-0.2 rounded-full ${
                   currentTab === "suda858" ? "bg-emerald-500 text-white" : "bg-slate-100 text-slate-500"
                 }`}>
-                  22套
+                  30套
                 </span>
               </button>
 
@@ -2359,7 +2359,7 @@ export default function HomePage() {
                     苏大 858 材料学官方专区
                   </span>
                   <span className="text-xs font-bold text-emerald-800 bg-emerald-100/80 px-2.5 py-0.5 rounded-md border border-emerald-200">
-                    🧪 历年真题200题 + 2027冲刺卷165题 + Muse预测&仿真新卷120题 + 模拟强化200题（全22套·685题）
+                    🧪 历年真题200题 + 2027冲刺卷165题 + 预测&仿真&模考新卷360题 + 模拟强化200题（全30套·925题）
                   </span>
                 </div>
                 <h3 className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight flex items-center gap-2">
@@ -2367,7 +2367,7 @@ export default function HomePage() {
                   <span>苏州大学858材料学历年真题与2027预测模拟题库</span>
                 </h3>
                 <p className="text-xs sm:text-sm text-slate-600 mt-1.5 leading-relaxed">
-                  全面收录苏州大学858材料学（F）初试历年真题客观选择题（2010~2026年，共10年·200题）、2027考研冲刺预测卷（卷一至卷六·165题）、2027 Muse版预测卷与第一套仿真押题卷（A/B共4套·120题），以及百题强化卷（200题）。
+                  全面收录苏州大学858材料学（F）初试历年真题客观选择题（2010~2026年，共10年·200题）、2027考研冲刺预测卷（卷一至卷六·165题）、2027 Muse版/EP版/第1·4·5套仿真押题卷及辅导班模考（三/四）（共12套·360题），以及百题强化卷（200题）。
                 </p>
               </div>
 
@@ -2379,7 +2379,7 @@ export default function HomePage() {
                   className="inline-flex items-center gap-2 px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 active:bg-emerald-800 text-white rounded-xl text-xs sm:text-sm font-bold transition shadow-sm hover:shadow cursor-pointer disabled:opacity-50"
                 >
                   <Download className="w-4 h-4" />
-                  <span>{importingAllSuda858 ? "正在导入全22套..." : "一键存入我的题库 (全22套·685题)"}</span>
+                  <span>{importingAllSuda858 ? "正在导入全30套..." : "一键存入我的题库 (全30套·925题)"}</span>
                 </button>
               </div>
             </div>
@@ -2432,10 +2432,10 @@ export default function HomePage() {
               <div className="text-xs font-black text-slate-700 mb-3 flex items-center justify-between flex-wrap gap-2">
                 <span className="flex items-center gap-1.5">
                   <span className="w-2 h-2 rounded-full bg-indigo-500 inline-block" />
-                  <span>🆕 最新导入 · 2027 预测卷与第一套仿真押题卷（A/B卷 · 答案均衡版 · 全4套 · 120题）</span>
+                  <span>🆕 2027 预测卷、仿真押题卷与辅导班模考（全12套 · 360题）</span>
                 </span>
                 <span className="text-[11px] text-indigo-700 bg-indigo-50 px-2 py-0.5 rounded-full border border-indigo-200 font-semibold">
-                  每卷30题·满分60分 · 选项分布均已均衡化
+                  每卷30题·满分60分
                 </span>
               </div>
 
@@ -2464,6 +2464,54 @@ export default function HomePage() {
                     tag: "第一套仿真押题 · B卷",
                     title: "苏州大学858材料学2027第一套仿真押题卷（B卷）",
                     desc: "聚焦能级杂化、密堆积几何、液相烧结动力学、成分过冷、韧脆转变与冷变形退火再结晶。",
+                  },
+                  {
+                    id: "suda858-ep-a",
+                    tag: "EP标准版预测 · A卷",
+                    title: "苏州大学858材料学2027押题预测卷（EP版·A卷）",
+                    desc: "高概率主流卷：量子数与电子层、混合结合键、晶面间距与体膨胀、柯肯达尔效应与扩散激活能。",
+                  },
+                  {
+                    id: "suda858-ep-b",
+                    tag: "EP标准版预测 · B卷",
+                    title: "苏州大学858材料学2027押题预测卷（EP版·B卷）",
+                    desc: "冷门补位与拔高卷：核外电子量子数判别、低频晶体缺陷与相变机制深度精解。",
+                  },
+                  {
+                    id: "suda858-sim4-a",
+                    tag: "第四套防撞全新 · A卷",
+                    title: "苏州大学858材料学2027第四套防撞题全新卷（A卷）",
+                    desc: "全真去重版 A卷：面向 2018–2026 真题与既有模拟卷全面去重，聚焦价键四面体、布拉菲点阵与深度防坑。",
+                  },
+                  {
+                    id: "suda858-sim4-b",
+                    tag: "第四套防撞全新 · B卷",
+                    title: "苏州大学858材料学2027第四套防撞题全新卷（B卷）",
+                    desc: "全真去重版 B卷：独立防撞题库，覆盖晶体结构、缺陷热力学、相平衡与功能材料高频盲区。",
+                  },
+                  {
+                    id: "suda858-sim5-a",
+                    tag: "第五套迁移趋势 · A卷",
+                    title: "苏州大学858材料学2027第五套真题迁移趋势预测卷（A卷）",
+                    desc: "2022–2026 实证版：含真题平行迁移、问法转换与概率等级标注，精准对标最新命题趋势。",
+                  },
+                  {
+                    id: "suda858-sim5-b",
+                    tag: "第五套创新覆盖 · B卷",
+                    title: "苏州大学858材料学2027第五套创新覆盖预测卷（B卷）",
+                    desc: "2022–2026 实证筛查低频与未考考纲盲区，含深度辨析与命制依据。",
+                  },
+                  {
+                    id: "suda858-tutor-3",
+                    tag: "畅研辅导班 · 模考三",
+                    title: "苏州大学858材料学2027辅导班专属模考卷（三）",
+                    desc: "2027 畅研考研辅导班专属第三次模拟考试 30 道选择题，覆盖量子数、杂化、固溶体与复合材料。",
+                  },
+                  {
+                    id: "suda858-tutor-4",
+                    tag: "畅研辅导班 · 模考四",
+                    title: "苏州大学858材料学2027辅导班专属模考卷（四）",
+                    desc: "2027 畅研考研辅导班专属第四次模拟考试 30 道选择题，覆盖结合键、晶体间距、热膨胀与高分子。",
                   },
                 ].map((item) => {
                   const examId = item.id;
