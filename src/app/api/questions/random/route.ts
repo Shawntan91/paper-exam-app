@@ -79,7 +79,7 @@ export async function GET(req: NextRequest) {
       if (fs.existsSync(sudaPath)) {
         const sudaSets = JSON.parse(fs.readFileSync(sudaPath, "utf8"));
         for (const s of sudaSets) {
-          if (!setIdParam || s.id === s.id) {
+          if (!setIdParam || s.id === setIdParam) {
             for (const q of s.questions || []) {
               candidateQuestions.push({
                 ...q,
@@ -99,7 +99,7 @@ export async function GET(req: NextRequest) {
       if (fs.existsSync(xutaoPath)) {
         const xutaoSets = JSON.parse(fs.readFileSync(xutaoPath, "utf8"));
         for (const s of xutaoSets) {
-          if (!setIdParam || s.id === s.id) {
+          if (!setIdParam || s.id === setIdParam) {
             for (const q of s.questions || []) {
               candidateQuestions.push({
                 ...q,

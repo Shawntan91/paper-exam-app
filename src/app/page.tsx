@@ -820,6 +820,8 @@ export default function HomePage() {
         const durationMinutes = Math.max(20, Math.ceil(data.questions.length * 1.5));
         const activeExam: Exam = {
           id: newExamId,
+          subject: "suda858",
+          source: "builtin",
           title: data.title,
           questions: data.questions,
           duration: durationMinutes * 60,
@@ -2517,6 +2519,7 @@ export default function HomePage() {
                   const examId = item.id;
                   const isLoading = loadingSuda858 === examId;
                   const isUnlocked = vipStatus.isVip;
+                  const canCustom = isExamFree("suda858", examId) || vipStatus.isVip;
                   const badge = getExamBadgeStatus(examId);
                   const isSubmitted = badge?.type === "submitted";
                   const isInProgress = badge?.type === "in_progress";
@@ -2597,18 +2600,28 @@ export default function HomePage() {
                             </>
                           ) : (
                             <>
-                              <button
-                                type="button"
-                                onClick={() => handleStartSuda858(examId, item.title, examId, "exam")}
-                                disabled={isLoading}
-                                className={`px-4 py-1.5 ${
-                                  isUnlocked
-                                    ? "bg-indigo-600 hover:bg-indigo-700 text-white"
-                                    : "bg-amber-500 hover:bg-amber-600 text-white"
-                                } rounded-xl text-xs font-bold transition flex items-center gap-1 cursor-pointer`}
-                              >
-                                {isLoading ? "加载中..." : isUnlocked ? "开始模考" : "解锁开考"}
-                              </button>
+                              {isInProgress ? (
+                                <Link
+                                  href={`/exam/${examId}`}
+                                  className="px-3.5 py-1.5 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-bold transition flex items-center gap-1 shadow-xs cursor-pointer"
+                                >
+                                  <span>继续答题</span>
+                                  <ChevronRight className="w-3.5 h-3.5" />
+                                </Link>
+                              ) : (
+                                <button
+                                  type="button"
+                                  onClick={() => handleStartSuda858(examId, item.title, examId, "exam")}
+                                  disabled={isLoading}
+                                  className={`px-4 py-1.5 ${
+                                    isUnlocked
+                                      ? "bg-indigo-600 hover:bg-indigo-700 text-white"
+                                      : "bg-amber-500 hover:bg-amber-600 text-white"
+                                  } rounded-xl text-xs font-bold transition flex items-center gap-1 cursor-pointer`}
+                                >
+                                  {isLoading ? "加载中..." : isUnlocked ? "开始模考" : "解锁开考"}
+                                </button>
+                              )}
                               <button
                                 type="button"
                                 onClick={() => handleStartSuda858(examId, item.title, examId, "review")}
@@ -2617,6 +2630,15 @@ export default function HomePage() {
                               >
                                 全卷审题
                               </button>
+                              {canCustom && (
+                                <Link
+                                  href={`/settings?examId=${examId}`}
+                                  className="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-medium transition cursor-pointer"
+                                  title="自定义设置：限时、抽题范围与题量"
+                                >
+                                  自定义设置
+                                </Link>
+                              )}
                             </>
                           )}
                         </div>
@@ -2641,6 +2663,9 @@ export default function HomePage() {
                   const isLoading = loadingSuda858 === examId;
                   const isUnlocked = vipStatus.isVip;
                   const badge = getExamBadgeStatus(examId);
+                  const isSubmitted = badge?.type === "submitted";
+                  const isInProgress = badge?.type === "in_progress";
+                  const canCustom = isExamFree("suda858", examId) || vipStatus.isVip;
 
                   return (
                     <div className="bg-white rounded-2xl border border-teal-200 p-4 flex flex-col justify-between hover:shadow-md transition group">
@@ -2677,7 +2702,7 @@ export default function HomePage() {
                       <div className="flex items-center justify-between pt-3 border-t border-slate-100 gap-2">
                         <span className="text-[11px] text-slate-400 font-medium">共100题 · 满分200分</span>
                         <div className="flex items-center gap-2">
-                          {badge?.type === "submitted" ? (
+                          {isSubmitted ? (
                             <>
                               <Link
                                 href={`/result/${badge?.summary?.resultExamId || examId}`}
@@ -2706,6 +2731,40 @@ export default function HomePage() {
                               >
                                 重测
                               </button>
+                            </>
+                          ) : isInProgress ? (
+                            <>
+                              <Link
+                                href={`/exam/${examId}`}
+                                className="px-3.5 py-1.5 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-bold transition flex items-center gap-1 shadow-xs cursor-pointer"
+                              >
+                                <span>继续答题</span>
+                                <ChevronRight className="w-3.5 h-3.5" />
+                              </Link>
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  handleStartSuda858(
+                                    examId,
+                                    "苏州大学858材料学100道预测选择题（深度解析版）",
+                                    "depth",
+                                    "review"
+                                  )
+                                }
+                                disabled={isLoading}
+                                className="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-medium transition cursor-pointer"
+                              >
+                                全卷审题
+                              </button>
+                              {canCustom && (
+                                <Link
+                                  href={`/settings?examId=${examId}`}
+                                  className="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-medium transition cursor-pointer"
+                                  title="自定义设置：限时、抽题范围与题量"
+                                >
+                                  自定义设置
+                                </Link>
+                              )}
                             </>
                           ) : (
                             <>
@@ -2743,6 +2802,15 @@ export default function HomePage() {
                               >
                                 全卷审题
                               </button>
+                              {canCustom && (
+                                <Link
+                                  href={`/settings?examId=${examId}`}
+                                  className="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-medium transition cursor-pointer"
+                                  title="自定义设置：限时、抽题范围与题量"
+                                >
+                                  自定义设置
+                                </Link>
+                              )}
                             </>
                           )}
                         </div>
@@ -2757,6 +2825,9 @@ export default function HomePage() {
                   const isLoading = loadingSuda858 === examId;
                   const isUnlocked = vipStatus.isVip;
                   const badge = getExamBadgeStatus(examId);
+                  const isSubmitted = badge?.type === "submitted";
+                  const isInProgress = badge?.type === "in_progress";
+                  const canCustom = isExamFree("suda858", examId) || vipStatus.isVip;
 
                   return (
                     <div className="bg-white rounded-2xl border border-teal-200 p-4 flex flex-col justify-between hover:shadow-md transition group">
@@ -2793,7 +2864,7 @@ export default function HomePage() {
                       <div className="flex items-center justify-between pt-3 border-t border-slate-100 gap-2">
                         <span className="text-[11px] text-slate-400 font-medium">共100题 · 满分200分</span>
                         <div className="flex items-center gap-2">
-                          {badge?.type === "submitted" ? (
+                          {isSubmitted ? (
                             <>
                               <Link
                                 href={`/result/${badge?.summary?.resultExamId || examId}`}
@@ -2822,6 +2893,40 @@ export default function HomePage() {
                               >
                                 重测
                               </button>
+                            </>
+                          ) : isInProgress ? (
+                            <>
+                              <Link
+                                href={`/exam/${examId}`}
+                                className="px-3.5 py-1.5 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-bold transition flex items-center gap-1 shadow-xs cursor-pointer"
+                              >
+                                <span>继续答题</span>
+                                <ChevronRight className="w-3.5 h-3.5" />
+                              </Link>
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  handleStartSuda858(
+                                    examId,
+                                    "苏州大学858材料学100道预测选择题（2027版·四源综合）",
+                                    "2027",
+                                    "review"
+                                  )
+                                }
+                                disabled={isLoading}
+                                className="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-medium transition cursor-pointer"
+                              >
+                                全卷审题
+                              </button>
+                              {canCustom && (
+                                <Link
+                                  href={`/settings?examId=${examId}`}
+                                  className="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-medium transition cursor-pointer"
+                                  title="自定义设置：限时、抽题范围与题量"
+                                >
+                                  自定义设置
+                                </Link>
+                              )}
                             </>
                           ) : (
                             <>
@@ -2859,6 +2964,15 @@ export default function HomePage() {
                               >
                                 全卷审题
                               </button>
+                              {canCustom && (
+                                <Link
+                                  href={`/settings?examId=${examId}`}
+                                  className="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-medium transition cursor-pointer"
+                                  title="自定义设置：限时、抽题范围与题量"
+                                >
+                                  自定义设置
+                                </Link>
+                              )}
                             </>
                           )}
                         </div>
