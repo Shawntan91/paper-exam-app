@@ -52,5 +52,10 @@ export function getDb(): Database.Database {
     CREATE INDEX IF NOT EXISTS idx_sessions_user ON sessions(user_id);
     CREATE INDEX IF NOT EXISTS idx_codes_status ON codes(status);
   `);
+  // Non-destructive migration for tombstone deletion sync on existing databases
+  const kvCols = db.prepare("PRAGMA table_info('kv')").all() as { name: string }[];
+  if (!kvCols.some((c) => c.name === 'deleted')) {
+    db.exec('ALTER TABLE kv ADD COLUMN deleted INTEGER NOT NULL DEFAULT 0');
+  }
   return db;
 }

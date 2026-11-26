@@ -1,5 +1,7 @@
 ﻿import { OptionKey, Question } from "../types/question";
 
+import { resolveAiCredentials } from "../lib/server/aiSecurity";
+
 export interface AiSolveResult {
   questionNumber: number;
   answer: OptionKey | null;
@@ -17,9 +19,10 @@ export interface AiSolveResult {
  * 3. Confidence threshold >= 90% (high), 70%-89% (medium, recommend review), < 70% (cannot judge reliably).
  */
 export async function solveQuestionsWithAi(questions: Question[]): Promise<Record<number, AiSolveResult>> {
-  const apiKey = process.env.AI_API_KEY;
-  const baseUrl = process.env.AI_BASE_URL || "https://api.openai.com/v1";
-  const model = process.env.AI_MODEL || "gpt-4o-mini";
+  const resolved = resolveAiCredentials();
+  const apiKey = resolved.apiKey;
+  const baseUrl = resolved.baseUrl.replace(/\/+$/, "");
+  const model = resolved.model;
 
   const results: Record<number, AiSolveResult> = {};
 

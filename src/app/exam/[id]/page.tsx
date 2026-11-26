@@ -12,6 +12,7 @@ import QuestionNavigator from "@/components/exam/QuestionNavigator";
 import ResumeExamModal from "@/components/exam/ResumeExamModal";
 import IeltsExamLayout from "@/components/exam/ielts/IeltsExamLayout";
 import { calculateExamResult } from "@/services/scoringService";
+import { getBuiltinExamApiUrl } from "@/utils/examSubject";
 import { recordExamSubmission } from "@/utils/studyTracker";
 import { isExamIdUnlocked } from "@/utils/license";
 import ActivationModal from "@/components/common/ActivationModal";
@@ -220,60 +221,23 @@ export default function ExamRoomPage() {
         let fetchedData: any = null;
         let defaultDuration = 60 * 60;
 
-        // Check A: 考研英语历年真题 (2012~2026, e.g. kaoyan-english-2012, eng-2012, etc.)
-        const englishYearMatch = examId.match(/(?:kaoyan-english-|eng-)(\d{4})/) || (examId.includes("2012") ? ["", "2012"] : null);
-        if (englishYearMatch) {
-          const year = parseInt(englishYearMatch[1], 10);
-          const res = await fetch(`/api/english?year=${year}`);
-          if (res.ok) {
-            fetchedData = await res.json();
-            defaultDuration = 60 * 60;
-          }
-        }
-        // Check B: 考研英语二互刷题库
-        else if (examId.startsWith("english2-") || examId.includes("eng2")) {
-          const cleanId = examId.replace(/^ielts-/, "");
-          const res = await fetch(`/api/english2-mutual?id=${cleanId}`);
+        const baseBuiltinId = examId.replace(/-retake-.*$/, "");
+        const apiUrl = getBuiltinExamApiUrl(baseBuiltinId);
+        if (apiUrl) {
+          const res = await fetch(apiUrl);
           if (res.ok) {
             fetchedData = await res.json();
             if (fetchedData.duration) {
               defaultDuration = fetchedData.duration;
+            } else if (fetchedData.durationMinutes) {
+              defaultDuration = fetchedData.durationMinutes * 60;
+            } else if (baseBuiltinId.startsWith("suda858")) {
+              defaultDuration = Math.max(20, Math.ceil((fetchedData.questions?.length || 20) * 1.5)) * 60;
+            } else if (baseBuiltinId.includes("xutao") || baseBuiltinId.includes("xiaoba") || baseBuiltinId.includes("politics2027")) {
+              defaultDuration = 50 * 60;
+            } else if (baseBuiltinId.includes("math2027")) {
+              defaultDuration = 90 * 60;
             }
-          }
-        }
-        // Check C: 苏州大学 858 材料学
-        else if (examId.startsWith("suda858-") || examId.includes("suda858")) {
-          const res = await fetch(`/api/suda858?id=${examId}`);
-          if (res.ok) {
-            fetchedData = await res.json();
-            defaultDuration = Math.max(20, Math.ceil((fetchedData.questions?.length || 20) * 1.5)) * 60;
-          }
-        }
-        // Check D: 2026 徐涛政治核心模拟卷
-        else if (examId.includes("xutao")) {
-          const match = examId.match(/(\d+)/);
-          const setNum = match ? parseInt(match[1], 10) : 1;
-          const res = await fetch(`/api/xutao?set=${setNum}`);
-          if (res.ok) {
-            fetchedData = await res.json();
-            defaultDuration = 50 * 60;
-          }
-        }
-        // Check D2: 2027 肖秀荣冲刺8套卷
-        else if (examId.includes("xiaoba")) {
-          const match = examId.match(/(\d+)/);
-          const setNum = match ? parseInt(match[1], 10) : 1;
-          const res = await fetch(`/api/xiaoba?set=${setNum}`);
-          if (res.ok) {
-            fetchedData = await res.json();
-            defaultDuration = 50 * 60;
-          }
-        }
-        // Check E: GMAT 英语集训
-        else if (examId.includes("gmat")) {
-          const res = await fetch(`/api/gmat-english?id=${examId}`);
-          if (res.ok) {
-            fetchedData = await res.json();
           }
         }
 

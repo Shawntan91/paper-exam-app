@@ -3,7 +3,6 @@
 import React, { useState, useEffect, useMemo, useRef, useCallback } from "react";
 import Link from "next/link";
 import Header from "@/components/common/Header";
-import kaoyanWordsData from "@/data/kaoyan1000Words.json";
 import {
   VocabWord,
   WordStatus,
@@ -59,10 +58,10 @@ type Mode = "today" | "card" | "spelling" | "list";
 type CategoryFilter = "all" | "polymeaning" | "academic" | "core" | "favorite";
 type StatusFilter = "all" | "mastered" | "fuzzy" | "unknown" | "unstudied";
 
-const ALL_WORDS = kaoyanWordsData as VocabWord[];
-
 export default function VocabPage() {
   // 模式：默认为"今日任务" (今日到期复习 + 每日新词队列)
+  const [allWords, setAllWords] = useState<VocabWord[]>([]);
+  const [wordsLoading, setWordsLoading] = useState(true);
   const [mode, setMode] = useState<Mode>("today");
   const [categoryFilter, setCategoryFilter] = useState<CategoryFilter>("all");
   const [statusFilter, setStatusFilter] = useState<StatusFilter>("all");
@@ -73,19 +72,19 @@ export default function VocabPage() {
   // 词表映射 Map
   const wordMap = useMemo(() => {
     const map = new Map<string, VocabWord>();
-    ALL_WORDS.forEach((w) => map.set(w.word, w));
+    allWords.forEach((w) => map.set(w.word, w));
     return map;
-  }, []);
+  }, [allWords]);
 
   // 各分类词数统计
-  const polymeaningCount = useMemo(() => ALL_WORDS.filter((w) => w.category === "polymeaning").length, []);
-  const academicCount = useMemo(() => ALL_WORDS.filter((w) => w.category === "academic").length, []);
-  const coreCount = useMemo(() => ALL_WORDS.filter((w) => w.category === "core").length, []);
+  const polymeaningCount = useMemo(() => allWords.filter((w) => w.category === "polymeaning").length, [allWords]);
+  const academicCount = useMemo(() => allWords.filter((w) => w.category === "academic").length, [allWords]);
+  const coreCount = useMemo(() => allWords.filter((w) => w.category === "core").length, [allWords]);
 
-  // LocalStorage 状态同步
-  const [records, setRecords] = useState(getVocabRecords());
+  // LocalStorage 状态同步（初始空状态确保 SSR 与客户端首帧一致）
+  const [records, setRecords] = useState<Record<string, WordRecord>>({});
   const [favorites, setFavorites] = useState<string[]>([]);
-  const [stats, setStats] = useState(getVocabStats(ALL_WORDS));
+  const [stats, setStats] = useState({ total: 0, mastered: 0, fuzzy: 0, unknown: 0, unstudied: 0 });
   const [dailyTarget, setDailyTarget] = useState<number>(20);
   const [showTargetModal, setShowTargetModal] = useState(false);
   const [newTargetInput, setNewTargetInput] = useState<number>(20);
@@ -128,30 +127,54 @@ export default function VocabPage() {
     setTimeout(() => setToastMsg(null), 2500);
   };
 
+  // 拉取词库 JSON（避免 550KB 词库被打包进客户端主 JS）
+  useEffect(() => {
+    let active = true;
+    (async () => {
+      try {
+        const res = await fetch("/api/vocab");
+        if (res.ok) {
+          const data = await res.json();
+          if (active && Array.isArray(data.words)) {
+            setAllWords(data.words);
+          }
+        }
+      } catch (e) {
+        console.error("Failed to fetch vocab", e);
+      } finally {
+        if (active) setWordsLoading(false);
+      }
+    })();
+    return () => {
+      active = false;
+    };
+  }, []);
+
   // 刷新全站词库记录
   const refreshData = useCallback(() => {
     setRecords(getVocabRecords());
     setFavorites(getFavoriteWords());
-    setStats(getVocabStats(ALL_WORDS));
+    setStats(getVocabStats(allWords));
     setTodayKnownCount(getTodayKnownWordCount());
     const target = getVocabTarget();
     setDailyTarget(target);
     setNewTargetInput(target);
-  }, []);
+  }, [allWords]);
 
   // 初始化加载与事件监听
   useEffect(() => {
     refreshData();
+    if (allWords.length === 0) return;
+
     const target = getVocabTarget();
-    const queue = getDailyQueue(ALL_WORDS, categoryFilter, target);
+    const queue = getDailyQueue(allWords, categoryFilter, target);
     setDailyQueue(queue);
 
     const onVocabChange = () => {
       refreshData();
       setDailyQueue((prev) => {
-        // 如果已初始化，保持队列
         if (prev.queue.length > 0) return prev;
-        return getDailyQueue(ALL_WORDS, categoryFilter, target);
+        return getDailyQueue(allWords, categoryFilter, target);
       });
     };
 
@@ -161,11 +184,11 @@ export default function VocabPage() {
       window.removeEventListener("vocab-records-changed", onVocabChange);
       window.removeEventListener("vocab-favorites-changed", refreshData);
     };
-  }, [categoryFilter, refreshData]);
+  }, [categoryFilter, refreshData, allWords]);
 
   // 基础分类与筛选单词
   const baseFilteredWords = useMemo(() => {
-    return ALL_WORDS.filter((item) => {
+    return allWords.filter((item) => {
       // 类别筛选
       if (categoryFilter === "favorite") {
         if (!favorites.includes(item.word)) return false;
@@ -193,7 +216,7 @@ export default function VocabPage() {
 
       return true;
     });
-  }, [categoryFilter, statusFilter, searchQuery, favorites, records, mode]);
+  }, [allWords, categoryFilter, statusFilter, searchQuery, favorites, records, mode]);
 
   // 卡片/默写展示列表（默写模式优先使用今日任务队列，支持洗牌顺序持久化）
   const currentCardWords = useMemo(() => {
@@ -215,9 +238,11 @@ export default function VocabPage() {
     setSpellInput("");
     setSpellFeedback("idle");
 
+    if (allWords.length === 0) return;
+
     if (mode === "today") {
       // 今日任务队列以全量任务为基准，各筛选标签仅过滤展示视图，不重写清空主队列
-      const q = getDailyQueue(ALL_WORDS, "all", dailyTarget);
+      const q = getDailyQueue(allWords, "all", dailyTarget);
       setDailyQueue(q);
     } else if (mode === "card" || mode === "spelling") {
       const saved = getVocabPosition(mode, categoryFilter);
@@ -227,7 +252,7 @@ export default function VocabPage() {
         setCardIndex(0);
       }
     }
-  }, [mode, categoryFilter, currentCardWords.length, dailyTarget]);
+  }, [mode, categoryFilter, currentCardWords.length, dailyTarget, allWords]);
 
   // 断点保存：自由模式下卡片翻页时实时持久化 (5.3)
   useEffect(() => {
@@ -378,7 +403,7 @@ export default function VocabPage() {
       blob = new Blob([JSON.stringify(dataToExport, null, 2)], {
         type: "application/json;charset=utf-8",
       });
-      filename = `考研英语一真题${ALL_WORDS.length}核心词.json`;
+      filename = `考研英语一真题${allWords.length}核心词.json`;
     } else if (type === "csv") {
       let csv = "\uFEFF单词,音标,词性及释义,真题例句,考察年份,类别\n";
       dataToExport.forEach((w) => {
@@ -387,7 +412,7 @@ export default function VocabPage() {
         csv += `${w.word},"${w.phonetic}",${cleanMeaning},${cleanExample},"${w.exam_years}",${w.category}\n`;
       });
       blob = new Blob([csv], { type: "text/csv;charset=utf-8" });
-      filename = `考研英语一真题${ALL_WORDS.length}核心词.csv`;
+      filename = `考研英语一真题${allWords.length}核心词.csv`;
     } else {
       let anki = "";
       dataToExport.forEach((w) => {
@@ -396,7 +421,7 @@ export default function VocabPage() {
         anki += `${front}\t${back}\n`;
       });
       blob = new Blob([anki], { type: "text/plain;charset=utf-8" });
-      filename = `考研英语一真题${ALL_WORDS.length}核心词_Anki.txt`;
+      filename = `考研英语一真题${allWords.length}核心词_Anki.txt`;
     }
 
     const url = URL.createObjectURL(blob);
@@ -410,11 +435,11 @@ export default function VocabPage() {
 
   // 重置全部学习进度（包含所有新旧进度键）
   const handleResetProgress = () => {
-    if (confirm(`确定要彻底清空全部 ${ALL_WORDS.length} 词的学习进度、每日任务队列与断点记录吗？此操作不可撤销。`)) {
+    if (confirm(`确定要彻底清空全部 ${allWords.length} 词的学习进度、每日任务队列与断点记录吗？此操作不可撤销。`)) {
       clearAllVocabRecords();
       setCardIndex(0);
       setIsFlipped(false);
-      setDailyQueue(getDailyQueue(ALL_WORDS, categoryFilter, dailyTarget));
+      setDailyQueue(getDailyQueue(allWords, categoryFilter, dailyTarget));
       showToast("学习进度已全部重置归零");
     }
   };
@@ -430,7 +455,7 @@ export default function VocabPage() {
 
   // 今日任务达成后追加新词
   const handleAddMoreWords = (count = 20) => {
-    const updated = addMoreNewWordsToQueue(dailyQueue, ALL_WORDS, count);
+    const updated = addMoreNewWordsToQueue(dailyQueue, allWords, count);
     setDailyQueue(updated);
     setIsFlipped(false);
     showToast(`已追加 ${count} 个新词进入今日任务！`);
@@ -443,7 +468,7 @@ export default function VocabPage() {
     <div className="min-h-screen bg-slate-50 flex flex-col font-sans">
       <Header
         title="在线选择题考试系统"
-        subtitle={`2010-2026 考研英语真题 ${ALL_WORDS.length} 核心高频与学术词库`}
+        subtitle={`2010-2026 考研英语真题 ${allWords.length} 核心高频与学术词库`}
       />
 
       {/* Toast Notification */}
@@ -464,7 +489,7 @@ export default function VocabPage() {
                 <span>艾宾浩斯 SM-2 间隔复习 · 智能断点续背 · 每日精选队列</span>
               </div>
               <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight">
-                考研真题核心词库 ({ALL_WORDS.length} 词)
+                考研真题核心词库 ({wordsLoading ? "加载中..." : `${allWords.length} 词`})
               </h1>
               <p className="text-blue-100 text-xs sm:text-sm mt-2 max-w-2xl leading-relaxed">
                 包含 <span className="text-amber-300 font-bold">{polymeaningCount} 个熟词僻义</span>
@@ -500,11 +525,11 @@ export default function VocabPage() {
               <div className="flex-1 h-2 bg-white/20 rounded-full overflow-hidden">
                 <div
                   className="h-full bg-gradient-to-r from-emerald-400 to-teal-300 transition-all duration-500 rounded-full"
-                  style={{ width: `${(stats.mastered / ALL_WORDS.length) * 100}%` }}
+                  style={{ width: `${(stats.mastered / Math.max(1, allWords.length)) * 100}%` }}
                 />
               </div>
               <span className="font-bold text-white font-mono">
-                {((stats.mastered / ALL_WORDS.length) * 100).toFixed(1)}%
+                {((stats.mastered / Math.max(1, allWords.length)) * 100).toFixed(1)}%
               </span>
             </div>
 
@@ -588,7 +613,7 @@ export default function VocabPage() {
               }`}
             >
               <BookOpen className="w-3.5 h-3.5 shrink-0" />
-              <span>全部词表 ({ALL_WORDS.length})</span>
+              <span>全部词表 ({allWords.length})</span>
             </button>
           </div>
 
@@ -1325,7 +1350,7 @@ export default function VocabPage() {
                   type="text"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  placeholder={`在 ${ALL_WORDS.length} 词库中搜索英文或中文…`}
+                  placeholder={`在 ${allWords.length} 词库中搜索英文或中文…`}
                   className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 text-xs focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500"
                 />
               </div>

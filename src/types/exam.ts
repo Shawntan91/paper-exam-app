@@ -46,6 +46,7 @@ export interface Exam {
   settings?: ExamSettings;
   masterQuestions?: Question[];
   originalTotalQuestions?: number;
+  isPartialSelection?: boolean;
   parserMode?: "ai" | "rule" | "ocr";
   modelUsed?: string;
   parserWarning?: string | null;
@@ -81,6 +82,8 @@ export interface ExamResult {
   avgSecondsPerQuestion: number;
   submittedAt?: number;
   answerMode: AnswerMode;
+  optionsShuffled?: boolean;
+  isPartialSelection?: boolean;
   singleChoiceScore?: number;
   singleChoiceTotal?: number;
   multipleChoiceScore?: number;

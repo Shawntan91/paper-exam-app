@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { resolveAiCredentials } from "@/lib/server/aiSecurity";
 
 export async function POST(req: NextRequest) {
   try {
@@ -12,25 +13,11 @@ export async function POST(req: NextRequest) {
       action = "evaluate", // "init" | "evaluate"
     } = body;
 
-    // Check user API configuration
-    const apiKey =
-      userConfig?.apiKey?.trim() ||
-      process.env.AI_API_KEY ||
-      process.env.ANTIGRAVITY_API_KEY ||
-      process.env.GEMINI_API_KEY ||
-      process.env.GOOGLE_API_KEY;
-
-    const baseUrl =
-      userConfig?.baseUrl?.trim() ||
-      process.env.AI_BASE_URL ||
-      (apiKey && apiKey.startsWith("AIzaSy")
-        ? "https://generativelanguage.googleapis.com/v1beta/openai/"
-        : "https://api.openai.com/v1");
-
-    const model =
-      userConfig?.model?.trim() ||
-      process.env.AI_MODEL ||
-      (baseUrl.includes("generativelanguage") ? "gemini-3.6-flash" : "gpt-4o-mini");
+    // Check user API configuration safely
+    const resolved = resolveAiCredentials(userConfig);
+    const apiKey = resolved.ssrfError ? undefined : resolved.apiKey;
+    const baseUrl = resolved.baseUrl;
+    const model = resolved.model;
 
     if (!question || !question.content) {
       return NextResponse.json({ error: "缺少题目内容" }, { status: 400 });

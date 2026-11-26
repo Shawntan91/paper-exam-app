@@ -33,6 +33,7 @@ export const QuestionResultItem: React.FC<QuestionResultItemProps> = ({
   });
   const isAiMode = answerMode === "ai";
   const isMulti = question.type === "multiple_choice";
+  const isFillBlank = question.type === "fill_in_blank";
   const [showPassage, setShowPassage] = useState(false);
   const [expandQuote, setExpandQuote] = useState(false);
 
@@ -42,15 +43,18 @@ export const QuestionResultItem: React.FC<QuestionResultItemProps> = ({
   const [showDiagnosis, setShowDiagnosis] = useState(true);
   const [diagnosisError, setDiagnosisError] = useState<string | null>(null);
 
-  const userLetters = userAnswer.split("");
+  const userLetters = isFillBlank ? [] : userAnswer.split("");
   const cleanStandardAnswer = useMemo(() => {
     const rawAns = (effectiveAnswer || question.verifiedAnswer || question.officialAnswer || "").trim();
+    if (isFillBlank) {
+      return rawAns || "见题目设定";
+    }
     const stripped = rawAns.replace(/^[【\[]?.*?[】\]]?[：:\s]*/, "").replace(/^[：:\s]+/, "");
-    const match = stripped.match(/^[A-G]+/i);
+    const match = stripped.match(/^[A-H]+/i);
     return match ? match[0].toUpperCase() : stripped || "见题目设定";
-  }, [effectiveAnswer, question]);
+  }, [effectiveAnswer, question, isFillBlank]);
 
-  const targetLetters = (cleanStandardAnswer !== "见题目设定" ? cleanStandardAnswer : "").split("");
+  const targetLetters = (!isFillBlank && cleanStandardAnswer !== "见题目设定" ? cleanStandardAnswer : "").split("");
 
   const localBlankContext = useMemo(() => {
     const passage = question.passageContent;
@@ -413,6 +417,8 @@ export const QuestionResultItem: React.FC<QuestionResultItemProps> = ({
             className={`text-xs px-2 py-0.5 rounded font-medium ${
               question.isCloze
                 ? "bg-amber-100 text-amber-800 border border-amber-300 font-bold"
+                : isFillBlank
+                ? "bg-cyan-100 text-cyan-800 border border-cyan-200 font-bold"
                 : isMulti
                 ? "bg-purple-100 text-purple-800"
                 : "bg-blue-100 text-blue-800"
@@ -420,6 +426,8 @@ export const QuestionResultItem: React.FC<QuestionResultItemProps> = ({
           >
             {question.isCloze
               ? "完形填空 (0.5分)"
+              : isFillBlank
+              ? `填空题 (${question.points ?? 5}分)`
               : isMulti
               ? `多项选择题 (${question.points ?? 2}分)`
               : question.points !== undefined && question.points !== 1
@@ -481,77 +489,103 @@ export const QuestionResultItem: React.FC<QuestionResultItemProps> = ({
         </div>
       )}
 
-      {/* Options */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5 mb-5">
-        {optionKeys.map((key) => {
-          const optText = question.options[key];
-          if (!optText && key !== "A" && key !== "B") return null;
+      {/* Options (Choice questions only) */}
+      {!isFillBlank && (
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5 mb-5">
+          {optionKeys.map((key) => {
+            const optText = question.options[key];
+            if (!optText && key !== "A" && key !== "B") return null;
 
-          const isUserChoice = userLetters.includes(key);
-          const isTargetAns = targetLetters.includes(key);
+            const isUserChoice = userLetters.includes(key);
+            const isTargetAns = targetLetters.includes(key);
 
-          let badgeClass = "border-slate-200 bg-slate-50 text-slate-700";
-          if (isTargetAns && isUserChoice) {
-            badgeClass = "border-emerald-300 bg-emerald-50/70 text-emerald-900 font-semibold";
-          } else if (isTargetAns && !isUserChoice) {
-            badgeClass = "border-emerald-300 bg-emerald-50/40 text-emerald-800";
-          } else if (isUserChoice && !isTargetAns) {
-            badgeClass = "border-red-300 bg-red-50/70 text-red-900";
-          }
+            let badgeClass = "border-slate-200 bg-slate-50 text-slate-700";
+            if (isTargetAns && isUserChoice) {
+              badgeClass = "border-emerald-300 bg-emerald-50/70 text-emerald-900 font-semibold";
+            } else if (isTargetAns && !isUserChoice) {
+              badgeClass = "border-emerald-300 bg-emerald-50/40 text-emerald-800";
+            } else if (isUserChoice && !isTargetAns) {
+              badgeClass = "border-red-300 bg-red-50/70 text-red-900";
+            }
 
-          return (
-            <div
-              key={key}
-              className={`flex items-start gap-3 p-3 rounded-xl border text-sm transition ${badgeClass}`}
-            >
+            return (
               <div
-                className={`w-6 h-6 flex items-center justify-center font-bold text-xs flex-shrink-0 ${
-                  isMulti ? "rounded-md" : "rounded-full"
-                } ${
-                  isTargetAns
-                    ? "bg-emerald-600 text-white"
-                    : isUserChoice && !isTargetAns
-                    ? "bg-red-600 text-white"
-                    : "bg-white border border-slate-300 text-slate-700"
-                }`}
+                key={key}
+                className={`flex items-start gap-3 p-3 rounded-xl border text-sm transition ${badgeClass}`}
               >
-                {key}
+                <div
+                  className={`w-6 h-6 flex items-center justify-center font-bold text-xs flex-shrink-0 ${
+                    isMulti ? "rounded-md" : "rounded-full"
+                  } ${
+                    isTargetAns
+                      ? "bg-emerald-600 text-white"
+                      : isUserChoice && !isTargetAns
+                      ? "bg-red-600 text-white"
+                      : "bg-white border border-slate-300 text-slate-700"
+                  }`}
+                >
+                  {key}
+                </div>
+                <div className="flex-1 pt-0.5 min-w-0">
+                  <MathText content={optText} />
+                </div>
+                {isUserChoice && (
+                  <span className="text-[10px] uppercase font-bold px-1.5 py-0.5 rounded bg-slate-200 text-slate-700">
+                    你的选择
+                  </span>
+                )}
               </div>
-              <div className="flex-1 pt-0.5 min-w-0">
-                <MathText content={optText} />
-              </div>
-              {isUserChoice && (
-                <span className="text-[10px] uppercase font-bold px-1.5 py-0.5 rounded bg-slate-200 text-slate-700">
-                  你的选择
-                </span>
-              )}
-            </div>
-          );
-        })}
-      </div>
+            );
+          })}
+        </div>
+      )}
 
       {/* Answer Comparison Box */}
       <div className="bg-slate-50 rounded-xl p-4 border border-slate-200 text-xs space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="flex items-center gap-4">
+          <div className="flex items-center gap-4 flex-wrap">
             <div>
               <span className="text-slate-500">你的作答：</span>
-              <span
-                className={`font-bold text-sm tracking-wider ${
-                  isCorrect ? "text-emerald-600" : isUnanswered ? "text-slate-400" : "text-red-600"
-                }`}
-              >
-                {userAnswer || "未答"}
-              </span>
+              {isFillBlank && userAnswer ? (
+                <span
+                  className={`font-bold text-sm inline-block ${
+                    isCorrect ? "text-emerald-600" : "text-red-600"
+                  }`}
+                >
+                  <MathText
+                    content={
+                      userAnswer.includes("$")
+                        ? userAnswer
+                        : /[\\^_{}]/.test(userAnswer)
+                        ? `$${userAnswer}$`
+                        : userAnswer
+                    }
+                  />
+                </span>
+              ) : (
+                <span
+                  className={`font-bold text-sm tracking-wider ${
+                    isCorrect ? "text-emerald-600" : isUnanswered ? "text-slate-400" : "text-red-600"
+                  }`}
+                >
+                  {userAnswer || "未答"}
+                </span>
+              )}
             </div>
 
             <div>
               <span className="text-slate-500">
                 {isAiMode ? "AI 参考答案：" : "官方标准答案："}
               </span>
-              <span className="font-bold text-sm text-blue-600 tracking-wider">
-                {cleanStandardAnswer}
-              </span>
+              {isFillBlank ? (
+                <span className="font-bold text-sm text-blue-600 inline-block">
+                  <MathText content={cleanStandardAnswer} />
+                </span>
+              ) : (
+                <span className="font-bold text-sm text-blue-600 tracking-wider">
+                  {cleanStandardAnswer}
+                </span>
+              )}
             </div>
           </div>
 

@@ -15,15 +15,16 @@
         "number": 1,
         "type": "single_choice",
         "points": 5,
-        "content": "当 x →0 时，与 2 x 2 等价的无穷小是（　）",
+        "content": "当 $x\\to0$ 时，与 $2x^2$ 等价的无穷小是（　）",
         "options": {
-          "A": "1 −cos x cos 2 x",
-          "B": "( e 2 x − 1) sin x",
-          "C": "1 + 2 x 2  − 1",
-          "D": "x ( 1 + x  −1 )"
+          "A": "$1-\\cos x\\cos 2x$",
+          "B": "$(e^{2x}-1)\\sin x$",
+          "C": "$\\sqrt{1+2x^2}-1$",
+          "D": "$x\\left(\\sqrt{1+x}-1\\right)$"
         },
         "officialAnswer": "B",
-        "explanation": "考点： 等价无穷小；乘除用等价、加减用泰勒。对标 2021-1/2023-11。 标准答案：(B)\n【解题推导】\n(A) cos x cos 2 x = (1 − x 2 2  )(1 − 2 x 2 ) + ⋯= 1 − 5 2  x 2 + ⋯ ，差为 5 2  x 2 （加减不能直接等价替换）；(B) (2 x )( x ) = 2 x 2 ✓\n（乘除可等价）；(C) ∼ x 2 ；(D) ∼ x 2 2\n⚠️ 易错陷阱与技巧： 见乘积才敢用等价，加减结构必须展开。",
+        "verifiedAnswer": "B",
+        "explanation": "**【考点定位】** 等价无穷小；乘除用等价、加减用泰勒。对标 2021-1/2023-11。  \n**【标准答案】** **(B)**\n\n**【解题推导】**  \n(A) $\\cos x\\cos2x=(1-\\frac{x^2}2)(1-2x^2)+\\cdots=1-\\frac52x^2+\\cdots$，差为 $\\frac52x^2$（加减不能直接等价替换）；(B) $(2x)(x)=2x^2$ ✓（乘除可等价）；(C) $\\sim x^2$；(D) $\\sim\\frac{x^2}2$\n\n**【易错陷阱与技巧】**  \n见乘积才敢用等价，加减结构必须展开。",
         "source": "2027客观题特训 SET-01"
       },
       {
@@ -31,15 +32,16 @@
         "number": 2,
         "type": "single_choice",
         "points": 5,
-        "content": "函数 f ( x ) = ( e x −1) sin x −1 1  的第二类间断点的个数为（　）\nx 2 −1",
+        "content": "函数 $f(x)=\\dfrac{(e^x-1)\\sin\\frac{1}{x-1}}{x^2-1}$ 的第二类间断点的个数为（　）",
         "options": {
-          "A": "0",
-          "B": "1",
-          "C": "2",
-          "D": "3\n1 + x 2 − 1 + sin 2 x"
+          "A": "$0$",
+          "B": "$1$",
+          "C": "$2$",
+          "D": "$3$"
         },
         "officialAnswer": "C",
-        "explanation": "考点： 间断点分类；振荡型第二类。对标 2020-2/2024-1。 标准答案：(C)\n【解题推导】\n候选点 x = ±1 ： x = 1 处因子 sin x −1 1  振荡且其余部分极限为 e −1 2  = ≠0 ，第二类； x = −1 处分母 →0 而分子 →( e −1 −\n1) sin(− 1 2  ) = ≠0 ，无穷型第二类； x = 0 处 e x − 1 ∼ x ，整体极限为 ，为连续点 0\n⚠️ 易错陷阱与技巧： 振荡有界因子乘非零极限仍是第二类；勿漏 x = −1 。",
+        "verifiedAnswer": "C",
+        "explanation": "**【考点定位】** 间断点分类；振荡型第二类。对标 2020-2/2024-1。  \n**【标准答案】** **(C)**\n\n**【解题推导】**  \n候选点 $x=\\pm1$：$x=1$ 处因子 $\\sin\\frac1{x-1}$ 振荡且其余部分极限为 $\\frac{e-1}2\\neq0$，第二类；$x=-1$ 处分母 $\\to0$ 而分子 $\\to(e^{-1}-1)\\sin(-\\frac12)\\neq0$，无穷型第二类；$x=0$ 处 $e^x-1\\sim x$，整体极限为 $0$，为连续点\n\n**【易错陷阱与技巧】**  \n振荡有界因子乘非零极限仍是第二类；勿漏 $x=-1$。",
         "source": "2027客观题特训 SET-01"
       },
       {
@@ -47,15 +49,16 @@
         "number": 3,
         "type": "single_choice",
         "points": 5,
-        "content": "x lim →0   x 4   = （　）",
+        "content": "$\\displaystyle\\lim_{x\\to0}\\frac{\\sqrt{1+x^2}-\\sqrt{1+\\sin^2x}}{x^4}=$（　）",
         "options": {
-          "A": "1",
-          "B": "1",
-          "C": "0",
-          "D": "1\n3  12  6"
+          "A": "$\\dfrac13$",
+          "B": "$\\dfrac1{12}$",
+          "C": "$0$",
+          "D": "$\\dfrac16$"
         },
         "officialAnswer": "D",
-        "explanation": "考点： 0 0  型：分子有理化 + 泰勒。 标准答案：(D)\n【解题推导】\n分子 = 1+ x x 2 2 −sin +  1+sin 2 x 2 x   ； sin 2 x = x 2 − x 3 4  + ⋯ ，故 x 2 − sin 2 x ∼ x 3 4  ，分母 →2 ，极限 = 1 6\n⚠️ 易错陷阱与技巧： sin 2 展开漏 − x 3 4  ；分母极限忘除 。 2",
+        "verifiedAnswer": "D",
+        "explanation": "**【考点定位】** $\\frac00$ 型：分子有理化 + 泰勒。  \n**【标准答案】** **(D)**\n\n**【解题推导】**  \n分子 $=\\frac{x^2-\\sin^2x}{\\sqrt{1+x^2}+\\sqrt{1+\\sin^2x}}$；$\\sin^2x=x^2-\\frac{x^4}3+\\cdots$，故 $x^2-\\sin^2x\\sim\\frac{x^4}3$，分母 $\\to2$，极限 $=\\frac16$\n\n**【易错陷阱与技巧】**  \n$\\sin^2$ 展开漏 $-\\frac{x^4}3$；分母极限忘除 $2$。",
         "source": "2027客观题特训 SET-01"
       },
       {
@@ -63,15 +66,16 @@
         "number": 4,
         "type": "single_choice",
         "points": 5,
-        "content": "设数列 x 1 = 1 ， x n +1 = 1 + x n  ，则 lim x n = （　）\n  1 + x n   n →∞",
+        "content": "设数列 $x_1=1$，$x_{n+1}=1+\\dfrac{x_n}{1+x_n}$，则 $\\displaystyle\\lim_{n\\to\\infty}x_n=$（　）",
         "options": {
-          "A": "1 − 5",
-          "B": "1\n2",
-          "C": "1 + 5",
-          "D": "2\n2"
+          "A": "$\\dfrac{1-\\sqrt5}{2}$",
+          "B": "$1$",
+          "C": "$\\dfrac{1+\\sqrt5}{2}$",
+          "D": "$2$"
         },
         "officialAnswer": "C",
-        "explanation": "考点： 递推数列：单调有界 + 解代数方程。对标 2023-3。 标准答案：(C)\n【解题推导】\n令 g ( t ) = 1 + 1+ t t  （ t ≥0 递增）， x 1  = 1 < x 2  = 3 2  ，归纳得 x n 递增且  < 2 （ g ( t ) < 2 ），收敛于 L = 1 + 1+ L L  ⇒ L 2 −\nL −1 = 0 ⇒ L = 1+ 2 5 （取正根）\n⚠️ 易错陷阱与技巧： 忘排除负根；未论证收敛就取极限。",
+        "verifiedAnswer": "C",
+        "explanation": "**【考点定位】** 递推数列：单调有界 + 解代数方程。对标 2023-3。  \n**【标准答案】** **(C)**\n\n**【解题推导】**  \n令 $g(t)=1+\\frac t{1+t}$（$t\\ge0$ 递增），$x_1=1<x_2=\\frac32$，归纳得 $x_n$ 递增且 $<2$（$g(t)<2$），收敛于 $L=1+\\frac L{1+L}\\Rightarrow L^2-L-1=0\\Rightarrow L=\\frac{1+\\sqrt5}2$（取正根）\n\n**【易错陷阱与技巧】**  \n忘排除负根；未论证收敛就取极限。",
         "source": "2027客观题特训 SET-01"
       },
       {
@@ -79,15 +83,16 @@
         "number": 5,
         "type": "single_choice",
         "points": 5,
-        "content": "曲线 y = x 2 + ln x 的渐近线的条数为（　）\n2 x + 1  x",
+        "content": "曲线 $y=\\dfrac{x^2}{2x+1}+\\dfrac{\\ln x}{x}$ 的渐近线的条数为（　）",
         "options": {
-          "A": "1",
-          "B": "2",
-          "C": "3",
-          "D": "4"
+          "A": "$1$",
+          "B": "$2$",
+          "C": "$3$",
+          "D": "$4$"
         },
         "officialAnswer": "B",
-        "explanation": "考点： 渐近线：斜 + 垂直 + 定义域。对标 2023-1/2025-12。 标准答案：(B)\n【解题推导】\n定义域 x > 0 。 x →+∞ ： 2 x x +1 2  = x 2  − 1 4  + 4(2 x 1 +1)  ， ln x x  → 0 ，斜渐近线 y = x 2  − 1 4  ； x →0 + ： ln x x  → −∞ ，垂直渐近线\nx = 0 。共  条 2\n⚠️ 易错陷阱与技巧： 除法余项  的位置； 1 4  x = − 1 2  不在定义域内，不是渐近线。",
+        "verifiedAnswer": "B",
+        "explanation": "**【考点定位】** 渐近线：斜 + 垂直 + 定义域。对标 2023-1/2025-12。  \n**【标准答案】** **(B)**\n\n**【解题推导】**  \n定义域 $x>0$。$x\\to+\\infty$：$\\frac{x^2}{2x+1}=\\frac x2-\\frac14+\\frac{1}{4(2x+1)}$，$\\frac{\\ln x}x\\to0$，斜渐近线 $y=\\frac x2-\\frac14$；$x\\to0^+$：$\\frac{\\ln x}{x}\\to-\\infty$，垂直渐近线 $x=0$。共 $2$ 条\n\n**【易错陷阱与技巧】**  \n除法余项 $\\frac14$ 的位置；$x=-\\frac12$ 不在定义域内，不是渐近线。",
         "source": "2027客观题特训 SET-01"
       },
       {
@@ -95,15 +100,16 @@
         "number": 6,
         "type": "single_choice",
         "points": 5,
-        "content": "设 f ( x ) 在 x = 0 处连续，且 lim f ( x ) = 2 ，则（　）\nx →0  x 2",
+        "content": "设 $f(x)$ 在 $x=0$ 处连续，且 $\\displaystyle\\lim_{x\\to0}\\frac{f(x)}{x^2}=2$，则（　）",
         "options": {
-          "A": "f (0) = 0 且 f ′ (0) = 0",
-          "B": "f ′ (0) = 2",
-          "C": "f ′′ (0) = 4",
-          "D": "f 在 x = 0 处取得极大值"
+          "A": "$f(0)=0$ 且 $f'(0)=0$",
+          "B": "$f'(0)=2$",
+          "C": "$f''(0)=4$",
+          "D": "$f$ 在 $x=0$ 处取得极大值"
         },
         "officialAnswer": "A",
-        "explanation": "考点： 极限条件反推函数性态。对标 2025-18 思想。 标准答案：(A)\n【解题推导】\nf ( x ) = 2 x 2 + o ( x 2 ) ：连续性给出 f (0) = lim f = 0 ； f ′ (0) = lim f ( x x )  = lim 2 x = 0 。 f ′′ (0) 未必存在；(D) 应为极小值（\nf > 0 于去心邻域）\n⚠️ 易错陷阱与技巧： 由 x f 2  只能推到一阶信息，不能断言 f ′′ (0) = 4 。",
+        "verifiedAnswer": "A",
+        "explanation": "**【考点定位】** 极限条件反推函数性态。对标 2025-18 思想。  \n**【标准答案】** **(A)**\n\n**【解题推导】**  \n$f(x)=2x^2+o(x^2)$：连续性给出 $f(0)=\\lim f=0$；$f'(0)=\\lim\\frac{f(x)}x=\\lim 2x=0$。$f''(0)$ 未必存在；(D) 应为极小值（$f>0$ 于去心邻域）\n\n**【易错陷阱与技巧】**  \n由 $\\frac f{x^2}$ 只能推到一阶信息，不能断言 $f''(0)=4$。",
         "source": "2027客观题特训 SET-01"
       },
       {
@@ -111,15 +117,16 @@
         "number": 7,
         "type": "single_choice",
         "points": 5,
-        "content": "设 f ( x , y ) = x 2 y （ (0, 0) 处补充定义 f (0, 0) = 0 ），则（　）\nx 4 + y 2",
+        "content": "设 $f(x,y)=\\dfrac{x^2y}{x^4+y^2}$（$(0,0)$ 处补充定义 $f(0,0)=0$），则（　）",
         "options": {
-          "A": "二重极限存在且为 0",
-          "B": "二重极限不存在，但沿任意直线 y = kx 趋于 (0, 0) 的极限均为 0",
-          "C": "沿任意抛物线 y = kx 2 趋于 (0, 0) 的极限均为 0",
+          "A": "二重极限存在且为 $0$",
+          "B": "二重极限不存在，但沿任意直线 $y=kx$ 趋于 $(0,0)$ 的极限均为 $0$",
+          "C": "沿任意抛物线 $y=kx^2$ 趋于 $(0,0)$ 的极限均为 $0$",
           "D": "两个累次极限都不存在"
         },
         "officialAnswer": "B",
-        "explanation": "考点： 二重极限路径法。对标 2020-5/2026 累次概念。 标准答案：(B)\n【解题推导】\n沿 y = kx ： x 4 + kx k 3 2 x 2  = x 2 kx + k 2  → 0 ；沿 y = kx 2 ： x 4 + kx k 4 2 x 4 = 1+ k k 2  依赖 ，二重极限不存在；累次极限均为 k 0\n⚠️ 易错陷阱与技巧： 沿所有直线为  不足以断定极限存在——抛物线族正是反例来源。 0",
+        "verifiedAnswer": "B",
+        "explanation": "**【考点定位】** 二重极限路径法。对标 2020-5/2026 累次概念。  \n**【标准答案】** **(B)**\n\n**【解题推导】**  \n沿 $y=kx$：$\\frac{kx^3}{x^4+k^2x^2}=\\frac{kx}{x^2+k^2}\\to0$；沿 $y=kx^2$：$\\frac{kx^4}{x^4+k^2x^4}=\\frac k{1+k^2}$ 依赖 $k$，二重极限不存在；累次极限均为 $0$\n\n**【易错陷阱与技巧】**  \n沿所有直线为 $0$ 不足以断定极限存在——抛物线族正是反例来源。",
         "source": "2027客观题特训 SET-01"
       },
       {
@@ -127,15 +134,16 @@
         "number": 8,
         "type": "single_choice",
         "points": 5,
-        "content": "设  为  阶矩阵， A 3 ∣ A ∣= 2 ， A ∗ 为伴随矩阵，则 ∣ −2 A ∗ ∣ = （　）",
+        "content": "设 $A$ 为 $3$ 阶矩阵，$|A|=2$，$A^*$ 为伴随矩阵，则 $\\left|-2A^*\\right|=$（　）",
         "options": {
-          "A": "−32",
-          "B": "32",
-          "C": "−16",
-          "D": "−8"
+          "A": "$-32$",
+          "B": "$32$",
+          "C": "$-16$",
+          "D": "$-8$"
         },
         "officialAnswer": "A",
-        "explanation": "考点： ∣ kA ∣= k n ∣ A ∣ 、 ∣ A ∗ ∣= ∣ A ∣ n −1 。 标准答案：(A)\n【解题推导】\n∣ −2 A ∗ ∣ = (−2) 3 ∣ A ∗ ∣= −8 ⋅∣ A ∣= 2 −8 ⋅4 = −32\n⚠️ 易错陷阱与技巧： 漏 k 3 得 −4 ； ∣ A ∗ ∣= ∣ A ∣= 2 4 误算 ∣ A ∣ 3 。",
+        "verifiedAnswer": "A",
+        "explanation": "**【考点定位】** $|kA|=k^n|A|$、$|A^*|=|A|^{n-1}$。  \n**【标准答案】** **(A)**\n\n**【解题推导】**  \n$\\left|-2A^*\\right|=(-2)^3|A^*|=-8\\cdot|A|^2=-8\\cdot4=-32$\n\n**【易错陷阱与技巧】**  \n漏 $k^3$ 得 $-4$；$|A^*|=|A|^2=4$ 误算 $|A|^3$。",
         "source": "2027客观题特训 SET-01"
       },
       {
@@ -143,15 +151,16 @@
         "number": 9,
         "type": "single_choice",
         "points": 5,
-        "content": "设  为  阶矩阵且 A 3 A 2 = O ，则（　）",
+        "content": "设 $A$ 为 $3$ 阶矩阵且 $A^2=O$，则（　）",
         "options": {
-          "A": "A = O",
-          "B": "A 的特征值不全为零",
-          "C": "r ( A ) ≤1",
-          "D": "A 可相似于对角矩阵"
+          "A": "$A=O$",
+          "B": "$A$ 的特征值不全为零",
+          "C": "$r(A)\\le1$",
+          "D": "$A$ 可相似于对角矩阵"
         },
         "officialAnswer": "C",
-        "explanation": "考点： 幂零矩阵与秩不等式。对标 v4-10（幂等）姊妹题。 标准答案：(C)\n【解题推导】\nA 2 = O ⇒ λ 2 = 0 ，特征值全零（(B) 错）； A = O 不必（有非零幂零，(A) 错）；对角化则 A ∼ O ⇒ A = O （(D)\n错）；由 Sylvester 不等式 0 = r ( A 2 ) ≥ 2 r ( A ) −3 ⇒ r ( A ) ≤1\n⚠️ 易错陷阱与技巧： 认为\"特征值全零 ⟹ A = O \"；秩不等式方向写反。",
+        "verifiedAnswer": "C",
+        "explanation": "**【考点定位】** 幂零矩阵与秩不等式。对标 v4-10（幂等）姊妹题。  \n**【标准答案】** **(C)**\n\n**【解题推导】**  \n$A^2=O\\Rightarrow\\lambda^2=0$，特征值全零（(B) 错）；$A=O$ 不必（有非零幂零，(A) 错）；对角化则 $A\\sim O\\Rightarrow A=O$（(D) 错）；由 Sylvester 不等式 $0=r(A^2)\\ge2r(A)-3\\Rightarrow r(A)\\le1$\n\n**【易错陷阱与技巧】**  \n认为\"特征值全零 ⟹ $A=O$\"；秩不等式方向写反。",
         "source": "2027客观题特训 SET-01"
       },
       {
@@ -159,15 +168,16 @@
         "number": 10,
         "type": "single_choice",
         "points": 5,
-        "content": "设 λ = 2 是矩阵  的特征值，则 A A 2 − 3 A + E 必有一个特征值为（　）",
+        "content": "设 $\\lambda=2$ 是矩阵 $A$ 的特征值，则 $A^2-3A+E$ 必有一个特征值为（　）",
         "options": {
-          "A": "1",
-          "B": "2",
-          "C": "−2",
-          "D": "−1"
+          "A": "$1$",
+          "B": "$2$",
+          "C": "$-2$",
+          "D": "$-1$"
         },
         "officialAnswer": "D",
-        "explanation": "考点： 矩阵多项式的特征值。对标 2026-2 家族。 标准答案：(D)\n【解题推导】\nf ( λ ) = λ 2 − 3 λ + 1 在 λ = 2 处 = 4 −6 + 1 = −1\n⚠️ 易错陷阱与技巧： 代 λ = 2 入 A 2 − 3 A 忘 + E 项；运算顺序错。\n二、填空题逐题深度解析（第 11～16 题）",
+        "verifiedAnswer": "D",
+        "explanation": "**【考点定位】** 矩阵多项式的特征值。对标 2026-2 家族。  \n**【标准答案】** **(D)**\n\n**【解题推导】**  \n$f(\\lambda)=\\lambda^2-3\\lambda+1$ 在 $\\lambda=2$ 处 $=4-6+1=-1$\n\n**【易错陷阱与技巧】**  \n代 $\\lambda=2$ 入 $A^2-3A$ 忘 $+E$ 项；运算顺序错。",
         "source": "2027客观题特训 SET-01"
       },
       {
@@ -175,10 +185,11 @@
         "number": 11,
         "type": "fill_in_blank",
         "points": 5,
-        "content": "lim 1 + x  − 1 − x  = 。\nx →0  3 1 + x  −1",
+        "content": "$\\displaystyle\\lim_{x\\to0}\\frac{\\sqrt{1+x}-\\sqrt{1-x}}{\\sqrt[3]{1+x}-1}=$ ________。",
         "options": {},
-        "officialAnswer": "3",
-        "explanation": "标准答案： 3\n【解题推导】\n分子 ∼ x （根式差），分母 3 1 + x  − 1 ∼ x 3  ，极限 3\n⚠️ 易错陷阱与技巧： 分子有理化后 1+ x +  2 1− x   → 2 与立方根等价混用出错。",
+        "officialAnswer": "$3$",
+        "verifiedAnswer": "$3$",
+        "explanation": "**【标准答案】** $3$\n\n**【解题推导】**  \n分子 $\\sim x$（根式差），分母 $\\sqrt[3]{1+x}-1\\sim\\frac x3$，极限 $3$\n\n**【易错陷阱与技巧】**  \n分子有理化后 $\\frac2{\\sqrt{1+x}+\\sqrt{1-x}}\\to2$ 与立方根等价混用出错。",
         "source": "2027客观题特训 SET-01"
       },
       {
@@ -186,10 +197,11 @@
         "number": 12,
         "type": "fill_in_blank",
         "points": 5,
-        "content": "设 y = y ( x ) 由方程 e y + xy = e 确定，则 y (0) = ′ 。",
+        "content": "设 $y=y(x)$ 由方程 $e^y+xy=e$ 确定，则 $y'(0)=$ ________。",
         "options": {},
-        "officialAnswer": "− 1 ​",
-        "explanation": "标准答案： − 1\ne\n【解题推导】\nx = 0 时 e y = e ⇒ y (0) = 1 ；求导 e y y ′ + y + xy ′ = 0 ⇒ y ′ = − e y y + x  ，代值得 − 1 e\n⚠️ 易错陷阱与技巧： 漏先解 y (0) 。",
+        "officialAnswer": "$-\\dfrac1e$",
+        "verifiedAnswer": "$-\\dfrac1e$",
+        "explanation": "**【标准答案】** $-\\dfrac1e$\n\n**【解题推导】**  \n$x=0$ 时 $e^y=e\\Rightarrow y(0)=1$；求导 $e^yy'+y+xy'=0\\Rightarrow y'=-\\frac y{e^y+x}$，代值得 $-\\frac1e$\n\n**【易错陷阱与技巧】**  \n漏先解 $y(0)$。",
         "source": "2027客观题特训 SET-01"
       },
       {
@@ -197,10 +209,11 @@
         "number": 13,
         "type": "fill_in_blank",
         "points": 5,
-        "content": "∫ e x + dx e − x  = 。",
+        "content": "$\\displaystyle\\int\\frac{dx}{e^x+e^{-x}}=$ ________。",
         "options": {},
-        "officialAnswer": "arctan e x + C",
-        "explanation": "标准答案： arctan e x + C\n【解题推导】\ne x + 1 e − x  = 1+ e e x 2 x  ，凑 d ( e x ) ： = arctan e x + C\n⚠️ 易错陷阱与技巧： 凑微分时分子漏 e x 。",
+        "officialAnswer": "$\\arctan e^x+C$",
+        "verifiedAnswer": "$\\arctan e^x+C$",
+        "explanation": "**【标准答案】** $\\arctan e^x+C$\n\n**【解题推导】**  \n$\\frac{1}{e^x+e^{-x}}=\\frac{e^x}{1+e^{2x}}$，凑 $d(e^x)$：$=\\arctan e^x+C$\n\n**【易错陷阱与技巧】**  \n凑微分时分子漏 $e^x$。",
         "source": "2027客观题特训 SET-01"
       },
       {
@@ -208,10 +221,11 @@
         "number": 14,
         "type": "fill_in_blank",
         "points": 5,
-        "content": "微分方程 y ′ + y tan x = cos x 满足 y (0) = 0 的解为 y = 。\nπ\n∫",
+        "content": "微分方程 $y'+y\\tan x=\\cos x$ 满足 $y(0)=0$ 的解为 $y=$ ________。",
         "options": {},
-        "officialAnswer": "y = x cos x",
-        "explanation": "标准答案： y = x cos x\n【解题推导】\n积分因子 sec x ： ( y sec x ) ′ = 1 ⇒ y sec x = x + C ， y (0) = 0 ⇒ C = 0 ， y = x cos x\n⚠️ 易错陷阱与技巧： ∫ tan = ln ∣sec ∣ 的符号。",
+        "officialAnswer": "$y=x\\cos x$",
+        "verifiedAnswer": "$y=x\\cos x$",
+        "explanation": "**【标准答案】** $y=x\\cos x$\n\n**【解题推导】**  \n积分因子 $\\sec x$：$(y\\sec x)'=1\\Rightarrow y\\sec x=x+C$，$y(0)=0\\Rightarrow C=0$，$y=x\\cos x$\n\n**【易错陷阱与技巧】**  \n$\\int\\tan=\\ln|\\sec|$ 的符号。",
         "source": "2027客观题特训 SET-01"
       },
       {
@@ -219,10 +233,11 @@
         "number": 15,
         "type": "fill_in_blank",
         "points": 5,
-        "content": "2   sin 2 x cos 2 x dx = 。\n0",
+        "content": "$\\displaystyle\\int_0^{\\frac\\pi2}\\sin^2x\\cos^2x\\,dx=$ ________。",
         "options": {},
-        "officialAnswer": "π",
-        "explanation": "标准答案： π\n16\n【解题推导】\n降幂 sin 2 cos 2 = sin 4 2 2 x  = 1−cos 4 8 x  ： ∫ 0 π /2  1−cos 4 8 x  dx = 16 π\n⚠️ 易错陷阱与技巧： Wallis 公式 1⋅1 2⋅2  ⋅ π 2  = π 8 再除 （降幂系数）。 4",
+        "officialAnswer": "$\\dfrac\\pi{16}$",
+        "verifiedAnswer": "$\\dfrac\\pi{16}$",
+        "explanation": "**【标准答案】** $\\dfrac\\pi{16}$\n\n**【解题推导】**  \n降幂 $\\sin^2\\cos^2=\\frac{\\sin^22x}4=\\frac{1-\\cos4x}8$：$\\int_0^{\\pi/2}\\frac{1-\\cos4x}8dx=\\frac\\pi{16}$\n\n**【易错陷阱与技巧】**  \nWallis 公式 $\\frac{1\\cdot1}{2\\cdot2}\\cdot\\frac\\pi2=\\frac\\pi8$ 再除 $4$（降幂系数）。",
         "source": "2027客观题特训 SET-01"
       },
       {
@@ -230,10 +245,11 @@
         "number": 16,
         "type": "fill_in_blank",
         "points": 5,
-        "content": "设  为  阶矩阵且 A 3 ∣ A ∣= 3 ， A ∗ 为  的伴随矩阵，则 A ∣ A ∗ ∣= 。 ---",
+        "content": "设 $A$ 为 $3$ 阶矩阵且 $|A|=3$，$A^*$ 为 $A$ 的伴随矩阵，则 $|A^*|=$ ________。",
         "options": {},
-        "officialAnswer": "9",
-        "explanation": "标准答案： 9\n【解题推导】\n∣ A ∗ ∣= ∣ A ∣ n −1 = 3 2 = 9\n⚠️ 易错陷阱与技巧： 幂次 n −1 = 2 误用 。 3",
+        "officialAnswer": "$9$",
+        "verifiedAnswer": "$9$",
+        "explanation": "**【标准答案】** $9$\n\n**【解题推导】**  \n$|A^*|=|A|^{n-1}=3^2=9$\n\n**【易错陷阱与技巧】**  \n幂次 $n-1=2$ 误用 $3$。",
         "source": "2027客观题特训 SET-01"
       }
     ]
@@ -254,15 +270,16 @@
         "number": 1,
         "type": "single_choice",
         "points": 5,
-        "content": "设 f ( x ) 在 x = 3 处可导，且 lim f (3 + 2 h ) − f (3 − h ) = 4 ，则 f ′ (3) = （　）\nh →0  h",
+        "content": "设 $f(x)$ 在 $x=3$ 处可导，且 $\\displaystyle\\lim_{h\\to0}\\frac{f(3+2h)-f(3-h)}{h}=4$，则 $f'(3)=$（　）",
         "options": {
-          "A": "4",
-          "B": "2",
-          "C": "4",
-          "D": "2\n3  3"
+          "A": "$4$",
+          "B": "$2$",
+          "C": "$\\dfrac43$",
+          "D": "$\\dfrac23$"
         },
         "officialAnswer": "C",
-        "explanation": "考点： 导数定义的线性组合变形。对标 2022-17。 标准答案：(C)\n【解题推导】\nf (3 + 2 h ) − f (3 − h ) = [ f (3 + 2 h ) − f (3) ] + [ f (3) − f (3 − h ) ] = 2 f ′ (3) h + f ′ (3) h + o ( h ) = 3 f ′ (3) h + o ( h ) ， 故\n3 f ′ (3) = 4\n⚠️ 易错陷阱与技巧： 两段位移系数 2 + 1 = 3 漏加（误得 2 f ′ (3) = 4 ）。",
+        "verifiedAnswer": "C",
+        "explanation": "**【考点定位】** 导数定义的线性组合变形。对标 2022-17。  \n**【标准答案】** **(C)**\n\n**【解题推导】**  \n$f(3+2h)-f(3-h)=\\big[f(3+2h)-f(3)\\big]+\\big[f(3)-f(3-h)\\big]=2f'(3)h+f'(3)h+o(h)=3f'(3)h+o(h)$，故 $3f'(3)=4$\n\n**【易错陷阱与技巧】**  \n两段位移系数 $2+1=3$ 漏加（误得 $2f'(3)=4$）。",
         "source": "2027客观题特训 SET-02"
       },
       {
@@ -270,15 +287,16 @@
         "number": 2,
         "type": "single_choice",
         "points": 5,
-        "content": "设 f ( x ) = ∣ x ∣ 3 ，则 f ( x ) 在 x = 0 处（　）",
+        "content": "设 $f(x)=|x|^3$，则 $f(x)$ 在 $x=0$ 处（　）",
         "options": {
           "A": "二阶可导但三阶不可导",
           "B": "三阶可导",
           "C": "二阶不可导",
-          "D": "二阶可导且 f ′′ (0) = ≠0"
+          "D": "二阶可导且 $f''(0)\\neq0$"
         },
         "officialAnswer": "A",
-        "explanation": "考点： 含绝对值函数的逐阶可导。对标 2023-5。 标准答案：(A)\n【解题推导】\nx > 0 ： f = x 3 ， x < 0 ： f = − x 3 ； f ′ ( x ) = 3 x 2 （两侧一致， f ′ (0) = 0 ）； f ′′ ( x ) = 6∣ x ∣ （连续， f ′′ (0) = 0 ）； f ′′ 在 0\n处左右导数 ∓6 ，三阶不可导\n⚠️ 易错陷阱与技巧： f ′′ (0) = 0 =≠ \"不存在\"；以为 ∣ x ∣ 3 与 x 3 同阶可导。",
+        "verifiedAnswer": "A",
+        "explanation": "**【考点定位】** 含绝对值函数的逐阶可导。对标 2023-5。  \n**【标准答案】** **(A)**\n\n**【解题推导】**  \n$x>0$：$f=x^3$，$x<0$：$f=-x^3$；$f'(x)=3x^2$（两侧一致，$f'(0)=0$）；$f''(x)=6|x|$（连续，$f''(0)=0$）；$f''$ 在 $0$ 处左右导数 $\\mp6$，三阶不可导\n\n**【易错陷阱与技巧】**  \n$f''(0)=0\\neq$ \"不存在\"；以为 $|x|^3$ 与 $x^3$ 同阶可导。",
         "source": "2027客观题特训 SET-02"
       },
       {
@@ -286,15 +304,16 @@
         "number": 3,
         "type": "single_choice",
         "points": 5,
-        "content": "过原点作曲线 y = ln x 的切线，切点的横坐标为（　）",
+        "content": "过原点作曲线 $y=\\ln x$ 的切线，切点的横坐标为（　）",
         "options": {
-          "A": "1",
-          "B": "1",
-          "C": "e",
-          "D": "e 2\ne"
+          "A": "$1$",
+          "B": "$\\dfrac1e$",
+          "C": "$e$",
+          "D": "$e^2$"
         },
         "officialAnswer": "C",
-        "explanation": "考点： 切线方程 + 过定点条件。 标准答案：(C)\n【解题推导】\n切线 y −ln a = a 1  ( x − a ) ，代入 (0, 0) ： −ln a = −1 ⇒ a = e\n⚠️ 易错陷阱与技巧： 把\"切线过原点\"写成  轴截距为  的符号错；混淆\"过原点的切线\"与\"在原点处的切线\"。 y 0",
+        "verifiedAnswer": "C",
+        "explanation": "**【考点定位】** 切线方程 + 过定点条件。  \n**【标准答案】** **(C)**\n\n**【解题推导】**  \n切线 $y-\\ln a=\\frac1a(x-a)$，代入 $(0,0)$：$-\\ln a=-1\\Rightarrow a=e$\n\n**【易错陷阱与技巧】**  \n把\"切线过原点\"写成 $y$ 轴截距为 $0$ 的符号错；混淆\"过原点的切线\"与\"在原点处的切线\"。",
         "source": "2027客观题特训 SET-02"
       },
       {
@@ -302,7 +321,7 @@
         "number": 4,
         "type": "single_choice",
         "points": 5,
-        "content": "设  在 f x 0 处二阶可导，则 \"  f ′ ( x 0 ) =  0 且 f ′′ ( x 0 ) <  0 \" 是 \" 在 f x 0 取得极大值\" 的（　）",
+        "content": "设 $f$ 在 $x_0$ 处二阶可导，则 \"$f'(x_0)=0$ 且 $f''(x_0)<0$\" 是 \"$f$ 在 $x_0$ 取得极大值\" 的（　）",
         "options": {
           "A": "充要条件",
           "B": "必要非充分条件",
@@ -310,7 +329,8 @@
           "D": "充分非必要条件"
         },
         "officialAnswer": "D",
-        "explanation": "考点： 极值充分条件的逻辑定位。 标准答案：(D)\n【解题推导】\n充分性：泰勒 f ( x ) − f ( x 0 ) =  f ′′ 2 ( ξ )  ( x − x 0 )  2 < 0 ✓ ；必要性反例 f = − x 4 （极大但 f ′′ (0) = 0 ）\n⚠️ 易错陷阱与技巧： 把\" f ′′ ( x 0 ) <  0 \"当必要条件——驻点处 f ′′ = 0 的尖峰型反例是标配。",
+        "verifiedAnswer": "D",
+        "explanation": "**【考点定位】** 极值充分条件的逻辑定位。  \n**【标准答案】** **(D)**\n\n**【解题推导】**  \n充分性：泰勒 $f(x)-f(x_0)=\\frac{f''(\\xi)}2(x-x_0)^2<0$ ✓；必要性反例 $f=-x^4$（极大但 $f''(0)=0$）\n\n**【易错陷阱与技巧】**  \n把\"$f''(x_0)<0$\"当必要条件——驻点处 $f''=0$ 的尖峰型反例是标配。",
         "source": "2027客观题特训 SET-02"
       },
       {
@@ -318,15 +338,16 @@
         "number": 5,
         "type": "single_choice",
         "points": 5,
-        "content": "曲线 y = e x 在 x = 1 对应点处的曲率为（　）",
+        "content": "曲线 $y=e^x$ 在 $x=1$ 对应点处的曲率为（　）",
         "options": {
-          "A": "e 2",
-          "B": "e 2\n1 + e  (1 + e 2 ) 3/2",
-          "C": "e",
-          "D": "1\n(1 + e 2 ) 3/2  (1 + e 2 ) 3/2"
+          "A": "$\\dfrac{e}{1+e^2}$",
+          "B": "$\\dfrac{e^2}{(1+e^2)^{3/2}}$",
+          "C": "$\\dfrac{e}{(1+e^2)^{3/2}}$",
+          "D": "$\\dfrac{1}{(1+e^2)^{3/2}}$"
         },
         "officialAnswer": "C",
-        "explanation": "考点： 曲率公式 K = (1+ ∣ y y ′2 ′′ ∣ ) 3/2  。对标 2024-11/2026-13。 标准答案：(C)\n【解题推导】\ny ′ = y ′′ = e （ x = 1 处）， K = (1+ e e 2 ) 3/2\n⚠️ 易错陷阱与技巧： 分母漏  次方；分子误用 3 2  e 2 。",
+        "verifiedAnswer": "C",
+        "explanation": "**【考点定位】** 曲率公式 $K=\\frac{|y''|}{(1+y'^2)^{3/2}}$。对标 2024-11/2026-13。  \n**【标准答案】** **(C)**\n\n**【解题推导】**  \n$y'=y''=e$（$x=1$ 处），$K=\\frac{e}{(1+e^2)^{3/2}}$\n\n**【易错陷阱与技巧】**  \n分母漏 $\\frac32$ 次方；分子误用 $e^2$。",
         "source": "2027客观题特训 SET-02"
       },
       {
@@ -334,15 +355,16 @@
         "number": 6,
         "type": "single_choice",
         "points": 5,
-        "content": "长  m 的梯子斜靠墙，底端以  m/s 的速率离开墙根，当底端距墙  m 时，顶端沿墙下滑的速率为（　） 5 2 3",
+        "content": "长 $5$ m 的梯子斜靠墙，底端以 $2$ m/s 的速率离开墙根，当底端距墙 $3$ m 时，顶端沿墙下滑的速率为（　）",
         "options": {
-          "A": "− 4 m/s",
-          "B": "− 3 m/s\n3  2",
-          "C": "− 1 2  m/s",
-          "D": "−4 3 m/s"
+          "A": "$-\\dfrac43$ m/s",
+          "B": "$-\\dfrac32$ m/s",
+          "C": "$-\\dfrac12$ m/s",
+          "D": "$-\\dfrac34$ m/s"
         },
         "officialAnswer": "D",
-        "explanation": "考点： 相关变化率。对标 2021-3。 标准答案：(D)\n【解题推导】\nx 2 + y 2 = 25 ， 2 xx ′ + 2 yy ′ = 0 ； x = 3, y = 4, x ′ = 2 ： 12 + 8 y ′ = 0 ⇒ y ′ = − 3 4\n⚠️ 易错陷阱与技巧： 漏负号（下滑）；把 x , y 对应错。",
+        "verifiedAnswer": "D",
+        "explanation": "**【考点定位】** 相关变化率。对标 2021-3。  \n**【标准答案】** **(D)**\n\n**【解题推导】**  \n$x^2+y^2=25$，$2xx'+2yy'=0$；$x=3,y=4,x'=2$：$12+8y'=0\\Rightarrow y'=-\\frac34$\n\n**【易错陷阱与技巧】**  \n漏负号（下滑）；把 $x,y$ 对应错。",
         "source": "2027客观题特训 SET-02"
       },
       {
@@ -350,15 +372,16 @@
         "number": 7,
         "type": "single_choice",
         "points": 5,
-        "content": "设  在 f [ a , b ] 上连续，在 ( a , b ) 内可导，则下列结论**一定成立**的是（　）",
+        "content": "设 $f$ 在 $[a,b]$ 上连续，在 $(a,b)$ 内可导，则下列结论**一定成立**的是（　）",
         "options": {
-          "A": "存在 ξ ∈( a , b ) 使 f ′ ( ξ ) = 0",
-          "B": "存在 ξ ∈( a , b ) 使 f ′ ( ξ ) = f ( b ) − f ( a )\nb − a",
-          "C": "f ′ ( x ) 在 ( a , b ) 内有界",
-          "D": "存在 ξ ∈( a , b ) 使 f ′ ( ξ ) > f ( b ) − f ( a )\nb − a"
+          "A": "存在 $\\xi\\in(a,b)$ 使 $f'(\\xi)=0$",
+          "B": "存在 $\\xi\\in(a,b)$ 使 $f'(\\xi)=\\dfrac{f(b)-f(a)}{b-a}$",
+          "C": "$f'(x)$ 在 $(a,b)$ 内有界",
+          "D": "存在 $\\xi\\in(a,b)$ 使 $f'(\\xi)>\\dfrac{f(b)-f(a)}{b-a}$"
         },
         "officialAnswer": "B",
-        "explanation": "考点： 中值定理的条件边界。对标 2025-21 概念面。 标准答案：(B)\n【解题推导】\n(B) 即拉格朗日中值定理，恒成立；(A) 需 f ( a ) = f ( b ) ；(C) 反例 x 2 sin x 1 2  型（ [0, 1] 上连续、 (0, 1) 可导但导函数无\n界）；(D) 反例  线性 f\n⚠️ 易错陷阱与技巧： 罗尔与拉格朗日的条件混用。",
+        "verifiedAnswer": "B",
+        "explanation": "**【考点定位】** 中值定理的条件边界。对标 2025-21 概念面。  \n**【标准答案】** **(B)**\n\n**【解题推导】**  \n(B) 即拉格朗日中值定理，恒成立；(A) 需 $f(a)=f(b)$；(C) 反例 $x^2\\sin\\frac1{x^2}$ 型（$[0,1]$ 上连续、$(0,1)$ 可导但导函数无界）；(D) 反例 $f$ 线性\n\n**【易错陷阱与技巧】**  \n罗尔与拉格朗日的条件混用。",
         "source": "2027客观题特训 SET-02"
       },
       {
@@ -366,15 +389,16 @@
         "number": 8,
         "type": "single_choice",
         "points": 5,
-        "content": "设 A , B 均为  阶矩阵且 n AB = O ，则（　）",
+        "content": "设 $A,B$ 均为 $n$ 阶矩阵且 $AB=O$，则（　）",
         "options": {
-          "A": "A = O 或 B = O",
-          "B": "BA = O",
-          "C": "r ( A ) + r ( B ) ≤ n",
-          "D": "A 的列向量组线性无关"
+          "A": "$A=O$ 或 $B=O$",
+          "B": "$BA=O$",
+          "C": "$r(A)+r(B)\\le n$",
+          "D": "$A$ 的列向量组线性无关"
         },
         "officialAnswer": "C",
-        "explanation": "考点： AB = O 的秩结论。对标 2025-10。 标准答案：(C)\n【解题推导】\nAB = O ⇒ B 的列都是 Ax = 0 的解 ⇒ r ( B ) ≤ n − r ( A ) ，即 r ( A ) + r ( B ) ≤ n\n⚠️ 易错陷阱与技巧： 矩阵乘法无消去律，(A)(B) 均有反例； AB = O 时  列向量组可以无关（此时 A B = O ）。",
+        "verifiedAnswer": "C",
+        "explanation": "**【考点定位】** $AB=O$ 的秩结论。对标 2025-10。  \n**【标准答案】** **(C)**\n\n**【解题推导】**  \n$AB=O\\Rightarrow B$ 的列都是 $Ax=0$ 的解 $\\Rightarrow r(B)\\le n-r(A)$，即 $r(A)+r(B)\\le n$\n\n**【易错陷阱与技巧】**  \n矩阵乘法无消去律，(A)(B) 均有反例；$AB=O$ 时 $A$ 列向量组可以无关（此时 $B=O$）。",
         "source": "2027客观题特训 SET-02"
       },
       {
@@ -382,15 +406,16 @@
         "number": 9,
         "type": "single_choice",
         "points": 5,
-        "content": "设  阶矩阵  的特征值为 3 A 1, 2, 3 ，则 A  2 −4 A + 3 E  = （　）",
+        "content": "设 $3$ 阶矩阵 $A$ 的特征值为 $1,2,3$，则 $\\left|A^2-4A+3E\\right|=$（　）",
         "options": {
-          "A": "0",
-          "B": "−2",
-          "C": "6",
-          "D": "12"
+          "A": "$0$",
+          "B": "$-2$",
+          "C": "$6$",
+          "D": "$12$"
         },
         "officialAnswer": "A",
-        "explanation": "考点： 矩阵多项式的行列式 = 特征值多项式之积。 标准答案：(A)\n【解题推导】\ng ( λ ) = λ 2 − 4 λ + 3 = ( λ −1)( λ −3) ： g (1) = 0 ，故 ∣ g ( A )∣= g (1) g (2) g (3) = 0\n⚠️ 易错陷阱与技巧： 只算 g (2) = −1 就下结论；忘\"有零因子则行列式为零\"。",
+        "verifiedAnswer": "A",
+        "explanation": "**【考点定位】** 矩阵多项式的行列式 = 特征值多项式之积。  \n**【标准答案】** **(A)**\n\n**【解题推导】**  \n$g(\\lambda)=\\lambda^2-4\\lambda+3=(\\lambda-1)(\\lambda-3)$：$g(1)=0$，故 $|g(A)|=g(1)g(2)g(3)=0$\n\n**【易错陷阱与技巧】**  \n只算 $g(2)=-1$ 就下结论；忘\"有零因子则行列式为零\"。",
         "source": "2027客观题特训 SET-02"
       },
       {
@@ -398,15 +423,16 @@
         "number": 10,
         "type": "single_choice",
         "points": 5,
-        "content": "二次型 f ( x 1 ,  x 2 ,  x 3 ) =  x 2 1  + x 2 2  + 2 x 2 3  + 2 x 1 x  2 的规范形为（　）",
+        "content": "二次型 $f(x_1,x_2,x_3)=x_1^2+x_2^2+2x_3^2+2x_1x_2$ 的规范形为（　）",
         "options": {
-          "A": "y 1 2  + y 2 2  + y 3 2",
-          "B": "y 1 2  + y 2 2",
-          "C": "y 1 2  − y 2 2",
-          "D": "2 y 1 2  + y 2 2"
+          "A": "$y_1^2+y_2^2+y_3^2$",
+          "B": "$y_1^2+y_2^2$",
+          "C": "$y_1^2-y_2^2$",
+          "D": "$2y_1^2+y_2^2$"
         },
         "officialAnswer": "B",
-        "explanation": "考点： 惯性指数与规范形。对标 2023-9。 标准答案：(B)\n【解题推导】\n1 1 0\n矩阵 1   1  0  特征值  2, 2, 0 ，正惯性 ，规范形 2 y 1 2  + y 2 2\n0 0 2\n⚠️ 易错陷阱与技巧： 直接数平方项得三项（选 A）；(D) 是标准形冒充规范形。\n二、填空题逐题深度解析（第 11～16 题）",
+        "verifiedAnswer": "B",
+        "explanation": "**【考点定位】** 惯性指数与规范形。对标 2023-9。  \n**【标准答案】** **(B)**\n\n**【解题推导】**  \n矩阵 $\\begin{pmatrix}1&1&0\\\\1&1&0\\\\0&0&2\\end{pmatrix}$ 特征值 $2,2,0$，正惯性 $2$，规范形 $y_1^2+y_2^2$\n\n**【易错陷阱与技巧】**  \n直接数平方项得三项（选 A）；(D) 是标准形冒充规范形。",
         "source": "2027客观题特训 SET-02"
       },
       {
@@ -414,10 +440,11 @@
         "number": 11,
         "type": "fill_in_blank",
         "points": 5,
-        "content": "x lim →0  x 3  ∫  ln(1 + t 2 ) dt = 。\n0\n{",
+        "content": "$\\displaystyle\\lim_{x\\to0}\\frac{1}{x^3}\\int_0^x\\ln(1+t^2)\\,dt=$ ________。",
         "options": {},
-        "officialAnswer": "1",
-        "explanation": "标准答案： 1\n3\n【解题推导】\nln(1 + t 2 ) ∼ t 2 ，积分 ∼ x 3 3  ，极限 1 3\n⚠️ 易错陷阱与技巧： 变限积分\"吃一次幂\"后与 x 3 配阶。",
+        "officialAnswer": "$\\dfrac13$",
+        "verifiedAnswer": "$\\dfrac13$",
+        "explanation": "**【标准答案】** $\\dfrac13$\n\n**【解题推导】**  \n$\\ln(1+t^2)\\sim t^2$，积分 $\\sim\\frac{x^3}3$，极限 $\\frac13$\n\n**【易错陷阱与技巧】**  \n变限积分\"吃一次幂\"后与 $x^3$ 配阶。",
         "source": "2027客观题特训 SET-02"
       },
       {
@@ -425,10 +452,11 @@
         "number": 12,
         "type": "fill_in_blank",
         "points": 5,
-        "content": "设 y = y ( x ) 由 x = t −sin t , 确定，则 dy = 。\ny = 1 −cos t  dx   t = π 3\narcsin x",
+        "content": "设 $y=y(x)$ 由 $\\begin{cases}x=t-\\sin t,\\\\ y=1-\\cos t\\end{cases}$ 确定，则 $\\dfrac{dy}{dx}\\Big|_{t=\\frac\\pi3}=$ ________。",
         "options": {},
-        "officialAnswer": "3",
-        "explanation": "标准答案： 3\n【解题推导】\ndx dy  = 1−cos sin t t  = cot 2 t  ，代 t = π 3  得 3\n⚠️ 易错陷阱与技巧： 半角化简 1 −cos t = 2 sin 2 2 t  。",
+        "officialAnswer": "$\\sqrt3$",
+        "verifiedAnswer": "$\\sqrt3$",
+        "explanation": "**【标准答案】** $\\sqrt3$\n\n**【解题推导】**  \n$\\frac{dy}{dx}=\\frac{\\sin t}{1-\\cos t}=\\cot\\frac t2$，代 $t=\\frac\\pi3$ 得 $\\sqrt3$\n\n**【易错陷阱与技巧】**  \n半角化简 $1-\\cos t=2\\sin^2\\frac t2$。",
         "source": "2027客观题特训 SET-02"
       },
       {
@@ -436,10 +464,11 @@
         "number": 13,
         "type": "fill_in_blank",
         "points": 5,
-        "content": "∫   dx = 。\nx (1 − x )",
+        "content": "$\\displaystyle\\int\\frac{\\arcsin\\sqrt x}{\\sqrt{x(1-x)}}\\,dx=$ ________。",
         "options": {},
-        "officialAnswer": " arcsin x ) ​ 2 + C",
-        "explanation": "标准答案： ( arcsin x )  2 + C\n【解题推导】\n令 u = arcsin x ：  du = 2 x dx  1− x   ，原式 = 2 ∫ u du = u 2 + C = (arcsin x )  2 + C\n⚠️ 易错陷阱与技巧： du 的系数 。 2",
+        "officialAnswer": "$\\left(\\arcsin\\sqrt x\\right)^2+C$",
+        "verifiedAnswer": "$\\left(\\arcsin\\sqrt x\\right)^2+C$",
+        "explanation": "**【标准答案】** $\\left(\\arcsin\\sqrt x\\right)^2+C$\n\n**【解题推导】**  \n令 $u=\\arcsin\\sqrt x$：$du=\\frac{dx}{2\\sqrt x\\sqrt{1-x}}$，原式 $=2\\int u\\,du=u^2+C=(\\arcsin\\sqrt x)^2+C$\n\n**【易错陷阱与技巧】**  \n$du$ 的系数 $2$。",
         "source": "2027客观题特训 SET-02"
       },
       {
@@ -447,10 +476,11 @@
         "number": 14,
         "type": "fill_in_blank",
         "points": 5,
-        "content": "微分方程 y ′′ − 4 y ′ + 4 y = 0 满足 y (0) = 1, y (0) = ′ 2 的解为 y = 。",
+        "content": "微分方程 $y''-4y'+4y=0$ 满足 $y(0)=1,\\ y'(0)=2$ 的解为 $y=$ ________。",
         "options": {},
-        "officialAnswer": "y = e 2 x",
-        "explanation": "标准答案： y = e 2 x\n【解题推导】\n特征根 （二重）： 2 y = ( C 1  + C 2 x  ) e 2 x ； C 1  = 1 ， y (0) = ′ C 2  + 2 = 2 ⇒ C 2  = 0 ， y = e 2 x\n⚠️ 易错陷阱与技巧： 重根下误设两个无关指数解。",
+        "officialAnswer": "$y=e^{2x}$",
+        "verifiedAnswer": "$y=e^{2x}$",
+        "explanation": "**【标准答案】** $y=e^{2x}$\n\n**【解题推导】**  \n特征根 $2$（二重）：$y=(C_1+C_2x)e^{2x}$；$C_1=1$，$y'(0)=C_2+2=2\\Rightarrow C_2=0$，$y=e^{2x}$\n\n**【易错陷阱与技巧】**  \n重根下误设两个无关指数解。",
         "source": "2027客观题特训 SET-02"
       },
       {
@@ -458,10 +488,11 @@
         "number": 15,
         "type": "fill_in_blank",
         "points": 5,
-        "content": "曲线 y = x 3 − 3 x 与  轴所围平面图形的面积为 x 。",
+        "content": "曲线 $y=x^3-3x$ 与 $x$ 轴所围平面图形的面积为 ________。",
         "options": {},
-        "officialAnswer": "9",
-        "explanation": "标准答案： 9\n2\n【解题推导】\n零点 − 3 , 0,  3 ，奇对称：  S = 2 ∫ 0 3  (3  x − x 3 ) dx = 9 2\n⚠️ 易错陷阱与技巧： 三个零点漏负根；被积函数绝对值方向。",
+        "officialAnswer": "$\\dfrac92$",
+        "verifiedAnswer": "$\\dfrac92$",
+        "explanation": "**【标准答案】** $\\dfrac92$\n\n**【解题推导】**  \n零点 $-\\sqrt3,0,\\sqrt3$，奇对称：$S=2\\int_0^{\\sqrt3}(3x-x^3)dx=\\frac92$\n\n**【易错陷阱与技巧】**  \n三个零点漏负根；被积函数绝对值方向。",
         "source": "2027客观题特训 SET-02"
       },
       {
@@ -469,10 +500,11 @@
         "number": 16,
         "type": "fill_in_blank",
         "points": 5,
-        "content": "设  为  阶矩阵且 A 3 ∣ A ∣= −1 ，则 2  A −1  = 。 ---",
+        "content": "设 $A$ 为 $3$ 阶矩阵且 $|A|=-1$，则 $\\left|2A^{-1}\\right|=$ ________。",
         "options": {},
-        "officialAnswer": "−8",
-        "explanation": "标准答案： −8\n【解题推导】\n∣2 A −1 ∣= 2 3 ∣ A ∣ −1 = 8 × (−1) = −8\n⚠️ 易错陷阱与技巧： k n 的 n = 3 与 ∣ A ∣ −1 的负号。",
+        "officialAnswer": "$-8$",
+        "verifiedAnswer": "$-8$",
+        "explanation": "**【标准答案】** $-8$\n\n**【解题推导】**  \n$|2A^{-1}|=2^3|A|^{-1}=8\\times(-1)=-8$\n\n**【易错陷阱与技巧】**  \n$k^n$ 的 $n=3$ 与 $|A|^{-1}$ 的负号。",
         "source": "2027客观题特训 SET-02"
       }
     ]
@@ -493,15 +525,16 @@
         "number": 1,
         "type": "single_choice",
         "points": 5,
-        "content": "下列函数中，是 ln x  在 (0, +∞) 上的原函数的是（　）\nx",
+        "content": "下列函数中，是 $\\dfrac{\\ln x}{x}$ 在 $(0,+\\infty)$ 上的原函数的是（　）",
         "options": {
-          "A": "ln 2 x",
-          "B": "1 ln 2 (2 x )\n4",
-          "C": "2 ln 2 x",
-          "D": "1 ln 2 x\n2  2\n1 2"
+          "A": "$\\ln^2x$",
+          "B": "$\\dfrac14\\ln^2(2x)$",
+          "C": "$2\\ln^2\\dfrac x2$",
+          "D": "$\\dfrac12\\ln^2x$"
         },
         "officialAnswer": "D",
-        "explanation": "考点： 原函数定义（求导验证）。对标 2023-2 概念。 标准答案：(D)\n【解题推导】\n( 2 1  ln 2 x ) ′ = ln x ⋅ x 1  ✓ ；(A) 求导 2 ln x / x ；(B) 求导 ln 2 2 x x  （多 ln 2 ）；(C) 求导 4 ln( x x /2)\n⚠️ 易错陷阱与技巧： 链式内导  漏乘或 x 1  ln(2 x ) 当 ln x 。",
+        "verifiedAnswer": "D",
+        "explanation": "**【考点定位】** 原函数定义（求导验证）。对标 2023-2 概念。  \n**【标准答案】** **(D)**\n\n**【解题推导】**  \n$\\left(\\frac12\\ln^2x\\right)'=\\ln x\\cdot\\frac1x$ ✓；(A) 求导 $2\\ln x/x$；(B) 求导 $\\frac{\\ln 2x}{2x}$（多 $\\ln2$）；(C) 求导 $\\frac{4\\ln(x/2)}{x}$\n\n**【易错陷阱与技巧】**  \n链式内导 $\\frac1x$ 漏乘或 $\\ln(2x)$ 当 $\\ln x$。",
         "source": "2027客观题特训 SET-03"
       },
       {
@@ -509,15 +542,16 @@
         "number": 2,
         "type": "single_choice",
         "points": 5,
-        "content": "∫  ( 1 + x x 2  + x ln(1 + x 2 ) ) dx = （　）\n−1",
+        "content": "$\\displaystyle\\int_{-1}^{1}\\left(\\frac{x^2}{1+x^2}+x\\ln(1+x^2)\\right)dx=$（　）",
         "options": {
-          "A": "π − 2",
-          "B": "2",
-          "C": "2 − π",
-          "D": "1 − π\n2  2  4\nx"
+          "A": "$\\dfrac\\pi2-2$",
+          "B": "$2$",
+          "C": "$2-\\dfrac\\pi2$",
+          "D": "$1-\\dfrac\\pi4$"
         },
         "officialAnswer": "C",
-        "explanation": "考点： 奇偶性拆分。对标 2022-7。 标准答案：(C)\n【解题推导】\nx ln(1 + x 2 ) 为奇函数，积分为 ； 0 1+ x 2 x 2  为偶函数，积分 = 2 ∫ 0 1 (  1 − 1+ 1 x 2  ) dx = 2(1 − π 4  )\n⚠️ 易错陷阱与技巧： 偶函数忘记乘 。 2",
+        "verifiedAnswer": "C",
+        "explanation": "**【考点定位】** 奇偶性拆分。对标 2022-7。  \n**【标准答案】** **(C)**\n\n**【解题推导】**  \n$x\\ln(1+x^2)$ 为奇函数，积分为 $0$；$\\frac{x^2}{1+x^2}$ 为偶函数，积分 $=2\\int_0^1\\left(1-\\frac1{1+x^2}\\right)dx=2(1-\\frac\\pi4)$\n\n**【易错陷阱与技巧】**  \n偶函数忘记乘 $2$。",
         "source": "2027客观题特训 SET-03"
       },
       {
@@ -525,15 +559,16 @@
         "number": 3,
         "type": "single_choice",
         "points": 5,
-        "content": "设 f ( t ) 连续， F ( x ) = ∫ (  x − t ) f ( t ) dt ，则 F ′′ ( x ) = （　）\n0",
+        "content": "设 $f(t)$ 连续，$F(x)=\\displaystyle\\int_0^x(x-t)f(t)\\,dt$，则 $F''(x)=$（　）",
         "options": {
-          "A": "f ( x ) + xf ′ ( x )",
-          "B": "f ( x )\nx",
-          "C": "xf ( x )",
-          "D": "∫  f ( t ) dt\n0\n+∞ dx"
+          "A": "$f(x)+xf'(x)$",
+          "B": "$f(x)$",
+          "C": "$xf(x)$",
+          "D": "$\\displaystyle\\int_0^xf(t)\\,dt$"
         },
         "officialAnswer": "B",
-        "explanation": "考点： 含参变限积分：先拆 x ∫ 0 x  f − ∫ 0 x  tf 再求导。对标 2022-4。 标准答案：(B)\n【解题推导】\nF ′ = ∫ 0 x  f ( t ) dt + xf ( x ) − xf ( x ) = ∫ 0 x  f ， F ′′ = f ( x )\n⚠️ 易错陷阱与技巧： 直接套\"上限代入\"公式漏掉被积函数中的 ；(A) 需要 x f ′ 存在，条件没给。",
+        "verifiedAnswer": "B",
+        "explanation": "**【考点定位】** 含参变限积分：先拆 $x\\int_0^xf-\\int_0^xtf$ 再求导。对标 2022-4。  \n**【标准答案】** **(B)**\n\n**【解题推导】**  \n$F'=\\int_0^xf(t)dt+xf(x)-xf(x)=\\int_0^xf$，$F''=f(x)$\n\n**【易错陷阱与技巧】**  \n直接套\"上限代入\"公式漏掉被积函数中的 $x$；(A) 需要 $f'$ 存在，条件没给。",
         "source": "2027客观题特训 SET-03"
       },
       {
@@ -541,15 +576,16 @@
         "number": 4,
         "type": "single_choice",
         "points": 5,
-        "content": "∫  (1 + x 2 ) 3/2  = （　）\n0",
+        "content": "$\\displaystyle\\int_0^{+\\infty}\\frac{dx}{(1+x^2)^{3/2}}=$（　）",
         "options": {
-          "A": "π",
-          "B": "π",
-          "C": "1",
-          "D": "1\n2  4  2"
+          "A": "$\\dfrac\\pi2$",
+          "B": "$\\dfrac\\pi4$",
+          "C": "$\\dfrac12$",
+          "D": "$1$"
         },
         "officialAnswer": "D",
-        "explanation": "考点： 反常积分：凑微分。 标准答案：(D)\n【解题推导】\nd x = 1 ，故积分 = x +∞ = 1\ndx  1+ x 2   (1+ x 2 ) 3/2  1+ x 2    0\n⚠️ 易错陷阱与技巧： 与 ∫ 1+ dx x 2  = π 2  混淆。",
+        "verifiedAnswer": "D",
+        "explanation": "**【考点定位】** 反常积分：凑微分。  \n**【标准答案】** **(D)**\n\n**【解题推导】**  \n$\\frac{d}{dx}\\frac{x}{\\sqrt{1+x^2}}=\\frac1{(1+x^2)^{3/2}}$，故积分 $=\\frac x{\\sqrt{1+x^2}}\\Big|_0^{+\\infty}=1$\n\n**【易错陷阱与技巧】**  \n与 $\\int\\frac{dx}{1+x^2}=\\frac\\pi2$ 混淆。",
         "source": "2027客观题特训 SET-03"
       },
       {
@@ -557,15 +593,16 @@
         "number": 5,
         "type": "single_choice",
         "points": 5,
-        "content": "曲线 y = x 2 与直线 y = x 所围平面图形绕  轴旋转一周所得旋转体的体积为（　） x",
+        "content": "曲线 $y=x^2$ 与直线 $y=x$ 所围平面图形绕 $x$ 轴旋转一周所得旋转体的体积为（　）",
         "options": {
-          "A": "2 π",
-          "B": "π\n15  15",
-          "C": "4 π",
-          "D": "2 π\n15  5\n1"
+          "A": "$\\dfrac{2\\pi}{15}$",
+          "B": "$\\dfrac{\\pi}{15}$",
+          "C": "$\\dfrac{4\\pi}{15}$",
+          "D": "$\\dfrac{2\\pi}{5}$"
         },
         "officialAnswer": "A",
-        "explanation": "考点： 旋转体（圆盘法、大减小）。对标 2020-18。 标准答案：(A)\n【解题推导】\nV = π ∫ 0 1 (  x 2 − x 4 ) dx = 2 15 π\n⚠️ 易错陷阱与技巧： 上下曲线位置反置；平方差写成 ( x 2 − x ) 2 。",
+        "verifiedAnswer": "A",
+        "explanation": "**【考点定位】** 旋转体（圆盘法、大减小）。对标 2020-18。  \n**【标准答案】** **(A)**\n\n**【解题推导】**  \n$V=\\pi\\int_0^1\\left(x^2-x^4\\right)dx=\\frac{2\\pi}{15}$\n\n**【易错陷阱与技巧】**  \n上下曲线位置反置；平方差写成 $(x^2-x)^2$。",
         "source": "2027客观题特训 SET-03"
       },
       {
@@ -573,15 +610,16 @@
         "number": 6,
         "type": "single_choice",
         "points": 5,
-        "content": "设  在 f [0, 1] 上连续、恒正，且 ∫  f ( x ) dx = 1 ，则（　）\n0\n1",
+        "content": "设 $f$ 在 $[0,1]$ 上连续、恒正，且 $\\displaystyle\\int_0^1f(x)\\,dx=1$，则（　）",
         "options": {
-          "A": "∫  f 2 ( x ) dx ≤ 1\n0\n1",
-          "B": "∫  f 2 ( x ) dx = 1\n0\n1",
-          "C": "∫  f 2 ( x ) dx ≥ 1\n0",
-          "D": "无法确定\n1 n k"
+          "A": "$\\displaystyle\\int_0^1f^2(x)\\,dx\\le1$",
+          "B": "$\\displaystyle\\int_0^1f^2(x)\\,dx=1$",
+          "C": "$\\displaystyle\\int_0^1f^2(x)\\,dx\\ge1$",
+          "D": "无法确定"
         },
         "officialAnswer": "C",
-        "explanation": "考点： 柯西–施瓦茨积分不等式。 标准答案：(C)\n【解题推导】\n2\n( ∫ 0 1  f ⋅1 ) ≤ ∫ 0 1  f 2 ∫ 0 1  1 ⇒ 1 ≤ ∫ 0 1  f 2 （ f ≡1 时取等）\n⚠️ 易错陷阱与技巧： 凭直觉选 (D)——均值型不等式是硬结论。",
+        "verifiedAnswer": "C",
+        "explanation": "**【考点定位】** 柯西–施瓦茨积分不等式。  \n**【标准答案】** **(C)**\n\n**【解题推导】**  \n$\\left(\\int_0^1f\\cdot1\\right)^2\\le\\int_0^1f^2\\int_0^11\\Rightarrow1\\le\\int_0^1f^2$（$f\\equiv1$ 时取等）\n\n**【易错陷阱与技巧】**  \n凭直觉选 (D)——均值型不等式是硬结论。",
         "source": "2027客观题特训 SET-03"
       },
       {
@@ -589,15 +627,16 @@
         "number": 7,
         "type": "single_choice",
         "points": 5,
-        "content": "n lim →∞  n  ∑  n + k  = （　）\nk =1",
+        "content": "$\\displaystyle\\lim_{n\\to\\infty}\\frac1n\\sum_{k=1}^{n}\\frac{k}{n+k}=$（　）",
         "options": {
-          "A": "ln 2 −1",
-          "B": "1 + ln 2",
-          "C": "1 −ln 2",
-          "D": "ln 2"
+          "A": "$\\ln2-1$",
+          "B": "$1+\\ln2$",
+          "C": "$1-\\ln2$",
+          "D": "$\\ln2$"
         },
         "officialAnswer": "C",
-        "explanation": "考点： 黎曼和识别。对标 2021-7/2025-13。 标准答案：(C)\n【解题推导】\nn 1  ∑ 1+ k / k n / n  → ∫ 0 1  1+ x x  dx = 1 −ln 2\n⚠️ 易错陷阱与技巧： 1+ x x  = 1 − 1+ 1 x  拆项漏 。 1",
+        "verifiedAnswer": "C",
+        "explanation": "**【考点定位】** 黎曼和识别。对标 2021-7/2025-13。  \n**【标准答案】** **(C)**\n\n**【解题推导】**  \n$\\frac1n\\sum\\frac{k/n}{1+k/n}\\to\\int_0^1\\frac{x}{1+x}dx=1-\\ln2$\n\n**【易错陷阱与技巧】**  \n$\\frac x{1+x}=1-\\frac1{1+x}$ 拆项漏 $1$。",
         "source": "2027客观题特训 SET-03"
       },
       {
@@ -605,15 +644,16 @@
         "number": 8,
         "type": "single_choice",
         "points": 5,
-        "content": "设  为 A m × n 矩阵，$r",
+        "content": "设 $A$ 为 $m\\times n$ 矩阵，$r (A) =r$，则非齐次方程组 $A\\boldsymbol x=\\boldsymbol b$ 对任意 $\\boldsymbol b$ 有唯一解的充分必要条件是（　）",
         "options": {
-          "A": "=r ，则非齐次方程组 A\\boldsymbol x=\\boldsymbol b 对任意 \\boldsymbol b$ 有唯一解的充分必要条件是（　）\n(A) r = m",
-          "B": "r = n",
-          "C": "r = m = n",
-          "D": "r < n"
+          "A": "$r=m$",
+          "B": "$r=n$",
+          "C": "$r=m=n$",
+          "D": "$r<n$"
         },
         "officialAnswer": "B",
-        "explanation": "考点： 方程组解的判定。 标准答案：(B)\n【解题推导】\n唯一解 ⟺ r ( A ) = r ( A ˉ ) = n ；对任意  成立需 b r ( A ) = n\n⚠️ 易错陷阱与技巧： 认为\"对任意 \"需要同时 b r = m 。",
+        "verifiedAnswer": "B",
+        "explanation": "**【考点定位】** 方程组解的判定。  \n**【标准答案】** **(B)**\n\n**【解题推导】**  \n唯一解 $\\iff r(A)=r(\\bar A)=n$；对任意 $\\boldsymbol b$ 成立需 $r(A)=n$\n\n**【易错陷阱与技巧】**  \n认为\"对任意 $\\boldsymbol b$\"需要同时 $r=m$。",
         "source": "2027客观题特训 SET-03"
       },
       {
@@ -621,15 +661,16 @@
         "number": 9,
         "type": "single_choice",
         "points": 5,
-        "content": "向量组 α 1  = (1, 1, 1) T , α 2  = (1, 2, 3) T , α 3  = (1, 3, t ) T 线性相关的充分必要条件是（　）",
+        "content": "向量组 $\\boldsymbol\\alpha_1=(1,1,1)^T,\\ \\boldsymbol\\alpha_2=(1,2,3)^T,\\ \\boldsymbol\\alpha_3=(1,3,t)^T$ 线性相关的充分必要条件是（　）",
         "options": {
-          "A": "t = 5",
-          "B": "t =≠5",
-          "C": "t = 3",
-          "D": "t = 0"
+          "A": "$t=5$",
+          "B": "$t\\neq5$",
+          "C": "$t=3$",
+          "D": "$t=0$"
         },
         "officialAnswer": "A",
-        "explanation": "考点： 含参向量组相关性 = 行列式为零。对标 2024-16。 标准答案：(A)\n【解题推导】\n1 1 1\ndet 1   2  3   = t −5 ，相关 ⟺ t = 5\n1 3 t\n⚠️ 易错陷阱与技巧： 展开符号错得 t + 5 。",
+        "verifiedAnswer": "A",
+        "explanation": "**【考点定位】** 含参向量组相关性 = 行列式为零。对标 2024-16。  \n**【标准答案】** **(A)**\n\n**【解题推导】**  \n$\\det\\begin{pmatrix}1&1&1\\\\1&2&3\\\\1&3&t\\end{pmatrix}=t-5$，相关 $\\iff t=5$\n\n**【易错陷阱与技巧】**  \n展开符号错得 $t+5$。",
         "source": "2027客观题特训 SET-03"
       },
       {
@@ -637,15 +678,16 @@
         "number": 10,
         "type": "single_choice",
         "points": 5,
-        "content": "二次型 f ( x 1 ,  x 2 ,  x 3 ) =  2 x 2 1  + x 2 2  + x 2 3  + 2 x 1 x  2  + 2 x 1 x  3 的秩与正惯性指数分别为（　）",
+        "content": "二次型 $f(x_1,x_2,x_3)=2x_1^2+x_2^2+x_3^2+2x_1x_2+2x_1x_3$ 的秩与正惯性指数分别为（　）",
         "options": {
-          "A": "3,  2",
-          "B": "2,  1",
-          "C": "3,  3",
-          "D": "2,  2"
+          "A": "$3,\\ 2$",
+          "B": "$2,\\ 1$",
+          "C": "$3,\\ 3$",
+          "D": "$2,\\ 2$"
         },
         "officialAnswer": "D",
-        "explanation": "考点： 惯性指数：秩 + 特征值。对标 2021-8。 标准答案：(D)\n【解题推导】\n矩阵特征多项式 λ ( λ −1)( λ −3) ，特征值 0, 1, 3 ：秩 、正惯性 2 2\n⚠️ 易错陷阱与技巧： 见三个平方项以为满秩—— det = 0 才是关键。\n二、填空题逐题深度解析（第 11～16 题）",
+        "verifiedAnswer": "D",
+        "explanation": "**【考点定位】** 惯性指数：秩 + 特征值。对标 2021-8。  \n**【标准答案】** **(D)**\n\n**【解题推导】**  \n矩阵特征多项式 $\\lambda(\\lambda-1)(\\lambda-3)$，特征值 $0,1,3$：秩 $2$、正惯性 $2$\n\n**【易错陷阱与技巧】**  \n见三个平方项以为满秩——$\\det=0$ 才是关键。",
         "source": "2027客观题特训 SET-03"
       },
       {
@@ -653,10 +695,11 @@
         "number": 11,
         "type": "fill_in_blank",
         "points": 5,
-        "content": "n lim →∞  n ( n 3  −1 ) = 。",
+        "content": "$\\displaystyle\\lim_{n\\to\\infty}n\\left(\\sqrt[n]{3}-1\\right)=$ ________。",
         "options": {},
-        "officialAnswer": "ln 3",
-        "explanation": "标准答案： ln 3\n【解题推导】\na 1/ n − 1 ∼ ln n a  （泰勒），极限 ln 3\n⚠️ 易错陷阱与技巧： 与中值定理版推导混淆。",
+        "officialAnswer": "$\\ln3$",
+        "verifiedAnswer": "$\\ln3$",
+        "explanation": "**【标准答案】** $\\ln3$\n\n**【解题推导】**  \n$a^{1/n}-1\\sim\\frac{\\ln a}n$（泰勒），极限 $\\ln3$\n\n**【易错陷阱与技巧】**  \n与中值定理版推导混淆。",
         "source": "2027客观题特训 SET-03"
       },
       {
@@ -664,10 +707,11 @@
         "number": 12,
         "type": "fill_in_blank",
         "points": 5,
-        "content": "设 y = y ( x ) 由方程 y = 1 + xe y 确定，则 y (0) = ′ 。",
+        "content": "设 $y=y(x)$ 由方程 $y=1+xe^y$ 确定，则 $y'(0)=$ ________。",
         "options": {},
-        "officialAnswer": "e",
-        "explanation": "标准答案： e\n【解题推导】\nx = 0 ⇒ y = 1 ；求导 y ′ = e y + xe y y ′ ⇒ y ′ = 1− e xe y y  ，代值 e\n⚠️ 易错陷阱与技巧： 隐函数求导漏  链。 y ′",
+        "officialAnswer": "$e$",
+        "verifiedAnswer": "$e$",
+        "explanation": "**【标准答案】** $e$\n\n**【解题推导】**  \n$x=0\\Rightarrow y=1$；求导 $y'=e^y+xe^yy'\\Rightarrow y'=\\frac{e^y}{1-xe^y}$，代值 $e$\n\n**【易错陷阱与技巧】**  \n隐函数求导漏 $y'$ 链。",
         "source": "2027客观题特训 SET-03"
       },
       {
@@ -675,10 +719,11 @@
         "number": 13,
         "type": "fill_in_blank",
         "points": 5,
-        "content": "∫ 2 dx 2 = 。\nx 1 + x",
+        "content": "$\\displaystyle\\int\\frac{dx}{x^2\\sqrt{1+x^2}}=$ ________。",
         "options": {},
-        "officialAnswer": "− 1 + x 2 ​ ​ + C",
-        "explanation": "标准答案： − 1 + x 2   + C\nx\n【解题推导】\n′\n凑微分或分部： ( − 1+ x x 2   ) = x 2 1 1+ x 2\n⚠️ 易错陷阱与技巧： 三角换元后回代漏定义域说明（ x =≠0 ）。",
+        "officialAnswer": "$-\\dfrac{\\sqrt{1+x^2}}{x}+C$",
+        "verifiedAnswer": "$-\\dfrac{\\sqrt{1+x^2}}{x}+C$",
+        "explanation": "**【标准答案】** $-\\dfrac{\\sqrt{1+x^2}}{x}+C$\n\n**【解题推导】**  \n凑微分或分部：$\\left(-\\frac{\\sqrt{1+x^2}}x\\right)'=\\frac{1}{x^2\\sqrt{1+x^2}}$\n\n**【易错陷阱与技巧】**  \n三角换元后回代漏定义域说明（$x\\neq0$）。",
         "source": "2027客观题特训 SET-03"
       },
       {
@@ -686,10 +731,11 @@
         "number": 14,
         "type": "fill_in_blank",
         "points": 5,
-        "content": "微分方程 y ′′ + 4 y = 8 x 的通解为 y = 。",
+        "content": "微分方程 $y''+4y=8x$ 的通解为 $y=$ ________。",
         "options": {},
-        "officialAnswer": "C 1 ​ cos 2 x + C 2 ​ sin 2 x + 2 x",
-        "explanation": "标准答案： C 1  cos 2 x + C 2  sin 2 x + 2 x\n【解题推导】\n特征根 ±2 i ，齐次 C 1 cos 2 x + C 2  sin 2 x ；特解 ax + b ： 4( ax + b ) = 8 x ⇒ a = 2, b = 0\n⚠️ 易错陷阱与技巧： 0 非特征根，特解不乘 。 x",
+        "officialAnswer": "$C_1\\cos2x+C_2\\sin2x+2x$",
+        "verifiedAnswer": "$C_1\\cos2x+C_2\\sin2x+2x$",
+        "explanation": "**【标准答案】** $C_1\\cos2x+C_2\\sin2x+2x$\n\n**【解题推导】**  \n特征根 $\\pm2i$，齐次 $C_1\\cos2x+C_2\\sin2x$；特解 $ax+b$：$4(ax+b)=8x\\Rightarrow a=2,b=0$\n\n**【易错陷阱与技巧】**  \n$0$ 非特征根，特解不乘 $x$。",
         "source": "2027客观题特训 SET-03"
       },
       {
@@ -697,10 +743,11 @@
         "number": 15,
         "type": "fill_in_blank",
         "points": 5,
-        "content": "曲线 y = ln x 上与直线 x + y = 1 垂直的切线方程为 。",
+        "content": "曲线 $y=\\ln x$ 上与直线 $x+y=1$ 垂直的切线方程为 ________。",
         "options": {},
-        "officialAnswer": "y = x −1",
-        "explanation": "标准答案： y = x −1\n【解题推导】\n切线斜率 = 1 （垂直于斜率 −1 ）： y ′ = x 1  = 1 ⇒ x = 1 ，切点 (1, 0) ，切线 y = x −1\n⚠️ 易错陷阱与技巧： 垂直条件的斜率乘积 = −1 。",
+        "officialAnswer": "$y=x-1$",
+        "verifiedAnswer": "$y=x-1$",
+        "explanation": "**【标准答案】** $y=x-1$\n\n**【解题推导】**  \n切线斜率 $=1$（垂直于斜率 $-1$）：$y'=\\frac1x=1\\Rightarrow x=1$，切点 $(1,0)$，切线 $y=x-1$\n\n**【易错陷阱与技巧】**  \n垂直条件的斜率乘积 $=-1$。",
         "source": "2027客观题特训 SET-03"
       },
       {
@@ -708,10 +755,11 @@
         "number": 16,
         "type": "fill_in_blank",
         "points": 5,
-        "content": "设  为  阶正交矩阵且 A 3 ∣ A ∣= −1 ，则 ∣ A + E ∣= 。 ---",
+        "content": "设 $A$ 为 $3$ 阶正交矩阵且 $|A|=-1$，则 $|A+E|=$ ________。",
         "options": {},
-        "officialAnswer": "0",
-        "explanation": "标准答案： 0\n【解题推导】\n∣ A + E ∣= ∣ A ∣∣ E + A T ∣= ∣ A ∣∣ A + E ∣⇒(1 −∣ A ∣)∣ A + E ∣= 0 ， ∣ A ∣= −1 ⇒∣ A + E ∣= 0\n⚠️ 易错陷阱与技巧： 想不到用 ∣ A ∣= ∣ A T ∣ 与正交定义联立。",
+        "officialAnswer": "$0$",
+        "verifiedAnswer": "$0$",
+        "explanation": "**【标准答案】** $0$\n\n**【解题推导】**  \n$|A+E|=|A|\\,|E+A^T|=|A|\\,|A+E|\\Rightarrow(1-|A|)|A+E|=0$，$|A|=-1\\Rightarrow|A+E|=0$\n\n**【易错陷阱与技巧】**  \n想不到用 $|A|=|A^T|$ 与正交定义联立。",
         "source": "2027客观题特训 SET-03"
       }
     ]
@@ -732,15 +780,16 @@
         "number": 1,
         "type": "single_choice",
         "points": 5,
-        "content": "设 y 1 ,  y 2 是非齐次方程  y ′′ + py ′ + qy = f ( x ) 的两个特解，则下列必为对应齐次方程的解的是（　）",
+        "content": "设 $y_1,y_2$ 是非齐次方程 $y''+py'+qy=f(x)$ 的两个特解，则下列必为对应齐次方程的解的是（　）",
         "options": {
-          "A": "y 1  + y 2",
-          "B": "2 y 1  + y 2",
-          "C": "y 1  − y 2",
-          "D": "y 1 y  2"
+          "A": "$y_1+y_2$",
+          "B": "$2y_1+y_2$",
+          "C": "$y_1-y_2$",
+          "D": "$y_1y_2$"
         },
         "officialAnswer": "C",
-        "explanation": "考点： 线性方程解的结构。对标 2026-2。 标准答案：(C)\n【解题推导】\nL [ y 1  − y 2 ] =  f − f = 0 ；(A)(B) 的像为  的倍数 f =≠0\n⚠️ 易错陷阱与技巧： 非齐次解的线性组合系数和 =≠1 时甚至不是解。",
+        "verifiedAnswer": "C",
+        "explanation": "**【考点定位】** 线性方程解的结构。对标 2026-2。  \n**【标准答案】** **(C)**\n\n**【解题推导】**  \n$L[y_1-y_2]=f-f=0$；(A)(B) 的像为 $f$ 的倍数 $\\neq0$\n\n**【易错陷阱与技巧】**  \n非齐次解的线性组合系数和 $\\ne1$ 时甚至不是解。",
         "source": "2027客观题特训 SET-04"
       },
       {
@@ -748,15 +797,16 @@
         "number": 2,
         "type": "single_choice",
         "points": 5,
-        "content": "微分方程 y ′ = y + tan y 的通解为（　）\nx  x",
+        "content": "微分方程 $y'=\\dfrac yx+\\tan\\dfrac yx$ 的通解为（　）",
         "options": {
-          "A": "cos y = Cx",
-          "B": "tan y = Cx\nx  x",
-          "C": "sin y = Cx",
-          "D": "sin x = Cx\nx  y"
+          "A": "$\\cos\\dfrac yx=Cx$",
+          "B": "$\\tan\\dfrac yx=Cx$",
+          "C": "$\\sin\\dfrac yx=Cx$",
+          "D": "$\\sin\\dfrac xy=Cx$"
         },
         "officialAnswer": "C",
-        "explanation": "考点： 齐次方程。对标 2025-15。 标准答案：(C)\n【解题推导】\nv = x y  ： xv ′ = tan v ⇒ln ∣sin v ∣= ln ∣ x ∣+ C ，即 sin x y  = Cx\n⚠️ 易错陷阱与技巧： ∫ cot v dv = ln ∣sin v ∣ 记错。",
+        "verifiedAnswer": "C",
+        "explanation": "**【考点定位】** 齐次方程。对标 2025-15。  \n**【标准答案】** **(C)**\n\n**【解题推导】**  \n$v=\\frac yx$：$xv'=\\tan v\\Rightarrow\\ln|\\sin v|=\\ln|x|+C$，即 $\\sin\\frac yx=Cx$\n\n**【易错陷阱与技巧】**  \n$\\int\\cot v\\,dv=\\ln|\\sin v|$ 记错。",
         "source": "2027客观题特训 SET-04"
       },
       {
@@ -764,15 +814,16 @@
         "number": 3,
         "type": "single_choice",
         "points": 5,
-        "content": "微分方程 y ′′ − y = xe x 的特解形式应设为 y ∗ = （　）",
+        "content": "微分方程 $y''-y=xe^x$ 的特解形式应设为 $y^*=$（　）",
         "options": {
-          "A": "( ax + b ) e x",
-          "B": "x ( ax + b ) e x",
-          "C": "x 2 ( ax + b ) e x",
-          "D": "axe x"
+          "A": "$(ax+b)e^x$",
+          "B": "$x(ax+b)e^x$",
+          "C": "$x^2(ax+b)e^x$",
+          "D": "$axe^x$"
         },
         "officialAnswer": "B",
-        "explanation": "考点： 共振时的特解设定。对标 v3-14 姊妹题。 标准答案：(B)\n【解题推导】\n特征根 r = ±1 ， λ = 1 为**单**根： y ∗ = x ( ax + b ) e x\n⚠️ 易错陷阱与技巧： 先查根的重数再定幂次。",
+        "verifiedAnswer": "B",
+        "explanation": "**【考点定位】** 共振时的特解设定。对标 v3-14 姊妹题。  \n**【标准答案】** **(B)**\n\n**【解题推导】**  \n特征根 $r=\\pm1$，$\\lambda=1$ 为**单**根：$y^*=x(ax+b)e^x$\n\n**【易错陷阱与技巧】**  \n先查根的重数再定幂次。",
         "source": "2027客观题特训 SET-04"
       },
       {
@@ -780,15 +831,16 @@
         "number": 4,
         "type": "single_choice",
         "points": 5,
-        "content": "lim xy = （　）\n( x , y )→(0,0)  xy + 1  −1",
+        "content": "$\\displaystyle\\lim_{(x,y)\\to(0,0)}\\frac{xy}{\\sqrt{xy+1}-1}=$（　）",
         "options": {
-          "A": "2",
-          "B": "1",
-          "C": "0",
+          "A": "$2$",
+          "B": "$1$",
+          "C": "$0$",
           "D": "不存在"
         },
         "officialAnswer": "A",
-        "explanation": "考点： 二重极限：有理化。 标准答案：(A)\n【解题推导】\n乘共轭得 xy + 1  + 1 →2\n⚠️ 易错陷阱与技巧： 沿 xy < 0 路径表达式仍有定义（ xy > −1 ），不能断言不存在。",
+        "verifiedAnswer": "A",
+        "explanation": "**【考点定位】** 二重极限：有理化。  \n**【标准答案】** **(A)**\n\n**【解题推导】**  \n乘共轭得 $\\sqrt{xy+1}+1\\to2$\n\n**【易错陷阱与技巧】**  \n沿 $xy<0$ 路径表达式仍有定义（$xy>-1$），不能断言不存在。",
         "source": "2027客观题特训 SET-04"
       },
       {
@@ -796,15 +848,16 @@
         "number": 5,
         "type": "single_choice",
         "points": 5,
-        "content": "设 f ( x , y ) = ∣ xy ∣ ，则在点  (0, 0) 处（　）",
+        "content": "设 $f(x,y)=\\sqrt{|xy|}$，则在点 $(0,0)$ 处（　）",
         "options": {
-          "A": "f 可微",
-          "B": "两个偏导数存在但  不可微 f",
+          "A": "$f$ 可微",
+          "B": "两个偏导数存在但 $f$ 不可微",
           "C": "偏导数不存在",
-          "D": "f 连续但偏导数不存在"
+          "D": "$f$ 连续但偏导数不存在"
         },
         "officialAnswer": "B",
-        "explanation": "考点： 可微性判别。对标 2024-5。 标准答案：(B)\n【解题推导】\n偏导存在（沿坐标轴为 ），但 0 x ∣ 2 xy + y ∣ 2   沿 y = x 为 1 2   = ≠0 ，不可微\n\n⚠️ 易错陷阱与技巧： 偏导存在与可微的跨越条件。",
+        "verifiedAnswer": "B",
+        "explanation": "**【考点定位】** 可微性判别。对标 2024-5。  \n**【标准答案】** **(B)**\n\n**【解题推导】**  \n偏导存在（沿坐标轴为 $0$），但 $\\frac{\\sqrt{|xy|}}{\\sqrt{x^2+y^2}}$ 沿 $y=x$ 为 $\\frac1{\\sqrt2}\\neq0$，不可微\n\n**【易错陷阱与技巧】**  \n偏导存在与可微的跨越条件。",
         "source": "2027客观题特训 SET-04"
       },
       {
@@ -812,15 +865,16 @@
         "number": 6,
         "type": "single_choice",
         "points": 5,
-        "content": "设 z = z ( x , y ) 由方程 x + y + z = e −( x + y + z ) 确定，则 ∂ z + ∂ z = （　）\n∂ x  ∂ y",
+        "content": "设 $z=z(x,y)$ 由方程 $x+y+z=e^{-(x+y+z)}$ 确定，则 $\\dfrac{\\partial z}{\\partial x}+\\dfrac{\\partial z}{\\partial y}=$（　）",
         "options": {
-          "A": "−1",
-          "B": "−2",
-          "C": "1",
-          "D": "2\n1 1"
+          "A": "$-1$",
+          "B": "$-2$",
+          "C": "$1$",
+          "D": "$2$"
         },
         "officialAnswer": "B",
-        "explanation": "考点： 隐函数：方程只含组合变量。对标 2026-3/2025-1。 标准答案：(B)\n【解题推导】\n记 w = x + y + z ： w = e − w 为常数 ⇒ z = w 0  − x − y ， z x  = z y  = −1\n⚠️ 易错陷阱与技巧： 试图解出显式 ；漏\"右端恒正 z ⟹ 1 + z x  = 0 \"。",
+        "verifiedAnswer": "B",
+        "explanation": "**【考点定位】** 隐函数：方程只含组合变量。对标 2026-3/2025-1。  \n**【标准答案】** **(B)**\n\n**【解题推导】**  \n记 $w=x+y+z$：$w=e^{-w}$ 为常数 $\\Rightarrow z=w_0-x-y$，$z_x=z_y=-1$\n\n**【易错陷阱与技巧】**  \n试图解出显式 $z$；漏\"右端恒正 ⟹ $1+z_x=0$\"。",
         "source": "2027客观题特训 SET-04"
       },
       {
@@ -828,15 +882,16 @@
         "number": 7,
         "type": "single_choice",
         "points": 5,
-        "content": "∫  dy ∫  e x 2 dx = （　）\n0 y",
+        "content": "$\\displaystyle\\int_0^1dy\\int_y^1e^{x^2}dx=$（　）",
         "options": {
-          "A": "1 − e −1",
-          "B": "e −1\n2",
-          "C": "2( e −1)",
-          "D": "e −1\n2\n\n\n\n\n1 1 1 1"
+          "A": "$\\dfrac{1-e^{-1}}2$",
+          "B": "$e-1$",
+          "C": "$2(e-1)$",
+          "D": "$\\dfrac{e-1}2$"
         },
         "officialAnswer": "D",
-        "explanation": "考点： 交换积分次序。对标 2016 数二原型升级。 标准答案：(D)\n【解题推导】\n换序 0 ≤ x ≤1, 0 ≤ y ≤ x ： I = ∫ 0 1  xe x 2 dx = e −1 2\n⚠️ 易错陷阱与技巧： e x 2 无初等原函数，必须换序。",
+        "verifiedAnswer": "D",
+        "explanation": "**【考点定位】** 交换积分次序。对标 2016 数二原型升级。  \n**【标准答案】** **(D)**\n\n**【解题推导】**  \n换序 $0\\le x\\le1,0\\le y\\le x$：$I=\\int_0^1xe^{x^2}dx=\\frac{e-1}2$\n\n**【易错陷阱与技巧】**  \n$e^{x^2}$ 无初等原函数，必须换序。",
         "source": "2027客观题特训 SET-04"
       },
       {
@@ -844,15 +899,16 @@
         "number": 8,
         "type": "single_choice",
         "points": 5,
-        "content": "行列式 1 2 0 0 = （　）\n1   0  3  0\n1 0 0 4",
+        "content": "行列式 $\\begin{vmatrix}1&1&1&1\\\\1&2&0&0\\\\1&0&3&0\\\\1&0&0&4\\end{vmatrix}=$（　）",
         "options": {
-          "A": "2",
-          "B": "−6",
-          "C": "−2",
-          "D": "6"
+          "A": "$2$",
+          "B": "$-6$",
+          "C": "$-2$",
+          "D": "$6$"
         },
         "officialAnswer": "C",
-        "explanation": "考点： \"爪形\"行列式。对标 2020-14。 标准答案：(C)\n【解题推导】\n1 −1 −1\n行减法后按首列展开： −1   2  −1   = −2\n−1 −1 3\n⚠️ 易错陷阱与技巧： 三阶展开的代数余子式符号。",
+        "verifiedAnswer": "C",
+        "explanation": "**【考点定位】** \"爪形\"行列式。对标 2020-14。  \n**【标准答案】** **(C)**\n\n**【解题推导】**  \n行减法后按首列展开：$\\begin{vmatrix}1&-1&-1\\\\-1&2&-1\\\\-1&-1&3\\end{vmatrix}=-2$\n\n**【易错陷阱与技巧】**  \n三阶展开的代数余子式符号。",
         "source": "2027客观题特训 SET-04"
       },
       {
@@ -860,15 +916,16 @@
         "number": 9,
         "type": "single_choice",
         "points": 5,
-        "content": "设 α 1 ,  α 2 ,  α 3 线性无关，则向量组  α 1  + α 2 , α 2  + α 3 ,  α 3  + α 1 （　）",
+        "content": "设 $\\boldsymbol\\alpha_1,\\boldsymbol\\alpha_2,\\boldsymbol\\alpha_3$ 线性无关，则向量组 $\\boldsymbol\\alpha_1+\\boldsymbol\\alpha_2,\\ \\boldsymbol\\alpha_2+\\boldsymbol\\alpha_3,\\ \\boldsymbol\\alpha_3+\\boldsymbol\\alpha_1$（　）",
         "options": {
           "A": "一定线性相关",
           "B": "可能线性相关",
-          "C": "由 α i 的具体取值决定",
+          "C": "由 $\\boldsymbol\\alpha_i$ 的具体取值决定",
           "D": "一定线性无关"
         },
         "officialAnswer": "D",
-        "explanation": "考点： 向量组的相关性与组合矩阵。 标准答案：(D)\n【解题推导】\n新组 = 原组 × C ， ∣ C ∣= 2 =≠0 ，原组无关 ⟹ 新组无关\n⚠️ 易错陷阱与技巧： 循环和组合矩阵行列式需现场算。",
+        "verifiedAnswer": "D",
+        "explanation": "**【考点定位】** 向量组的相关性与组合矩阵。  \n**【标准答案】** **(D)**\n\n**【解题推导】**  \n新组 = 原组 × $C$，$|C|=2\\neq0$，原组无关 ⟹ 新组无关\n\n**【易错陷阱与技巧】**  \n循环和组合矩阵行列式需现场算。",
         "source": "2027客观题特训 SET-04"
       },
       {
@@ -876,15 +933,16 @@
         "number": 10,
         "type": "single_choice",
         "points": 5,
-        "content": "二次型 f ( x 1 ,  x 2 ,  x 3 ) =  x 2 1  + 2 x 2 2  + 3 x 2 3  + 2 tx 1 x  2 为正定二次型，则  满足（　）  t",
+        "content": "二次型 $f(x_1,x_2,x_3)=x_1^2+2x_2^2+3x_3^2+2tx_1x_2$ 为正定二次型，则 $t$ 满足（　）",
         "options": {
-          "A": "∣ t ∣< 2",
-          "B": "∣ t ∣< 1",
-          "C": "t < 2",
-          "D": "∣ t ∣< 2"
+          "A": "$|t|<2$",
+          "B": "$|t|<1$",
+          "C": "$t<\\sqrt2$",
+          "D": "$|t|<\\sqrt2$"
         },
         "officialAnswer": "D",
-        "explanation": "考点： 正定的顺序主子式。对标 2021-8/2025-8。 标准答案：(D)\n【解题推导】\n二阶 2 − t 2 > 0 、三阶 3(2 − t 2 ) > 0 ： ∣ t ∣< 2\n⚠️ 易错陷阱与技巧： 2 与  混淆（(A)）。  2\n二、填空题逐题深度解析（第 11～16 题）",
+        "verifiedAnswer": "D",
+        "explanation": "**【考点定位】** 正定的顺序主子式。对标 2021-8/2025-8。  \n**【标准答案】** **(D)**\n\n**【解题推导】**  \n二阶 $2-t^2>0$、三阶 $3(2-t^2)>0$：$|t|<\\sqrt2$\n\n**【易错陷阱与技巧】**  \n$\\sqrt2$ 与 $2$ 混淆（(A)）。",
         "source": "2027客观题特训 SET-04"
       },
       {
@@ -892,10 +950,11 @@
         "number": 11,
         "type": "fill_in_blank",
         "points": 5,
-        "content": "lim (cos  x ) x 1 2  = 。\nx →0",
+        "content": "$\\displaystyle\\lim_{x\\to0}(\\cos x)^{\\frac1{x^2}}=$ ________。",
         "options": {},
-        "officialAnswer": "e − 1 2 ​",
-        "explanation": "标准答案： e − 1 2\n【解题推导】\n取对数： lim ln cos x 2 x  = − 1 2  ，极限 e −1/2\n⚠️ 易错陷阱与技巧： 1 ∞ 忘取对数。",
+        "officialAnswer": "$e^{-\\frac12}$",
+        "verifiedAnswer": "$e^{-\\frac12}$",
+        "explanation": "**【标准答案】** $e^{-\\frac12}$\n\n**【解题推导】**  \n取对数：$\\lim\\frac{\\ln\\cos x}{x^2}=-\\frac12$，极限 $e^{-1/2}$\n\n**【易错陷阱与技巧】**  \n$1^\\infty$ 忘取对数。",
         "source": "2027客观题特训 SET-04"
       },
       {
@@ -903,10 +962,11 @@
         "number": 12,
         "type": "fill_in_blank",
         "points": 5,
-        "content": "设 f ( x ) = x ∣ x ∣ ，则 f ′ ( x ) = 。\n2 dx",
+        "content": "设 $f(x)=x|x|$，则 $f'(x)=$ ________。",
         "options": {},
-        "officialAnswer": "2∣ x ∣",
-        "explanation": "标准答案： 2∣ x ∣\n【解题推导】\n分段求导合并为 2∣ x ∣ （ x = 0 处由定义 f ′ (0) = 0 ）\n⚠️ 易错陷阱与技巧： 直接对 ∣ x ∣ 用链式丢分段。",
+        "officialAnswer": "$2|x|$",
+        "verifiedAnswer": "$2|x|$",
+        "explanation": "**【标准答案】** $2|x|$\n\n**【解题推导】**  \n分段求导合并为 $2|x|$（$x=0$ 处由定义 $f'(0)=0$）\n\n**【易错陷阱与技巧】**  \n直接对 $|x|$ 用链式丢分段。",
         "source": "2027客观题特训 SET-04"
       },
       {
@@ -914,10 +974,11 @@
         "number": 13,
         "type": "fill_in_blank",
         "points": 5,
-        "content": "∫  x (1 + x )  = 。\n0",
+        "content": "$\\displaystyle\\int_0^2\\frac{dx}{\\sqrt x\\,(1+x)}=$ ________。",
         "options": {},
-        "officialAnswer": "2 arctan 2",
-        "explanation": "标准答案： 2 arctan 2\n【解题推导】\n令 u = x ：  dx = 2 u du ，积分 = 2 arctan 2\n⚠️ 易错陷阱与技巧： 换元上限 2 （不是 ）。  2",
+        "officialAnswer": "$2\\arctan\\sqrt2$",
+        "verifiedAnswer": "$2\\arctan\\sqrt2$",
+        "explanation": "**【标准答案】** $2\\arctan\\sqrt2$\n\n**【解题推导】**  \n令 $u=\\sqrt x$：$dx=2u\\,du$，积分 $=2\\arctan\\sqrt2$\n\n**【易错陷阱与技巧】**  \n换元上限 $\\sqrt2$（不是 $2$）。",
         "source": "2027客观题特训 SET-04"
       },
       {
@@ -925,10 +986,11 @@
         "number": 14,
         "type": "fill_in_blank",
         "points": 5,
-        "content": "微分方程 xy ′ = y ln y  的通解为 。\nx\n+∞ dx",
+        "content": "微分方程 $xy'=y\\ln\\dfrac yx$ 的通解为 ________。",
         "options": {},
-        "officialAnswer": "ln y ​ = Cx",
-        "explanation": "标准答案： ln y  = Cx\nx\n【解题推导】\n齐次型： v ln dv v  = dx x  ⇒ ln x y  = Cx\n⚠️ 易错陷阱与技巧： ∫ v ln dv v  = ln ∣ln v ∣ 双层对数。",
+        "officialAnswer": "$\\ln\\dfrac yx=Cx$",
+        "verifiedAnswer": "$\\ln\\dfrac yx=Cx$",
+        "explanation": "**【标准答案】** $\\ln\\dfrac yx=Cx$\n\n**【解题推导】**  \n齐次型：$\\frac{dv}{v\\ln v}=\\frac{dx}x\\Rightarrow\\ln\\frac yx=Cx$\n\n**【易错陷阱与技巧】**  \n$\\int\\frac{dv}{v\\ln v}=\\ln|\\ln v|$ 双层对数。",
         "source": "2027客观题特训 SET-04"
       },
       {
@@ -936,10 +998,11 @@
         "number": 15,
         "type": "fill_in_blank",
         "points": 5,
-        "content": "∫  1 + x 3  = 。\n0",
+        "content": "$\\displaystyle\\int_0^{+\\infty}\\frac{dx}{1+x^3}=$ ________。",
         "options": {},
-        "officialAnswer": "2 π",
-        "explanation": "标准答案： 2 π\n3 3\n【解题推导】\n部分分式拆项积分得 3 2 π 3\n⚠️ 易错陷阱与技巧： 三项系数；上、下限相减的对数项归零核对。",
+        "officialAnswer": "$\\dfrac{2\\pi}{3\\sqrt3}$",
+        "verifiedAnswer": "$\\dfrac{2\\pi}{3\\sqrt3}$",
+        "explanation": "**【标准答案】** $\\dfrac{2\\pi}{3\\sqrt3}$\n\n**【解题推导】**  \n部分分式拆项积分得 $\\frac{2\\pi}{3\\sqrt3}$\n\n**【易错陷阱与技巧】**  \n三项系数；上、下限相减的对数项归零核对。",
         "source": "2027客观题特训 SET-04"
       },
       {
@@ -947,10 +1010,11 @@
         "number": 16,
         "type": "fill_in_blank",
         "points": 5,
-        "content": "设  为  阶矩阵且 A 3 A 2 = A （ A =≠ O ）， r ( A ) = 1 ，则 ∣ A + E ∣= 。 ---",
+        "content": "设 $A$ 为 $3$ 阶矩阵且 $A^2=A$（$A\\neq O$），$r(A)=1$，则 $|A+E|=$ ________。",
         "options": {},
-        "officialAnswer": "2",
-        "explanation": "标准答案： 2\n【解题推导】\n幂等：特征值 1, 0, 0 （秩 1）， ∣ A + E ∣= 2\n⚠️ 易错陷阱与技巧： 把 r ( A ) = 1 误读成特征值只有一个 。 1",
+        "officialAnswer": "$2$",
+        "verifiedAnswer": "$2$",
+        "explanation": "**【标准答案】** $2$\n\n**【解题推导】**  \n幂等：特征值 $1,0,0$（秩 1），$|A+E|=2$\n\n**【易错陷阱与技巧】**  \n把 $r(A)=1$ 误读成特征值只有一个 $1$。",
         "source": "2027客观题特训 SET-04"
       }
     ]
@@ -971,15 +1035,16 @@
         "number": 1,
         "type": "single_choice",
         "points": 5,
-        "content": "x lim →0 +  x sin x = （　）",
+        "content": "$\\displaystyle\\lim_{x\\to0^+}x^{\\sin x}=$（　）",
         "options": {
-          "A": "0",
-          "B": "1",
-          "C": "e",
-          "D": "+∞"
+          "A": "$0$",
+          "B": "$1$",
+          "C": "$e$",
+          "D": "$+\\infty$"
         },
         "officialAnswer": "B",
-        "explanation": "考点： 0 0 型：取对数。 标准答案：(B)\n【解题推导】\nln L = lim sin x ln x = lim x ln x = 0 ⇒ L = 1\n⚠️ 易错陷阱与技巧： 需 x ln x →0 的论证而非\" sin x →0 故极限 \"。 0",
+        "verifiedAnswer": "B",
+        "explanation": "**【考点定位】** $0^0$ 型：取对数。  \n**【标准答案】** **(B)**\n\n**【解题推导】**  \n$\\ln L=\\lim\\sin x\\ln x=\\lim x\\ln x=0\\Rightarrow L=1$\n\n**【易错陷阱与技巧】**  \n需 $x\\ln x\\to0$ 的论证而非\"$\\sin x\\to0$ 故极限 $0$\"。",
         "source": "2027客观题特训 SET-05"
       },
       {
@@ -987,15 +1052,16 @@
         "number": 2,
         "type": "single_choice",
         "points": 5,
-        "content": "设当 x →0 时 α ( x ), β ( x ) 是等价无穷小（均非零），则（　）",
+        "content": "设当 $x\\to0$ 时 $\\alpha(x),\\beta(x)$ 是等价无穷小（均非零），则（　）",
         "options": {
-          "A": "α + β ∼2 β",
-          "B": "α − β ∼ β",
-          "C": "α + β 是比  高阶的无穷小 β",
-          "D": "β 是比  高阶的无穷小 α"
+          "A": "$\\alpha+\\beta\\sim2\\beta$",
+          "B": "$\\alpha-\\beta\\sim\\beta$",
+          "C": "$\\alpha+\\beta$ 是比 $\\beta$ 高阶的无穷小",
+          "D": "$\\beta$ 是比 $\\alpha$ 高阶的无穷小"
         },
         "officialAnswer": "A",
-        "explanation": "考点： 等价无穷小的运算性质。对标 2022-1。 标准答案：(A)\n【解题推导】\nα 2 + β β  → 1 ✓ ；(B)： α − β β  → 0 是高阶非等价\n⚠️ 易错陷阱与技巧： \" α + β ∼ β \"（错， ∼2 β ）。",
+        "verifiedAnswer": "A",
+        "explanation": "**【考点定位】** 等价无穷小的运算性质。对标 2022-1。  \n**【标准答案】** **(A)**\n\n**【解题推导】**  \n$\\frac{\\alpha+\\beta}{2\\beta}\\to1$ ✓；(B)：$\\frac{\\alpha-\\beta}\\beta\\to0$ 是高阶非等价\n\n**【易错陷阱与技巧】**  \n\"$\\alpha+\\beta\\sim\\beta$\"（错，$\\sim2\\beta$）。",
         "source": "2027客观题特训 SET-05"
       },
       {
@@ -1003,15 +1069,16 @@
         "number": 3,
         "type": "single_choice",
         "points": 5,
-        "content": "曲线 y = x 3 + 4 的渐近线的条数为（　）\nx 2",
+        "content": "曲线 $y=\\dfrac{x^3+4}{x^2}$ 的渐近线的条数为（　）",
         "options": {
-          "A": "1",
-          "B": "2",
-          "C": "3",
-          "D": "0"
+          "A": "$1$",
+          "B": "$2$",
+          "C": "$3$",
+          "D": "$0$"
         },
         "officialAnswer": "B",
-        "explanation": "考点： 渐近线计数。对标 v3-2 换函数。 标准答案：(B)\n【解题推导】\ny = x + x 4 2  ：斜渐近线 y = x ； x = 0 垂直渐近线。共  条 2\n⚠️ 易错陷阱与技巧： 漏 x = 0 垂直渐近线。",
+        "verifiedAnswer": "B",
+        "explanation": "**【考点定位】** 渐近线计数。对标 v3-2 换函数。  \n**【标准答案】** **(B)**\n\n**【解题推导】**  \n$y=x+\\frac4{x^2}$：斜渐近线 $y=x$；$x=0$ 垂直渐近线。共 $2$ 条\n\n**【易错陷阱与技巧】**  \n漏 $x=0$ 垂直渐近线。",
         "source": "2027客观题特训 SET-05"
       },
       {
@@ -1019,15 +1086,16 @@
         "number": 4,
         "type": "single_choice",
         "points": 5,
-        "content": "设  在 f x = 0 处可导且 f (0) = 0 ， f ′ (0) = 2 ，则 lim f (sin x ) − f (tan x ) = （　）\nx →0  x 3",
+        "content": "设 $f$ 在 $x=0$ 处可导且 $f(0)=0$，$f'(0)=2$，则 $\\displaystyle\\lim_{x\\to0}\\frac{f(\\sin x)-f(\\tan x)}{x^3}=$（　）",
         "options": {
-          "A": "1",
-          "B": "−2",
-          "C": "0",
-          "D": "−1"
+          "A": "$1$",
+          "B": "$-2$",
+          "C": "$0$",
+          "D": "$-1$"
         },
         "officialAnswer": "D",
-        "explanation": "考点： 导数定义 + 三角差的高阶估计。对标 2022-17。 标准答案：(D)\n【解题推导】\n拉格朗日 + tan x −sin x ∼ x 2 3  ：极限 = − f ′ 2 (0)  = −1\n⚠️ 易错陷阱与技巧： sin −tan 的符号。",
+        "verifiedAnswer": "D",
+        "explanation": "**【考点定位】** 导数定义 + 三角差的高阶估计。对标 2022-17。  \n**【标准答案】** **(D)**\n\n**【解题推导】**  \n拉格朗日 + $\\tan x-\\sin x\\sim\\frac{x^3}2$：极限 $=-\\frac{f'(0)}2=-1$\n\n**【易错陷阱与技巧】**  \n$\\sin-\\tan$ 的符号。",
         "source": "2027客观题特训 SET-05"
       },
       {
@@ -1035,15 +1103,16 @@
         "number": 5,
         "type": "single_choice",
         "points": 5,
-        "content": "设  在 f ( a , b ) 内二阶可导且 f ′′ ( x ) > 0 ，对任意 x 1  < x 2  ∈ ( a , b ) ，则（　）",
+        "content": "设 $f$ 在 $(a,b)$ 内二阶可导且 $f''(x)>0$，对任意 $x_1<x_2\\in(a,b)$，则（　）",
         "options": {
-          "A": "f ( x 1 ) + f ( x 2 )  > f ( x 1  + x 2 )\n2  2",
-          "B": "f ( x 1 ) +  f ( x 2 )  < f ( x 1  + x 2 )\n2  2",
+          "A": "$\\dfrac{f(x_1)+f(x_2)}{2}>f\\!\\left(\\dfrac{x_1+x_2}2\\right)$",
+          "B": "$\\dfrac{f(x_1)+f(x_2)}{2}<f\\!\\left(\\dfrac{x_1+x_2}2\\right)$",
           "C": "二者恒相等",
           "D": "大小关系不确定"
         },
         "officialAnswer": "D",
-        "explanation": "考点： 凸函数的 Jensen 中点不等式。对标 2022-21 概念化。 标准答案：(D)\n【解题推导】\nf ′′ > 0 ⇒ 中点值不超过两端平均。**\n⚠️ 易错陷阱与技巧： ** 凹凸方向记反。",
+        "verifiedAnswer": "D",
+        "explanation": "**【考点定位】** 凸函数的 Jensen 中点不等式。对标 2022-21 概念化。  \n**【标准答案】** **(D)**\n\n**【解题推导】**  \n$f''>0\\Rightarrow$ 中点值不超过两端平均。**\n\n**【易错陷阱与技巧】**  \n** 凹凸方向记反。",
         "source": "2027客观题特训 SET-05"
       },
       {
@@ -1051,15 +1120,16 @@
         "number": 6,
         "type": "single_choice",
         "points": 5,
-        "content": "极坐标曲线 r = 2 a cos θ （ a > 0 ）所围平面区域的面积为（　）",
+        "content": "极坐标曲线 $r=2a\\cos\\theta$（$a>0$）所围平面区域的面积为（　）",
         "options": {
-          "A": "2 πa 2",
-          "B": "πa 2\n2",
-          "C": "πa 2",
-          "D": "4 a 2"
+          "A": "$2\\pi a^2$",
+          "B": "$\\dfrac{\\pi a^2}2$",
+          "C": "$\\pi a^2$",
+          "D": "$4a^2$"
         },
         "officialAnswer": "C",
-        "explanation": "考点： 极坐标面积。对标 2022-15。 标准答案：(C)\n【解题推导】\nS = 1 2 ∫  − π 2 π   4 a 2 cos 2 θ dθ = πa 2\n2\n⚠️ 易错陷阱与技巧： θ 范围取 [0, π ] 。",
+        "verifiedAnswer": "C",
+        "explanation": "**【考点定位】** 极坐标面积。对标 2022-15。  \n**【标准答案】** **(C)**\n\n**【解题推导】**  \n$S=\\frac12\\int_{-\\frac\\pi2}^{\\frac\\pi2}4a^2\\cos^2\\theta\\,d\\theta=\\pi a^2$\n\n**【易错陷阱与技巧】**  \n$\\theta$ 范围取 $[0,\\pi]$。",
         "source": "2027客观题特训 SET-05"
       },
       {
@@ -1067,15 +1137,16 @@
         "number": 7,
         "type": "single_choice",
         "points": 5,
-        "content": "微分方程 y ′′ + 4 y ′ + 4 y = e −2 x 的特解形式应设为 y ∗ = （　）",
+        "content": "微分方程 $y''+4y'+4y=e^{-2x}$ 的特解形式应设为 $y^*=$（　）",
         "options": {
-          "A": "axe −2 x",
-          "B": "ax 2 e −2 x",
-          "C": "ae −2 x",
-          "D": "x ( ae −2 x + b )"
+          "A": "$axe^{-2x}$",
+          "B": "$ax^2e^{-2x}$",
+          "C": "$ae^{-2x}$",
+          "D": "$x\\left(ae^{-2x}+b\\right)$"
         },
         "officialAnswer": "B",
-        "explanation": "考点： 二重共振根的特解设定。对标 v3-14。 标准答案：(B)\n【解题推导】\nr = −2 二重： y ∗ = ax 2 e −2 x\n⚠️ 易错陷阱与技巧： 漏乘 x 2 。",
+        "verifiedAnswer": "B",
+        "explanation": "**【考点定位】** 二重共振根的特解设定。对标 v3-14。  \n**【标准答案】** **(B)**\n\n**【解题推导】**  \n$r=-2$ 二重：$y^*=ax^2e^{-2x}$\n\n**【易错陷阱与技巧】**  \n漏乘 $x^2$。",
         "source": "2027客观题特训 SET-05"
       },
       {
@@ -1083,15 +1154,16 @@
         "number": 8,
         "type": "single_choice",
         "points": 5,
-        "content": "设  为  阶可逆矩阵且 A 3 ∣ A ∣= 2 ，则 ( A ∗ ) ∗ = （　）",
+        "content": "设 $A$ 为 $3$ 阶可逆矩阵且 $|A|=2$，则 $\\left(A^*\\right)^*=$（　）",
         "options": {
-          "A": "A",
-          "B": "4 A",
-          "C": "8 A",
-          "D": "2 A"
+          "A": "$A$",
+          "B": "$4A$",
+          "C": "$8A$",
+          "D": "$2A$"
         },
         "officialAnswer": "D",
-        "explanation": "考点： ( A ∗∗ ) = ∣ A ∣ n −2 A 。对标 2023-8。 标准答案：(D)\n【解题推导】\n= ∣ A ∣ A = 2 A （ n = 3 ）\n⚠️ 易错陷阱与技巧： 幂次记错。",
+        "verifiedAnswer": "D",
+        "explanation": "**【考点定位】** $(A^*)^*=|A|^{n-2}A$。对标 2023-8。  \n**【标准答案】** **(D)**\n\n**【解题推导】**  \n$=|A|A=2A$（$n=3$）\n\n**【易错陷阱与技巧】**  \n幂次记错。",
         "source": "2027客观题特训 SET-05"
       },
       {
@@ -1099,15 +1171,16 @@
         "number": 9,
         "type": "single_choice",
         "points": 5,
-        "content": "设  为  阶矩阵，$r A 3",
+        "content": "设 $A$ 为 $3$ 阶矩阵，$r (A) =2$，且 $A(1,1,1)^T=A(2,0,-1)^T$，则方程组 $A\\boldsymbol x=A(1,1,1)^T$ 的通解为（　）",
         "options": {
-          "A": "=2 ，且 A(1,1,1)^T=A(2,0,-1)^T ，则方程组 A\\boldsymbol x=A(1,1,1)^T$ 的通解为（　） (A) (1, 1, 1) T +\nk (1, 1, 1) T",
-          "B": "k (1, −1, −2) T",
-          "C": "(1, 1, 1) T + k (1, −1, −2) T",
-          "D": "(2, 0, −1) T + k (1, 1, 1) T （ k ∈ R ）"
+          "A": "$(1,1,1)^T+k(1,1,1)^T$",
+          "B": "$k(1,-1,-2)^T$",
+          "C": "$(1,1,1)^T+k(1,-1,-2)^T$",
+          "D": "$(2,0,-1)^T+k(1,1,1)^T$ （$k\\in\\mathbb R$）"
         },
         "officialAnswer": "C",
-        "explanation": "考点： 由矩阵作用构造通解。对标 2025-16。 标准答案：(C)\n【解题推导】\n条件即 A (1, −1, −2) T = 0 ；特解 (1, 1, 1) T ，基础解系唯一\n⚠️ 易错陷阱与技巧： 差向量符号。",
+        "verifiedAnswer": "C",
+        "explanation": "**【考点定位】** 由矩阵作用构造通解。对标 2025-16。  \n**【标准答案】** **(C)**\n\n**【解题推导】**  \n条件即 $A(1,-1,-2)^T=0$；特解 $(1,1,1)^T$，基础解系唯一\n\n**【易错陷阱与技巧】**  \n差向量符号。",
         "source": "2027客观题特训 SET-05"
       },
       {
@@ -1115,15 +1188,16 @@
         "number": 10,
         "type": "single_choice",
         "points": 5,
-        "content": "设  可逆， P B = P −1 AP ， 是  的对应于特征值  的特征向量，则 ξ A λ B 的对应于  的特征向量为（　） λ",
+        "content": "设 $P$ 可逆，$B=P^{-1}AP$，$\\boldsymbol\\xi$ 是 $A$ 的对应于特征值 $\\lambda$ 的特征向量，则 $B$ 的对应于 $\\lambda$ 的特征向量为（　）",
         "options": {
-          "A": "P −1 ξ",
-          "B": "P ξ",
-          "C": "ξ",
-          "D": "P T ξ"
+          "A": "$P^{-1}\\boldsymbol\\xi$",
+          "B": "$P\\boldsymbol\\xi$",
+          "C": "$\\boldsymbol\\xi$",
+          "D": "$P^T\\boldsymbol\\xi$"
         },
         "officialAnswer": "A",
-        "explanation": "考点： 相似变换下特征向量的变换规律。 标准答案：(A)\n【解题推导】\nB ( P −1 ξ ) = λP −1 ξ\n⚠️ 易错陷阱与技巧： 方向记反。\n二、填空题逐题深度解析（第 11～16 题）",
+        "verifiedAnswer": "A",
+        "explanation": "**【考点定位】** 相似变换下特征向量的变换规律。  \n**【标准答案】** **(A)**\n\n**【解题推导】**  \n$B(P^{-1}\\xi)=\\lambda P^{-1}\\xi$\n\n**【易错陷阱与技巧】**  \n方向记反。",
         "source": "2027客观题特训 SET-05"
       },
       {
@@ -1131,10 +1205,11 @@
         "number": 11,
         "type": "fill_in_blank",
         "points": 5,
-        "content": "x lim →0 +  x 2   sin( t 3 ) dt = 。\n0",
+        "content": "$\\displaystyle\\lim_{x\\to0^+}\\frac{1}{x^2}\\int_0^{\\sqrt x}\\sin(t^3)\\,dt=$ ________。",
         "options": {},
-        "officialAnswer": "1",
-        "explanation": "标准答案： 1\n4\n【解题推导】\nsin( t 3 ) ∼ t 3 ， ∫ 0 x   t 3 dt = x 4 2  ，极限 1 4\n⚠️ 易错陷阱与技巧： 上限 x 的四次方恰为  x 2 。",
+        "officialAnswer": "$\\dfrac14$",
+        "verifiedAnswer": "$\\dfrac14$",
+        "explanation": "**【标准答案】** $\\dfrac14$\n\n**【解题推导】**  \n$\\sin(t^3)\\sim t^3$，$\\int_0^{\\sqrt x}t^3dt=\\frac{x^2}4$，极限 $\\frac14$\n\n**【易错陷阱与技巧】**  \n上限 $\\sqrt x$ 的四次方恰为 $x^2$。",
         "source": "2027客观题特训 SET-05"
       },
       {
@@ -1142,10 +1217,11 @@
         "number": 12,
         "type": "fill_in_blank",
         "points": 5,
-        "content": "设 f ( x ) = 1 ，则 f ( n ) ( x ) = （ 为正整数）。 n\nx 2 −3 x + 2",
+        "content": "设 $f(x)=\\dfrac{1}{x^2-3x+2}$，则 $f^{(n)}(x)=$ ________（$n$ 为正整数）。",
         "options": {},
-        "officialAnswer": "−1) n n ! [ ( x −2) 1 n +1 ​ − ( x −1) 1 n +1 ​ ]",
-        "explanation": "标准答案： (−1) n n ! [ ( x −2) 1 n +1  − ( x −1) 1 n +1  ]\n【解题推导】\n部分分式 ( x −1)( 1 x −2)  = x −2 1  − x −1 1  ，逐项求  阶导 n\n⚠️ 易错陷阱与技巧： 符号与幂次 n + 1 。",
+        "officialAnswer": "$(-1)^n n!\\left[\\dfrac{1}{(x-2)^{n+1}}-\\dfrac{1}{(x-1)^{n+1}}\\right]$",
+        "verifiedAnswer": "$(-1)^n n!\\left[\\dfrac{1}{(x-2)^{n+1}}-\\dfrac{1}{(x-1)^{n+1}}\\right]$",
+        "explanation": "**【标准答案】** $(-1)^n n!\\left[\\dfrac{1}{(x-2)^{n+1}}-\\dfrac{1}{(x-1)^{n+1}}\\right]$\n\n**【解题推导】**  \n部分分式 $\\frac1{(x-1)(x-2)}=\\frac1{x-2}-\\frac1{x-1}$，逐项求 $n$ 阶导\n\n**【易错陷阱与技巧】**  \n符号与幂次 $n+1$。",
         "source": "2027客观题特训 SET-05"
       },
       {
@@ -1153,10 +1229,11 @@
         "number": 13,
         "type": "fill_in_blank",
         "points": 5,
-        "content": "∫ 1 + tan dx x  = 。",
+        "content": "$\\displaystyle\\int\\frac{dx}{1+\\tan x}=$ ________。",
         "options": {},
-        "officialAnswer": "x + 1 ln ∣sin x + cos x ∣+ C",
-        "explanation": "标准答案： x + 1 ln ∣sin x + cos x ∣+ C\n2  2\n【解题推导】\ncos x = 1 2  [(sin x + cos x ) + (cos x −sin x )] ： I = x 2  + 1 2  ln ∣sin x + cos x ∣+ C\n⚠️ 易错陷阱与技巧： 凑微分方向。",
+        "officialAnswer": "$\\dfrac x2+\\dfrac12\\ln|\\sin x+\\cos x|+C$",
+        "verifiedAnswer": "$\\dfrac x2+\\dfrac12\\ln|\\sin x+\\cos x|+C$",
+        "explanation": "**【标准答案】** $\\dfrac x2+\\dfrac12\\ln|\\sin x+\\cos x|+C$\n\n**【解题推导】**  \n$\\cos x=\\frac12[(\\sin x+\\cos x)+(\\cos x-\\sin x)]$：$I=\\frac x2+\\frac12\\ln|\\sin x+\\cos x|+C$\n\n**【易错陷阱与技巧】**  \n凑微分方向。",
         "source": "2027客观题特训 SET-05"
       },
       {
@@ -1164,10 +1241,11 @@
         "number": 14,
         "type": "fill_in_blank",
         "points": 5,
-        "content": "微分方程 y ′′ + 4 y = 2 cos 2 x 的通解为 y = 。",
+        "content": "微分方程 $y''+4y=2\\cos2x$ 的通解为 $y=$ ________。",
         "options": {},
-        "officialAnswer": "C 1 cos 2 x + C 2 sin 2 x + x sin 2 x",
-        "explanation": "标准答案： C 1 cos 2 x + C 2 sin 2 x + x sin 2 x\n  2\n【解题推导】\n共振： y ∗ = x ( a cos 2 x + b sin 2 x ) ，代入得 b = 1 2  ：通解 C 1  cos 2 x + C 2  sin 2 x + x 2  sin 2 x\n⚠️ 易错陷阱与技巧： 漏乘 。 x",
+        "officialAnswer": "$C_1\\cos2x+C_2\\sin2x+\\dfrac x2\\sin2x$",
+        "verifiedAnswer": "$C_1\\cos2x+C_2\\sin2x+\\dfrac x2\\sin2x$",
+        "explanation": "**【标准答案】** $C_1\\cos2x+C_2\\sin2x+\\dfrac x2\\sin2x$\n\n**【解题推导】**  \n共振：$y^*=x(a\\cos2x+b\\sin2x)$，代入得 $b=\\frac12$：通解 $C_1\\cos2x+C_2\\sin2x+\\frac x2\\sin2x$\n\n**【易错陷阱与技巧】**  \n漏乘 $x$。",
         "source": "2027客观题特训 SET-05"
       },
       {
@@ -1175,10 +1253,11 @@
         "number": 15,
         "type": "fill_in_blank",
         "points": 5,
-        "content": "曲线 y = x 2 与直线 y = 2 x 所围平面图形绕  轴旋转一周所得旋转体的体积为 y 。",
+        "content": "曲线 $y=x^2$ 与直线 $y=2x$ 所围平面图形绕 $y$ 轴旋转一周所得旋转体的体积为 ________。",
         "options": {},
-        "officialAnswer": "8 π",
-        "explanation": "标准答案： 8 π\n3\n【解题推导】\n柱壳法： V = 2 π ∫ 0 2  x (2 x − x 2 ) dx = 8 3 π\n⚠️ 易错陷阱与技巧： 柱壳半径与高度的对应。",
+        "officialAnswer": "$\\dfrac{8\\pi}3$",
+        "verifiedAnswer": "$\\dfrac{8\\pi}3$",
+        "explanation": "**【标准答案】** $\\dfrac{8\\pi}3$\n\n**【解题推导】**  \n柱壳法：$V=2\\pi\\int_0^2x(2x-x^2)dx=\\frac{8\\pi}3$\n\n**【易错陷阱与技巧】**  \n柱壳半径与高度的对应。",
         "source": "2027客观题特训 SET-05"
       },
       {
@@ -1186,10 +1265,11 @@
         "number": 16,
         "type": "fill_in_blank",
         "points": 5,
-        "content": "设向量 (2, 1, t ) T 与 (1, −1, 2) T 正交，则 t = 。 ---",
+        "content": "设向量 $(2,1,t)^T$ 与 $(1,-1,2)^T$ 正交，则 $t=$ ________。",
         "options": {},
-        "officialAnswer": "− 1",
-        "explanation": "标准答案： − 1\n2\n【解题推导】\n2 −1 + 2 t = 0 ⇒ t = − 1 2\n⚠️ 易错陷阱与技巧： 内积定义。",
+        "officialAnswer": "$-\\dfrac12$",
+        "verifiedAnswer": "$-\\dfrac12$",
+        "explanation": "**【标准答案】** $-\\dfrac12$\n\n**【解题推导】**  \n$2-1+2t=0\\Rightarrow t=-\\frac12$\n\n**【易错陷阱与技巧】**  \n内积定义。",
         "source": "2027客观题特训 SET-05"
       }
     ]
@@ -1210,15 +1290,16 @@
         "number": 1,
         "type": "single_choice",
         "points": 5,
-        "content": "设 x lim →∞  ( x x − a a  ) = 4 （ 为常数），则 a a = （　）",
+        "content": "设 $\\displaystyle\\lim_{x\\to\\infty}\\left(\\frac{x+a}{x-a}\\right)^x=4$（$a$ 为常数），则 $a=$（　）",
         "options": {
-          "A": "ln 4",
-          "B": "2",
-          "C": "ln 2",
-          "D": "1\n2\nx\n∫ ( )"
+          "A": "$\\ln4$",
+          "B": "$2$",
+          "C": "$\\ln2$",
+          "D": "$\\dfrac12$"
         },
         "officialAnswer": "C",
-        "explanation": "考点： 1 ∞ 型反求参数。 标准答案：(C)\n【解题推导】\ne 2 a = 4 ⇒ a = ln 2\n⚠️ 易错陷阱与技巧： 解成 ln 4 （漏除 2）。",
+        "verifiedAnswer": "C",
+        "explanation": "**【考点定位】** $1^\\infty$ 型反求参数。  \n**【标准答案】** **(C)**\n\n**【解题推导】**  \n$e^{2a}=4\\Rightarrow a=\\ln2$\n\n**【易错陷阱与技巧】**  \n解成 $\\ln4$（漏除 2）。",
         "source": "2027客观题特训 SET-06"
       },
       {
@@ -1226,15 +1307,16 @@
         "number": 2,
         "type": "single_choice",
         "points": 5,
-        "content": "当 x →0 + 时，无穷小  ln 1 + t 3/2 dt 的阶数为（　）\n0",
+        "content": "当 $x\\to0^+$ 时，无穷小 $\\displaystyle\\int_0^{\\sqrt x}\\ln\\left(1+t^{3/2}\\right)dt$ 的阶数为（　）",
         "options": {
-          "A": "5",
-          "B": "5",
-          "C": "3",
-          "D": "2\n4  2  2"
+          "A": "$\\dfrac54$",
+          "B": "$\\dfrac52$",
+          "C": "$\\dfrac32$",
+          "D": "$2$"
         },
         "officialAnswer": "A",
-        "explanation": "考点： 变限积分定阶。对标 2021-1。 标准答案：(A)\n【解题推导】\n∫ 0 x   t 3/2 dt = 2 5  x 5/4 ， 5/4 阶\n⚠️ 易错陷阱与技巧： ( x )  5/2 = x 5/4 指数运算。",
+        "verifiedAnswer": "A",
+        "explanation": "**【考点定位】** 变限积分定阶。对标 2021-1。  \n**【标准答案】** **(A)**\n\n**【解题推导】**  \n$\\int_0^{\\sqrt x}t^{3/2}dt=\\frac25x^{5/4}$，$5/4$ 阶\n\n**【易错陷阱与技巧】**  \n$(\\sqrt x)^{5/2}=x^{5/4}$ 指数运算。",
         "source": "2027客观题特训 SET-06"
       },
       {
@@ -1242,7 +1324,7 @@
         "number": 3,
         "type": "single_choice",
         "points": 5,
-        "content": "设 f ( x ) = e 1/ x −1 （ x =≠0 ），补充定义 f (0) = 0 ，则 x = 0 是 f ( x ) 的（　）\ne 1/ x + 1",
+        "content": "设 $f(x)=\\dfrac{e^{1/x}-1}{e^{1/x}+1}$（$x\\neq0$），补充定义 $f(0)=0$，则 $x=0$ 是 $f(x)$ 的（　）",
         "options": {
           "A": "可去间断点",
           "B": "跳跃间断点",
@@ -1250,7 +1332,8 @@
           "D": "振荡间断点"
         },
         "officialAnswer": "B",
-        "explanation": "考点： 单侧极限与跳跃间断。对标 2023-2 概念。 标准答案：(B)\n【解题推导】\n右极限 、左极限 1 −1 ：跳跃\n⚠️ 易错陷阱与技巧： e 1/ x 两侧行为完全不对称。",
+        "verifiedAnswer": "B",
+        "explanation": "**【考点定位】** 单侧极限与跳跃间断。对标 2023-2 概念。  \n**【标准答案】** **(B)**\n\n**【解题推导】**  \n右极限 $1$、左极限 $-1$：跳跃\n\n**【易错陷阱与技巧】**  \n$e^{1/x}$ 两侧行为完全不对称。",
         "source": "2027客观题特训 SET-06"
       },
       {
@@ -1258,15 +1341,16 @@
         "number": 4,
         "type": "single_choice",
         "points": 5,
-        "content": "设 f ( x ) = x 4 ln(1 + x ) ，则 f (5) (0) = （　）",
+        "content": "设 $f(x)=x^4\\ln(1+x)$，则 $f^{(5)}(0)=$（　）",
         "options": {
-          "A": "24",
-          "B": "600",
-          "C": "−120",
-          "D": "120"
+          "A": "$24$",
+          "B": "$600$",
+          "C": "$-120$",
+          "D": "$120$"
         },
         "officialAnswer": "D",
-        "explanation": "考点： 泰勒系数求高阶导。对标 2024-14。 标准答案：(D)\n【解题推导】\nx 5 系数为 ： 1 f (5) (0) = 5! = 120\n⚠️ 易错陷阱与技巧： 展开项核对。",
+        "verifiedAnswer": "D",
+        "explanation": "**【考点定位】** 泰勒系数求高阶导。对标 2024-14。  \n**【标准答案】** **(D)**\n\n**【解题推导】**  \n$x^5$ 系数为 $1$：$f^{(5)}(0)=5!=120$\n\n**【易错陷阱与技巧】**  \n展开项核对。",
         "source": "2027客观题特训 SET-06"
       },
       {
@@ -1274,15 +1358,16 @@
         "number": 5,
         "type": "single_choice",
         "points": 5,
-        "content": "曲线 y = 2 x 3/2 （ 0 ≤ x ≤3 ）的弧长为（　）\n3",
+        "content": "曲线 $y=\\dfrac23x^{3/2}$（$0\\le x\\le3$）的弧长为（　）",
         "options": {
-          "A": "16",
-          "B": "14",
-          "C": "7",
-          "D": "4\n3  3  3"
+          "A": "$\\dfrac{16}3$",
+          "B": "$\\dfrac{14}3$",
+          "C": "$\\dfrac73$",
+          "D": "$4$"
         },
         "officialAnswer": "B",
-        "explanation": "考点： 弧长。对标 2021-19。 标准答案：(B)\n【解题推导】\ns = ∫ 0 3  1 + x  dx = 14 3\n⚠️ 易错陷阱与技巧： 4 3/2 = 8 。",
+        "verifiedAnswer": "B",
+        "explanation": "**【考点定位】** 弧长。对标 2021-19。  \n**【标准答案】** **(B)**\n\n**【解题推导】**  \n$s=\\int_0^3\\sqrt{1+x}\\,dx=\\frac{14}3$\n\n**【易错陷阱与技巧】**  \n$4^{3/2}=8$。",
         "source": "2027客观题特训 SET-06"
       },
       {
@@ -1290,15 +1375,16 @@
         "number": 6,
         "type": "single_choice",
         "points": 5,
-        "content": "劲度系数 k = 200 N/m 的弹簧从原长拉伸  cm，克服弹力所做的功为（　） 5",
+        "content": "劲度系数 $k=200$ N/m 的弹簧从原长拉伸 $5$ cm，克服弹力所做的功为（　）",
         "options": {
-          "A": "0.25 J",
-          "B": "0.5 J",
-          "C": "0.125 J",
-          "D": "2.5 J"
+          "A": "$0.25$ J",
+          "B": "$0.5$ J",
+          "C": "$0.125$ J",
+          "D": "$2.5$ J"
         },
         "officialAnswer": "A",
-        "explanation": "考点： 变力做功。对标 2025-6 家族。 标准答案：(A)\n【解题推导】\nW = 1 2  kx 2 = 0.25 J\n⚠️ 易错陷阱与技巧： 漏 ；单位换算。 1 2",
+        "verifiedAnswer": "A",
+        "explanation": "**【考点定位】** 变力做功。对标 2025-6 家族。  \n**【标准答案】** **(A)**\n\n**【解题推导】**  \n$W=\\frac12kx^2=0.25$ J\n\n**【易错陷阱与技巧】**  \n漏 $\\frac12$；单位换算。",
         "source": "2027客观题特训 SET-06"
       },
       {
@@ -1306,15 +1392,16 @@
         "number": 7,
         "type": "single_choice",
         "points": 5,
-        "content": "设 y = y ( x ) 是 y ′′ + 2 y ′ + 5 y = 0 满足 y (0) = 1 的解，则 lim  y ( x ) = （　）\nx →+∞",
+        "content": "设 $y=y(x)$ 是 $y''+2y'+5y=0$ 满足 $y(0)=1$ 的解，则 $\\displaystyle\\lim_{x\\to+\\infty}y(x)=$（　）",
         "options": {
-          "A": "1",
+          "A": "$1$",
           "B": "不存在",
-          "C": "0",
-          "D": "+∞"
+          "C": "$0$",
+          "D": "$+\\infty$"
         },
         "officialAnswer": "C",
-        "explanation": "考点： 特征根实部与解的极限。对标 2025-3/2023-4。 标准答案：(C)\n【解题推导】\nr = −1 ± 2 i ：所有解衰减振荡 →0\n⚠️ 易错陷阱与技巧： 复根不代表极限不存在。",
+        "verifiedAnswer": "C",
+        "explanation": "**【考点定位】** 特征根实部与解的极限。对标 2025-3/2023-4。  \n**【标准答案】** **(C)**\n\n**【解题推导】**  \n$r=-1\\pm2i$：所有解衰减振荡 $\\to0$\n\n**【易错陷阱与技巧】**  \n复根不代表极限不存在。",
         "source": "2027客观题特训 SET-06"
       },
       {
@@ -1322,15 +1409,16 @@
         "number": 8,
         "type": "single_choice",
         "points": 5,
-        "content": "设  为  阶矩阵且 A n A 2 = E （对合矩阵），则下列结论**错误**的是（　）",
+        "content": "设 $A$ 为 $n$ 阶矩阵且 $A^2=E$（对合矩阵），则下列结论**错误**的是（　）",
         "options": {
-          "A": "A −1 = A",
-          "B": "A 的特征值只能是  或 1 −1",
-          "C": "A 可相似于对角矩阵",
-          "D": "A 必为对称矩阵"
+          "A": "$A^{-1}=A$",
+          "B": "$A$ 的特征值只能是 $1$ 或 $-1$",
+          "C": "$A$ 可相似于对角矩阵",
+          "D": "$A$ 必为对称矩阵"
         },
         "officialAnswer": "D",
-        "explanation": "考点： 对合矩阵性质。对标 2026-10。 标准答案：(D)\n【解题推导】\n反例 ( 1 0  −1 1 )  不对称\n⚠️ 易错陷阱与技巧： \"对合\"与\"反射\"混淆。",
+        "verifiedAnswer": "D",
+        "explanation": "**【考点定位】** 对合矩阵性质。对标 2026-10。  \n**【标准答案】** **(D)**\n\n**【解题推导】**  \n反例 $\\begin{pmatrix}1&1\\\\0&-1\\end{pmatrix}$ 不对称\n\n**【易错陷阱与技巧】**  \n\"对合\"与\"反射\"混淆。",
         "source": "2027客观题特训 SET-06"
       },
       {
@@ -1338,15 +1426,16 @@
         "number": 9,
         "type": "single_choice",
         "points": 5,
-        "content": "设 A = ( a 1  a 1 )  与 Λ = ( 1 0  0 3 )  相似，则 a = （　）",
+        "content": "设 $A=\\begin{pmatrix}a&1\\\\1&a\\end{pmatrix}$ 与 $\\Lambda=\\begin{pmatrix}1&0\\\\0&3\\end{pmatrix}$ 相似，则 $a=$（　）",
         "options": {
-          "A": "±2",
-          "B": "1",
-          "C": "2",
-          "D": "0"
+          "A": "$\\pm2$",
+          "B": "$1$",
+          "C": "$2$",
+          "D": "$0$"
         },
         "officialAnswer": "C",
-        "explanation": "考点： 相似的必要条件。 标准答案：(C)\n【解题推导】\na ± 1 = {1, 3} ⇒ a = 2\n⚠️ 易错陷阱与技巧： 特征值配对。",
+        "verifiedAnswer": "C",
+        "explanation": "**【考点定位】** 相似的必要条件。  \n**【标准答案】** **(C)**\n\n**【解题推导】**  \n$a\\pm1=\\{1,3\\}\\Rightarrow a=2$\n\n**【易错陷阱与技巧】**  \n特征值配对。",
         "source": "2027客观题特训 SET-06"
       },
       {
@@ -1354,15 +1443,16 @@
         "number": 10,
         "type": "single_choice",
         "points": 5,
-        "content": "二次型 f ( x 1 ,  x 2 ,  x 3 ) =  x 2 1  + 2 x 2 2  + 4 x 2 3  + 2 tx 1 x  3 为正定二次型，则  满足（　）  t",
+        "content": "二次型 $f(x_1,x_2,x_3)=x_1^2+2x_2^2+4x_3^2+2tx_1x_3$ 为正定二次型，则 $t$ 满足（　）",
         "options": {
-          "A": "∣ t ∣< 4",
-          "B": "∣ t ∣< 2",
-          "C": "∣ t ∣< 2",
-          "D": "t < 2"
+          "A": "$|t|<4$",
+          "B": "$|t|<2$",
+          "C": "$|t|<\\sqrt2$",
+          "D": "$t<2$"
         },
         "officialAnswer": "B",
-        "explanation": "考点： 正定：顺序主子式。 标准答案：(B)\n【解题推导】\n三阶 det = 2(4 − t 2 ) > 0 ： ∣ t ∣< 2\n⚠️ 易错陷阱与技巧： 交叉项在 x 1 x  3 ，二阶主子式不含 。  t\n二、填空题逐题深度解析（第 11～16 题）",
+        "verifiedAnswer": "B",
+        "explanation": "**【考点定位】** 正定：顺序主子式。  \n**【标准答案】** **(B)**\n\n**【解题推导】**  \n三阶 $\\det=2(4-t^2)>0$：$|t|<2$\n\n**【易错陷阱与技巧】**  \n交叉项在 $x_1x_3$，二阶主子式不含 $t$。",
         "source": "2027客观题特训 SET-06"
       },
       {
@@ -1370,10 +1460,11 @@
         "number": 11,
         "type": "fill_in_blank",
         "points": 5,
-        "content": "x →+∞ lim  ( x 2 + x  − x ) = 。",
+        "content": "$\\displaystyle\\lim_{x\\to+\\infty}\\left(\\sqrt{x^2+x}-x\\right)=$ ________。",
         "options": {},
-        "officialAnswer": "1",
-        "explanation": "标准答案： 1\n2\n【解题推导】\n有理化： 1+1/ 1 x +1   → 1 2\n⚠️ 易错陷阱与技巧： 漏除 。 x",
+        "officialAnswer": "$\\dfrac12$",
+        "verifiedAnswer": "$\\dfrac12$",
+        "explanation": "**【标准答案】** $\\dfrac12$\n\n**【解题推导】**  \n有理化：$\\frac1{\\sqrt{1+1/x}+1}\\to\\frac12$\n\n**【易错陷阱与技巧】**  \n漏除 $x$。",
         "source": "2027客观题特训 SET-06"
       },
       {
@@ -1381,10 +1472,11 @@
         "number": 12,
         "type": "fill_in_blank",
         "points": 5,
-        "content": "曲线 y = 1 − x 2 在  x = 0 对应点处的二阶导数 y ′′ (0) = 。\nπ dx\n∫",
+        "content": "曲线 $y=\\sqrt{1-x^2}$ 在 $x=0$ 对应点处的二阶导数 $y''(0)=$ ________。",
         "options": {},
-        "officialAnswer": "−1",
-        "explanation": "标准答案： −1\n【解题推导】\ny ′′ = −(1 − x 2 ) −3/2 ： y ′′ (0) = −1\n⚠️ 易错陷阱与技巧： 符号（上凸）。",
+        "officialAnswer": "$-1$",
+        "verifiedAnswer": "$-1$",
+        "explanation": "**【标准答案】** $-1$\n\n**【解题推导】**  \n$y''=-(1-x^2)^{-3/2}$：$y''(0)=-1$\n\n**【易错陷阱与技巧】**  \n符号（上凸）。",
         "source": "2027客观题特训 SET-06"
       },
       {
@@ -1392,10 +1484,11 @@
         "number": 13,
         "type": "fill_in_blank",
         "points": 5,
-        "content": "2  = 。\n0  1 + tan x",
+        "content": "$\\displaystyle\\int_0^{\\frac\\pi2}\\frac{dx}{1+\\tan x}=$ ________。",
         "options": {},
-        "officialAnswer": "π",
-        "explanation": "标准答案： π\n4\n【解题推导】\n区间再现：相加 2 I = π 2  ， I = π 4\n⚠️ 易错陷阱与技巧： 与第五套第 13 题（不定积分版）区分。",
+        "officialAnswer": "$\\dfrac\\pi4$",
+        "verifiedAnswer": "$\\dfrac\\pi4$",
+        "explanation": "**【标准答案】** $\\dfrac\\pi4$\n\n**【解题推导】**  \n区间再现：相加 $2I=\\frac\\pi2$，$I=\\frac\\pi4$\n\n**【易错陷阱与技巧】**  \n与第五套第 13 题（不定积分版）区分。",
         "source": "2027客观题特训 SET-06"
       },
       {
@@ -1403,10 +1496,11 @@
         "number": 14,
         "type": "fill_in_blank",
         "points": 5,
-        "content": "微分方程 y ′ + y = sin x 满足 y ( π ) = 1 的解为 y = 。\nx  x",
+        "content": "微分方程 $y'+\\dfrac yx=\\dfrac{\\sin x}{x}$ 满足 $y(\\pi)=1$ 的解为 $y=$ ________。",
         "options": {},
-        "officialAnswer": "y = π −1 −cos x ​",
-        "explanation": "标准答案： y = π −1 −cos x\nx\n【解题推导】\n( xy ) ′ = sin x ⇒ xy = −cos x + C ； y ( π ) = 1 ⇒ C = π −1\n⚠️ 易错陷阱与技巧： 积分因子形式与初值点。",
+        "officialAnswer": "$y=\\dfrac{\\pi-1-\\cos x}{x}$",
+        "verifiedAnswer": "$y=\\dfrac{\\pi-1-\\cos x}{x}$",
+        "explanation": "**【标准答案】** $y=\\dfrac{\\pi-1-\\cos x}{x}$\n\n**【解题推导】**  \n$(xy)'=\\sin x\\Rightarrow xy=-\\cos x+C$；$y(\\pi)=1\\Rightarrow C=\\pi-1$\n\n**【易错陷阱与技巧】**  \n积分因子形式与初值点。",
         "source": "2027客观题特训 SET-06"
       },
       {
@@ -1414,10 +1508,11 @@
         "number": 15,
         "type": "fill_in_blank",
         "points": 5,
-        "content": "心形线 r = a (1 + cos θ ) （ a > 0 ）的全长为 。",
+        "content": "心形线 $r=a(1+\\cos\\theta)$（$a>0$）的全长为 ________。",
         "options": {},
-        "officialAnswer": "8 a",
-        "explanation": "标准答案： 8 a\n【解题推导】\nds = 2 a ∣cos 2 θ  ∣ ： L = 8 a\n⚠️ 易错陷阱与技巧： 绝对值分段。",
+        "officialAnswer": "$8a$",
+        "verifiedAnswer": "$8a$",
+        "explanation": "**【标准答案】** $8a$\n\n**【解题推导】**  \n$ds=2a|\\cos\\frac\\theta2|$：$L=8a$\n\n**【易错陷阱与技巧】**  \n绝对值分段。",
         "source": "2027客观题特训 SET-06"
       },
       {
@@ -1425,10 +1520,11 @@
         "number": 16,
         "type": "fill_in_blank",
         "points": 5,
-        "content": "设  为  阶矩阵且 A 4 r ( A ) = 2 ， A ∗ 为  的伴随矩阵，则 A r ( A ∗ ) = 。 ---",
+        "content": "设 $A$ 为 $4$ 阶矩阵且 $r(A)=2$，$A^*$ 为 $A$ 的伴随矩阵，则 $r(A^*)=$ ________。",
         "options": {},
-        "officialAnswer": "0",
-        "explanation": "标准答案： 0\n【解题推导】\nr ( A ) = 2 ≤4 −2 ⇒ r ( A ∗ ) = 0\n⚠️ 易错陷阱与技巧： 伴随秩三段公式的第三段。",
+        "officialAnswer": "$0$",
+        "verifiedAnswer": "$0$",
+        "explanation": "**【标准答案】** $0$\n\n**【解题推导】**  \n$r(A)=2\\le4-2\\Rightarrow r(A^*)=0$\n\n**【易错陷阱与技巧】**  \n伴随秩三段公式的第三段。",
         "source": "2027客观题特训 SET-06"
       }
     ]
@@ -1449,15 +1545,16 @@
         "number": 1,
         "type": "single_choice",
         "points": 5,
-        "content": "n lim →∞  ( n n 2 + 2  ) = （　）",
+        "content": "$\\displaystyle\\lim_{n\\to\\infty}\\left(\\frac{n^2+1}{n^2+2}\\right)^{n^2}=$（　）",
         "options": {
-          "A": "e −2",
-          "B": "1",
-          "C": "e −1",
-          "D": "e"
+          "A": "$e^{-2}$",
+          "B": "$1$",
+          "C": "$e^{-1}$",
+          "D": "$e$"
         },
         "officialAnswer": "C",
-        "explanation": "考点： 重要极限变体。 标准答案：(C)\n【解题推导】\n( 1 − n 2 1 +2  ) n 2 → e −1\n⚠️ 易错陷阱与技巧： 符号丢负。",
+        "verifiedAnswer": "C",
+        "explanation": "**【考点定位】** 重要极限变体。  \n**【标准答案】** **(C)**\n\n**【解题推导】**  \n$\\left(1-\\frac1{n^2+2}\\right)^{n^2}\\to e^{-1}$\n\n**【易错陷阱与技巧】**  \n符号丢负。",
         "source": "2027客观题特训 SET-07"
       },
       {
@@ -1465,15 +1562,16 @@
         "number": 2,
         "type": "single_choice",
         "points": 5,
-        "content": "函数 f ( x ) = x 2 − x 的第一类间断点的个数为（　）\n∣ x ∣( x 2 −1)",
+        "content": "函数 $f(x)=\\dfrac{x^2-x}{|x|\\,(x^2-1)}$ 的第一类间断点的个数为（　）",
         "options": {
-          "A": "1",
-          "B": "2",
-          "C": "3",
-          "D": "0"
+          "A": "$1$",
+          "B": "$2$",
+          "C": "$3$",
+          "D": "$0$"
         },
         "officialAnswer": "B",
-        "explanation": "考点： 混合间断点。对标 v5-2 换函数。 标准答案：(B)\n【解题推导】\nx = 0 跳跃、 x = 1 可去（第一类共  个）、 2 x = −1 第二类\n⚠️ 易错陷阱与技巧： x = 0 处 ∣ x ∣ 的符号处理。",
+        "verifiedAnswer": "B",
+        "explanation": "**【考点定位】** 混合间断点。对标 v5-2 换函数。  \n**【标准答案】** **(B)**\n\n**【解题推导】**  \n$x=0$ 跳跃、$x=1$ 可去（第一类共 $2$ 个）、$x=-1$ 第二类\n\n**【易错陷阱与技巧】**  \n$x=0$ 处 $|x|$ 的符号处理。",
         "source": "2027客观题特训 SET-07"
       },
       {
@@ -1481,15 +1579,16 @@
         "number": 3,
         "type": "single_choice",
         "points": 5,
-        "content": "lim e tan x − e sin x = （　）\nx →0  x 3",
+        "content": "$\\displaystyle\\lim_{x\\to0}\\frac{e^{\\tan x}-e^{\\sin x}}{x^3}=$（　）",
         "options": {
-          "A": "1",
-          "B": "1",
-          "C": "0",
-          "D": "1\n6  3  2\n3 3"
+          "A": "$\\dfrac16$",
+          "B": "$\\dfrac13$",
+          "C": "$0$",
+          "D": "$\\dfrac12$"
         },
         "officialAnswer": "D",
-        "explanation": "考点： 指数差提公因子。对标 2025-12 家族。 标准答案：(D)\n【解题推导】\n∼tan x −sin x ∼ x 2 3  ，极限 1 2\n⚠️ 易错陷阱与技巧： 与 x −sin x ∼ x 6 3 混淆。",
+        "verifiedAnswer": "D",
+        "explanation": "**【考点定位】** 指数差提公因子。对标 2025-12 家族。  \n**【标准答案】** **(D)**\n\n**【解题推导】**  \n$\\sim\\tan x-\\sin x\\sim\\frac{x^3}2$，极限 $\\frac12$\n\n**【易错陷阱与技巧】**  \n与 $x-\\sin x\\sim\\frac{x^3}6$ 混淆。",
         "source": "2027客观题特训 SET-07"
       },
       {
@@ -1497,15 +1596,16 @@
         "number": 4,
         "type": "single_choice",
         "points": 5,
-        "content": "曲线 x 3 + y 3 − 3 xy = 0 在点 ( 2  , 2  ) 处的切线斜率为（　）",
+        "content": "曲线 $x^3+y^3-3xy=0$ 在点 $\\left(\\dfrac32,\\dfrac32\\right)$ 处的切线斜率为（　）",
         "options": {
-          "A": "1",
-          "B": "0",
+          "A": "$1$",
+          "B": "$0$",
           "C": "斜率不存在",
-          "D": "−1"
+          "D": "$-1$"
         },
         "officialAnswer": "D",
-        "explanation": "考点： 隐函数求导代点。对标 2022-12。 标准答案：(D)\n【解题推导】\ny ′ = y y − 2 − x x 2  ，代值得 −1\n⚠️ 易错陷阱与技巧： − F x /  F y 的位置。",
+        "verifiedAnswer": "D",
+        "explanation": "**【考点定位】** 隐函数求导代点。对标 2022-12。  \n**【标准答案】** **(D)**\n\n**【解题推导】**  \n$y'=\\frac{y-x^2}{y^2-x}$，代值得 $-1$\n\n**【易错陷阱与技巧】**  \n$-F_x/F_y$ 的位置。",
         "source": "2027客观题特训 SET-07"
       },
       {
@@ -1513,15 +1613,16 @@
         "number": 5,
         "type": "single_choice",
         "points": 5,
-        "content": "设常数  使方程 c x −2 ln x = c 无实根，则  的取值范围是（　） c",
+        "content": "设常数 $c$ 使方程 $x-2\\ln x=c$ 无实根，则 $c$ 的取值范围是（　）",
         "options": {
-          "A": "c > 2 −2 ln 2",
-          "B": "c ≤0",
-          "C": "c < 1 −ln 2",
-          "D": "c < 2 −2 ln 2\nx"
+          "A": "$c>2-2\\ln2$",
+          "B": "$c\\le0$",
+          "C": "$c<1-\\ln2$",
+          "D": "$c<2-2\\ln2$"
         },
         "officialAnswer": "D",
-        "explanation": "考点： 零点个数与最小值。对标 2021-4。 标准答案：(D)\n【解题推导】\nmin g = g (2) = 2 −2 ln 2 ：无根 ⟺ c < 2 −2 ln 2\n⚠️ 易错陷阱与技巧： \" < \"与\" ≤ \"。",
+        "verifiedAnswer": "D",
+        "explanation": "**【考点定位】** 零点个数与最小值。对标 2021-4。  \n**【标准答案】** **(D)**\n\n**【解题推导】**  \n$\\min g=g(2)=2-2\\ln2$：无根 $\\iff c<2-2\\ln2$\n\n**【易错陷阱与技巧】**  \n\"$<$\"与\"$\\le$\"。",
         "source": "2027客观题特训 SET-07"
       },
       {
@@ -1529,7 +1630,7 @@
         "number": 6,
         "type": "single_choice",
         "points": 5,
-        "content": "设 F ( x ) = ∫  e − t 2 dt ，则 F ( x ) （　）\n0",
+        "content": "设 $F(x)=\\displaystyle\\int_0^xe^{-t^2}dt$，则 $F(x)$（　）",
         "options": {
           "A": "为偶函数且单调增加",
           "B": "为奇函数且单调增加",
@@ -1537,7 +1638,8 @@
           "D": "非奇非偶"
         },
         "officialAnswer": "B",
-        "explanation": "考点： 变限积分的奇偶性传递。对标 2024-3。 标准答案：(B)\n【解题推导】\n偶函数的变限积分是奇函数，且 F ′ = e − x 2 > 0 增\n⚠️ 易错陷阱与技巧： 方向记反。",
+        "verifiedAnswer": "B",
+        "explanation": "**【考点定位】** 变限积分的奇偶性传递。对标 2024-3。  \n**【标准答案】** **(B)**\n\n**【解题推导】**  \n偶函数的变限积分是奇函数，且 $F'=e^{-x^2}>0$ 增\n\n**【易错陷阱与技巧】**  \n方向记反。",
         "source": "2027客观题特训 SET-07"
       },
       {
@@ -1545,15 +1647,16 @@
         "number": 7,
         "type": "single_choice",
         "points": 5,
-        "content": "设 A , B 均为  阶可逆矩阵，则 n ( AB ) ∗ = （　）",
+        "content": "设 $A,B$ 均为 $n$ 阶可逆矩阵，则 $(AB)^*=$（　）",
         "options": {
-          "A": "B ∗ A ∗",
-          "B": "A ∗ B ∗",
-          "C": "A ∗ + B ∗",
-          "D": "( AB ) −1"
+          "A": "$B^*A^*$",
+          "B": "$A^*B^*$",
+          "C": "$A^*+B^*$",
+          "D": "$(AB)^{-1}$"
         },
         "officialAnswer": "A",
-        "explanation": "考点： 伴随的乘法反序律。对标 2023-8。 标准答案：(A)\n【解题推导】\n( AB ) ∗ = ∣ AB ∣( AB ) −1 = B ∗ A ∗\n⚠️ 易错陷阱与技巧： 忘反序。",
+        "verifiedAnswer": "A",
+        "explanation": "**【考点定位】** 伴随的乘法反序律。对标 2023-8。  \n**【标准答案】** **(A)**\n\n**【解题推导】**  \n$(AB)^*=|AB|(AB)^{-1}=B^*A^*$\n\n**【易错陷阱与技巧】**  \n忘反序。",
         "source": "2027客观题特训 SET-07"
       },
       {
@@ -1561,15 +1664,16 @@
         "number": 8,
         "type": "single_choice",
         "points": 5,
-        "content": "设  为 A m × n 矩阵，$r",
+        "content": "设 $A$ 为 $m\\times n$ 矩阵，$r (A) =m<n$，则对任意 $m$ 维列向量 $\\boldsymbol b$，方程组 $A\\boldsymbol x=\\boldsymbol b$（　）",
         "options": {
-          "A": "=m ，则对任意维列向量 m \\boldsymbol b ，方程组 A\\boldsymbol x=\\boldsymbol b$（　） (A) 一定有无穷多解",
+          "A": "一定有无穷多解",
           "B": "一定无解",
           "C": "无解或有无穷多解",
           "D": "可能有唯一解"
         },
         "officialAnswer": "C",
-        "explanation": "考点： 行满秩方程组。对标 2022-9 概念面。 标准答案：(C)\n【解题推导】\nr ( A ˉ ) ∈ { m , m + 1} ：有解则因 r < n 无穷多解\n⚠️ 易错陷阱与技巧： \"行满秩 ⟹ 必有解\"是错误直觉。",
+        "verifiedAnswer": "C",
+        "explanation": "**【考点定位】** 行满秩方程组。对标 2022-9 概念面。  \n**【标准答案】** **(C)**\n\n**【解题推导】**  \n$r(\\bar A)\\in\\{m,m+1\\}$：有解则因 $r<n$ 无穷多解\n\n**【易错陷阱与技巧】**  \n\"行满秩 ⟹ 必有解\"是错误直觉。",
         "source": "2027客观题特训 SET-07"
       },
       {
@@ -1577,15 +1681,16 @@
         "number": 9,
         "type": "single_choice",
         "points": 5,
-        "content": "设  阶矩阵  满足 3 A A 2 − A −2 E = O ，则下列结论**错误**的是（　）",
+        "content": "设 $3$ 阶矩阵 $A$ 满足 $A^2-A-2E=O$，则下列结论**错误**的是（　）",
         "options": {
-          "A": "∣ A ∣=≠0",
-          "B": "A 可相似于对角矩阵",
-          "C": "A −2 E 必不可逆",
-          "D": "tr( A ) 为整数"
+          "A": "$|A|\\neq0$",
+          "B": "$A$ 可相似于对角矩阵",
+          "C": "$A-2E$ 必不可逆",
+          "D": "$\\operatorname{tr}(A)$ 为整数"
         },
         "officialAnswer": "C",
-        "explanation": "考点： 特征值约束多项式。对标 2026-10。 标准答案：(C)\n【解题推导】\nλ ∈{2, −1} ： ∣ A ∣=≠0 、可对角化、迹整数均成立；反例 A = − E 时 A −2 E = −3 E 可逆\n⚠️ 易错陷阱与技巧： 认为\"必有特征值 2\"。",
+        "verifiedAnswer": "C",
+        "explanation": "**【考点定位】** 特征值约束多项式。对标 2026-10。  \n**【标准答案】** **(C)**\n\n**【解题推导】**  \n$\\lambda\\in\\{2,-1\\}$：$|A|\\neq0$、可对角化、迹整数均成立；反例 $A=-E$ 时 $A-2E=-3E$ 可逆\n\n**【易错陷阱与技巧】**  \n认为\"必有特征值 2\"。",
         "source": "2027客观题特训 SET-07"
       },
       {
@@ -1593,15 +1698,16 @@
         "number": 10,
         "type": "single_choice",
         "points": 5,
-        "content": "设 A , B 均为  阶实对称矩阵，则  与 n A B 合同的充分必要条件是（　）",
+        "content": "设 $A,B$ 均为 $n$ 阶实对称矩阵，则 $A$ 与 $B$ 合同的充分必要条件是（　）",
         "options": {
-          "A": "A 与 B 相似",
-          "B": "A 与 B 有相同的正、负惯性指数",
-          "C": "A 与 B 有相同的特征值",
-          "D": "∣ A ∣= ∣ B ∣"
+          "A": "$A$ 与 $B$ 相似",
+          "B": "$A$ 与 $B$ 有相同的正、负惯性指数",
+          "C": "$A$ 与 $B$ 有相同的特征值",
+          "D": "$|A|=|B|$"
         },
         "officialAnswer": "B",
-        "explanation": "考点： 合同的定义定理。对标 2022-8。 标准答案：(B)\n【解题推导】\n实对称合同 ⟺ 正负惯性指数对应相等\n⚠️ 易错陷阱与技巧： 相似不必要。\n二、填空题逐题深度解析（第 11～16 题）",
+        "verifiedAnswer": "B",
+        "explanation": "**【考点定位】** 合同的定义定理。对标 2022-8。  \n**【标准答案】** **(B)**\n\n**【解题推导】**  \n实对称合同 ⟺ 正负惯性指数对应相等\n\n**【易错陷阱与技巧】**  \n相似不必要。",
         "source": "2027客观题特训 SET-07"
       },
       {
@@ -1609,10 +1715,11 @@
         "number": 11,
         "type": "fill_in_blank",
         "points": 5,
-        "content": "lim 2 2  = 。\nx →0  x",
+        "content": "$\\displaystyle\\lim_{x\\to0}\\frac{\\left(1+x\\right)^{\\frac1x}-e+\\dfrac e2x}{x^2}=$ ________。",
         "options": {},
-        "officialAnswer": "11 e",
-        "explanation": "标准答案： 11 e\n24\n【解题推导】\n(1 + x ) 1/ x = e [ 1 − x 2  + 11 24 x 2  + o ( x 2 ) ] ：极限 11 24 e\n⚠️ 易错陷阱与技巧： 展开精度不足。",
+        "officialAnswer": "$\\dfrac{11e}{24}$",
+        "verifiedAnswer": "$\\dfrac{11e}{24}$",
+        "explanation": "**【标准答案】** $\\dfrac{11e}{24}$\n\n**【解题推导】**  \n$(1+x)^{1/x}=e\\left[1-\\frac x2+\\frac{11x^2}{24}+o(x^2)\\right]$：极限 $\\frac{11e}{24}$\n\n**【易错陷阱与技巧】**  \n展开精度不足。",
         "source": "2027客观题特训 SET-07"
       },
       {
@@ -1620,10 +1727,11 @@
         "number": 12,
         "type": "fill_in_blank",
         "points": 5,
-        "content": "设 f ( x ) = x 3 + x ，其反函数为 g ( x ) ，则 g (2) = ′ 。\nsin x",
+        "content": "设 $f(x)=x^3+x$，其反函数为 $g(x)$，则 $g'(2)=$ ________。",
         "options": {},
-        "officialAnswer": "1",
-        "explanation": "标准答案： 1\n4\n【解题推导】\ng ( ′ f (1)) = f ′ 1 (1)  = 1 4  （ f (1) = 2 ）\n⚠️ 易错陷阱与技巧： 点的对应。",
+        "officialAnswer": "$\\dfrac14$",
+        "verifiedAnswer": "$\\dfrac14$",
+        "explanation": "**【标准答案】** $\\dfrac14$\n\n**【解题推导】**  \n$g'(f(1))=\\frac1{f'(1)}=\\frac14$（$f(1)=2$）\n\n**【易错陷阱与技巧】**  \n点的对应。",
         "source": "2027客观题特训 SET-07"
       },
       {
@@ -1631,10 +1739,11 @@
         "number": 13,
         "type": "fill_in_blank",
         "points": 5,
-        "content": "∫ 1 + sin x  dx = 。",
+        "content": "$\\displaystyle\\int\\frac{\\sin x}{1+\\sin x}\\,dx=$ ________。",
         "options": {},
-        "officialAnswer": "x −tan x + sec x + C",
-        "explanation": "标准答案： x −tan x + sec x + C\n【解题推导】\n分子分母同乘 1 −sin x 得： sin x (1 −sin x ) = sin x −sin 2 x = sec x tan x −sec 2 x + 1 ；逐项积分得 I = sec x −\n1 −sin 2 x  cos 2 x\ntan x + x + C = x −tan x + sec x + C 。\n⚠️ 易错陷阱与技巧： 有理化方向。",
+        "officialAnswer": "$x-\\tan x+\\sec x+C$",
+        "verifiedAnswer": "$x-\\tan x+\\sec x+C$",
+        "explanation": "**【标准答案】** $x-\\tan x+\\sec x+C$\n\n**【解题推导】**  \n分子分母同乘 $1-\\sin x$ 得：$\\dfrac{\\sin x(1-\\sin x)}{1-\\sin^2 x} = \\dfrac{\\sin x-\\sin^2 x}{\\cos^2 x} = \\sec x\\tan x - \\sec^2 x + 1$；逐项积分得 $I = \\sec x - \\tan x + x + C = x - \\tan x + \\sec x + C$。\n\n**【易错陷阱与技巧】**  \n有理化方向。",
         "source": "2027客观题特训 SET-07"
       },
       {
@@ -1642,10 +1751,11 @@
         "number": 14,
         "type": "fill_in_blank",
         "points": 5,
-        "content": "微分方程 y ′′′ = e 2 x 的通解为 y = 。",
+        "content": "微分方程 $y'''=e^{2x}$ 的通解为 $y=$ ________。",
         "options": {},
-        "officialAnswer": "y = e 2 x + C 1 x ​ 2 + C 2 x + C 3",
-        "explanation": "标准答案： y = e 2 x + C 1 x  2 + C 2 x + C 3\n8  2\n【解题推导】\n逐次积分： y = e 8 2 x  + C 1 2 x  2  + C 2 x  + C 3\n⚠️ 易错陷阱与技巧： 三次积分系数折半链 2 →4 →8 。",
+        "officialAnswer": "$y=\\dfrac{e^{2x}}8+\\dfrac{C_1x^2}2+C_2x+C_3$",
+        "verifiedAnswer": "$y=\\dfrac{e^{2x}}8+\\dfrac{C_1x^2}2+C_2x+C_3$",
+        "explanation": "**【标准答案】** $y=\\dfrac{e^{2x}}8+\\dfrac{C_1x^2}2+C_2x+C_3$\n\n**【解题推导】**  \n逐次积分：$y=\\frac{e^{2x}}8+\\frac{C_1x^2}2+C_2x+C_3$\n\n**【易错陷阱与技巧】**  \n三次积分系数折半链 $2\\to4\\to8$。",
         "source": "2027客观题特训 SET-07"
       },
       {
@@ -1653,10 +1763,11 @@
         "number": 15,
         "type": "fill_in_blank",
         "points": 5,
-        "content": "摆线 x = t −sin t , y = 1 −cos t （ 0 ≤ t ≤2 π ）一拱与  轴所围平面图形的面积为 x 。",
+        "content": "摆线 $x=t-\\sin t,\\ y=1-\\cos t$（$0\\le t\\le2\\pi$）一拱与 $x$ 轴所围平面图形的面积为 ________。",
         "options": {},
-        "officialAnswer": "3 π",
-        "explanation": "标准答案： 3 π\n【解题推导】\nS = ∫ 0 2 π (1 −  cos t ) 2 dt = 3 π\n⚠️ 易错陷阱与技巧： dx = (1 −cos t ) dt 的乘积展开。",
+        "officialAnswer": "$3\\pi$",
+        "verifiedAnswer": "$3\\pi$",
+        "explanation": "**【标准答案】** $3\\pi$\n\n**【解题推导】**  \n$S=\\int_0^{2\\pi}(1-\\cos t)^2dt=3\\pi$\n\n**【易错陷阱与技巧】**  \n$dx=(1-\\cos t)dt$ 的乘积展开。",
         "source": "2027客观题特训 SET-07"
       },
       {
@@ -1664,10 +1775,11 @@
         "number": 16,
         "type": "fill_in_blank",
         "points": 5,
-        "content": "设 α = (1, 1, 1) T ， β = (1, −2, 1) T ，则与 α , β 都正交的单位向量为 。 ---",
+        "content": "设 $\\boldsymbol\\alpha=(1,1,1)^T$，$\\boldsymbol\\beta=(1,-2,1)^T$，则与 $\\boldsymbol\\alpha,\\boldsymbol\\beta$ 都正交的单位向量为 ________。",
         "options": {},
-        "officialAnswer": "± 2 ​ (1, 0, −1) T",
-        "explanation": "标准答案： ± 2  (1, 0, −1) T\n2\n【解题推导】\n解联立正交方程得 (1, 0, −1) T ，单位化 ± 2 2   (1, 0, −1) T\n⚠️ 易错陷阱与技巧： 忘单位化与 。 ±",
+        "officialAnswer": "$\\pm\\dfrac{\\sqrt2}{2}(1,0,-1)^T$",
+        "verifiedAnswer": "$\\pm\\dfrac{\\sqrt2}{2}(1,0,-1)^T$",
+        "explanation": "**【标准答案】** $\\pm\\dfrac{\\sqrt2}{2}(1,0,-1)^T$\n\n**【解题推导】**  \n解联立正交方程得 $(1,0,-1)^T$，单位化 $\\pm\\frac{\\sqrt2}2(1,0,-1)^T$\n\n**【易错陷阱与技巧】**  \n忘单位化与 $\\pm$。",
         "source": "2027客观题特训 SET-07"
       }
     ]
@@ -1688,15 +1800,16 @@
         "number": 1,
         "type": "single_choice",
         "points": 5,
-        "content": "x lim →0  x 3 2   = （　）",
+        "content": "$\\displaystyle\\lim_{x\\to0}\\frac{\\ln(1+x)-x+\\frac12x^2}{x^3}=$（　）",
         "options": {
-          "A": "− 1",
-          "B": "1",
-          "C": "1",
-          "D": "0\n3  3  6"
+          "A": "$-\\dfrac13$",
+          "B": "$\\dfrac13$",
+          "C": "$\\dfrac16$",
+          "D": "$0$"
         },
         "officialAnswer": "B",
-        "explanation": "考点： 泰勒展开到三阶。对标 2025-12/2026-12。 标准答案：(B)\n【解题推导】\n分子 = x 3 3  + o ( x 3 ) ，极限 1 3\n⚠️ 易错陷阱与技巧： 展开精度不足。",
+        "verifiedAnswer": "B",
+        "explanation": "**【考点定位】** 泰勒展开到三阶。对标 2025-12/2026-12。  \n**【标准答案】** **(B)**\n\n**【解题推导】**  \n分子 $=\\frac{x^3}3+o(x^3)$，极限 $\\frac13$\n\n**【易错陷阱与技巧】**  \n展开精度不足。",
         "source": "2027客观题特训 SET-08"
       },
       {
@@ -1704,15 +1817,16 @@
         "number": 2,
         "type": "single_choice",
         "points": 5,
-        "content": "设 f ( x ) = lim x 2 n +1 ，则 f ( x ) 的间断点为（　）\nn →∞  x 2 n + 1",
+        "content": "设 $f(x)=\\displaystyle\\lim_{n\\to\\infty}\\frac{x^{2n+1}}{x^{2n}+1}$，则 $f(x)$ 的间断点为（　）",
         "options": {
-          "A": "x = ±1 ，均为跳跃间断点",
-          "B": "x = ±1 ，均为可去间断点",
-          "C": "仅 x = 1",
+          "A": "$x=\\pm1$，均为跳跃间断点",
+          "B": "$x=\\pm1$，均为可去间断点",
+          "C": "仅 $x=1$",
           "D": "无间断点"
         },
         "officialAnswer": "A",
-        "explanation": "考点： 极限函数的分段与间断。 标准答案：(A)\n【解题推导】\nx = ±1 处左右极限不等，跳跃\n⚠️ 易错陷阱与技巧： 在 ±1 处漏算函数值 ± 1 2  。",
+        "verifiedAnswer": "A",
+        "explanation": "**【考点定位】** 极限函数的分段与间断。  \n**【标准答案】** **(A)**\n\n**【解题推导】**  \n$x=\\pm1$ 处左右极限不等，跳跃\n\n**【易错陷阱与技巧】**  \n在 $\\pm1$ 处漏算函数值 $\\pm\\frac12$。",
         "source": "2027客观题特训 SET-08"
       },
       {
@@ -1720,15 +1834,16 @@
         "number": 3,
         "type": "single_choice",
         "points": 5,
-        "content": "曲线 y = ln x 的渐近线为（　）\nx",
+        "content": "曲线 $y=\\dfrac{\\ln x}{x}$ 的渐近线为（　）",
         "options": {
-          "A": "只有水平渐近线 y = 0",
-          "B": "只有垂直渐近线 x = 0",
-          "C": "y = 0 与 x = 0",
-          "D": "有斜渐近线\n{"
+          "A": "只有水平渐近线 $y=0$",
+          "B": "只有垂直渐近线 $x=0$",
+          "C": "$y=0$ 与 $x=0$",
+          "D": "有斜渐近线"
         },
         "officialAnswer": "C",
-        "explanation": "考点： 渐近线。对标 2023-1。 标准答案：(C)\n【解题推导】\n水平 y = 0 （ x →+∞ ）与垂直 x = 0 （ x →0 + ）\n⚠️ 易错陷阱与技巧： 斜率为 0 的\"斜渐近线\"就是水平线，勿重复计数。",
+        "verifiedAnswer": "C",
+        "explanation": "**【考点定位】** 渐近线。对标 2023-1。  \n**【标准答案】** **(C)**\n\n**【解题推导】**  \n水平 $y=0$（$x\\to+\\infty$）与垂直 $x=0$（$x\\to0^+$）\n\n**【易错陷阱与技巧】**  \n斜率为 0 的\"斜渐近线\"就是水平线，勿重复计数。",
         "source": "2027客观题特训 SET-08"
       },
       {
@@ -1736,15 +1851,16 @@
         "number": 4,
         "type": "single_choice",
         "points": 5,
-        "content": "设 y = y ( x ) 由 x = arctan t , 确定，则 d 2 y = （　）\ny = ln(1 + t 2 )  dx 2",
+        "content": "设 $y=y(x)$ 由 $\\begin{cases}x=\\arctan t,\\\\ y=\\ln(1+t^2)\\end{cases}$ 确定，则 $\\dfrac{d^2y}{dx^2}=$（　）",
         "options": {
-          "A": "2 t",
-          "B": "2 t 2",
-          "C": "2",
-          "D": "2(1 + t 2 )\nπ dx\n∫\n2"
+          "A": "$2t$",
+          "B": "$2t^2$",
+          "C": "$2$",
+          "D": "$2(1+t^2)$"
         },
         "officialAnswer": "D",
-        "explanation": "考点： 参数方程二阶导。对标 2021-12/2020-9。 标准答案：(D)\n【解题推导】\ndx dy  = 2 t ， dx d 2 y 2  = 2(1 + t 2 )\n⚠️ 易错陷阱与技巧： 漏除 dx dt  。",
+        "verifiedAnswer": "D",
+        "explanation": "**【考点定位】** 参数方程二阶导。对标 2021-12/2020-9。  \n**【标准答案】** **(D)**\n\n**【解题推导】**  \n$\\frac{dy}{dx}=2t$，$\\frac{d^2y}{dx^2}=2(1+t^2)$\n\n**【易错陷阱与技巧】**  \n漏除 $\\frac{dx}{dt}$。",
         "source": "2027客观题特训 SET-08"
       },
       {
@@ -1752,15 +1868,16 @@
         "number": 5,
         "type": "single_choice",
         "points": 5,
-        "content": " 1 + cos x  = （　）\n0",
+        "content": "$\\displaystyle\\int_0^{\\frac\\pi2}\\frac{dx}{1+\\cos x}=$（　）",
         "options": {
-          "A": "2",
-          "B": "1",
-          "C": "2 − 1",
-          "D": "π\n 4\nx"
+          "A": "$2$",
+          "B": "$1$",
+          "C": "$\\sqrt2-1$",
+          "D": "$\\dfrac\\pi4$"
         },
         "officialAnswer": "B",
-        "explanation": "考点： 半角公式。 标准答案：(B)\n【解题推导】\n∫ 0 π /2  2 cos dx 2 x  = tan x 2  π  /2  = 1\n2  0\n⚠️ 易错陷阱与技巧： 上限 tan π 4  = 1 。",
+        "verifiedAnswer": "B",
+        "explanation": "**【考点定位】** 半角公式。  \n**【标准答案】** **(B)**\n\n**【解题推导】**  \n$\\int_0^{\\pi/2}\\frac{dx}{2\\cos^2\\frac x2}=\\tan\\frac x2\\Big|_0^{\\pi/2}=1$\n\n**【易错陷阱与技巧】**  \n上限 $\\tan\\frac\\pi4=1$。",
         "source": "2027客观题特训 SET-08"
       },
       {
@@ -1768,15 +1885,16 @@
         "number": 6,
         "type": "single_choice",
         "points": 5,
-        "content": "设  在 f [− a , a ] 上连续且为奇函数， F ( x ) = ∫  f ( t ) dt ，则 F ( x ) （　）\n0",
+        "content": "设 $f$ 在 $[-a,a]$ 上连续且为奇函数，$F(x)=\\displaystyle\\int_0^xf(t)\\,dt$，则 $F(x)$（　）",
         "options": {
           "A": "为奇函数",
           "B": "非奇非偶",
           "C": "为偶函数",
-          "D": "为常值函数\n+∞ dx"
+          "D": "为常值函数"
         },
         "officialAnswer": "C",
-        "explanation": "考点： 奇偶性传递。对标 2024-3。 标准答案：(C)\n【解题推导】\n奇函数的变限积分是偶函数\n⚠️ 易错陷阱与技巧： 方向记反。",
+        "verifiedAnswer": "C",
+        "explanation": "**【考点定位】** 奇偶性传递。对标 2024-3。  \n**【标准答案】** **(C)**\n\n**【解题推导】**  \n奇函数的变限积分是偶函数\n\n**【易错陷阱与技巧】**  \n方向记反。",
         "source": "2027客观题特训 SET-08"
       },
       {
@@ -1784,15 +1902,16 @@
         "number": 7,
         "type": "single_choice",
         "points": 5,
-        "content": "∫  x 2 + 2 x + 2 = （　）\n0",
+        "content": "$\\displaystyle\\int_0^{+\\infty}\\frac{dx}{x^2+2x+2}=$（　）",
         "options": {
-          "A": "π",
-          "B": "π",
-          "C": "1",
-          "D": "π\n2  8  4"
+          "A": "$\\dfrac\\pi2$",
+          "B": "$\\dfrac\\pi8$",
+          "C": "$1$",
+          "D": "$\\dfrac\\pi4$"
         },
         "officialAnswer": "D",
-        "explanation": "考点： 配方 + arctan 。 标准答案：(D)\n【解题推导】\n+∞\narctan( x + 1)  0  = π 4\n⚠️ 易错陷阱与技巧： 下限漏减。",
+        "verifiedAnswer": "D",
+        "explanation": "**【考点定位】** 配方 + $\\arctan$。  \n**【标准答案】** **(D)**\n\n**【解题推导】**  \n$\\arctan(x+1)\\Big|_0^{+\\infty}=\\frac\\pi4$\n\n**【易错陷阱与技巧】**  \n下限漏减。",
         "source": "2027客观题特训 SET-08"
       },
       {
@@ -1800,15 +1919,16 @@
         "number": 8,
         "type": "single_choice",
         "points": 5,
-        "content": "设  为  阶可逆矩阵， A 3 ∣ A ∣= 2 ，则 A ∗ − A −1  = （　）",
+        "content": "设 $A$ 为 $3$ 阶可逆矩阵，$|A|=2$，则 $\\left|A^*-A^{-1}\\right|=$（　）",
         "options": {
-          "A": "2",
-          "B": "1",
-          "C": "4",
-          "D": "1\n2  4"
+          "A": "$2$",
+          "B": "$\\dfrac12$",
+          "C": "$4$",
+          "D": "$\\dfrac14$"
         },
         "officialAnswer": "B",
-        "explanation": "考点： A ∗ = ∣ A ∣ A −1 的统一。 标准答案：(B)\n【解题推导】\nA ∗ − A −1 = A −1 ： A  −1  = 1 2\n⚠️ 易错陷阱与技巧： 行列式对减法不可拆——必须先合并。",
+        "verifiedAnswer": "B",
+        "explanation": "**【考点定位】** $A^*=|A|A^{-1}$ 的统一。  \n**【标准答案】** **(B)**\n\n**【解题推导】**  \n$A^*-A^{-1}=A^{-1}$：$\\left|A^{-1}\\right|=\\frac12$\n\n**【易错陷阱与技巧】**  \n行列式对减法不可拆——必须先合并。",
         "source": "2027客观题特训 SET-08"
       },
       {
@@ -1816,15 +1936,16 @@
         "number": 9,
         "type": "single_choice",
         "points": 5,
-        "content": "设  为 A m × n 矩阵， ξ 1 ,  ξ 2 是  A x = 0 的解， 是 η A x = b 的解，则（　）",
+        "content": "设 $A$ 为 $m\\times n$ 矩阵，$\\boldsymbol\\xi_1,\\boldsymbol\\xi_2$ 是 $A\\boldsymbol x=\\boldsymbol0$ 的解，$\\boldsymbol\\eta$ 是 $A\\boldsymbol x=\\boldsymbol b$ 的解，则（　）",
         "options": {
-          "A": "η + ξ 1 必是  A x = b 的解",
-          "B": "ξ 1  + ξ 2 必是  A x = b 的解",
-          "C": "η + ξ 1 必是  A x = 0 的解",
-          "D": "η − ξ 1 必是  A x = 0 的解"
+          "A": "$\\boldsymbol\\eta+\\boldsymbol\\xi_1$ 必是 $A\\boldsymbol x=\\boldsymbol b$ 的解",
+          "B": "$\\boldsymbol\\xi_1+\\boldsymbol\\xi_2$ 必是 $A\\boldsymbol x=\\boldsymbol b$ 的解",
+          "C": "$\\boldsymbol\\eta+\\boldsymbol\\xi_1$ 必是 $A\\boldsymbol x=\\boldsymbol0$ 的解",
+          "D": "$\\boldsymbol\\eta-\\boldsymbol\\xi_1$ 必是 $A\\boldsymbol x=\\boldsymbol0$ 的解"
         },
         "officialAnswer": "A",
-        "explanation": "考点： 解的结构运算封闭性。对标 2025-16 概念面。 标准答案：(A)\n【解题推导】\nL [ η + ξ 1 ] =  b ✓\n⚠️ 易错陷阱与技巧： 特解 ± 齐次解仍是特解的规则记串。",
+        "verifiedAnswer": "A",
+        "explanation": "**【考点定位】** 解的结构运算封闭性。对标 2025-16 概念面。  \n**【标准答案】** **(A)**\n\n**【解题推导】**  \n$L[\\eta+\\xi_1]=b$ ✓\n\n**【易错陷阱与技巧】**  \n特解 ± 齐次解仍是特解的规则记串。",
         "source": "2027客观题特训 SET-08"
       },
       {
@@ -1832,15 +1953,16 @@
         "number": 10,
         "type": "single_choice",
         "points": 5,
-        "content": "设 α , β 均为单位向量且 α T β = 0 ，则 ∥ α − β ∥= （　）",
+        "content": "设 $\\boldsymbol\\alpha,\\boldsymbol\\beta$ 均为单位向量且 $\\boldsymbol\\alpha^T\\boldsymbol\\beta=0$，则 $\\|\\boldsymbol\\alpha-\\boldsymbol\\beta\\|=$（　）",
         "options": {
-          "A": "2",
-          "B": "1",
-          "C": "2",
-          "D": "0"
+          "A": "$2$",
+          "B": "$1$",
+          "C": "$\\sqrt2$",
+          "D": "$0$"
         },
         "officialAnswer": "C",
-        "explanation": "考点： 内积与范数。 标准答案：(C)\n【解题推导】\n∥ α − β ∥= 2 1 + 1 −0 = 2 ：范数 2\n⚠️ 易错陷阱与技巧： 忘开方。\n二、填空题逐题深度解析（第 11～16 题）",
+        "verifiedAnswer": "C",
+        "explanation": "**【考点定位】** 内积与范数。  \n**【标准答案】** **(C)**\n\n**【解题推导】**  \n$\\|\\alpha-\\beta\\|^2=1+1-0=2$：范数 $\\sqrt2$\n\n**【易错陷阱与技巧】**  \n忘开方。",
         "source": "2027客观题特训 SET-08"
       },
       {
@@ -1848,10 +1970,11 @@
         "number": 11,
         "type": "fill_in_blank",
         "points": 5,
-        "content": "lim ln cos x = 。\nx →0  x 2",
+        "content": "$\\displaystyle\\lim_{x\\to0}\\frac{\\ln\\cos x}{x^2}=$ ________。",
         "options": {},
-        "officialAnswer": "− 1",
-        "explanation": "标准答案： − 1\n2\n【解题推导】\nln cos x ∼− x 2 2  ：极限 − 1 2\n⚠️ 易错陷阱与技巧： 对数差主部直接读出（与第五套第 11 题互相印证）。",
+        "officialAnswer": "$-\\dfrac12$",
+        "verifiedAnswer": "$-\\dfrac12$",
+        "explanation": "**【标准答案】** $-\\dfrac12$\n\n**【解题推导】**  \n$\\ln\\cos x\\sim-\\frac{x^2}2$：极限 $-\\frac12$\n\n**【易错陷阱与技巧】**  \n对数差主部直接读出（与第五套第 11 题互相印证）。",
         "source": "2027客观题特训 SET-08"
       },
       {
@@ -1859,10 +1982,11 @@
         "number": 12,
         "type": "fill_in_blank",
         "points": 5,
-        "content": "设 z = f ( x 2 − y 2 , e xy ) ，其中  具有一阶连续偏导数，则 f ∂ z = 。\n∂ x\n+∞ dx",
+        "content": "设 $z=f(x^2-y^2,\\ e^{xy})$，其中 $f$ 具有一阶连续偏导数，则 $\\dfrac{\\partial z}{\\partial x}=$ ________。",
         "options": {},
-        "officialAnswer": "2 xf 1 ​ + ye xy f 2",
-        "explanation": "标准答案： 2 xf 1  + ye xy f 2\n【解题推导】\n链式： z x  = f 1  ⋅ 2 x + f 2  ⋅ ye xy\n⚠️ 易错陷阱与技巧： 第二中间变量对  的导数是 x ye xy （两层复合）。",
+        "officialAnswer": "$2xf_1+ye^{xy}f_2$",
+        "verifiedAnswer": "$2xf_1+ye^{xy}f_2$",
+        "explanation": "**【标准答案】** $2xf_1+ye^{xy}f_2$\n\n**【解题推导】**  \n链式：$z_x=f_1\\cdot2x+f_2\\cdot ye^{xy}$\n\n**【易错陷阱与技巧】**  \n第二中间变量对 $x$ 的导数是 $ye^{xy}$（两层复合）。",
         "source": "2027客观题特训 SET-08"
       },
       {
@@ -1870,10 +1994,11 @@
         "number": 13,
         "type": "fill_in_blank",
         "points": 5,
-        "content": "∫  x 2 + 4 x + 13  = 。\n0",
+        "content": "$\\displaystyle\\int_0^{+\\infty}\\frac{dx}{x^2+4x+13}=$ ________。",
         "options": {},
-        "officialAnswer": "1 ( 2 π −arctan 2 ",
-        "explanation": "标准答案： 1 ( 2 π −arctan 2 )\n3   3\n【解题推导】\n配方： 1 3  arctan x +2 3  +∞   = 1 3 (  2 π  −arctan 2 3  )\n0\n⚠️ 易错陷阱与技巧： 下限漏减、系数 。 1 3",
+        "officialAnswer": "$\\dfrac13\\left(\\dfrac\\pi2-\\arctan\\dfrac23\\right)$",
+        "verifiedAnswer": "$\\dfrac13\\left(\\dfrac\\pi2-\\arctan\\dfrac23\\right)$",
+        "explanation": "**【标准答案】** $\\dfrac13\\left(\\dfrac\\pi2-\\arctan\\dfrac23\\right)$\n\n**【解题推导】**  \n配方：$\\frac13\\arctan\\frac{x+2}3\\Big|_0^{+\\infty}=\\frac13\\left(\\frac\\pi2-\\arctan\\frac23\\right)$\n\n**【易错陷阱与技巧】**  \n下限漏减、系数 $\\frac13$。",
         "source": "2027客观题特训 SET-08"
       },
       {
@@ -1881,10 +2006,11 @@
         "number": 14,
         "type": "fill_in_blank",
         "points": 5,
-        "content": "微分方程 y ′ − y = x 2 满足 y (1) = 1 的解为 y = 。\nx",
+        "content": "微分方程 $y'-\\dfrac yx=x^2$ 满足 $y(1)=1$ 的解为 $y=$ ________。",
         "options": {},
-        "officialAnswer": "y = x 3 + x",
-        "explanation": "标准答案： y = x 3 + x\n2\n【解题推导】\n积分因子 x −1 ： ( y / x ) ′ = x ⇒ y = x 2 3  + Cx ； y (1) = 1 ⇒ C = 1 2\n⚠️ 易错陷阱与技巧： 初值代 x = 1 。",
+        "officialAnswer": "$y=\\dfrac{x^3+x}2$",
+        "verifiedAnswer": "$y=\\dfrac{x^3+x}2$",
+        "explanation": "**【标准答案】** $y=\\dfrac{x^3+x}2$\n\n**【解题推导】**  \n积分因子 $x^{-1}$：$(y/x)'=x\\Rightarrow y=\\frac{x^3}2+Cx$；$y(1)=1\\Rightarrow C=\\frac12$\n\n**【易错陷阱与技巧】**  \n初值代 $x=1$。",
         "source": "2027客观题特训 SET-08"
       },
       {
@@ -1892,10 +2018,11 @@
         "number": 15,
         "type": "fill_in_blank",
         "points": 5,
-        "content": "星形线 x 2/3 + y 2/3 = a 2/3 （ a > 0 ）绕  轴旋转一周所得旋转体的体积为 x 。",
+        "content": "星形线 $x^{2/3}+y^{2/3}=a^{2/3}$（$a>0$）绕 $x$ 轴旋转一周所得旋转体的体积为 ________。",
         "options": {},
-        "officialAnswer": "32 πa 3",
-        "explanation": "标准答案： 32 πa 3\n105\n【解题推导】\nV = 2 π ∫ 0 a (  a 2/3 − x 2/3 ) 3 dx = 2 π ⋅ 16 105 a 3  = 32 105 πa 3\n⚠️ 易错陷阱与技巧： 漏\"两端对称\"乘 。 2",
+        "officialAnswer": "$\\dfrac{32\\pi a^3}{105}$",
+        "verifiedAnswer": "$\\dfrac{32\\pi a^3}{105}$",
+        "explanation": "**【标准答案】** $\\dfrac{32\\pi a^3}{105}$\n\n**【解题推导】**  \n$V=2\\pi\\int_0^a(a^{2/3}-x^{2/3})^3dx=2\\pi\\cdot\\frac{16a^3}{105}=\\frac{32\\pi a^3}{105}$\n\n**【易错陷阱与技巧】**  \n漏\"两端对称\"乘 $2$。",
         "source": "2027客观题特训 SET-08"
       },
       {
@@ -1903,10 +2030,11 @@
         "number": 16,
         "type": "fill_in_blank",
         "points": 5,
-        "content": "设  为  阶矩阵且 A 3 A 2 + A = O ， ∣ A ∣=≠0 ，则 ∣ A ∣= 。 ---",
+        "content": "设 $A$ 为 $3$ 阶矩阵且 $A^2+A=O$，$|A|\\neq0$，则 $|A|=$ ________。",
         "options": {},
-        "officialAnswer": "−1",
-        "explanation": "标准答案： −1\n【解题推导】\nλ ∈{0, −1} 且 ∣ A ∣=≠0 排除 ： 0 ∣ A ∣= (−1) 3 = −1\n⚠️ 易错陷阱与技巧： ∣ A ∣=≠0 条件的用途。",
+        "officialAnswer": "$-1$",
+        "verifiedAnswer": "$-1$",
+        "explanation": "**【标准答案】** $-1$\n\n**【解题推导】**  \n$\\lambda\\in\\{0,-1\\}$ 且 $|A|\\neq0$ 排除 $0$：$|A|=(-1)^3=-1$\n\n**【易错陷阱与技巧】**  \n$|A|\\neq0$ 条件的用途。",
         "source": "2027客观题特训 SET-08"
       }
     ]
@@ -1927,15 +2055,16 @@
         "number": 1,
         "type": "single_choice",
         "points": 5,
-        "content": "x lim →0  0 x 4  = （　）",
+        "content": "$\\displaystyle\\lim_{x\\to0}\\frac{\\displaystyle\\int_0^{\\sin^2x}\\ln(1+t)\\,dt}{x^4}=$（　）",
         "options": {
-          "A": "1",
-          "B": "1",
-          "C": "1",
-          "D": "1\n4  8  2\n( 1 + 1 ) n 2"
+          "A": "$\\dfrac14$",
+          "B": "$\\dfrac18$",
+          "C": "$\\dfrac12$",
+          "D": "$1$"
         },
         "officialAnswer": "C",
-        "explanation": "考点： 复合变限积分 + 等价代换。 标准答案：(C)\n【解题推导】\nln(1 + t ) ∼ t ：分子 ∼ 1 2  sin 4 x ∼ x 2 4  ，极限 1 2\n⚠️ 易错陷阱与技巧： 上限的四次方核对。",
+        "verifiedAnswer": "C",
+        "explanation": "**【考点定位】** 复合变限积分 + 等价代换。  \n**【标准答案】** **(C)**\n\n**【解题推导】**  \n$\\ln(1+t)\\sim t$：分子 $\\sim\\frac12\\sin^4x\\sim\\frac{x^4}2$，极限 $\\frac12$\n\n**【易错陷阱与技巧】**  \n上限的四次方核对。",
         "source": "2027客观题特训 SET-09"
       },
       {
@@ -1943,15 +2072,16 @@
         "number": 2,
         "type": "single_choice",
         "points": 5,
-        "content": "lim n  = （　）\nn →∞  e n",
+        "content": "$\\displaystyle\\lim_{n\\to\\infty}\\frac{\\left(1+\\frac1n\\right)^{n^2}}{e^n}=$（　）",
         "options": {
-          "A": "0",
-          "B": "1\ne",
-          "C": "1",
-          "D": "e −2\ne"
+          "A": "$0$",
+          "B": "$\\dfrac1{\\sqrt e}$",
+          "C": "$\\dfrac1e$",
+          "D": "$e^{-2}$"
         },
         "officialAnswer": "B",
-        "explanation": "考点： 指数型数列：取对数 + 泰勒。对标 2023-3 家族。 标准答案：(B)\n【解题推导】\nln a n  = n 2 ln(1 + n 1  ) − n →− 1 2  ： a n  → e −1/2\n⚠️ 易错陷阱与技巧： 展开精度不足。",
+        "verifiedAnswer": "B",
+        "explanation": "**【考点定位】** 指数型数列：取对数 + 泰勒。对标 2023-3 家族。  \n**【标准答案】** **(B)**\n\n**【解题推导】**  \n$\\ln a_n=n^2\\ln(1+\\frac1n)-n\\to-\\frac12$：$a_n\\to e^{-1/2}$\n\n**【易错陷阱与技巧】**  \n展开精度不足。",
         "source": "2027客观题特训 SET-09"
       },
       {
@@ -1959,15 +2089,16 @@
         "number": 3,
         "type": "single_choice",
         "points": 5,
-        "content": "设  在 f x = 0 处可导， f (0) = 0 ，则 lim x 2 f ( x ) −2 f ( x 3 ) = （　）\nx →0  x 3",
+        "content": "设 $f$ 在 $x=0$ 处可导，$f(0)=0$，则 $\\displaystyle\\lim_{x\\to0}\\frac{x^2f(x)-2f(x^3)}{x^3}=$（　）",
         "options": {
-          "A": "f ′ (0)",
-          "B": "0",
-          "C": "− f ′ (0)",
-          "D": "3 f ′ (0)"
+          "A": "$f'(0)$",
+          "B": "$0$",
+          "C": "$-f'(0)$",
+          "D": "$3f'(0)$"
         },
         "officialAnswer": "C",
-        "explanation": "考点： 导数定义的拆分组合。对标 2022-17。 标准答案：(C)\n【解题推导】\n= f ′ (0) − 2 f ′ (0) = − f ′ (0)\n⚠️ 易错陷阱与技巧： f ( x 3 ) 的换元。",
+        "verifiedAnswer": "C",
+        "explanation": "**【考点定位】** 导数定义的拆分组合。对标 2022-17。  \n**【标准答案】** **(C)**\n\n**【解题推导】**  \n$=f'(0)-2f'(0)=-f'(0)$\n\n**【易错陷阱与技巧】**  \n$f(x^3)$ 的换元。",
         "source": "2027客观题特训 SET-09"
       },
       {
@@ -1975,15 +2106,16 @@
         "number": 4,
         "type": "single_choice",
         "points": 5,
-        "content": "设 f ′ ( x ) = x ( x −1) 2 ( x − 2) ，则 f ( x ) 的极值点情况为（　）",
+        "content": "设 $f'(x)=x(x-1)^2(x-2)$，则 $f(x)$ 的极值点情况为（　）",
         "options": {
-          "A": "x = 0 为极大值点， x = 2 为极小值点",
-          "B": "x = 1 为极大值点， x = 2 为极小值点",
-          "C": "x = 0, 1, 2 均为极值点",
-          "D": "仅 x = 0 为极值点"
+          "A": "$x=0$ 为极大值点，$x=2$ 为极小值点",
+          "B": "$x=1$ 为极大值点，$x=2$ 为极小值点",
+          "C": "$x=0,1,2$ 均为极值点",
+          "D": "仅 $x=0$ 为极值点"
         },
         "officialAnswer": "A",
-        "explanation": "考点： 驻点符号表判极值。对标 2023-7 概念面。 标准答案：(A)\n【解题推导】\nx = 0 处 +/− 变号（极大）， x = 1 不变号， x = 2 处 −/+ （极小）\n⚠️ 易错陷阱与技巧： ( x −1) 2 恒正不变号。",
+        "verifiedAnswer": "A",
+        "explanation": "**【考点定位】** 驻点符号表判极值。对标 2023-7 概念面。  \n**【标准答案】** **(A)**\n\n**【解题推导】**  \n$x=0$ 处 $+/-$ 变号（极大），$x=1$ 不变号，$x=2$ 处 $-/+$（极小）\n\n**【易错陷阱与技巧】**  \n$(x-1)^2$ 恒正不变号。",
         "source": "2027客观题特训 SET-09"
       },
       {
@@ -1991,15 +2123,16 @@
         "number": 5,
         "type": "single_choice",
         "points": 5,
-        "content": "设 f ( x ) = 1 ，则 f (7) (0) = （　）\n1 + x + x 2",
+        "content": "设 $f(x)=\\dfrac{1}{1+x+x^2}$，则 $f^{(7)}(0)=$（　）",
         "options": {
-          "A": "5040",
-          "B": "720",
-          "C": "−5040",
-          "D": "0"
+          "A": "$5040$",
+          "B": "$720$",
+          "C": "$-5040$",
+          "D": "$0$"
         },
         "officialAnswer": "C",
-        "explanation": "考点： 级数展开求高阶导： 1+ x 1 + x 2  = 1− 1− x x 3  。对标 2020-4。 标准答案：(C)\n【解题推导】\nx 7 系数 −1 ： f (7) (0) = −7! = −5040\n⚠️ 易错陷阱与技巧： 错位项符号。",
+        "verifiedAnswer": "C",
+        "explanation": "**【考点定位】** 级数展开求高阶导：$\\frac1{1+x+x^2}=\\frac{1-x}{1-x^3}$。对标 2020-4。  \n**【标准答案】** **(C)**\n\n**【解题推导】**  \n$x^7$ 系数 $-1$：$f^{(7)}(0)=-7!=-5040$\n\n**【易错陷阱与技巧】**  \n错位项符号。",
         "source": "2027客观题特训 SET-09"
       },
       {
@@ -2007,15 +2140,16 @@
         "number": 6,
         "type": "single_choice",
         "points": 5,
-        "content": "星形线 x 2/3 + y 2/3 = a 2/3 （ a > 0 ）的全长为（　）",
+        "content": "星形线 $x^{2/3}+y^{2/3}=a^{2/3}$（$a>0$）的全长为（　）",
         "options": {
-          "A": "3 a",
-          "B": "4 a",
-          "C": "8 a",
-          "D": "6 a"
+          "A": "$3a$",
+          "B": "$4a$",
+          "C": "$8a$",
+          "D": "$6a$"
         },
         "officialAnswer": "D",
-        "explanation": "考点： 参数化弧长（对称 4× ）。 标准答案：(D)\n【解题推导】\n全长 = 4 ⋅3 a ∫ 0 π /2  cos t sin t dt = 6 a\n⚠️ 易错陷阱与技巧： 对称倍数。",
+        "verifiedAnswer": "D",
+        "explanation": "**【考点定位】** 参数化弧长（对称 $4\\times$）。  \n**【标准答案】** **(D)**\n\n**【解题推导】**  \n全长 $=4\\cdot3a\\int_0^{\\pi/2}\\cos t\\sin t\\,dt=6a$\n\n**【易错陷阱与技巧】**  \n对称倍数。",
         "source": "2027客观题特训 SET-09"
       },
       {
@@ -2023,15 +2157,16 @@
         "number": 7,
         "type": "single_choice",
         "points": 5,
-        "content": "半径为  的半球形水池盛满水（密度 ，重力加速度 ），将水全部抽至池沿，需做的功为（　） R ρ g",
+        "content": "半径为 $R$ 的半球形水池盛满水（密度 $\\rho$，重力加速度 $g$），将水全部抽至池沿，需做的功为（　）",
         "options": {
-          "A": "πρgR 4",
-          "B": "5 πρgR 4\n4  12",
-          "C": "πρgR 4",
-          "D": "5 πρgR 4\n3  24"
+          "A": "$\\dfrac{\\pi\\rho gR^4}4$",
+          "B": "$\\dfrac{5\\pi\\rho gR^4}{12}$",
+          "C": "$\\dfrac{\\pi\\rho gR^4}3$",
+          "D": "$\\dfrac{5\\pi\\rho gR^4}{24}$"
         },
         "officialAnswer": "B",
-        "explanation": "考点： 微元法做功。对标 2025-6/2026-4。 标准答案：(B)\n【解题推导】\nW = ρgπ ∫ 0 R (  R 2 − y 2 )( R − y ) dy = 5 πρgR 12 4\n⚠️ 易错陷阱与技巧： 提升高度写成 。 y",
+        "verifiedAnswer": "B",
+        "explanation": "**【考点定位】** 微元法做功。对标 2025-6/2026-4。  \n**【标准答案】** **(B)**\n\n**【解题推导】**  \n$W=\\rho g\\pi\\int_0^R(R^2-y^2)(R-y)dy=\\frac{5\\pi\\rho gR^4}{12}$\n\n**【易错陷阱与技巧】**  \n提升高度写成 $y$。",
         "source": "2027客观题特训 SET-09"
       },
       {
@@ -2039,15 +2174,16 @@
         "number": 8,
         "type": "single_choice",
         "points": 5,
-        "content": "设  为  阶（ A n n ≥2 ）实矩阵且 A T = − A （反对称矩阵），若  为奇数，则（　） n",
+        "content": "设 $A$ 为 $n$ 阶（$n\\ge2$）实矩阵且 $A^T=-A$（反对称矩阵），若 $n$ 为奇数，则（　）",
         "options": {
-          "A": "A 可逆",
-          "B": "∣ A ∣= 1",
-          "C": "A 不可逆",
-          "D": "A 的特征值全为 0"
+          "A": "$A$ 可逆",
+          "B": "$|A|=1$",
+          "C": "$A$ 不可逆",
+          "D": "$A$ 的特征值全为 $0$"
         },
         "officialAnswer": "C",
-        "explanation": "考点： 反对称矩阵行列式。 标准答案：(C)\n【解题推导】\n∣ A ∣= (−1) n ∣ A ∣ ， 奇 n ⇒∣ A ∣= 0\n⚠️ 易错陷阱与技巧： 反对称特征值是纯虚而非全零。",
+        "verifiedAnswer": "C",
+        "explanation": "**【考点定位】** 反对称矩阵行列式。  \n**【标准答案】** **(C)**\n\n**【解题推导】**  \n$|A|=(-1)^n|A|$，$n$ 奇 $\\Rightarrow|A|=0$\n\n**【易错陷阱与技巧】**  \n反对称特征值是纯虚而非全零。",
         "source": "2027客观题特训 SET-09"
       },
       {
@@ -2055,15 +2191,16 @@
         "number": 9,
         "type": "single_choice",
         "points": 5,
-        "content": "设  为  阶矩阵，$r A 3",
+        "content": "设 $A$ 为 $3$ 阶矩阵，$r (A) =2$，则方程组 $A^*\\boldsymbol x=\\boldsymbol0$（$A^*$ 为伴随矩阵）的基础解系所含向量的个数为（　）",
         "options": {
-          "A": "=2 ，则方程组 A^*\\boldsymbol x=\\boldsymbol0 （ A^*$ 为伴随矩阵）的基础解系所含向量的个数为（　） (A)\n1",
-          "B": "2",
-          "C": "3",
-          "D": "0"
+          "A": "$1$",
+          "B": "$2$",
+          "C": "$3$",
+          "D": "$0$"
         },
         "officialAnswer": "B",
-        "explanation": "考点： 伴随秩公式 + 基础解系。对标 2020-7 换参数。 标准答案：(B)\n【解题推导】\nr ( A ∗ ) = 1 ，基础解系含 3 −1 = 2 个向量\n⚠️ 易错陷阱与技巧： 误用 r ( A ) 。",
+        "verifiedAnswer": "B",
+        "explanation": "**【考点定位】** 伴随秩公式 + 基础解系。对标 2020-7 换参数。  \n**【标准答案】** **(B)**\n\n**【解题推导】**  \n$r(A^*)=1$，基础解系含 $3-1=2$ 个向量\n\n**【易错陷阱与技巧】**  \n误用 $r(A)$。",
         "source": "2027客观题特训 SET-09"
       },
       {
@@ -2071,15 +2208,16 @@
         "number": 10,
         "type": "single_choice",
         "points": 5,
-        "content": "设  阶矩阵  满足 3 A ∣ A ∣= 0 ，$\\operatorname{tr}",
+        "content": "设 $3$ 阶矩阵 $A$ 满足 $|A|=0$，$\\operatorname{tr} (A) =2$，$r(A-E)=1$，则 $A$ 的特征值为（　）",
         "options": {
-          "A": "=2 ， r(A-E)=1 ，则 A$ 的特征值为（　） (A) 0,  1,  1",
-          "B": "0,  0,  2",
-          "C": "0,  1,  2",
-          "D": "−1,  1,  2"
+          "A": "$0,\\ 1,\\ 1$",
+          "B": "$0,\\ 0,\\ 2$",
+          "C": "$0,\\ 1,\\ 2$",
+          "D": "$-1,\\ 1,\\ 2$"
         },
         "officialAnswer": "A",
-        "explanation": "考点： 特征值的三条件定位。 标准答案：(A)\n【解题推导】\n0 是特征值； r ( A − E ) = 1 ⇒1 至少二重；迹 = 2 定成 0, 1, 1\n⚠️ 易错陷阱与技巧： (D) 的行列式 = −2 =≠0 违背 ∣ A ∣= 0 。\n二、填空题逐题深度解析（第 11～16 题）",
+        "verifiedAnswer": "A",
+        "explanation": "**【考点定位】** 特征值的三条件定位。  \n**【标准答案】** **(A)**\n\n**【解题推导】**  \n$0$ 是特征值；$r(A-E)=1\\Rightarrow1$ 至少二重；迹 $=2$ 定成 $0,1,1$\n\n**【易错陷阱与技巧】**  \n(D) 的行列式 $=-2\\neq0$ 违背 $|A|=0$。",
         "source": "2027客观题特训 SET-09"
       },
       {
@@ -2087,10 +2225,11 @@
         "number": 11,
         "type": "fill_in_blank",
         "points": 5,
-        "content": "lim ( 2 + 2 + ⋯+ 2 ) = 。\nn →∞  n + 1   n + 2   n + n",
+        "content": "$\\displaystyle\\lim_{n\\to\\infty}\\left(\\frac{1}{\\sqrt{n^2+1}}+\\frac{1}{\\sqrt{n^2+2}}+\\cdots+\\frac{1}{\\sqrt{n^2+n}}\\right)=$ ________。",
         "options": {},
-        "officialAnswer": "1",
-        "explanation": "标准答案： 1\n【解题推导】\n夹逼（非黎曼和）：和介于 n n 2 + n   与 n n 2 +1   的  倍之间，两端 n →1\n⚠️ 易错陷阱与技巧： 误当黎曼和处理。",
+        "officialAnswer": "$1$",
+        "verifiedAnswer": "$1$",
+        "explanation": "**【标准答案】** $1$\n\n**【解题推导】**  \n夹逼（非黎曼和）：和介于 $\\frac{n}{\\sqrt{n^2+n}}$ 与 $\\frac n{\\sqrt{n^2+1}}$ 的 $n$ 倍之间，两端 $\\to1$\n\n**【易错陷阱与技巧】**  \n误当黎曼和处理。",
         "source": "2027客观题特训 SET-09"
       },
       {
@@ -2098,10 +2237,11 @@
         "number": 12,
         "type": "fill_in_blank",
         "points": 5,
-        "content": "设 f ( x ) = ( x −1)( x −2) ⋯( x −10) ，则 f ′ (1) = 。\n+∞ arctan x",
+        "content": "设 $f(x)=(x-1)(x-2)\\cdots(x-10)$，则 $f'(1)=$ ________。",
         "options": {},
-        "officialAnswer": "−9!",
-        "explanation": "标准答案： −9!\n【解题推导】\n乘积求导只有\"缺 x −1 \"项存活： f ′ (1) = (−1) 9 ⋅ 9! = −9!\n⚠️ 易错陷阱与技巧： 符号 (−1) 9 。",
+        "officialAnswer": "$-9!$",
+        "verifiedAnswer": "$-9!$",
+        "explanation": "**【标准答案】** $-9!$\n\n**【解题推导】**  \n乘积求导只有\"缺 $x-1$\"项存活：$f'(1)=(-1)^9\\cdot9!=-9!$\n\n**【易错陷阱与技巧】**  \n符号 $(-1)^9$。",
         "source": "2027客观题特训 SET-09"
       },
       {
@@ -2109,10 +2249,11 @@
         "number": 13,
         "type": "fill_in_blank",
         "points": 5,
-        "content": "∫  (1 + x 2 ) ( 1 + arctan 2 x )  dx = 。\n0",
+        "content": "$\\displaystyle\\int_0^{+\\infty}\\frac{\\arctan x}{(1+x^2)\\left(1+\\arctan^2x\\right)}\\,dx=$ ________。",
         "options": {},
-        "officialAnswer": "1 2 ​ ln ( 1 + π 4 2 ​ ",
-        "explanation": "标准答案： 1 2  ln ( 1 + π 4 2  )\n【解题推导】\n令 u = arctan x ： = ∫ 0 π /2  1+ u du u 2  = 1 2  ln ( 1 + π 4 2  )\n⚠️ 易错陷阱与技巧： 换元上限；。 1 2",
+        "officialAnswer": "$\\dfrac12\\ln\\left(1+\\dfrac{\\pi^2}4\\right)$",
+        "verifiedAnswer": "$\\dfrac12\\ln\\left(1+\\dfrac{\\pi^2}4\\right)$",
+        "explanation": "**【标准答案】** $\\dfrac12\\ln\\left(1+\\dfrac{\\pi^2}4\\right)$\n\n**【解题推导】**  \n令 $u=\\arctan x$：$=\\int_0^{\\pi/2}\\frac{u\\,du}{1+u^2}=\\frac12\\ln\\left(1+\\frac{\\pi^2}4\\right)$\n\n**【易错陷阱与技巧】**  \n换元上限；$\\frac12$。",
         "source": "2027客观题特训 SET-09"
       },
       {
@@ -2120,10 +2261,11 @@
         "number": 14,
         "type": "fill_in_blank",
         "points": 5,
-        "content": "微分方程 y ′′ − 2 y ′ + 5 y = e x cos 2 x 的特解形式应设为 y ∗ = 。",
+        "content": "微分方程 $y''-2y'+5y=e^x\\cos2x$ 的特解形式应设为 $y^*=$ ________。",
         "options": {},
-        "officialAnswer": "xe x ( a cos 2 x + b sin 2 x ",
-        "explanation": "标准答案： xe x ( a cos 2 x + b sin 2 x )\n【解题推导】\n特征根 1 ± 2 i ，右端 e x cos 2 x 共振（单根）： y ∗ = xe x ( a cos 2 x + b sin 2 x )\n⚠️ 易错陷阱与技巧： 漏乘 、漏 x sin 项。",
+        "officialAnswer": "$xe^x\\left(a\\cos2x+b\\sin2x\\right)$",
+        "verifiedAnswer": "$xe^x\\left(a\\cos2x+b\\sin2x\\right)$",
+        "explanation": "**【标准答案】** $xe^x\\left(a\\cos2x+b\\sin2x\\right)$\n\n**【解题推导】**  \n特征根 $1\\pm2i$，右端 $e^x\\cos2x$ 共振（单根）：$y^*=xe^x(a\\cos2x+b\\sin2x)$\n\n**【易错陷阱与技巧】**  \n漏乘 $x$、漏 $\\sin$ 项。",
         "source": "2027客观题特训 SET-09"
       },
       {
@@ -2131,10 +2273,11 @@
         "number": 15,
         "type": "fill_in_blank",
         "points": 5,
-        "content": "由曲线 y = e x ， y = e − x 与直线 x = 1 所围平面图形的面积为 。",
+        "content": "由曲线 $y=e^x$，$y=e^{-x}$ 与直线 $x=1$ 所围平面图形的面积为 ________。",
         "options": {},
-        "officialAnswer": "e + e −1 − 2",
-        "explanation": "标准答案： e + e −1 − 2\n【解题推导】\nS = ∫ 0 1 (  e x − e − x ) dx = e + e −1 − 2\n⚠️ 易错陷阱与技巧： 交点在 x = 0 ； ∫ 0 1  e − x 的符号。",
+        "officialAnswer": "$e+e^{-1}-2$",
+        "verifiedAnswer": "$e+e^{-1}-2$",
+        "explanation": "**【标准答案】** $e+e^{-1}-2$\n\n**【解题推导】**  \n$S=\\int_0^1(e^x-e^{-x})dx=e+e^{-1}-2$\n\n**【易错陷阱与技巧】**  \n交点在 $x=0$；$\\int_0^1e^{-x}$ 的符号。",
         "source": "2027客观题特训 SET-09"
       },
       {
@@ -2142,10 +2285,11 @@
         "number": 16,
         "type": "fill_in_blank",
         "points": 5,
-        "content": "设  为  阶可逆矩阵且 A 3 ∣ A ∣= 2 ， A ∗ 为  的伴随矩阵，则 A ( A ∗ ) −1 = 。 ---",
+        "content": "设 $A$ 为 $3$ 阶可逆矩阵且 $|A|=2$，$A^*$ 为 $A$ 的伴随矩阵，则 $\\left(A^*\\right)^{-1}=$ ________。",
         "options": {},
-        "officialAnswer": "1 A",
-        "explanation": "标准答案： 1 A\n2\n【解题推导】\nA ∗ = ∣ A ∣ A −1 ⇒ ( A ∗−1 ) = ∣ A A ∣  = 1 2  A\n⚠️ 易错陷阱与技巧： 答案须含 。 A",
+        "officialAnswer": "$\\dfrac12A$",
+        "verifiedAnswer": "$\\dfrac12A$",
+        "explanation": "**【标准答案】** $\\dfrac12A$\n\n**【解题推导】**  \n$A^*=|A|A^{-1}\\Rightarrow(A^*)^{-1}=\\frac{A}{|A|}=\\frac12A$\n\n**【易错陷阱与技巧】**  \n答案须含 $A$。",
         "source": "2027客观题特训 SET-09"
       }
     ]
@@ -2166,15 +2310,16 @@
         "number": 1,
         "type": "single_choice",
         "points": 5,
-        "content": "lim = （　）\nx →0  x",
+        "content": "$\\displaystyle\\lim_{x\\to0}\\frac{\\left(1+x\\right)^{\\frac1x}-e}{x}=$（　）",
         "options": {
-          "A": "e",
-          "B": "− 1",
-          "C": "− e",
-          "D": "e\n2  2  2"
+          "A": "$\\dfrac e2$",
+          "B": "$-\\dfrac12$",
+          "C": "$-\\dfrac e2$",
+          "D": "$e$"
         },
         "officialAnswer": "C",
-        "explanation": "考点： 幂指函数在定点的差分极限。对标 2020-15 家族。 标准答案：(C)\n【解题推导】\n(1 + x ) 1/ x = e ( 1 − x 2  + o ( x ) ) ：极限 − 2 e\n⚠️ 易错陷阱与技巧： 一阶展开即够但  因子漏乘。 e",
+        "verifiedAnswer": "C",
+        "explanation": "**【考点定位】** 幂指函数在定点的差分极限。对标 2020-15 家族。  \n**【标准答案】** **(C)**\n\n**【解题推导】**  \n$(1+x)^{1/x}=e\\left(1-\\frac x2+o(x)\\right)$：极限 $-\\frac e2$\n\n**【易错陷阱与技巧】**  \n一阶展开即够但 $e$ 因子漏乘。",
         "source": "2027客观题特训 SET-10"
       },
       {
@@ -2182,15 +2327,16 @@
         "number": 2,
         "type": "single_choice",
         "points": 5,
-        "content": "曲线 y = x 3 + x 的渐近线的条数为（　）\nx 2 −3 x + 2",
+        "content": "曲线 $y=\\dfrac{x^3+x}{x^2-3x+2}$ 的渐近线的条数为（　）",
         "options": {
-          "A": "1",
-          "B": "2",
-          "C": "4",
-          "D": "3"
+          "A": "$1$",
+          "B": "$2$",
+          "C": "$4$",
+          "D": "$3$"
         },
         "officialAnswer": "D",
-        "explanation": "考点： 多项式除法暴露渐近线。对标 v3-2 换函数。 标准答案：(D)\n【解题推导】\ny = x + 3 + x 2 8 −3 x −6 x +2  ：斜渐近线 y = x + 3 ，垂直 x = 1, 2 。共  条 3\n⚠️ 易错陷阱与技巧： 漏 x = 2 。",
+        "verifiedAnswer": "D",
+        "explanation": "**【考点定位】** 多项式除法暴露渐近线。对标 v3-2 换函数。  \n**【标准答案】** **(D)**\n\n**【解题推导】**  \n$y=x+3+\\frac{8x-6}{x^2-3x+2}$：斜渐近线 $y=x+3$，垂直 $x=1,2$。共 $3$ 条\n\n**【易错陷阱与技巧】**  \n漏 $x=2$。",
         "source": "2027客观题特训 SET-10"
       },
       {
@@ -2198,15 +2344,16 @@
         "number": 3,
         "type": "single_choice",
         "points": 5,
-        "content": "设  在 f x = 0 处二阶可导，且 lim f ( x ) = 0 ，则（　）\nx →0  x",
+        "content": "设 $f$ 在 $x=0$ 处二阶可导，且 $\\displaystyle\\lim_{x\\to0}\\frac{f(x)}{x}=0$，则（　）",
         "options": {
-          "A": "f ′ (0) 不存在",
-          "B": "f (0) = 0 且 f ′ (0) = 0",
-          "C": "lim f ( x ) 不存在\nx →0  x 2",
-          "D": "f ′′ (0) = 0"
+          "A": "$f'(0)$ 不存在",
+          "B": "$f(0)=0$ 且 $f'(0)=0$",
+          "C": "$\\displaystyle\\lim_{x\\to0}\\frac{f(x)}{x^2}$ 不存在",
+          "D": "$f''(0)=0$"
         },
         "officialAnswer": "B",
-        "explanation": "考点： 极限条件 + 泰勒的信息边界。 标准答案：(B)\n【解题推导】\nf (0) = f ′ (0) = 0 ； lim f x ( x 2 )  = f ′′ 2 (0)  存在，值不定\n⚠️ 易错陷阱与技巧： 越级断言二阶结论。",
+        "verifiedAnswer": "B",
+        "explanation": "**【考点定位】** 极限条件 + 泰勒的信息边界。  \n**【标准答案】** **(B)**\n\n**【解题推导】**  \n$f(0)=f'(0)=0$；$\\lim\\frac{f(x)}{x^2}=\\frac{f''(0)}2$ 存在，值不定\n\n**【易错陷阱与技巧】**  \n越级断言二阶结论。",
         "source": "2027客观题特训 SET-10"
       },
       {
@@ -2214,15 +2361,16 @@
         "number": 4,
         "type": "single_choice",
         "points": 5,
-        "content": "设  在 f [0, 1] 上连续，在 (0, 1) 内可导， f (0) = 0 ， f (1) = 1 ，则下列结论**必成立**的是（　）",
+        "content": "设 $f$ 在 $[0,1]$ 上连续，在 $(0,1)$ 内可导，$f(0)=0$，$f(1)=1$，则下列结论**必成立**的是（　）",
         "options": {
-          "A": "存在 ξ ∈(0, 1) 使 f ′ ( ξ ) = 1",
-          "B": "存在 ξ ∈(0, 1) 使 f ′ ( ξ ) > 1",
-          "C": "对任意 x ∈[0, 1] 有 f ( x ) ≤ x",
-          "D": "f 在 [0, 1] 上单调增加\n1 x 2"
+          "A": "存在 $\\xi\\in(0,1)$ 使 $f'(\\xi)=1$",
+          "B": "存在 $\\xi\\in(0,1)$ 使 $f'(\\xi)>1$",
+          "C": "对任意 $x\\in[0,1]$ 有 $f(x)\\le x$",
+          "D": "$f$ 在 $[0,1]$ 上单调增加"
         },
         "officialAnswer": "A",
-        "explanation": "考点： 中值定理的\"必有\"筛选。对标 2025-21 概念面。 标准答案：(A)\n【解题推导】\n(A) 即拉格朗日（平均变化率 = 1 ）；(B)(C)(D) 均有端点约束下的反例\n⚠️ 易错陷阱与技巧： 反例的扰动项须在两端为零。",
+        "verifiedAnswer": "A",
+        "explanation": "**【考点定位】** 中值定理的\"必有\"筛选。对标 2025-21 概念面。  \n**【标准答案】** **(A)**\n\n**【解题推导】**  \n(A) 即拉格朗日（平均变化率 $=1$）；(B)(C)(D) 均有端点约束下的反例\n\n**【易错陷阱与技巧】**  \n反例的扰动项须在两端为零。",
         "source": "2027客观题特训 SET-10"
       },
       {
@@ -2230,15 +2378,16 @@
         "number": 5,
         "type": "single_choice",
         "points": 5,
-        "content": "∫  1 + e x  dx = （　）\n−1",
+        "content": "$\\displaystyle\\int_{-1}^{1}\\frac{x^2}{1+e^x}\\,dx=$（　）",
         "options": {
-          "A": "2",
-          "B": "1",
-          "C": "2",
-          "D": "1\n3  2  3\n+∞ dx"
+          "A": "$\\dfrac23$",
+          "B": "$\\dfrac12$",
+          "C": "$2$",
+          "D": "$\\dfrac13$"
         },
         "officialAnswer": "D",
-        "explanation": "考点： 倒代换对偶求和。 标准答案：(D)\n【解题推导】\n1+ x 2 e x  + 1+ x e 2 − x  = x 2 ： I = ∫ 0 1  x 2 dx = 1 3\n⚠️ 易错陷阱与技巧： 对偶求和后区间折半。",
+        "verifiedAnswer": "D",
+        "explanation": "**【考点定位】** 倒代换对偶求和。  \n**【标准答案】** **(D)**\n\n**【解题推导】**  \n$\\frac{x^2}{1+e^x}+\\frac{x^2}{1+e^{-x}}=x^2$：$I=\\int_0^1x^2dx=\\frac13$\n\n**【易错陷阱与技巧】**  \n对偶求和后区间折半。",
         "source": "2027客观题特训 SET-10"
       },
       {
@@ -2246,15 +2395,16 @@
         "number": 6,
         "type": "single_choice",
         "points": 5,
-        "content": "∫  1 + x 4  = （　）\n0",
+        "content": "$\\displaystyle\\int_0^{+\\infty}\\frac{dx}{1+x^4}=$（　）",
         "options": {
-          "A": "π",
-          "B": "π\n4 2   2 2",
-          "C": "π",
-          "D": "π\n2   4"
+          "A": "$\\dfrac{\\pi}{4\\sqrt2}$",
+          "B": "$\\dfrac{\\pi}{2\\sqrt2}$",
+          "C": "$\\dfrac{\\pi}{\\sqrt2}$",
+          "D": "$\\dfrac\\pi4$"
         },
         "officialAnswer": "B",
-        "explanation": "考点： 反常积分：倒代换构造对偶。 标准答案：(B)\n【解题推导】\n2 I = ∫ 0 +∞  ( x −1/ 1+1/ x ) x 2 2 +2  dx = π 2   ： I = 2 π 2\n⚠️ 易错陷阱与技巧： u = x − x 1  的下限是 −∞ 。",
+        "verifiedAnswer": "B",
+        "explanation": "**【考点定位】** 反常积分：倒代换构造对偶。  \n**【标准答案】** **(B)**\n\n**【解题推导】**  \n$2I=\\int_0^{+\\infty}\\frac{1+1/x^2}{(x-1/x)^2+2}dx=\\frac\\pi{\\sqrt2}$：$I=\\frac{\\pi}{2\\sqrt2}$\n\n**【易错陷阱与技巧】**  \n$u=x-\\frac1x$ 的下限是 $-\\infty$。",
         "source": "2027客观题特训 SET-10"
       },
       {
@@ -2262,15 +2412,16 @@
         "number": 7,
         "type": "single_choice",
         "points": 5,
-        "content": "设 y 1  = e x 与 y 2  = xe x 是二阶齐次线性方程 y ′′ + py ′ + qy = 0 的两个解，则（　）",
+        "content": "设 $y_1=e^x$ 与 $y_2=xe^x$ 是二阶齐次线性方程 $y''+py'+qy=0$ 的两个解，则（　）",
         "options": {
-          "A": "p = 2, q = 1",
-          "B": "p = −2, q = −1",
-          "C": "p = −2, q = 1",
-          "D": "p = 1, q = −2"
+          "A": "$p=2,\\ q=1$",
+          "B": "$p=-2,\\ q=-1$",
+          "C": "$p=-2,\\ q=1$",
+          "D": "$p=1,\\ q=-2$"
         },
         "officialAnswer": "C",
-        "explanation": "考点： 由解反求方程。 标准答案：(C)\n【解题推导】\n特征根 （二重）： 1 p = −2, q = 1\n⚠️ 易错陷阱与技巧： y 2 /  y 1  = x 非常数判二重根。",
+        "verifiedAnswer": "C",
+        "explanation": "**【考点定位】** 由解反求方程。  \n**【标准答案】** **(C)**\n\n**【解题推导】**  \n特征根 $1$（二重）：$p=-2,q=1$\n\n**【易错陷阱与技巧】**  \n$y_2/y_1=x$ 非常数判二重根。",
         "source": "2027客观题特训 SET-10"
       },
       {
@@ -2278,15 +2429,16 @@
         "number": 8,
         "type": "single_choice",
         "points": 5,
-        "content": "设  阶矩阵  满足 3 A ∣ A + E ∣= ∣ A −2 E ∣= ∣ A + 3 E ∣= 0 ，则 ∣ A ∗ ∣ = （　）",
+        "content": "设 $3$ 阶矩阵 $A$ 满足 $|A+E|=|A-2E|=|A+3E|=0$，则 $\\left|A^*\\right|=$（　）",
         "options": {
-          "A": "6",
-          "B": "36",
-          "C": "216",
-          "D": "−36"
+          "A": "$6$",
+          "B": "$36$",
+          "C": "$216$",
+          "D": "$-36$"
         },
         "officialAnswer": "B",
-        "explanation": "考点： 特征值读取 + ∣ A ∗ ∣= ∣ A ∣ n −1 。 标准答案：(B)\n【解题推导】\n∣ A ∣= 6 ： ∣ A ∗ ∣= 36\n⚠️ 易错陷阱与技巧： ∣ A ∣ 符号；幂次 。 2",
+        "verifiedAnswer": "B",
+        "explanation": "**【考点定位】** 特征值读取 + $|A^*|=|A|^{n-1}$。  \n**【标准答案】** **(B)**\n\n**【解题推导】**  \n$|A|=6$：$|A^*|=36$\n\n**【易错陷阱与技巧】**  \n$|A|$ 符号；幂次 $2$。",
         "source": "2027客观题特训 SET-10"
       },
       {
@@ -2294,15 +2446,16 @@
         "number": 9,
         "type": "single_choice",
         "points": 5,
-        "content": "下列条件中，能保证  阶矩阵  可相似对角化的是（　） 3 A",
+        "content": "下列条件中，能保证 $3$ 阶矩阵 $A$ 可相似对角化的是（　）",
         "options": {
-          "A": "A 有三个互不相同的特征值",
-          "B": "A 的特征值全为 1",
-          "C": "A 是上三角矩阵",
-          "D": "r ( A ) = 1"
+          "A": "$A$ 有三个互不相同的特征值",
+          "B": "$A$ 的特征值全为 $1$",
+          "C": "$A$ 是上三角矩阵",
+          "D": "$r(A)=1$"
         },
         "officialAnswer": "A",
-        "explanation": "考点： 可对角化的充分条件。对标 2022-8/2024-10。 标准答案：(A)\n【解题推导】\n互异特征值是充分条件；其余均可举反例\n⚠️ 易错陷阱与技巧： (B) 需 A = E 才可对角化。",
+        "verifiedAnswer": "A",
+        "explanation": "**【考点定位】** 可对角化的充分条件。对标 2022-8/2024-10。  \n**【标准答案】** **(A)**\n\n**【解题推导】**  \n互异特征值是充分条件；其余均可举反例\n\n**【易错陷阱与技巧】**  \n(B) 需 $A=E$ 才可对角化。",
         "source": "2027客观题特训 SET-10"
       },
       {
@@ -2310,15 +2463,16 @@
         "number": 10,
         "type": "single_choice",
         "points": 5,
-        "content": "二次型 f ( x 1 ,  x 2 ,  x 3 ) =  x 2 1  + x 2 2  + x 2 3  + 2 x 1 x  2 在球面  x 2 1  + x 2 2  + x 2 3  = 1 上的最大值与最小值之差为（　）",
+        "content": "二次型 $f(x_1,x_2,x_3)=x_1^2+x_2^2+x_3^2+2x_1x_2$ 在球面 $x_1^2+x_2^2+x_3^2=1$ 上的最大值与最小值之差为（　）",
         "options": {
-          "A": "1",
-          "B": "3",
-          "C": "2",
-          "D": "0"
+          "A": "$1$",
+          "B": "$3$",
+          "C": "$2$",
+          "D": "$0$"
         },
         "officialAnswer": "C",
-        "explanation": "考点： 标准形上的球面最值。对标 2022-22 小型化。 标准答案：(C)\n【解题推导】\n特征值 2, 0, 1 ： max −min = 2 −0 = 2\n⚠️ 易错陷阱与技巧： 最小值不是负数。\n二、填空题逐题深度解析（第 11～16 题）",
+        "verifiedAnswer": "C",
+        "explanation": "**【考点定位】** 标准形上的球面最值。对标 2022-22 小型化。  \n**【标准答案】** **(C)**\n\n**【解题推导】**  \n特征值 $2,0,1$：$\\max-\\min=2-0=2$\n\n**【易错陷阱与技巧】**  \n最小值不是负数。",
         "source": "2027客观题特训 SET-10"
       },
       {
@@ -2326,10 +2480,11 @@
         "number": 11,
         "type": "fill_in_blank",
         "points": 5,
-        "content": "x lim →0 (  sin 2 x  − x 2  ) = 。\nx dt",
+        "content": "$\\displaystyle\\lim_{x\\to0}\\left(\\frac{1}{\\sin^2x}-\\frac{1}{x^2}\\right)=$ ________。",
         "options": {},
-        "officialAnswer": "1",
-        "explanation": "标准答案： 1\n3\n【解题推导】\n通分： x x 2 2 −sin sin 2 2 x x  ∼ x x 4 /3 4  ：极限 （ 1 3  x −sin x ∼ x 6 3  ， x + sin x ∼2 x ）\n⚠️ 易错陷阱与技巧： 两族等价无穷小混淆。",
+        "officialAnswer": "$\\dfrac13$",
+        "verifiedAnswer": "$\\dfrac13$",
+        "explanation": "**【标准答案】** $\\dfrac13$\n\n**【解题推导】**  \n通分：$\\frac{x^2-\\sin^2x}{x^2\\sin^2x}\\sim\\frac{x^4/3}{x^4}$：极限 $\\frac13$（$x-\\sin x\\sim\\frac{x^3}6$，$x+\\sin x\\sim2x$）\n\n**【易错陷阱与技巧】**  \n两族等价无穷小混淆。",
         "source": "2027客观题特训 SET-10"
       },
       {
@@ -2337,10 +2492,11 @@
         "number": 12,
         "type": "fill_in_blank",
         "points": 5,
-        "content": "设 f ( x ) = ∫ 4 ，其反函数为 g ( x ) ，则 g ( ′ f (1) ) = 。\n0  1 + t\nπ dx\n∫",
+        "content": "设 $f(x)=\\displaystyle\\int_0^x\\frac{dt}{\\sqrt{1+t^4}}$，其反函数为 $g(x)$，则 $g'\\big(f(1)\\big)=$ ________。",
         "options": {},
-        "officialAnswer": "2",
-        "explanation": "标准答案： 2\n【解题推导】\ng ( ′ f ( x )) = 1 + x 4 ，代  x = 1 得 2\n⚠️ 易错陷阱与技巧： 反函数求导的点对应。",
+        "officialAnswer": "$\\sqrt2$",
+        "verifiedAnswer": "$\\sqrt2$",
+        "explanation": "**【标准答案】** $\\sqrt2$\n\n**【解题推导】**  \n$g'(f(x))=\\sqrt{1+x^4}$，代 $x=1$ 得 $\\sqrt2$\n\n**【易错陷阱与技巧】**  \n反函数求导的点对应。",
         "source": "2027客观题特训 SET-10"
       },
       {
@@ -2348,10 +2504,11 @@
         "number": 13,
         "type": "fill_in_blank",
         "points": 5,
-        "content": "2    = 。\n0 1 + tan 2  x",
+        "content": "$\\displaystyle\\int_0^{\\frac\\pi2}\\frac{dx}{1+\\tan^{\\sqrt2}x}=$ ________。",
         "options": {},
-        "officialAnswer": "π",
-        "explanation": "标准答案： π\n4\n【解题推导】\n区间再现： I + ∫ 1+tan tan 2  x 2  x  dx = π 2  ， I = π 4  （对任意指数成立）\n⚠️ 易错陷阱与技巧： cot = tan −1 的指数运算。",
+        "officialAnswer": "$\\dfrac\\pi4$",
+        "verifiedAnswer": "$\\dfrac\\pi4$",
+        "explanation": "**【标准答案】** $\\dfrac\\pi4$\n\n**【解题推导】**  \n区间再现：$I+\\int\\frac{\\tan^{\\sqrt2}x}{1+\\tan^{\\sqrt2}x}dx=\\frac\\pi2$，$I=\\frac\\pi4$（对任意指数成立）\n\n**【易错陷阱与技巧】**  \n$\\cot=\\tan^{-1}$ 的指数运算。",
         "source": "2027客观题特训 SET-10"
       },
       {
@@ -2359,10 +2516,11 @@
         "number": 14,
         "type": "fill_in_blank",
         "points": 5,
-        "content": "微分方程 y ′ = 1 的通解为 。\n2 x − y 2",
+        "content": "微分方程 $y'=\\dfrac{1}{2x-y^2}$ 的通解为 ________。",
         "options": {},
-        "officialAnswer": "x = y 2 + y + 1 + Ce 2 y",
-        "explanation": "标准答案： x = y 2 + y + 1 + Ce 2 y\n2  2  4\n【解题推导】\n视角转换： dx dy  − 2 x = − y 2 ，积分因子 e −2 y ： x = y 2 2  + y 2  + 1 4  + Ce 2 y\n⚠️ 易错陷阱与技巧： 以  为自变量；三次分部系数链。 y",
+        "officialAnswer": "$x=\\dfrac{y^2}2+\\dfrac y2+\\dfrac14+Ce^{2y}$",
+        "verifiedAnswer": "$x=\\dfrac{y^2}2+\\dfrac y2+\\dfrac14+Ce^{2y}$",
+        "explanation": "**【标准答案】** $x=\\dfrac{y^2}2+\\dfrac y2+\\dfrac14+Ce^{2y}$\n\n**【解题推导】**  \n视角转换：$\\frac{dx}{dy}-2x=-y^2$，积分因子 $e^{-2y}$：$x=\\frac{y^2}2+\\frac y2+\\frac14+Ce^{2y}$\n\n**【易错陷阱与技巧】**  \n以 $y$ 为自变量；三次分部系数链。",
         "source": "2027客观题特训 SET-10"
       },
       {
@@ -2370,10 +2528,11 @@
         "number": 15,
         "type": "fill_in_blank",
         "points": 5,
-        "content": "曲线 y = sin x （ 0 ≤ x ≤ π ）绕  轴旋转一周所得旋转曲面的面积为 x 。",
+        "content": "曲线 $y=\\sin x$（$0\\le x\\le\\pi$）绕 $x$ 轴旋转一周所得旋转曲面的面积为 ________。",
         "options": {},
-        "officialAnswer": "2 π ( 2 ​ + ln(1 + 2 ) ​ ",
-        "explanation": "标准答案： 2 π ( 2  + ln(1 + 2 )  )\n【解题推导】\nS = 2 π ∫ 0 π  sin x 1 + cos 2 x dx  = 4 π ∫ 0 1  1 + u 2 du  = 2 π ( 2  + ln(1 + 2 )  )\n⚠️ 易错陷阱与技巧： du 负号与上下限； ∫ 1 + u 2 的原函数。",
+        "officialAnswer": "$2\\pi\\left(\\sqrt2+\\ln(1+\\sqrt2)\\right)$",
+        "verifiedAnswer": "$2\\pi\\left(\\sqrt2+\\ln(1+\\sqrt2)\\right)$",
+        "explanation": "**【标准答案】** $2\\pi\\left(\\sqrt2+\\ln(1+\\sqrt2)\\right)$\n\n**【解题推导】**  \n$S=2\\pi\\int_0^\\pi\\sin x\\sqrt{1+\\cos^2x}dx=4\\pi\\int_0^1\\sqrt{1+u^2}du=2\\pi\\left(\\sqrt2+\\ln(1+\\sqrt2)\\right)$\n\n**【易错陷阱与技巧】**  \n$du$ 负号与上下限；$\\int\\sqrt{1+u^2}$ 的原函数。",
         "source": "2027客观题特训 SET-10"
       },
       {
@@ -2381,10 +2540,11 @@
         "number": 16,
         "type": "fill_in_blank",
         "points": 5,
-        "content": "二次型 f ( x 1 ,  x 2 ,  x 3 ) =  2 x 2 1  + x 2 2  − 4 x 1 x  2  − 4 x 2 x  3 的正惯性指数与负惯性指数分别为  。 ---",
+        "content": "二次型 $f(x_1,x_2,x_3)=2x_1^2+x_2^2-4x_1x_2-4x_2x_3$ 的正惯性指数与负惯性指数分别为 ________。",
         "options": {},
-        "officialAnswer": "正惯性 、负惯性 2 1",
-        "explanation": "标准答案：正惯性 、负惯性 2 1\n【解题推导】\n特征多项式 ( λ −1)( λ −4)( λ + 2) ：特征值 1, 4, −2 ：正惯性 、负惯性 2 1\n⚠️ 易错陷阱与技巧： 交叉项对应矩阵元 −2 。",
+        "officialAnswer": "正惯性 $2$、负惯性 $1$",
+        "verifiedAnswer": "正惯性 $2$、负惯性 $1$",
+        "explanation": "**【标准答案】** 正惯性 $2$、负惯性 $1$\n\n**【解题推导】**  \n特征多项式 $(\\lambda-1)(\\lambda-4)(\\lambda+2)$：特征值 $1,4,-2$：正惯性 $2$、负惯性 $1$\n\n**【易错陷阱与技巧】**  \n交叉项对应矩阵元 $-2$。",
         "source": "2027客观题特训 SET-10"
       }
     ]

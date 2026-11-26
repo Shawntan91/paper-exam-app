@@ -1,14 +1,9 @@
 import { Exam, ExamResult, QuestionDetailResult } from "../types/exam";
-
-function canonicalAnswer(ans?: string | null): string {
-  if (!ans) return "";
-  return ans
-    .toUpperCase()
-    .replace(/[^A-Z]/g, "")
-    .split("")
-    .sort()
-    .join("");
-}
+import {
+  canonicalChoiceAnswer,
+  isFillBlankAnswerMatch,
+  isPoliticsExamIdOrTitle,
+} from "../utils/answerUtils";
 
 export function calculateExamResult(exam: Exam): ExamResult {
   const totalQuestions = exam.questions.length;
@@ -24,6 +19,7 @@ export function calculateExamResult(exam: Exam): ExamResult {
   let multipleChoiceScore = 0;
   let multipleChoiceTotal = 0;
 
+  const isPoliticsExam = isPoliticsExamIdOrTitle(exam.id, exam.title, exam.subject);
   const questionDetails: QuestionDetailResult[] = [];
 
   for (const q of exam.questions) {
@@ -42,10 +38,11 @@ export function calculateExamResult(exam: Exam): ExamResult {
     }
 
     // Question points:
-    // Cloze defaults to 0.5 point (20 questions = 10 points), single choice defaults to 1 point, multiple choice defaults to 2 points
+    // Cloze defaults to 0.5, fill_in_blank defaults to 5, single choice to 1, multiple choice to 2
     const isMulti = q.type === "multiple_choice";
+    const isFillBlank = q.type === "fill_in_blank";
     const isCloze = Boolean(q.isCloze || (exam.title && exam.title.includes("完形")));
-    const defaultPoints = isCloze ? 0.5 : isMulti ? 2 : 1;
+    const defaultPoints = isCloze ? 0.5 : isFillBlank ? 5 : isMulti ? 2 : 1;
     const maxPoints = q.points !== undefined ? q.points : defaultPoints;
 
     let isCorrect = false;
@@ -53,25 +50,35 @@ export function calculateExamResult(exam: Exam): ExamResult {
     let pointsEarned = 0;
 
     if (exam.answerMode !== "practice" && effectiveAnswer) {
-      const canonUser = canonicalAnswer(userAns);
-      const canonTarget = canonicalAnswer(effectiveAnswer);
-      isCorrect = isAnswered && canonUser === canonTarget;
-
-      if (isCorrect) {
-        correctCount++;
-        pointsEarned = maxPoints;
-      } else if (isAnswered) {
-        // 考研多选漏选部分分规则：用户选项为官方答案真子集且无任何错选，得部分分（如2分题得1分）
-        if (isMulti && canonUser.length > 0) {
-          const userLetters = canonUser.split("");
-          const targetLetters = canonTarget.split("");
-          const hasNoWrong = userLetters.every((c) => targetLetters.includes(c));
-          if (hasNoWrong && userLetters.length < targetLetters.length) {
-            isPartial = true;
-            pointsEarned = Math.round((maxPoints / 2) * 10) / 10;
-          }
+      if (isFillBlank) {
+        isCorrect = isAnswered && isFillBlankAnswerMatch(userAns, effectiveAnswer);
+        if (isCorrect) {
+          correctCount++;
+          pointsEarned = maxPoints;
+        } else if (isAnswered) {
+          wrongCount++;
         }
-        wrongCount++;
+      } else {
+        const canonUser = canonicalChoiceAnswer(userAns);
+        const canonTarget = canonicalChoiceAnswer(effectiveAnswer);
+        isCorrect = isAnswered && canonUser.length > 0 && canonUser === canonTarget;
+
+        if (isCorrect) {
+          correctCount++;
+          pointsEarned = maxPoints;
+        } else if (isAnswered) {
+          // 漏选部分分规则仅适用于非政治类的多选题（政治多选严格全对得分）
+          if (!isPoliticsExam && isMulti && canonUser.length > 0 && canonTarget.length > 0) {
+            const userLetters = canonUser.split("");
+            const targetLetters = canonTarget.split("");
+            const hasNoWrong = userLetters.every((c) => targetLetters.includes(c));
+            if (hasNoWrong && userLetters.length < targetLetters.length) {
+              isPartial = true;
+              pointsEarned = Math.round((maxPoints / 2) * 10) / 10;
+            }
+          }
+          wrongCount++;
+        }
       }
     }
 
@@ -88,8 +95,16 @@ export function calculateExamResult(exam: Exam): ExamResult {
 
     questionDetails.push({
       question: q,
-      userAnswer: userAns ? canonicalAnswer(userAns) : undefined,
-      effectiveAnswer: effectiveAnswer ? canonicalAnswer(effectiveAnswer) : undefined,
+      userAnswer: isAnswered
+        ? isFillBlank
+          ? userAns.trim()
+          : canonicalChoiceAnswer(userAns)
+        : undefined,
+      effectiveAnswer: effectiveAnswer
+        ? isFillBlank
+          ? effectiveAnswer.trim()
+          : canonicalChoiceAnswer(effectiveAnswer)
+        : undefined,
       isCorrect,
       isPartial,
       isUnanswered: !isAnswered,
@@ -134,6 +149,13 @@ export function calculateExamResult(exam: Exam): ExamResult {
     avgSecondsPerQuestion,
     submittedAt,
     answerMode: exam.answerMode,
+    optionsShuffled: Boolean(
+      exam.settings?.shuffleOptions || exam.questions.some((q) => q.optionsShuffled)
+    ),
+    isPartialSelection: Boolean(
+      exam.isPartialSelection ||
+        (exam.originalTotalQuestions && exam.questions.length < exam.originalTotalQuestions)
+    ),
     singleChoiceScore,
     singleChoiceTotal,
     multipleChoiceScore,

@@ -21,6 +21,7 @@ import {
 } from "@/utils/mistakeBank";
 import { saveActiveExam } from "@/utils/storage";
 import { Exam } from "@/types/exam";
+import { isQuestionAnswerMatch } from "@/utils/answerUtils";
 import {
   BookX,
   CheckCircle2,
@@ -214,6 +215,52 @@ export default function MistakesBankPage() {
           }
         }
 
+        const hasXiaoba = current.some(
+          (m) =>
+            m.examId?.includes("xiaoba") ||
+            m.question?.id?.includes("xiaoba") ||
+            m.examTitle?.includes("肖八")
+        );
+        if (hasXiaoba) {
+          const res = await fetch("/api/xiaoba?all=true");
+          if (res.ok) {
+            const data = await res.json();
+            for (const s of data.sets || []) {
+              for (const q of s.questions || []) qMap.set(q.id, q);
+            }
+          }
+        }
+
+        const hasPolitics2027 = current.some(
+          (m) =>
+            m.examId?.includes("politics2027") ||
+            m.question?.id?.includes("politics2027")
+        );
+        if (hasPolitics2027) {
+          const res = await fetch("/api/politics-predict?all=true");
+          if (res.ok) {
+            const data = await res.json();
+            for (const s of data.sets || []) {
+              for (const q of s.questions || []) qMap.set(q.id, q);
+            }
+          }
+        }
+
+        const hasMath2027 = current.some(
+          (m) =>
+            m.examId?.includes("math2027") ||
+            m.question?.id?.includes("math2027")
+        );
+        if (hasMath2027) {
+          const res = await fetch("/api/math2027?all=true");
+          if (res.ok) {
+            const data = await res.json();
+            for (const s of data.exams || data.sets || []) {
+              for (const q of s.questions || []) qMap.set(q.id, q);
+            }
+          }
+        }
+
         if (qMap.size > 0 || aliasMap.size > 0) {
           let updated = false;
           const cnMap: Record<string, string> = { 一: "1", 二: "2", 三: "3", 四: "4", 五: "5", 六: "6" };
@@ -235,28 +282,40 @@ export default function MistakesBankPage() {
               }
             }
             if (authQ) {
+              const origOptVals = Object.values(authQ.options || {}).filter(Boolean).sort().join("||");
+              const localOptVals = Object.values(item.question?.options || {}).filter(Boolean).sort().join("||");
+              const isShuffled = Boolean(
+                item.question?.optionsShuffled ||
+                  (origOptVals &&
+                    origOptVals === localOptVals &&
+                    JSON.stringify(item.question?.options || {}) !== JSON.stringify(authQ.options || {}))
+              );
+
               const needUpdateAns =
-                authQ.officialAnswer && item.correctAnswer !== authQ.officialAnswer;
+                !isShuffled && authQ.officialAnswer && item.correctAnswer !== authQ.officialAnswer;
               const needUpdateExp =
                 authQ.explanation && item.question?.explanation !== authQ.explanation;
               const needUpdateStem =
                 authQ.content && item.question?.content !== authQ.content;
               const needUpdateOpts =
+                !isShuffled &&
                 authQ.options &&
                 JSON.stringify(authQ.options) !== JSON.stringify(item.question?.options || {});
               if (needUpdateAns || needUpdateExp || needUpdateStem || needUpdateOpts) {
                 updated = true;
                 return {
                   ...item,
-                  correctAnswer: authQ.officialAnswer || item.correctAnswer,
+                  correctAnswer: isShuffled ? item.correctAnswer : authQ.officialAnswer || item.correctAnswer,
                   question: {
                     ...item.question,
                     content: authQ.content || item.question.content,
                     options:
-                      authQ.options && Object.keys(authQ.options).length > 0
+                      !isShuffled && authQ.options && Object.keys(authQ.options).length > 0
                         ? authQ.options
                         : item.question.options,
-                    officialAnswer: authQ.officialAnswer || item.question.officialAnswer,
+                    officialAnswer: isShuffled
+                      ? item.question.officialAnswer
+                      : authQ.officialAnswer || item.question.officialAnswer,
                     explanation: authQ.explanation || item.question.explanation,
                   },
                 };
@@ -265,11 +324,8 @@ export default function MistakesBankPage() {
             return item;
           });
 
-          const norm = (s: string) => s.toUpperCase().replace(/[^A-G]/g, "").split("").sort().join("");
           const synced = syncedRaw.filter((it) => {
-            const u = norm(it.userAnswer || "");
-            const c = norm(it.correctAnswer || "");
-            if (u && c && u === c) {
+            if (isQuestionAnswerMatch(it.userAnswer, it.correctAnswer, it.question?.type)) {
               updated = true;
               return false;
             }

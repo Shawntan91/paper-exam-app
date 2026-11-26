@@ -5,8 +5,10 @@ import {
   SESSION_MAX_AGE_SECONDS,
   allowRegister,
   createSession,
+  getClientIp,
   hashPassword,
   isSecureRequest,
+  registerAllowed,
   validateCode,
   validatePassword,
   validateUsername,
@@ -22,6 +24,10 @@ export const dynamic = 'force-dynamic';
  */
 export async function POST(req: NextRequest) {
   try {
+    const ip = getClientIp(req);
+    if (!registerAllowed(ip)) {
+      return NextResponse.json({ error: '注册请求过于频繁，请 10 分钟后再试' }, { status: 429 });
+    }
     if (!allowRegister()) {
       return NextResponse.json({ error: '注册已关闭' }, { status: 403 });
     }

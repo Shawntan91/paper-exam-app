@@ -1,23 +1,37 @@
 import { NextRequest, NextResponse } from "next/server";
-import path from "path";
-import fs from "fs";
+import { loadJsonCached } from "@/lib/server/dataLoader";
 
 export async function GET(req: NextRequest) {
   try {
     const { searchParams } = new URL(req.url);
     const setParam = searchParams.get("set");
+    const idParam = searchParams.get("id");
     const listOnly = searchParams.get("list") === "true";
     const allExams = searchParams.get("all") === "true";
 
-    const jsonPath = path.join(process.cwd(), "src", "data", "math2027Exams.json");
-    if (!fs.existsSync(jsonPath)) {
+    const allSets = loadJsonCached<any[]>("math2027Exams.json");
+    if (!allSets) {
       return NextResponse.json({ error: "2027数学特训卷数据文件未找到" }, { status: 404 });
     }
 
-    const allSets = JSON.parse(fs.readFileSync(jsonPath, "utf8"));
-
     if (allExams) {
       return NextResponse.json({ exams: allSets });
+    }
+
+    if (idParam) {
+      const idMatch = idParam.match(/math2027-set-(\d+)/i);
+      const targetSet = allSets.find(
+        (s: any) =>
+          s.id === idParam ||
+          (idMatch && s.set === parseInt(idMatch[1], 10))
+      );
+      if (targetSet) {
+        return NextResponse.json({
+          ...targetSet,
+          hasOfficialAnswers: true,
+        });
+      }
+      return NextResponse.json({ error: `未找到试卷 ${idParam}` }, { status: 404 });
     }
 
     if (listOnly || !setParam) {

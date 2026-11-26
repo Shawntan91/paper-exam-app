@@ -12,6 +12,8 @@ import { Question } from "@/types/question";
 import { loadExamResult, updateStoredExamResultSilent, getRecentExams, RecentExamItem } from "@/utils/storage";
 import { convertQuestionDetailsToMistakes, getMistakeBank } from "@/utils/mistakeBank";
 import { evaluateStrongestDimension } from "@/utils/examDiagnosis";
+import { getBuiltinExamApiUrl, isBuiltinExamId, isLegacyIncomplete2012EnglishOne } from "@/utils/examSubject";
+import { canonicalChoiceAnswer, isFillBlankAnswerMatch, isPoliticsExamIdOrTitle } from "@/utils/answerUtils";
 import {
   ArrowLeft,
   BookOpen,
@@ -59,65 +61,25 @@ export default function ResultPage() {
       const isEnglish2012 =
         examId.includes("2012") ||
         (loaded.title && loaded.title.includes("2012") && loaded.title.includes("英语"));
-      const isMissingQuestions = isEnglish2012 && (loaded.questionDetails?.length || 0) < 45;
+      const isMissingQuestions =
+        !loaded.isPartialSelection &&
+        isLegacyIncomplete2012EnglishOne(examId, loaded) &&
+        (loaded.questionDetails?.length || 0) < 45;
 
-      const isBuiltInExam =
-        examId.includes("suda858") ||
-        examId.includes("xutao") ||
-        examId.includes("xiaoba") ||
-        examId.includes("english") ||
-        examId.startsWith("eng-") ||
-        examId.includes("math2027") ||
-        isEnglish2012;
+      const baseBuiltinId = examId.replace(/-retake-.*$/, "");
+      const apiUrl = getBuiltinExamApiUrl(baseBuiltinId);
+      const isBuiltInExam = Boolean(apiUrl) || isBuiltinExamId(baseBuiltinId) || isEnglish2012;
 
       const needsHydration = hasPlaceholderOptions || hasGenericExplanation || isMissingQuestions || isBuiltInExam;
 
-      if (needsHydration) {
+      if (needsHydration && apiUrl) {
         (async () => {
           try {
             let freshQuestions: Question[] = [];
-            const yearMatch = examId.match(/(\d{4})/);
-            if (examId.includes("english2")) {
-              const res = await fetch(`/api/english2-mutual?id=${examId.replace(/^ielts-/, "")}`);
-              if (res.ok) {
-                const data = await res.json();
-                freshQuestions = data.questions || [];
-              }
-            } else if ((examId.includes("english") || examId.startsWith("eng-") || isEnglish2012) && (yearMatch || isEnglish2012)) {
-              const year = yearMatch ? yearMatch[1] : "2012";
-              const res = await fetch(`/api/english?year=${year}`);
-              if (res.ok) {
-                const data = await res.json();
-                freshQuestions = data.questions || [];
-              }
-            } else if (examId.includes("suda858")) {
-              const baseId = examId.replace(/-retake-.*$/, "");
-              const res = await fetch(`/api/suda858?id=${encodeURIComponent(baseId)}`);
-              if (res.ok) {
-                const data = await res.json();
-                freshQuestions = data.questions || [];
-              }
-            } else if (examId.includes("xutao")) {
-              const baseId = examId.replace(/-retake-.*$/, "");
-              const res = await fetch(`/api/xutao?id=${encodeURIComponent(baseId)}`);
-              if (res.ok) {
-                const data = await res.json();
-                freshQuestions = data.questions || [];
-              }
-            } else if (examId.includes("xiaoba")) {
-              const baseId = examId.replace(/-retake-.*$/, "");
-              const res = await fetch(`/api/xiaoba?id=${encodeURIComponent(baseId)}`);
-              if (res.ok) {
-                const data = await res.json();
-                freshQuestions = data.questions || [];
-              }
-            } else if (examId.includes("math2027")) {
-              const baseId = examId.replace(/-retake-.*$/, "");
-              const res = await fetch(`/api/math2027?id=${encodeURIComponent(baseId)}`);
-              if (res.ok) {
-                const data = await res.json();
-                freshQuestions = data.questions || [];
-              }
+            const res = await fetch(apiUrl);
+            if (res.ok) {
+              const data = await res.json();
+              freshQuestions = data.questions || [];
             }
 
             if (freshQuestions.length > 0) {
@@ -148,30 +110,56 @@ export default function ResultPage() {
                   (num ? fqNumMap.get(num) : null);
                 if (!freshQ) return qd;
 
-                const freshOptions =
-                  freshQ.options && Object.keys(freshQ.options).length > 0
-                    ? freshQ.options
-                    : qd.question.options;
+                // Preserve permuted options & remapped answers if options were shuffled in /settings
+                const origOptVals = Object.values(freshQ.options || {}).filter(Boolean).sort().join("||");
+                const localOptVals = Object.values(qd.question?.options || {}).filter(Boolean).sort().join("||");
+                const isShuffled = Boolean(
+                  loaded.optionsShuffled ||
+                    qd.question?.optionsShuffled ||
+                    (origOptVals &&
+                      origOptVals === localOptVals &&
+                      JSON.stringify(qd.question?.options || {}) !== JSON.stringify(freshQ.options || {}))
+                );
+
+                const freshOptions = isShuffled
+                  ? qd.question.options
+                  : freshQ.options && Object.keys(freshQ.options).length > 0
+                  ? freshQ.options
+                  : qd.question.options;
                 const freshExp = freshQ.explanation || qd.question.explanation;
-                const freshAnswer = freshQ.officialAnswer || qd.question.officialAnswer || qd.effectiveAnswer;
-                const maxPoints = freshQ.points !== undefined ? freshQ.points : qd.maxPoints || (freshQ.isCloze ? 0.5 : freshQ.type === "multiple_choice" ? 2 : 1);
+                const freshAnswer = isShuffled
+                  ? qd.question.verifiedAnswer || qd.question.officialAnswer || qd.effectiveAnswer
+                  : freshQ.verifiedAnswer || freshQ.officialAnswer || qd.question.officialAnswer || qd.effectiveAnswer;
+                const isFillBlank = (qd.question?.type || freshQ.type) === "fill_in_blank";
+                const maxPoints =
+                  freshQ.points !== undefined
+                    ? freshQ.points
+                    : qd.maxPoints || (freshQ.isCloze ? 0.5 : isFillBlank ? 5 : freshQ.type === "multiple_choice" ? 2 : 1);
                 const userAns = (qd.userAnswer || "").trim();
                 const isUnans = !userAns || userAns === "未作答";
-                const canon = (s?: string) => (s || "").toUpperCase().replace(/[^A-Z]/g, "").split("").sort().join("");
-                const canonUser = canon(userAns);
-                const canonTarget = canon(freshAnswer);
-                const isCorr = !isUnans && loaded.answerMode !== "practice" && canonTarget.length > 0 && canonUser === canonTarget;
+
+                let isCorr = false;
                 let isPartial = false;
-                let pointsEarned = isCorr ? maxPoints : 0;
-                const isPoliticsExam =
-                  loaded.subject === "xutao" ||
-                  /xiaoba|xutao|politics2027|政治|肖八|徐涛/i.test(`${loaded.examId || ""} ${loaded.title || ""}`);
-                if (!isPoliticsExam && !isCorr && !isUnans && loaded.answerMode !== "practice" && freshQ.type === "multiple_choice" && canonUser.length > 0 && canonTarget.length > 0) {
-                  const uLetters = canonUser.split("");
-                  const tLetters = canonTarget.split("");
-                  if (uLetters.every((c) => tLetters.includes(c)) && uLetters.length < tLetters.length) {
-                    isPartial = true;
-                    pointsEarned = Math.round((maxPoints / 2) * 10) / 10;
+                let pointsEarned = 0;
+
+                if (!isUnans && loaded.answerMode !== "practice" && freshAnswer) {
+                  if (isFillBlank) {
+                    isCorr = isFillBlankAnswerMatch(userAns, freshAnswer);
+                    pointsEarned = isCorr ? maxPoints : 0;
+                  } else {
+                    const canonUser = canonicalChoiceAnswer(userAns);
+                    const canonTarget = canonicalChoiceAnswer(freshAnswer);
+                    isCorr = canonUser.length > 0 && canonTarget.length > 0 && canonUser === canonTarget;
+                    pointsEarned = isCorr ? maxPoints : 0;
+                    const isPoliticsExam = isPoliticsExamIdOrTitle(loaded.examId, loaded.title, loaded.subject);
+                    if (!isPoliticsExam && !isCorr && freshQ.type === "multiple_choice" && canonUser.length > 0 && canonTarget.length > 0) {
+                      const uLetters = canonUser.split("");
+                      const tLetters = canonTarget.split("");
+                      if (uLetters.every((c) => tLetters.includes(c)) && uLetters.length < tLetters.length) {
+                        isPartial = true;
+                        pointsEarned = Math.round((maxPoints / 2) * 10) / 10;
+                      }
+                    }
                   }
                 }
 
@@ -186,28 +174,33 @@ export default function ResultPage() {
                   question: {
                     ...qd.question,
                     ...freshQ,
+                    number: qd.question?.number ?? freshQ.number,
+                    originalNumber: qd.question?.originalNumber ?? freshQ.number,
                     options: freshOptions,
+                    optionsShuffled: isShuffled || qd.question?.optionsShuffled,
                     explanation: freshExp,
                     officialAnswer: freshAnswer,
                   },
                 };
               });
 
-              // 补齐所有缺失题目（避免旧缓存缺题或重复题号导致总数/明细不一致）
-              freshQuestions.forEach((fq) => {
-                if (!existingNums.has(fq.number)) {
-                  newDetails.push({
-                    question: fq,
-                    userAnswer: "",
-                    effectiveAnswer: fq.officialAnswer || "见题目设定",
-                    isCorrect: false,
-                    pointsEarned: 0,
-                    maxPoints: fq.points !== undefined ? fq.points : fq.isCloze ? 0.5 : fq.type === "multiple_choice" ? 2 : 1,
-                    isUnanswered: true,
-                  });
-                  existingNums.add(fq.number);
-                }
-              });
+              // 仅对历史残缺的 2012 英语一旧缓存补齐缺失题目；绝不把用户主动选择的“部分/范围练习”强行补成 0 分未作答
+              if (isMissingQuestions && !loaded.isPartialSelection) {
+                freshQuestions.forEach((fq) => {
+                  if (!existingNums.has(fq.number)) {
+                    newDetails.push({
+                      question: fq,
+                      userAnswer: "",
+                      effectiveAnswer: fq.officialAnswer || "见题目设定",
+                      isCorrect: false,
+                      pointsEarned: 0,
+                      maxPoints: fq.points !== undefined ? fq.points : fq.isCloze ? 0.5 : fq.type === "multiple_choice" ? 2 : 1,
+                      isUnanswered: true,
+                    });
+                    existingNums.add(fq.number);
+                  }
+                });
+              }
 
               // 按题号升序排序保证题号连续无跳号
               newDetails.sort((a, b) => (a.question?.number || 0) - (b.question?.number || 0));

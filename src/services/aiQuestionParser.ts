@@ -1,5 +1,6 @@
 import { Question, OptionKey } from "../types/question";
 import { AiConfig } from "../types/aiConfig";
+import { resolveAiCredentials } from "../lib/server/aiSecurity";
 
 export interface AiParseResult {
   questions: Question[];
@@ -137,26 +138,15 @@ export async function parseQuestionsWithAi(
 ): Promise<AiParseResult | null> {
   const clientConfig = options?.clientConfig;
 
-  // Resolve config: client override > server env
-  const apiKey =
-    clientConfig?.apiKey?.trim() ||
-    process.env.ANTIGRAVITY_API_KEY ||
-    process.env.GEMINI_API_KEY ||
-    process.env.GOOGLE_API_KEY ||
-    process.env.AI_API_KEY ||
-    process.env.OCR_API_KEY;
-
-  const baseUrl =
-    clientConfig?.baseUrl?.trim() ||
-    process.env.AI_BASE_URL ||
-    (process.env.GEMINI_API_KEY || process.env.GOOGLE_API_KEY || process.env.ANTIGRAVITY_API_KEY
-      ? "https://generativelanguage.googleapis.com/v1beta/openai/"
-      : "https://generativelanguage.googleapis.com/v1beta/openai/");
-
-  const model =
-    clientConfig?.model?.trim() ||
-    process.env.AI_MODEL ||
-    (baseUrl.includes("generativelanguage") ? "gemini-3.6-flash" : "deepseek-chat");
+  // Resolve config safely (blocks SSRF & protects server keys)
+  const resolved = resolveAiCredentials(clientConfig);
+  if (resolved.ssrfError) {
+    console.warn(`[AI-PARSER] Blocked unsafe baseUrl: ${resolved.ssrfError}`);
+    return { questions: [], modelUsed: resolved.model || "blocked", error: resolved.ssrfError };
+  }
+  const apiKey = resolved.apiKey;
+  const baseUrl = resolved.baseUrl;
+  const model = resolved.model;
 
   if (!apiKey && !baseUrl.includes("localhost") && !baseUrl.includes("127.0.0.1")) {
     console.warn("[AI-PARSER] No API Key provided and not a local endpoint. Skipping AI parse.");
@@ -255,11 +245,11 @@ ${text.slice(0, 45000)}
       ? baseUrl
       : `${baseUrl.replace(/\/+$/, "")}/chat/completions`;
 
-    // Candidate models to try in order (if 3.8 or 3.6 hits 503 high demand, fallback to 3.5)
+    // Candidate models to try in order (if 2.5-pro hits overload/404, fallback to 2.5-flash)
     const modelsToTry = [targetModel];
     if (baseUrl.includes("generativelanguage")) {
-      if ((targetModel.includes("3.8") || targetModel.includes("3.6")) && !modelsToTry.includes("gemini-3.5-flash")) {
-        modelsToTry.push("gemini-3.5-flash");
+      if (targetModel !== "gemini-2.5-flash") {
+        modelsToTry.push("gemini-2.5-flash");
       }
     }
 

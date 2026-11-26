@@ -43,6 +43,8 @@ export interface Question {
   // Cloze test (完形填空) support
   isCloze?: boolean;
   clozeBlankNumber?: number;
+  // Option shuffle tracking (prevents result hydration from overwriting shuffled options/answers)
+  optionsShuffled?: boolean;
 }
 
 export interface ParseResult {

@@ -28,6 +28,11 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: "未上传试卷文件" }, { status: 400 });
     }
 
+    const MAX_UPLOAD_BYTES = 25 * 1024 * 1024;
+    if (file.size > MAX_UPLOAD_BYTES || (answerFile && answerFile.size > MAX_UPLOAD_BYTES)) {
+      return NextResponse.json({ error: "单个上传文件大小不能超过 25 MB" }, { status: 413 });
+    }
+
     const fileName = file.name;
     const fileSize = file.size;
     const fileBuffer = Buffer.from(await file.arrayBuffer());
@@ -157,7 +162,7 @@ export async function POST(req: NextRequest) {
             console.warn(`[API/PARSE] AI parser returned null or 0 questions. Falling back to local rule engine.`);
             const rawErr = aiResult?.error || "";
             if (rawErr.includes("503") || rawErr.includes("high demand") || rawErr.includes("UNAVAILABLE")) {
-              parserWarning = `Google AI 官方服务器当前瞬时高负荷繁忙 (HTTP 503: High Demand)，系统已为您自动无缝切换为本地规则引擎成功解析。您可直接核对试题开始答题，或在 AI 配置中切换备选模型（如 gemini-3.5-flash / DeepSeek）重新尝试。`;
+              parserWarning = `Google AI 官方服务器当前瞬时高负荷繁忙 (HTTP 503: High Demand)，系统已为您自动无缝切换为本地规则引擎成功解析。您可直接核对试题开始答题，或在 AI 配置中切换备选模型（如 gemini-2.5-flash / DeepSeek）重新尝试。`;
             } else if (rawErr.includes("429")) {
               parserWarning = `AI 接口触发请求速率限制 (HTTP 429 Too Many Requests)，已自动切换为本地规则引擎解析。`;
             } else if (rawErr.includes("404")) {

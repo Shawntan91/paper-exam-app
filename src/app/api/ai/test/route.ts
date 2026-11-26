@@ -1,27 +1,19 @@
 import { NextRequest, NextResponse } from "next/server";
+import { resolveAiCredentials } from "@/lib/server/aiSecurity";
 
 export async function POST(req: NextRequest) {
   try {
     const body = await req.json();
-    const { apiKey, baseUrl, model } = body;
+    const { apiKey, baseUrl, model } = body || {};
 
-    const resolvedKey =
-      apiKey?.trim() ||
-      process.env.ANTIGRAVITY_API_KEY ||
-      process.env.GEMINI_API_KEY ||
-      process.env.GOOGLE_API_KEY ||
-      process.env.AI_API_KEY ||
-      process.env.OCR_API_KEY;
-    const resolvedBaseUrl =
-      baseUrl?.trim() ||
-      process.env.AI_BASE_URL ||
-      (process.env.GEMINI_API_KEY || process.env.GOOGLE_API_KEY || process.env.ANTIGRAVITY_API_KEY
-        ? "https://generativelanguage.googleapis.com/v1beta/openai/"
-        : "https://generativelanguage.googleapis.com/v1beta/openai/");
-    const resolvedModel =
-      model?.trim() ||
-      process.env.AI_MODEL ||
-      (resolvedBaseUrl.includes("generativelanguage") ? "gemini-3.6-flash" : "deepseek-chat");
+    const resolved = resolveAiCredentials({ apiKey, baseUrl, model });
+    if (resolved.ssrfError) {
+      return NextResponse.json({ ok: false, error: resolved.ssrfError }, { status: 400 });
+    }
+
+    const resolvedKey = resolved.apiKey;
+    const resolvedBaseUrl = resolved.baseUrl;
+    const resolvedModel = resolved.model;
 
     if (!resolvedKey && !resolvedBaseUrl.includes("localhost") && !resolvedBaseUrl.includes("127.0.0.1")) {
       return NextResponse.json(

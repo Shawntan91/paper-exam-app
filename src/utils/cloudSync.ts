@@ -22,6 +22,7 @@ export type SyncStatus =
 const META_KEY = 'paper_sync_meta_v1';
 const DEVICE_KEY = 'paper_sync_device_id';
 const MAX_VALUE_BYTES = 2 * 1024 * 1024;
+const MAX_RECORDS_BATCH = 400;
 const DEBOUNCE_MS = 8000;
 const FETCH_TIMEOUT_MS = 12000;
 
@@ -36,6 +37,7 @@ interface SyncMeta {
   migrated: boolean;
   keys: Record<string, KeyMeta>;
   deleted: Record<string, number>;
+  dirty?: Record<string, number>;
 }
 
 export interface ServerRecord {
@@ -131,7 +133,14 @@ interface LoadedMeta {
 }
 
 function loadMeta(userId: number): LoadedMeta {
-  const fresh = (): SyncMeta => ({ userId, deviceId: getDeviceId(), keys: {}, deleted: {}, migrated: false });
+  const fresh = (): SyncMeta => ({
+    userId,
+    deviceId: getDeviceId(),
+    keys: {},
+    deleted: {},
+    dirty: {},
+    migrated: false,
+  });
   try {
     const raw = safeGet(META_KEY);
     if (raw) {
@@ -145,6 +154,7 @@ function loadMeta(userId: number): LoadedMeta {
               migrated: !!parsed.migrated,
               keys: parsed.keys,
               deleted: parsed.deleted || {},
+              dirty: parsed.dirty || {},
             },
             hadPriorUserSync: false,
           };
@@ -269,40 +279,61 @@ export async function logout(): Promise<void> {
 
 function collectLocalRecords(meta: SyncMeta): ServerRecord[] {
   const out: ServerRecord[] = [];
+  const presentKeys = new Set<string>();
+  const now = Date.now();
   try {
     for (let i = 0; i < window.localStorage.length; i++) {
       const key = window.localStorage.key(i);
       if (!key || !isSyncableKey(key)) continue;
+      presentKeys.add(key);
       const value = safeGet(key);
       if (value === null) continue;
       if (new Blob([value]).size > MAX_VALUE_BYTES) continue;
       const prev = meta.keys[key];
       const h = hashValue(value);
       if (!prev || prev.hash !== h) {
-        out.push({ key, value, updatedAt: prev?.updatedAt ?? Date.now() });
+        const stamped = meta.dirty?.[key] || now;
+        const nextTs = Math.max(stamped, (prev?.updatedAt ?? 0) + 1);
+        out.push({ key, value, updatedAt: nextTs });
       }
     }
   } catch {
     // ignore
   }
-  // 墓碑：本地已删除但服务端可能还留着的键
+  // 墓碑：本地已删除且未重新创建的键，触发删除同步
   for (const [key, deletedAt] of Object.entries(meta.deleted)) {
-    out.push({ key, value: null, updatedAt: deletedAt });
+    if (!presentKeys.has(key)) {
+      const prevAt = meta.keys[key]?.updatedAt ?? 0;
+      out.push({ key, value: null, updatedAt: Math.max(deletedAt, prevAt + 1) });
+    }
   }
   return out;
 }
 
-function applyServerRecords(meta: SyncMeta, records: ServerRecord[]): void {
+function applyServerRecords(
+  meta: SyncMeta,
+  records: ServerRecord[],
+  pendingLocalTimestamps?: Map<string, number>,
+): void {
   suppressHook = true;
   try {
     for (const rec of records) {
+      const localPendingAt = pendingLocalTimestamps?.get(rec.key);
+      if (localPendingAt !== undefined && localPendingAt >= rec.updatedAt) {
+        // 本机有更新的未同步修改/删除，不让较旧的服务端记录覆盖本机
+        continue;
+      }
       const prev = meta.keys[rec.key];
       if (rec.value === null) {
         // 服务端墓碑：只有当本地版本更旧时才删除
         if (!prev || rec.updatedAt > prev.updatedAt) {
           safeRemove(rec.key);
           delete meta.keys[rec.key];
-          meta.deleted[rec.key] = rec.updatedAt;
+          if (meta.dirty) delete meta.dirty[rec.key];
+          // 服务端已确认该键为删除状态，不再需要本地继续重传同一墓碑
+          if (meta.deleted[rec.key] && rec.updatedAt >= meta.deleted[rec.key]) {
+            delete meta.deleted[rec.key];
+          }
         }
         continue;
       }
@@ -310,6 +341,7 @@ function applyServerRecords(meta: SyncMeta, records: ServerRecord[]): void {
         safeSet(rec.key, rec.value);
         meta.keys[rec.key] = { hash: hashValue(rec.value), updatedAt: rec.updatedAt };
         delete meta.deleted[rec.key];
+        if (meta.dirty) delete meta.dirty[rec.key];
       }
     }
   } finally {
@@ -319,12 +351,19 @@ function applyServerRecords(meta: SyncMeta, records: ServerRecord[]): void {
 
 async function postRecords(records: ServerRecord[]): Promise<ServerRecord[]> {
   if (records.length === 0) return [];
-  const data = (await fetchJson('/api/sync', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ deviceId: getDeviceId(), records }),
-  })) as { records?: ServerRecord[] };
-  return Array.isArray(data.records) ? data.records : [];
+  let latestServerRecords: ServerRecord[] = [];
+  for (let i = 0; i < records.length; i += MAX_RECORDS_BATCH) {
+    const chunk = records.slice(i, i + MAX_RECORDS_BATCH);
+    const data = (await fetchJson('/api/sync', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ deviceId: getDeviceId(), records: chunk }),
+    })) as { records?: ServerRecord[] };
+    if (Array.isArray(data.records)) {
+      latestServerRecords = data.records;
+    }
+  }
+  return latestServerRecords;
 }
 
 export async function syncNow(): Promise<void> {
@@ -372,20 +411,54 @@ export async function syncNow(): Promise<void> {
           applyServerRecords(meta, serverRecords);
         }
         meta.migrated = true;
+        meta.dirty = {};
         saveMeta(meta);
       } else {
-        applyServerRecords(meta, serverRecords);
-        const changes = collectLocalRecords(meta);
-        if (changes.length > 0) {
-          const merged = await postRecords(changes);
-          applyServerRecords(meta, merged);
-          // 推送成功的键更新 meta
-          for (const c of changes) {
+        // 先收集本地所有未同步变更与删除墓碑，再与服务端合并，防止本地新建/修改被旧服务端记录覆盖
+        const localChanges = collectLocalRecords(meta);
+        const pendingMap = new Map<string, number>();
+        for (const c of localChanges) {
+          pendingMap.set(c.key, c.updatedAt);
+        }
+        const serverMap = new Map<string, ServerRecord>();
+        for (const s of serverRecords) {
+          serverMap.set(s.key, s);
+        }
+
+        applyServerRecords(meta, serverRecords, pendingMap);
+
+        // 过滤出确实比服务端更新（或服务端尚不存在）的本地变更进行推送
+        const toPush = localChanges.filter((c) => {
+          const srv = serverMap.get(c.key);
+          if (!srv) {
+            // 如果本地是删除墓碑且服务端根本没有此键，无需推送并直接清理本地墓碑
+            if (c.value === null) {
+              delete meta.deleted[c.key];
+              return false;
+            }
+            return true;
+          }
+          if (c.value === null && srv.value === null) {
+            delete meta.deleted[c.key];
+            return false;
+          }
+          return c.updatedAt > srv.updatedAt;
+        });
+
+        if (toPush.length > 0) {
+          const merged = await postRecords(toPush);
+          for (const c of toPush) {
             if (c.value !== null) {
               meta.keys[c.key] = { hash: hashValue(c.value), updatedAt: c.updatedAt };
+              if (meta.dirty) delete meta.dirty[c.key];
             } else {
               delete meta.keys[c.key];
+              delete meta.deleted[c.key];
+              if (meta.dirty) delete meta.dirty[c.key];
             }
+          }
+          if (merged.length > 0) {
+            applyServerRecords(meta, merged);
           }
         }
         saveMeta(meta);
@@ -416,16 +489,23 @@ function installStorageHook(): void {
   ls.__cloudSyncHooked = true;
   window.localStorage.setItem = (key: string, value: string) => {
     rawSet(key, value);
-    if (!suppressHook && isSyncableKey(key) && currentUser) scheduleSync();
+    if (suppressHook || !isSyncableKey(key) || !currentUser) return;
+    const { meta } = loadMeta(currentUser.id);
+    if (!meta.dirty) meta.dirty = {};
+    meta.dirty[key] = Math.max(Date.now(), (meta.keys[key]?.updatedAt ?? 0) + 1);
+    delete meta.deleted[key];
+    rawSet(META_KEY, JSON.stringify(meta));
+    scheduleSync();
   };
   window.localStorage.removeItem = (key: string) => {
     rawRemove(key);
     if (suppressHook || !isSyncableKey(key) || !currentUser) return;
     // 记录墓碑，让删除也能同步到其他设备
     const { meta } = loadMeta(currentUser.id);
-    meta.deleted[key] = Date.now();
+    meta.deleted[key] = Math.max(Date.now(), (meta.keys[key]?.updatedAt ?? 0) + 1);
+    if (meta.dirty) delete meta.dirty[key];
     delete meta.keys[key];
-    saveMeta(meta);
+    rawSet(META_KEY, JSON.stringify(meta));
     scheduleSync();
   };
 }

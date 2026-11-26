@@ -1,5 +1,6 @@
 import { ExamResult } from "../types/exam";
 import { Question } from "../types/question";
+import { isQuestionAnswerMatch } from "./answerUtils";
 
 export interface MistakeItem {
   id: string; // unique ID: `${examId}_${questionId}`
@@ -45,7 +46,10 @@ export function inferSubject(examTitle?: string, examId?: string): string {
   if (
     str.includes("政治") ||
     str.includes("xutao") ||
+    str.includes("xiaoba") ||
+    str.includes("politics2027") ||
     str.includes("徐涛") ||
+    str.includes("肖八") ||
     str.includes("马原") ||
     str.includes("毛中特")
   ) {
@@ -352,9 +356,7 @@ export function getMistakeBank(): MistakeItem[] {
     });
 
     const finalList = cleanedList.filter((item) => {
-      const uAns = (item.userAnswer || "").toUpperCase().replace(/[^A-G]/g, "").split("").sort().join("");
-      const cAns = (item.correctAnswer || "").toUpperCase().replace(/[^A-G]/g, "").split("").sort().join("");
-      if (uAns && cAns && uAns === cAns) {
+      if (isQuestionAnswerMatch(item.userAnswer, item.correctAnswer, item.question?.type)) {
         hasCleaned = true;
         return false;
       }

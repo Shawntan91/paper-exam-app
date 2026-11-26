@@ -1,0 +1,100 @@
+/**
+ * Shared answer canonicalization, fill-in-the-blank normalization,
+ * and subject-specific grading helpers.
+ */
+
+export function isPoliticsExamIdOrTitle(id?: string, title?: string, subject?: string): boolean {
+  if (subject === "xutao") return true;
+  return /xiaoba|xutao|politics2027|政治|肖八|徐涛|腿姐/i.test(`${id || ""} ${title || ""}`);
+}
+
+export function canonicalChoiceAnswer(ans?: string | null): string {
+  if (!ans) return "";
+  return ans
+    .toUpperCase()
+    .replace(/[^A-H]/g, "")
+    .split("")
+    .sort()
+    .join("");
+}
+
+/**
+ * Normalize fill-in-the-blank math/text answers so equivalent notations compare cleanly:
+ * - Strips wrapping `$`, `$$`, `\(...\)`, `\[...\]`
+ * - Converts full-width punctuation to ASCII
+ * - Normalizes `\dfrac` / `\tfrac` -> `\frac`, removes `\left`/`\right` & whitespace
+ * - Simplifies simple flat `\frac{a}{b}` -> `a/b` so `1/2` and `\frac{1}{2}` match
+ */
+export function normalizeFillBlankAnswer(ans?: string | null): string {
+  if (!ans) return "";
+  let s = ans.trim();
+  // Strip outer and inline $ math delimiters
+  s = s.replace(/\$\$/g, "").replace(/\$/g, "").trim();
+  s = s.replace(/^\\\(|\\\)$/g, "").replace(/^\\\[|\\\]$/g, "").trim();
+  // Full-width punctuation -> ASCII
+  const fwMap: Record<string, string> = {
+    "，": ",",
+    "；": ";",
+    "、": ",",
+    "：": ":",
+    "（": "(",
+    "）": ")",
+    "［": "[",
+    "］": "]",
+    "＝": "=",
+    "＋": "+",
+    "－": "-",
+    "−": "-",
+    "／": "/",
+    "π": "\\pi",
+    "∞": "\\infty",
+  };
+  s = s.replace(/[，；、：（）［］＝＋－−／π∞]/g, (ch) => fwMap[ch] || ch);
+  s = s
+    .replace(/\\(?:d|t)frac(?![a-zA-Z])/g, "\\frac")
+    .replace(/\\(?:left|right)(?![a-zA-Z])/g, "")
+    .replace(/\\mathrm\{([^}]*)\}/g, "$1")
+    .replace(/\s+/g, "");
+  // Expand single-char shorthand like \sqrt3 -> \sqrt{3}
+  s = s.replace(/\\sqrt([0-9])/g, "\\sqrt{$1}");
+  // Simplify \frac{a}{b}, \frac13, \frac\pi{16}, \frac{x}2 -> a/b
+  const tok = "(?:\\{[^{}]+\\}|\\\\[a-zA-Z]+|[0-9a-zA-Z])";
+  const fracRe = new RegExp(`\\\\frac(?![a-zA-Z])(${tok})(${tok})`, "g");
+  s = s.replace(fracRe, (_, num: string, den: string) => {
+    const clean = (x: string) => (x.startsWith("{") && x.endsWith("}") ? x.slice(1, -1) : x);
+    return `${clean(num)}/${clean(den)}`;
+  });
+  return s.toLowerCase();
+}
+
+export function isFillBlankAnswerMatch(userAns?: string | null, targetAns?: string | null): boolean {
+  const normUser = normalizeFillBlankAnswer(userAns);
+  if (!normUser) return false;
+  const rawTarget = (targetAns || "").trim();
+  if (!rawTarget) return false;
+
+  // Support alternative answers annotated with `或` / `or`
+  const alternatives = rawTarget
+    .split(/\s*(?:或|\bor\b)\s*/i)
+    .map((part) => normalizeFillBlankAnswer(part))
+    .filter(Boolean);
+
+  if (alternatives.includes(normUser)) {
+    return true;
+  }
+  return normUser === normalizeFillBlankAnswer(rawTarget);
+}
+
+export function isQuestionAnswerMatch(
+  userAns?: string | null,
+  targetAns?: string | null,
+  questionType?: string
+): boolean {
+  if (!userAns || !targetAns) return false;
+  if (questionType === "fill_in_blank") {
+    return isFillBlankAnswerMatch(userAns, targetAns);
+  }
+  const u = canonicalChoiceAnswer(userAns);
+  const c = canonicalChoiceAnswer(targetAns);
+  return u.length > 0 && c.length > 0 && u === c;
+}

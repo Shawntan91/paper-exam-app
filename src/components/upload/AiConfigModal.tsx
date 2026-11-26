@@ -262,9 +262,8 @@ export const AiConfigModal: React.FC<AiConfigModalProps> = ({
               <div className="mt-2 p-2.5 bg-gradient-to-r from-blue-50 to-indigo-50 border border-blue-200/80 rounded-xl text-xs text-blue-900 flex items-start gap-2">
                 <Sparkles className="w-4 h-4 text-blue-600 shrink-0 mt-0.5" />
                 <div className="leading-relaxed text-[11px]">
-                  <strong>Google Antigravity 说明：</strong>
-                  Antigravity 的核心智能由 Google DeepMind <strong>Gemini 3.6 Flash / Pro</strong> 驱动。
-                  支持超长上下文与官方 OpenAI 兼容接口，点击上方「获取密钥」前往 Google AI Studio 即可免费获取 API Key（以 AIza 开头）。
+                  <strong>Google Gemini 说明：</strong>
+                  支持官方 OpenAI 兼容接口（推荐 <strong>Gemini 2.5 Flash / Pro</strong>），具备超长上下文与高精度公式解析能力。点击上方「获取密钥」前往 Google AI Studio 即可获取 API Key（以 AIza 开头）。
                 </div>
               </div>
             )}
@@ -287,14 +286,14 @@ export const AiConfigModal: React.FC<AiConfigModalProps> = ({
               <div className="flex items-center justify-between mb-1">
                 <label className="text-xs font-bold text-slate-700">模型名称 (Model)：</label>
                 {config.provider === "antigravity" && (
-                  <span className="text-[10px] text-blue-600 font-medium">推荐使用 3.6-flash</span>
+                  <span className="text-[10px] text-blue-600 font-medium">推荐使用 gemini-2.5-flash</span>
                 )}
               </div>
               <input
                 type="text"
                 value={config.model}
                 onChange={(e) => setConfig({ ...config, model: e.target.value })}
-                placeholder="gemini-3.6-flash / deepseek-chat"
+                placeholder="gemini-2.5-flash / deepseek-chat"
                 className="w-full px-3 py-2 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-blue-500 text-xs font-mono text-slate-800"
               />
               {/* Quick model tags */}
@@ -302,9 +301,9 @@ export const AiConfigModal: React.FC<AiConfigModalProps> = ({
                 <div className="flex flex-wrap items-center gap-1.5 mt-1.5">
                   <span className="text-[10px] text-slate-400">快速切换:</span>
                   {[
-                    { label: "gemini-3.5-flash (稳定推荐)", value: "gemini-3.5-flash" },
-                    { label: "gemini-3.8-flash (主力最新)", value: "gemini-3.8-flash" },
-                    { label: "gemini-3.6-flash", value: "gemini-3.6-flash" },
+                    { label: "gemini-2.5-flash (稳定推荐)", value: "gemini-2.5-flash" },
+                    { label: "gemini-2.5-pro (高精度)", value: "gemini-2.5-pro" },
+                    { label: "gemini-2.0-flash", value: "gemini-2.0-flash" },
                   ].map((m) => (
                     <button
                       key={m.value}

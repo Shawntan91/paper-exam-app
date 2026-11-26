@@ -1,43 +1,35 @@
 import { NextRequest, NextResponse } from "next/server";
-import fs from "fs";
-import path from "path";
+import { loadJsonCached } from "@/lib/server/dataLoader";
+import { resolveAiCredentials } from "@/lib/server/aiSecurity";
+
+const EXPLANATION_BANK_MAP: { prefix: string; file: string }[] = [
+  { prefix: "xutao-", file: "xutaoExams.json" },
+  { prefix: "xiaoba-", file: "xiaobaExams.json" },
+  { prefix: "politics2027-", file: "politicsPredictExams.json" },
+  { prefix: "kaoyan-english-", file: "englishExams.json" },
+  { prefix: "english2-", file: "english2MutualExams.json" },
+  { prefix: "gmat-", file: "gmatEnglishExams.json" },
+  { prefix: "english-day-", file: "gmatEnglishExams.json" },
+  { prefix: "math2027-", file: "math2027Exams.json" },
+  { prefix: "suda858-", file: "suda858Exams.json" },
+];
 
 function hydrateServerExplanation(question: any): string {
   if (question?.explanation && typeof question.explanation === "string" && question.explanation.trim()) {
     return question.explanation;
   }
   const qId = String(question?.id || "");
+  const entry = EXPLANATION_BANK_MAP.find((b) => qId.startsWith(b.prefix));
+  if (!entry) return "";
   try {
-    if (qId.startsWith("xutao-")) {
-      const jsonPath = path.join(process.cwd(), "src", "data", "xutaoExams.json");
-      if (fs.existsSync(jsonPath)) {
-        const sets = JSON.parse(fs.readFileSync(jsonPath, "utf8"));
-        for (const s of sets) {
-          const found = (s.questions || []).find((q: any) => q.id === qId);
-          if (found?.explanation) return found.explanation;
-        }
-      }
-    } else if (qId.startsWith("kaoyan-english-")) {
-      const jsonPath = path.join(process.cwd(), "src", "data", "englishExams.json");
-      if (fs.existsSync(jsonPath)) {
-        const exams = JSON.parse(fs.readFileSync(jsonPath, "utf8"));
-        for (const ex of exams) {
-          const found = (ex.questions || []).find((q: any) => q.id === qId);
-          if (found?.explanation) return found.explanation;
-        }
-      }
-    } else if (qId.startsWith("suda858-")) {
-      const jsonPath = path.join(process.cwd(), "src", "data", "suda858Exams.json");
-      if (fs.existsSync(jsonPath)) {
-        const exams = JSON.parse(fs.readFileSync(jsonPath, "utf8"));
-        for (const ex of exams) {
-          const found = (ex.questions || []).find((q: any) => q.id === qId);
-          if (found?.explanation) return found.explanation;
-        }
-      }
+    const exams = loadJsonCached<any[]>(entry.file);
+    if (!exams) return "";
+    for (const ex of exams) {
+      const found = (ex.questions || []).find((q: any) => q.id === qId);
+      if (found?.explanation) return found.explanation;
     }
   } catch {
-    // ignore file read errors
+    // ignore read errors
   }
   return "";
 }
@@ -59,25 +51,11 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: "缺少题目内容" }, { status: 400 });
     }
 
-    // 1. Resolve API credentials from userConfig or Server Environment
-    const apiKey =
-      userConfig?.apiKey?.trim() ||
-      process.env.AI_API_KEY ||
-      process.env.ANTIGRAVITY_API_KEY ||
-      process.env.GEMINI_API_KEY ||
-      process.env.GOOGLE_API_KEY;
-
-    const baseUrl =
-      userConfig?.baseUrl?.trim() ||
-      process.env.AI_BASE_URL ||
-      (apiKey && apiKey.startsWith("AIzaSy")
-        ? "https://generativelanguage.googleapis.com/v1beta/openai/"
-        : "https://api.openai.com/v1");
-
-    const model =
-      userConfig?.model?.trim() ||
-      process.env.AI_MODEL ||
-      (baseUrl.includes("generativelanguage") ? "gemini-3.6-flash" : "gpt-4o-mini");
+    // 1. Resolve API credentials safely (blocks SSRF & protects server keys)
+    const resolved = resolveAiCredentials(userConfig);
+    const apiKey = resolved.ssrfError ? undefined : resolved.apiKey;
+    const baseUrl = resolved.baseUrl;
+    const model = resolved.model;
 
     // Infer subject if not explicitly passed
     const detectedSubject = inferSubject(subject, examTitle, question);

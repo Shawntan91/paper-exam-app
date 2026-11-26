@@ -1,6 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import path from "path";
-import fs from "fs";
+import { loadJsonCached } from "@/lib/server/dataLoader";
 
 export async function GET(req: NextRequest) {
   try {
@@ -11,21 +10,13 @@ export async function GET(req: NextRequest) {
     const listOnly = searchParams.get("list") === "true";
     const allExams = searchParams.get("all") === "true";
 
-    const jsonPath = path.join(
-      process.cwd(),
-      "src",
-      "data",
-      "english2MutualExams.json"
-    );
-
-    if (!fs.existsSync(jsonPath)) {
+    const allSets = loadJsonCached<any[]>("english2MutualExams.json");
+    if (!allSets) {
       return NextResponse.json(
         { error: "英语二互刷题库数据文件未找到" },
         { status: 404 }
       );
     }
-
-    const allSets = JSON.parse(fs.readFileSync(jsonPath, "utf8"));
 
     if (allExams) {
       return NextResponse.json({ exams: allSets });

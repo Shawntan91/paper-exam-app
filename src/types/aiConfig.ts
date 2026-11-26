@@ -20,10 +20,10 @@ export interface ProviderPreset {
 
 export const AI_PROVIDER_PRESETS: Record<AiProvider, ProviderPreset> = {
   antigravity: {
-    name: "Google Antigravity (Gemini 3.6 Flash / Pro)",
+    name: "Google Gemini (2.5 Flash / Pro)",
     provider: "antigravity",
     defaultBaseUrl: "https://generativelanguage.googleapis.com/v1beta/openai/",
-    defaultModel: "gemini-3.6-flash",
+    defaultModel: "gemini-2.5-flash",
     placeholderKey: "AIzaSy...",
     docUrl: "https://aistudio.google.com/apikey",
     recommended: true,
@@ -106,9 +106,9 @@ export function loadStoredAiConfig(): AiConfig {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (raw) {
       const parsed = JSON.parse(raw);
-      // Automatically migrate deprecated Google Gemini models to gemini-3.6-flash
-      if (parsed.model === "gemini-2.5-flash" || parsed.model === "gemini-2.0-flash") {
-        parsed.model = "gemini-3.6-flash";
+      // Migrate legacy non-existent gemini-3.x placeholders to valid gemini-2.5-flash
+      if (/^gemini-3\.\d+-flash$/i.test(String(parsed.model || ""))) {
+        parsed.model = "gemini-2.5-flash";
       }
       return {
         ...getDefaultAiConfig(),

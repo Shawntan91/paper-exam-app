@@ -17,6 +17,8 @@ import {
 } from "@/utils/storage";
 import { Exam } from "@/types/exam";
 import { getVipStatus, isExamFree, VipStatus } from "@/utils/license";
+import { getBuiltinExamApiUrl } from "@/utils/examSubject";
+import { isPoliticsExamIdOrTitle } from "@/utils/answerUtils";
 import ActivationModal from "@/components/common/ActivationModal";
 import DataBackupModal from "@/components/common/DataBackupModal";
 import StudyDashboardBanner from "@/components/home/StudyDashboardBanner";
@@ -161,16 +163,7 @@ export default function HomePage() {
           const { loadExam, saveActiveExam } = await import("@/utils/storage");
           let baseExam = loadExam(canonicalId) || loadExam(item.id);
           if (!baseExam) {
-            let apiUrl = "";
-            if (canonicalId.startsWith("suda858") || canonicalId.includes("858")) {
-              apiUrl = `/api/suda858?id=${encodeURIComponent(canonicalId)}`;
-            } else if (canonicalId.includes("xutao")) {
-              apiUrl = `/api/xutao?id=${encodeURIComponent(canonicalId)}`;
-            } else if (canonicalId.includes("english") || canonicalId.startsWith("eng-")) {
-              apiUrl = `/api/english?id=${encodeURIComponent(canonicalId)}`;
-            } else if (canonicalId.includes("math2027")) {
-              apiUrl = `/api/math2027?id=${encodeURIComponent(canonicalId)}`;
-            }
+            const apiUrl = getBuiltinExamApiUrl(canonicalId.replace(/-retake-.*$/, ""));
             if (apiUrl) {
               const res = await fetch(apiUrl);
               if (res.ok) {
@@ -179,7 +172,7 @@ export default function HomePage() {
                   id: canonicalId,
                   title: data.title || item.title,
                   questions: data.questions || [],
-                  duration: (data.durationMinutes || 60) * 60,
+                  duration: data.duration || (data.durationMinutes || 60) * 60,
                   startTime: Date.now(),
                   answers: {},
                   markedQuestions: [],
@@ -233,22 +226,16 @@ export default function HomePage() {
             }
           }
           let baseExam = loadExam(canonicalId) || loadExam(item.id);
-          if (!baseExam && (canonicalId.includes("kaoyan-english-") || canonicalId.includes("suda858") || canonicalId.includes("xutao") || canonicalId.includes("math2027"))) {
-            const apiUrl = canonicalId.includes("kaoyan-english-")
-              ? `/api/english?id=${encodeURIComponent(canonicalId)}`
-              : canonicalId.includes("suda858")
-              ? `/api/suda858?id=${encodeURIComponent(canonicalId)}`
-              : canonicalId.includes("xutao")
-              ? `/api/xutao?id=${encodeURIComponent(canonicalId)}`
-              : `/api/math2027?id=${encodeURIComponent(canonicalId)}`;
-            const res = await fetch(apiUrl);
+          const overwriteApiUrl = !baseExam ? getBuiltinExamApiUrl(canonicalId.replace(/-retake-.*$/, "")) : null;
+          if (!baseExam && overwriteApiUrl) {
+            const res = await fetch(overwriteApiUrl);
             if (res.ok) {
               const data = await res.json();
               baseExam = {
                 id: canonicalId,
                 title: data.title || item.title,
                 questions: data.questions || [],
-                duration: (data.durationMinutes || 60) * 60,
+                duration: data.duration || (data.durationMinutes || 60) * 60,
                 startTime: Date.now(),
                 answers: {},
                 markedQuestions: [],
@@ -951,7 +938,7 @@ export default function HomePage() {
         return titleLower.includes("数学") || idLower.includes("math");
       }
       if (recentsFilterSubject === "politics") {
-        return titleLower.includes("政治") || titleLower.includes("徐涛") || idLower.includes("xutao");
+        return isPoliticsExamIdOrTitle(item.id, item.title);
       }
       if (recentsFilterSubject === "suda858") {
         return titleLower.includes("858") || titleLower.includes("材料") || idLower.includes("suda858");
@@ -1929,13 +1916,18 @@ export default function HomePage() {
             <div className="grid grid-cols-2 sm:grid-cols-5 gap-2.5">
               {Array.from({ length: 10 }).map((_, idx) => {
                 const setNum = idx + 1;
-                const badge = getExamBadgeStatus(`math2027-set-${setNum}`);
+                const paddedId = `math2027-set-${setNum.toString().padStart(2, "0")}`;
+                const legacyId = `math2027-set-${setNum}`;
+                const paddedBadge = getExamBadgeStatus(paddedId);
+                const legacyBadge = paddedBadge ? null : getExamBadgeStatus(legacyId);
+                const badge = paddedBadge || legacyBadge;
+                const targetId = legacyBadge ? legacyId : paddedId;
                 const isSubmitted = badge?.type === "submitted";
                 const isInProgress = badge?.type === "in_progress";
                 return (
                   <Link
                     key={setNum}
-                    href={isSubmitted ? `/result/${badge?.summary?.resultExamId || `math2027-set-${setNum}`}` : isInProgress ? `/exam/math2027-set-${setNum}` : "/practice/math"}
+                    href={isSubmitted ? `/result/${badge?.summary?.resultExamId || targetId}` : isInProgress ? `/exam/${targetId}` : "/practice/math"}
                     className={`rounded-2xl border transition-all p-3 flex flex-col justify-between group ${
                       isSubmitted
                         ? "bg-gradient-to-b from-emerald-50/80 via-white to-emerald-50/30 border-emerald-300 ring-1 ring-emerald-300/60 shadow-xs"

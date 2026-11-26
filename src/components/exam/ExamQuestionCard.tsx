@@ -38,6 +38,7 @@ export const ExamQuestionCard: React.FC<ExamQuestionCardProps> = ({
     return val !== undefined && val !== null && val.trim() !== "";
   });
   const isMulti = question.type === "multiple_choice";
+  const isFillBlank = question.type === "fill_in_blank";
   const [expandPassage, setExpandPassage] = useState(true);
 
   // Selected array for multi-choice: e.g. ["A", "C"]
@@ -109,6 +110,13 @@ export const ExamQuestionCard: React.FC<ExamQuestionCardProps> = ({
                 <span>📝 完形填空 · 第 {question.clozeBlankNumber || question.number} 空</span>
                 <span className="text-[10px] font-normal text-amber-700">({question.points !== undefined ? question.points : 0.5}分)</span>
               </span>
+            ) : isFillBlank ? (
+              <span className="px-2.5 py-0.5 bg-cyan-100 text-cyan-800 border border-cyan-200 rounded-full text-[11px] sm:text-xs font-bold flex items-center gap-1">
+                <span>填空题</span>
+                <span className="text-[10px] font-medium text-cyan-700">
+                  ({question.points !== undefined ? question.points : 5}分 · 公式/数值)
+                </span>
+              </span>
             ) : isMulti ? (
               <span className="px-2.5 py-0.5 bg-purple-100 text-purple-800 border border-purple-200 rounded-full text-[11px] sm:text-xs font-bold flex items-center gap-1">
                 <span>多项选择题</span>
@@ -158,47 +166,100 @@ export const ExamQuestionCard: React.FC<ExamQuestionCardProps> = ({
           </div>
         )}
 
-        {/* Options */}
-        <div className="space-y-2.5 sm:space-y-3 pt-1">
-          {optionKeys.map((key) => {
-            const optText = question.options[key];
-            if (!optText && key !== "A" && key !== "B") return null;
+        {/* Answer Input: Fill in blank vs Choice options */}
+        {isFillBlank ? (
+          <div className="space-y-3 pt-1">
+            <div>
+              <label className="block text-xs font-semibold text-slate-600 mb-1.5">
+                输入你的答案（支持数值、分数如 1/3 或 LaTeX 如 \frac&#123;1&#125;&#123;3&#125;、\pi）：
+              </label>
+              <input
+                type="text"
+                value={selectedAnswer}
+                onChange={(e) => onSelectAnswer(e.target.value)}
+                placeholder="请输入最终答案，例如：1/3 或 \dfrac{\pi}{4}"
+                className="w-full px-4 py-3 rounded-xl border border-slate-300 bg-white text-slate-900 font-mono text-sm sm:text-base focus:outline-none focus:ring-2 focus:ring-cyan-500 focus:border-cyan-500 transition"
+              />
+            </div>
 
-            const isSelected = isMulti ? selectedArray.includes(key) : selectedAnswer === key;
+            <div className="flex flex-wrap items-center gap-1.5 text-xs">
+              <span className="text-slate-400 mr-1">快捷符号:</span>
+              {[
+                { label: "分数 \\frac{}{}", insert: "\\frac{}{}" },
+                { label: "根号 \\sqrt{}", insert: "\\sqrt{}" },
+                { label: "π", insert: "\\pi" },
+                { label: "e^", insert: "e^{}" },
+                { label: "+C", insert: "+C" },
+                { label: "ln", insert: "\\ln" },
+              ].map((btn) => (
+                <button
+                  key={btn.label}
+                  type="button"
+                  onClick={() => onSelectAnswer(`${selectedAnswer}${btn.insert}`)}
+                  className="px-2 py-1 rounded-lg border border-slate-200 bg-slate-50 hover:bg-cyan-50 hover:border-cyan-300 text-slate-700 font-mono transition"
+                >
+                  {btn.label}
+                </button>
+              ))}
+            </div>
 
-            return (
-              <button
-                key={key}
-                type="button"
-                onClick={() => handleOptionClick(key)}
-                className={`w-full text-left p-3 sm:p-4 rounded-xl border flex items-start gap-3 sm:gap-4 transition group ${
-                  isSelected
-                    ? isMulti
-                      ? "border-purple-600 bg-purple-50/70 text-purple-900 shadow-sm"
-                      : "border-blue-600 bg-blue-50/70 text-blue-900 shadow-sm"
-                    : "border-slate-200 hover:border-blue-300 hover:bg-slate-50/70 text-slate-800"
-                }`}
-              >
-                <div
-                  className={`w-6 h-6 sm:w-7 sm:h-7 flex items-center justify-center font-bold text-xs sm:text-sm flex-shrink-0 transition ${
-                    isMulti ? "rounded-lg" : "rounded-full"
-                  } ${
+            {selectedAnswer.trim() && (
+              <div className="p-3 rounded-xl bg-slate-50 border border-slate-200 text-sm">
+                <span className="text-xs font-semibold text-slate-500 mr-2">公式预览：</span>
+                <MathText
+                  content={
+                    selectedAnswer.includes("$")
+                      ? selectedAnswer
+                      : /[\\^_{}]/.test(selectedAnswer)
+                      ? `$${selectedAnswer}$`
+                      : selectedAnswer
+                  }
+                />
+              </div>
+            )}
+          </div>
+        ) : (
+          <div className="space-y-2.5 sm:space-y-3 pt-1">
+            {optionKeys.map((key) => {
+              const optText = question.options[key];
+              if (!optText && key !== "A" && key !== "B") return null;
+
+              const isSelected = isMulti ? selectedArray.includes(key) : selectedAnswer === key;
+
+              return (
+                <button
+                  key={key}
+                  type="button"
+                  onClick={() => handleOptionClick(key)}
+                  className={`w-full text-left p-3 sm:p-4 rounded-xl border flex items-start gap-3 sm:gap-4 transition group ${
                     isSelected
                       ? isMulti
-                        ? "bg-purple-600 text-white shadow-sm"
-                        : "bg-blue-600 text-white shadow-sm"
-                      : "bg-white border border-slate-300 text-slate-600 group-hover:border-blue-400 group-hover:text-blue-600"
+                        ? "border-purple-600 bg-purple-50/70 text-purple-900 shadow-sm"
+                        : "border-blue-600 bg-blue-50/70 text-blue-900 shadow-sm"
+                      : "border-slate-200 hover:border-blue-300 hover:bg-slate-50/70 text-slate-800"
                   }`}
                 >
-                  {isSelected && isMulti ? <Check className="w-3.5 h-3.5 stroke-[3]" /> : key}
-                </div>
-                <div className="flex-1 pt-0.5 text-sm sm:text-base leading-relaxed">
-                  <MathText content={optText || "(无内容)"} />
-                </div>
-              </button>
-            );
-          })}
-        </div>
+                  <div
+                    className={`w-6 h-6 sm:w-7 sm:h-7 flex items-center justify-center font-bold text-xs sm:text-sm flex-shrink-0 transition ${
+                      isMulti ? "rounded-lg" : "rounded-full"
+                    } ${
+                      isSelected
+                        ? isMulti
+                          ? "bg-purple-600 text-white shadow-sm"
+                          : "bg-blue-600 text-white shadow-sm"
+                        : "bg-white border border-slate-300 text-slate-600 group-hover:border-blue-400 group-hover:text-blue-600"
+                    }`}
+                  >
+                    {isSelected && isMulti ? <Check className="w-3.5 h-3.5 stroke-[3]" /> : key}
+                  </div>
+                  <div className="flex-1 pt-0.5 text-sm sm:text-base leading-relaxed">
+                    <MathText content={optText || "(无内容)"} />
+                  </div>
+                </button>
+              );
+            })}
+          </div>
+        )}
 
         {isMulti && (
           <div className="mt-3 text-xs text-purple-700 bg-purple-50/60 p-2.5 rounded-xl border border-purple-100 flex items-center justify-between">

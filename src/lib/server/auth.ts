@@ -143,7 +143,25 @@ export function resetLoginFailures(ip: string): void {
   loginFailures.delete(ip);
 }
 
+/** In-memory registration rate limit: 10 attempts per IP per 10 minutes. */
+const registerAttempts = new Map<string, { count: number; resetAt: number }>();
+const REGISTER_MAX_ATTEMPTS = 10;
+const REGISTER_WINDOW_MS = 10 * 60 * 1000;
+
+export function registerAllowed(ip: string): boolean {
+  const now = Date.now();
+  const entry = registerAttempts.get(ip);
+  if (!entry || now > entry.resetAt) {
+    registerAttempts.set(ip, { count: 1, resetAt: now + REGISTER_WINDOW_MS });
+    return true;
+  }
+  entry.count += 1;
+  return entry.count <= REGISTER_MAX_ATTEMPTS;
+}
+
 export function getClientIp(req: NextRequest): string {
+  const realIp = req.headers.get('x-real-ip')?.trim();
+  if (realIp) return realIp;
   const forwarded = req.headers.get('x-forwarded-for');
   if (forwarded) return forwarded.split(',')[0].trim();
   return 'unknown';

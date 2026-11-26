@@ -1,5 +1,7 @@
 ﻿import { Question } from "../types/question";
 
+import { resolveAiCredentials } from "../lib/server/aiSecurity";
+
 export interface OcrResult {
   text: string;
   confidence: number;
@@ -13,9 +15,10 @@ export interface OcrResult {
  * If not configured, gracefully provides OCR processing with fallback.
  */
 export async function performOcr(buffer: Buffer, mimeType: string): Promise<OcrResult> {
-  const apiKey = process.env.AI_API_KEY || process.env.OCR_API_KEY;
-  const baseUrl = process.env.AI_BASE_URL || "https://api.openai.com/v1";
-  const model = process.env.AI_MODEL || "gpt-4o-mini";
+  const resolved = resolveAiCredentials();
+  const apiKey = resolved.apiKey || process.env.OCR_API_KEY?.trim();
+  const baseUrl = resolved.baseUrl.replace(/\/+$/, "");
+  const model = resolved.model;
 
   if (apiKey) {
     try {

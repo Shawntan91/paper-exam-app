@@ -20,8 +20,58 @@ import {
   UserExamOptions,
 } from "@/utils/storage";
 import { Exam, ExamSettings } from "@/types/exam";
-import { Question } from "@/types/question";
+import { OptionKey, Question } from "@/types/question";
+import { canonicalChoiceAnswer } from "@/utils/answerUtils";
+import { getBuiltinExamApiUrl, isBuiltinExamId } from "@/utils/examSubject";
 import { Clock, Sliders, Play, Shuffle, Flag, Undo2, CheckSquare, BookmarkCheck, RotateCcw, Sparkles } from "lucide-react";
+
+const ALL_OPT_KEYS: OptionKey[] = ["A", "B", "C", "D", "E", "F", "G", "H"];
+
+function shuffleQuestionOptionsAndRemap(q: Question): Question {
+  if (q.type === "fill_in_blank" || !q.options) return q;
+
+  const presentEntries = ALL_OPT_KEYS
+    .filter((k) => q.options[k] !== undefined && q.options[k] !== null && q.options[k]!.trim() !== "")
+    .map((k) => ({ origKey: k, text: q.options[k]! }));
+
+  if (presentEntries.length <= 1) return q;
+
+  const permuted = [...presentEntries];
+  for (let i = permuted.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [permuted[i], permuted[j]] = [permuted[j], permuted[i]];
+  }
+
+  const targetKeys = presentEntries.map((e) => e.origKey);
+  const newOptions: Question["options"] = {};
+  const origToNew: Record<string, OptionKey> = {};
+
+  permuted.forEach((entry, idx) => {
+    const newKey = targetKeys[idx];
+    newOptions[newKey] = entry.text;
+    origToNew[entry.origKey] = newKey;
+  });
+
+  const remapAnswerStr = (ans?: string | null): string | null | undefined => {
+    if (!ans) return ans;
+    const canon = canonicalChoiceAnswer(ans);
+    if (!canon) return ans;
+    return canon
+      .split("")
+      .map((ch) => origToNew[ch] || ch)
+      .sort()
+      .join("");
+  };
+
+  return {
+    ...q,
+    options: newOptions,
+    officialAnswer: remapAnswerStr(q.officialAnswer),
+    verifiedAnswer: remapAnswerStr(q.verifiedAnswer),
+    aiAnswer: remapAnswerStr(q.aiAnswer),
+    optionsShuffled: true,
+  };
+}
 
 function SettingsForm() {
   const router = useRouter();
@@ -65,17 +115,9 @@ function SettingsForm() {
 
     if (examIdParam) {
       // 优先从官方题库 API 拉取完整试卷（如 858 的 30 题、英语的 45 题、政治的 33 题），确保“题库总计”永不被随机抽题会话改写
-      const isBuiltin =
-        examIdParam.startsWith("suda858") ||
-        examIdParam.includes("858") ||
-        examIdParam.startsWith("xutao") ||
-        examIdParam.includes("xutao") ||
-        examIdParam.startsWith("xiaoba") ||
-        examIdParam.includes("xiaoba") ||
-        examIdParam.includes("english2") ||
-        examIdParam.includes("english") ||
-        examIdParam.startsWith("eng-") ||
-        examIdParam.includes("math2027");
+      const cleanExamId = examIdParam.replace(/-retake-.*$/, "");
+      const apiUrl = getBuiltinExamApiUrl(cleanExamId);
+      const isBuiltin = Boolean(apiUrl) || isBuiltinExamId(cleanExamId);
 
       const existing = loadExam(examIdParam);
       if (existing) {
@@ -112,36 +154,21 @@ function SettingsForm() {
         }
       }
 
-      if (isBuiltin) {
+      if (isBuiltin && apiUrl) {
         let isSubscribed = true;
         (async () => {
           try {
-            let apiUrl = "";
-            if (examIdParam.startsWith("suda858") || examIdParam.includes("858")) {
-              apiUrl = `/api/suda858?id=${encodeURIComponent(examIdParam.replace(/-retake-.*$/, ""))}`;
-            } else if (examIdParam.startsWith("xutao") || examIdParam.includes("xutao")) {
-              apiUrl = `/api/xutao?id=${encodeURIComponent(examIdParam.replace(/-retake-.*$/, ""))}`;
-            } else if (examIdParam.startsWith("xiaoba") || examIdParam.includes("xiaoba")) {
-              apiUrl = `/api/xiaoba?id=${encodeURIComponent(examIdParam.replace(/-retake-.*$/, ""))}`;
-            } else if (examIdParam.includes("english2")) {
-              apiUrl = `/api/english2-mutual?id=${encodeURIComponent(examIdParam.replace(/^ielts-/, ""))}`;
-            } else if (examIdParam.includes("english") || examIdParam.startsWith("eng-")) {
-              apiUrl = `/api/english?id=${encodeURIComponent(examIdParam)}`;
-            } else if (examIdParam.includes("math2027")) {
-              apiUrl = `/api/math2027?id=${encodeURIComponent(examIdParam.replace(/-retake-.*$/, ""))}`;
-            }
-            if (apiUrl) {
-              const res = await fetch(apiUrl);
-              if (res.ok) {
-                const data = await res.json();
-                const qs = data.questions || [];
-                if (qs.length > 0 && isSubscribed) {
-                  setRawQuestions(qs);
-                  setTitle(data.title || "在线选择题练习");
-                  setAnswerMode("official");
-                  setCustomCount(Math.min(10, qs.length));
-                  return;
-                }
+            const res = await fetch(apiUrl);
+            if (res.ok) {
+              const data = await res.json();
+              const qs = data.questions || [];
+              if (qs.length > 0 && isSubscribed) {
+                setNoExamContext(false);
+                setRawQuestions(qs);
+                setTitle(data.title || "在线选择题练习");
+                setAnswerMode("official");
+                setCustomCount(Math.min(10, qs.length));
+                return;
               }
             }
           } catch {}
@@ -201,43 +228,6 @@ function SettingsForm() {
           isSubscribed = false;
         };
       }
-    }
-
-    if (questionsToUse.length === 0 && examIdParam) {
-      let isSubscribed = true;
-      (async () => {
-        try {
-          let apiUrl = "";
-          if (examIdParam.startsWith("suda858") || examIdParam.includes("858")) {
-            apiUrl = `/api/suda858?id=${encodeURIComponent(examIdParam)}`;
-          } else if (examIdParam.startsWith("xutao") || examIdParam.includes("xutao")) {
-            apiUrl = `/api/xutao?id=${encodeURIComponent(examIdParam)}`;
-          } else if (examIdParam.startsWith("xiaoba") || examIdParam.includes("xiaoba")) {
-            apiUrl = `/api/xiaoba?id=${encodeURIComponent(examIdParam)}`;
-          } else if (examIdParam.includes("english") || examIdParam.startsWith("eng-")) {
-            apiUrl = `/api/english?id=${encodeURIComponent(examIdParam)}`;
-          }
-          if (apiUrl) {
-            const res = await fetch(apiUrl);
-            if (res.ok) {
-              const data = await res.json();
-              const qs = data.questions || [];
-              if (qs.length > 0 && isSubscribed) {
-                setNoExamContext(false);
-                setRawQuestions(qs);
-                setTitle(data.title || "在线选择题练习");
-                setAnswerMode("official");
-                setCustomCount(Math.min(10, qs.length));
-                return;
-              }
-            }
-          }
-        } catch {}
-        if (isSubscribed) setNoExamContext(true);
-      })();
-      return () => {
-        isSubscribed = false;
-      };
     }
 
     if (questionsToUse.length === 0) {
@@ -472,24 +462,13 @@ function SettingsForm() {
     }
 
     const finalQuestions: Question[] = pool.map((q, idx) => {
-      let options = { ...q.options };
-      if (shuffleOptions) {
-        const entries = Object.entries(options);
-        const shuffledValues = entries.map(([, v]) => v).sort(() => Math.random() - 0.5);
-        options = {
-          A: shuffledValues[0] || "",
-          B: shuffledValues[1] || "",
-          C: shuffledValues[2] || "",
-          D: shuffledValues[3] || "",
-        };
-      }
+      const processed = shuffleOptions ? shuffleQuestionOptionsAndRemap(q) : { ...q, options: { ...q.options } };
       return {
-        ...q,
-        originalNumber: q.originalNumber || q.number,
+        ...processed,
+        originalNumber: processed.originalNumber || processed.number,
         clozeBlankNumber:
-          q.clozeBlankNumber || (q.isCloze ? q.originalNumber || q.number : undefined),
+          processed.clozeBlankNumber || (processed.isCloze ? processed.originalNumber || processed.number : undefined),
         number: idx + 1,
-        options,
       };
     });
 
@@ -535,6 +514,7 @@ function SettingsForm() {
       questions: finalQuestions,
       masterQuestions: rawQuestions,
       originalTotalQuestions: rawQuestions.length,
+      isPartialSelection: finalQuestions.length < rawQuestions.length,
       duration: durationMinutes * 60,
       startTime: Date.now(),
       answers: keepPastAnswers && existingAnswers ? existingAnswers : {},
