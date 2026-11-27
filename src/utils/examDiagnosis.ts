@@ -6,6 +6,80 @@ export interface DimensionStat {
   maxScore?: number;
 }
 
+export type PoliticsDimension =
+  | "马原"
+  | "毛中特与新思想"
+  | "近代史纲要"
+  | "思修法基"
+  | "时政";
+
+export const POLITICS_FIVE_DIMENSIONS: PoliticsDimension[] = [
+  "马原",
+  "毛中特与新思想",
+  "近代史纲要",
+  "思修法基",
+  "时政",
+];
+
+export const POLITICS_DIMENSION_RANGES: Record<PoliticsDimension, string> = {
+  马原: "单选 1–4 · 多选 17–21",
+  毛中特与新思想: "单选 5–9 · 多选 22–26",
+  近代史纲要: "单选 10–13 · 多选 27–29",
+  思修法基: "单选 14 · 多选 30–31",
+  时政: "单选 15–16 · 多选 32–33",
+};
+
+/**
+ * 按考研政治 33 道客观题标准题序划分五大板块（5 维图）：
+ * 马原（1–4, 17–21）、毛中特与新思想（5–9, 22–26）、近代史纲要（10–13, 27–29）、
+ * 思修法基（14, 30–31）、时政（15–16, 32–33）。
+ */
+export function classifyPoliticsDimensionByNumber(
+  questionNumber: number
+): PoliticsDimension {
+  if (
+    (questionNumber >= 1 && questionNumber <= 4) ||
+    (questionNumber >= 17 && questionNumber <= 21)
+  ) {
+    return "马原";
+  }
+  if (
+    (questionNumber >= 5 && questionNumber <= 9) ||
+    (questionNumber >= 22 && questionNumber <= 26)
+  ) {
+    return "毛中特与新思想";
+  }
+  if (
+    (questionNumber >= 10 && questionNumber <= 13) ||
+    (questionNumber >= 27 && questionNumber <= 29)
+  ) {
+    return "近代史纲要";
+  }
+  if (
+    questionNumber === 14 ||
+    (questionNumber >= 30 && questionNumber <= 31)
+  ) {
+    return "思修法基";
+  }
+  return "时政";
+}
+
+export function extractCanonicalPoliticsQuestionNumber(
+  questionNumber: number,
+  originalNumber?: number,
+  questionId?: string
+): number {
+  if (originalNumber && originalNumber >= 1 && originalNumber <= 33) {
+    return originalNumber;
+  }
+  const idNumMatch = questionId?.match(/(?:^|[-_])q(\d+)$/i);
+  if (idNumMatch) {
+    const parsed = parseInt(idNumMatch[1], 10);
+    if (parsed >= 1 && parsed <= 33) return parsed;
+  }
+  return questionNumber;
+}
+
 export interface StrongestDimensionResult {
   hasAdvantage: boolean;
   dimensionName?: string;

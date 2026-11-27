@@ -11,7 +11,14 @@ import { ExamResult } from "@/types/exam";
 import { Question } from "@/types/question";
 import { loadExamResult, updateStoredExamResultSilent, getRecentExams, RecentExamItem } from "@/utils/storage";
 import { convertQuestionDetailsToMistakes, getMistakeBank } from "@/utils/mistakeBank";
-import { evaluateStrongestDimension } from "@/utils/examDiagnosis";
+import {
+  evaluateStrongestDimension,
+  POLITICS_FIVE_DIMENSIONS,
+  POLITICS_DIMENSION_RANGES,
+  PoliticsDimension,
+  classifyPoliticsDimensionByNumber,
+  extractCanonicalPoliticsQuestionNumber,
+} from "@/utils/examDiagnosis";
 import { getBuiltinExamApiUrl, isBuiltinExamId, isLegacyIncomplete2012EnglishOne } from "@/utils/examSubject";
 import { canonicalChoiceAnswer, isFillBlankAnswerMatch, isPoliticsExamIdOrTitle } from "@/utils/answerUtils";
 import {
@@ -429,7 +436,30 @@ export default function ResultPage() {
           const isKaoyanEng =
             (result.examId.includes("kaoyan-english") || (result.title.includes("考研英语") && result.title.includes("一"))) &&
             !result.examId.includes("english2");
-          const buckets = new Map<string, { total: number; correct: number; wrong: number }>();
+          const isPolitics =
+            !is858 &&
+            !isKaoyanEng &&
+            isPoliticsExamIdOrTitle(result.examId, result.title, result.subject);
+          const usePoliticsFiveDims =
+            isPolitics &&
+            (isBuiltinExamId(result.examId.replace(/-retake-.*$/, "")) ||
+              totalCount >= 25 ||
+              result.questionDetails.some(
+                (d) =>
+                  Boolean(d.question.originalNumber) ||
+                  /-q\d+$/i.test(d.question.id || "")
+              ));
+
+          const buckets = new Map<
+            string,
+            { total: number; correct: number; wrong: number; score: number; maxScore: number }
+          >();
+          if (usePoliticsFiveDims) {
+            for (const dimName of POLITICS_FIVE_DIMENSIONS) {
+              buckets.set(dimName, { total: 0, correct: 0, wrong: 0, score: 0, maxScore: 0 });
+            }
+          }
+
           for (const d of result.questionDetails) {
             const text = `${d.question.passageTitle || ""} ${d.question.content || ""}`;
             let dim = "综合核心概念";
@@ -440,13 +470,20 @@ export default function ResultPage() {
               else if (/相图|相律|共晶|包晶|形核|过冷|热力学|铁碳|奥氏体|马氏体/.test(text)) dim = "相平衡与相变";
               else if (/玻璃|陶瓷|高分子|聚合物|烧结/.test(text)) dim = "非金属与高分子";
             } else if (isKaoyanEng) {
-              const qn = d.question.number;
+              const qn = d.question.originalNumber || d.question.number;
               if (qn >= 1 && qn <= 20) dim = "Section I Use of English (完形填空)";
               else if (qn >= 21 && qn <= 25) dim = "Section II Part A · Text 1";
               else if (qn >= 26 && qn <= 30) dim = "Section II Part A · Text 2";
               else if (qn >= 31 && qn <= 35) dim = "Section II Part A · Text 3";
               else if (qn >= 36 && qn <= 40) dim = "Section II Part A · Text 4";
               else dim = "Section II Part B · 新题型";
+            } else if (usePoliticsFiveDims) {
+              const qn = extractCanonicalPoliticsQuestionNumber(
+                d.question.number,
+                d.question.originalNumber,
+                d.question.id
+              );
+              dim = classifyPoliticsDimensionByNumber(qn);
             } else if (d.question.passageTitle) {
               dim = d.question.passageTitle.trim();
             } else if (d.question.type === "multiple_choice") {
@@ -454,18 +491,24 @@ export default function ResultPage() {
             } else {
               dim = "单项选择题";
             }
-            const cur = buckets.get(dim) || { total: 0, correct: 0, wrong: 0 };
+            const cur = buckets.get(dim) || { total: 0, correct: 0, wrong: 0, score: 0, maxScore: 0 };
             cur.total += 1;
             if (d.isCorrect) cur.correct += 1;
             else if (!d.isUnanswered) cur.wrong += 1;
+            const qMax = d.maxPoints ?? (d.question.points !== undefined ? d.question.points : d.question.type === "multiple_choice" ? 2 : 1);
+            cur.maxScore += qMax;
+            cur.score += d.pointsEarned ?? (d.isCorrect ? qMax : 0);
             buckets.set(dim, cur);
           }
-          const dimList = Array.from(buckets.entries());
+          const dimList = Array.from(buckets.entries()).filter(([, stat]) => stat.total > 0);
           const weakDims = dimList.filter(([, v]) => v.wrong > 0).sort((a, b) => (b[1].wrong / b[1].total) - (a[1].wrong / a[1].total));
           const acc = totalCount > 0 ? Math.round((correctCount / totalCount) * 100) : 0;
 
           // Build 3-6 axes for SVG 能力雷达图
           const toShortRadarLabel = (name: string): string => {
+            if (name === "毛中特与新思想") return "毛中特·新思想";
+            if (name === "近代史纲要") return "近代史";
+            if (name === "思修法基") return "思修";
             if (name.includes("完形填空") || name.includes("Use of English")) return "完形填空";
             const textMatch = name.match(/Text\s*(\d+)/i);
             if (textMatch) return `阅读 Text ${textMatch[1]}`;
@@ -538,7 +581,7 @@ export default function ResultPage() {
               .join(" ");
 
             return (
-              <svg viewBox="0 0 220 200" className="w-full max-w-[220px] h-auto mx-auto select-none" aria-label="能力雷达图">
+              <svg viewBox="-16 0 252 200" className="w-full max-w-[244px] h-auto mx-auto select-none" aria-label="能力雷达图">
                 {[0.25, 0.5, 0.75, 1].map((lvl) => {
                   const pts = radarAxes
                     .map((_, idx) => {
@@ -618,12 +661,21 @@ export default function ResultPage() {
                 <div className="md:col-span-8 grid grid-cols-1 sm:grid-cols-2 gap-3">
                   {dimList.map(([dimName, stat]) => {
                     const pct = stat.total > 0 ? Math.round((stat.correct / stat.total) * 100) : 0;
+                    const politicsRange = usePoliticsFiveDims
+                      ? POLITICS_DIMENSION_RANGES[dimName as PoliticsDimension]
+                      : undefined;
                     return (
                       <div key={dimName} className="p-3 rounded-xl bg-slate-50 border border-slate-200/70">
-                        <div className="flex items-center justify-between text-xs mb-1.5 gap-2">
+                        <div className="flex items-center justify-between text-xs mb-1 gap-2">
                           <span className="font-bold text-slate-800 truncate">{dimName}</span>
-                          <span className="font-mono text-slate-600 shrink-0">{stat.correct}/{stat.total} ({pct}%)</span>
+                          <span className="font-mono text-slate-600 shrink-0">
+                            {stat.correct}/{stat.total}题 ({pct}%)
+                            {usePoliticsFiveDims ? ` · ${stat.score}/${stat.maxScore}分` : ""}
+                          </span>
                         </div>
+                        {politicsRange && (
+                          <div className="text-[10px] text-slate-400 mb-1.5">{politicsRange}</div>
+                        )}
                         <div className="w-full h-1.5 bg-slate-200 rounded-full overflow-hidden">
                           <div
                             className={`h-full rounded-full ${pct >= 80 ? "bg-emerald-500" : pct >= 50 ? "bg-amber-500" : "bg-red-500"}`}
