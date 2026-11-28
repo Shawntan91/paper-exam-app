@@ -43,12 +43,21 @@ interface EnglishDayItem {
 export default function EnglishPracticeIndexPage() {
   const router = useRouter();
   const [days, setDays] = useState<EnglishDayItem[]>([]);
+  const [english2Questions, setEnglish2Questions] = useState(340);
   const [loading, setLoading] = useState(true);
   const [statsMap, setStatsMap] = useState<Record<string, any>>({});
   const [selectedDayForModal, setSelectedDayForModal] = useState<EnglishDayItem | null>(null);
 
   useEffect(() => {
     fetchEnglishDays();
+    fetch("/api/catalog-summary")
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (data?.english2?.questions) {
+          setEnglish2Questions(data.english2.questions);
+        }
+      })
+      .catch(() => {});
   }, []);
 
   const fetchEnglishDays = async () => {
@@ -140,16 +149,16 @@ export default function EnglishPracticeIndexPage() {
 
       <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
         {/* Navigation Tabs (Switcher between English 1 GMAT and English 2 Mutual) */}
-        <div className="flex items-center gap-2 mb-6 p-1.5 bg-slate-200/80 rounded-2xl w-fit">
-          <div className="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-white text-emerald-800 shadow-sm flex items-center gap-1.5 border border-emerald-200">
+        <div className="flex flex-wrap items-center gap-2 mb-6 p-1.5 bg-slate-200/80 rounded-2xl w-fit">
+          <div className="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-white text-emerald-800 shadow-sm flex items-center gap-1.5 border border-emerald-200 whitespace-nowrap">
             <Sparkles className="w-4 h-4 text-emerald-600" />
-            <span>GMAT 考研双轨集训 (23天)</span>
+            <span>GMAT 考研双轨集训 ({days.length || 23}天)</span>
           </div>
           <Link
             href="/practice/english-mutual"
-            className="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 hover:text-slate-900 transition flex items-center gap-1.5"
+            className="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 hover:text-slate-900 transition flex items-center gap-1.5 whitespace-nowrap"
           >
-            <span>英语二历年精选题库 (互刷 260 题)</span>
+            <span>英语二历年精选题库 (互刷 {english2Questions} 题)</span>
           </Link>
         </div>
 
@@ -159,13 +168,29 @@ export default function EnglishPracticeIndexPage() {
             <div className="max-w-2xl">
               <div className="inline-flex items-center space-x-2 px-3 py-1 rounded-full bg-white/10 backdrop-blur-md text-xs font-semibold tracking-wide border border-white/20 mb-3 text-emerald-200">
                 <Sparkles className="w-3.5 h-3.5" />
-                <span>GMAT 逻辑 × 阅读 · 考研英语一双轨集训 23 天精编题库</span>
+                <span>GMAT 逻辑 × 阅读 · 考研英语一双轨集训 {days.length || 23} 天精编题库</span>
               </div>
               <h1 className="text-2xl sm:text-3xl font-black tracking-tight">
-                考研英语 23 天双轨精编题库
+                考研英语 {days.length || 23} 天双轨精编题库
               </h1>
               <p className="text-sm text-emerald-100/90 mt-2 leading-relaxed">
-                严格保留 23 份原版训练单元 ｜ 100 道逻辑单题（削弱/加强/假设/解释） + 23 篇阅读精读长难篇章 ｜ 支持雅思机考双栏分屏模考 ｜ 错题连对3次掌握
+                {(() => {
+                  const totalDays = days.length || 23;
+                  const totalArticles = days.length
+                    ? days.reduce((s, d) => s + (d.articles?.length || 0), 0)
+                    : 23;
+                  const logicCount = days.length
+                    ? days.reduce(
+                        (s, d) =>
+                          s + d.questions.filter((q) => !q.passageId && !q.passageContent).length,
+                        0
+                      )
+                    : 115;
+                  const totalQuestions = days.length
+                    ? days.reduce((s, d) => s + d.questions.length, 0)
+                    : 194;
+                  return `严格保留 ${totalDays} 份原版训练单元 ｜ 共 ${totalQuestions} 题（${logicCount} 道逻辑单题 + ${totalArticles} 篇阅读精读长难篇章） ｜ 支持雅思机考双栏分屏模考 ｜ 错题连对3次掌握`;
+                })()}
               </p>
             </div>
 

@@ -20,7 +20,7 @@ import {
   Zap,
 } from "lucide-react";
 import { AiConfigModal } from "./AiConfigModal";
-import { loadStoredAiConfig, AiConfig } from "@/types/aiConfig";
+import { loadStoredAiConfig, hasEffectiveAiCredentials, AiConfig } from "@/types/aiConfig";
 
 interface FileUploaderProps {
   onStartParsing: (paperFile: File, answerFile: File | null) => void;
@@ -59,7 +59,7 @@ export const FileUploader: React.FC<FileUploaderProps> = ({
 
   const allowedExtensions = [".pdf", ".docx", ".jpg", ".jpeg", ".png", ".txt", ".md"];
 
-  const validateFile = (file: File): boolean => {
+  const validateUploadFile = async (file: File): Promise<boolean> => {
     let cleanName = (file.name || "").normalize("NFC").trim();
     try {
       if (/%[0-9A-Fa-f]{2}/.test(cleanName)) {
@@ -86,6 +86,19 @@ export const FileUploader: React.FC<FileUploaderProps> = ({
       setError(`文件《${cleanName}》超过 50MB 大小上限`);
       return false;
     }
+    const isPlainTextFile = ext === ".txt" || ext === ".md" || (ext === "" && mime.startsWith("text/"));
+    if (isPlainTextFile) {
+      try {
+        const text = await file.text();
+        if (!text.trim()) {
+          setError(`文本文件《${cleanName}》仅包含空白内容，请补充试卷文字后再上传`);
+          return false;
+        }
+      } catch {
+        setError(`无法读取文本文件《${cleanName}》，请检查文件是否完整`);
+        return false;
+      }
+    }
     return true;
   };
 
@@ -109,11 +122,11 @@ export const FileUploader: React.FC<FileUploaderProps> = ({
     );
   };
 
-  const handleSlotFile = (file: File | undefined | null, slot: "paper" | "answer") => {
+  const handleSlotFile = async (file: File | undefined | null, slot: "paper" | "answer") => {
     setError(null);
     setAutoDetectedMsg(null);
     if (!file) return;
-    if (!validateFile(file)) return;
+    if (!(await validateUploadFile(file))) return;
     if (slot === "paper") {
       setPaperFile(file);
       setAutoDetectedMsg(`已选择试卷文件：《${file.name}》（${formatSize(file.size)}）`);
@@ -123,7 +136,7 @@ export const FileUploader: React.FC<FileUploaderProps> = ({
     }
   };
 
-  const handleMultipleFiles = (files: File[]) => {
+  const handleMultipleFiles = async (files: File[]) => {
     setError(null);
     setAutoDetectedMsg(null);
 
@@ -131,7 +144,7 @@ export const FileUploader: React.FC<FileUploaderProps> = ({
 
     if (files.length === 1) {
       const f = files[0];
-      if (!validateFile(f)) return;
+      if (!(await validateUploadFile(f))) return;
       if (isAnswerFileName(f.name) && paperFile) {
         setAnswerFile(f);
         setAutoDetectedMsg(`已选择独立答案：《${f.name}》（${formatSize(f.size)}）`);
@@ -146,7 +159,7 @@ export const FileUploader: React.FC<FileUploaderProps> = ({
     let aFile: File | null = null;
 
     for (const f of files) {
-      if (!validateFile(f)) return;
+      if (!(await validateUploadFile(f))) return;
       if (isAnswerFileName(f.name)) {
         if (!aFile) aFile = f;
         else if (!pFile) pFile = f;
@@ -162,6 +175,14 @@ export const FileUploader: React.FC<FileUploaderProps> = ({
     if (pFile && aFile) {
       setAutoDetectedMsg(`已自动识别：试卷《${pFile.name}》与独立答案《${aFile.name}》`);
     }
+  };
+
+  const handleStartParsingClick = async () => {
+    if (!paperFile || isLoading) return;
+    setError(null);
+    if (!(await validateUploadFile(paperFile))) return;
+    if (answerFile && !(await validateUploadFile(answerFile))) return;
+    onStartParsing(paperFile, answerFile);
   };
 
   const handleDrop = (e: React.DragEvent) => {
@@ -196,7 +217,7 @@ export const FileUploader: React.FC<FileUploaderProps> = ({
           <div>
             <div className="flex items-center gap-2 flex-wrap">
               <h4 className="font-bold text-sm text-white">AI 智能高精度题目识别引擎</h4>
-              {aiConfig.apiKey && aiConfig.enabled ? (
+              {hasEffectiveAiCredentials(aiConfig) && aiConfig.enabled ? (
                 <span className="px-2 py-0.5 bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 text-[10px] font-bold rounded-full flex items-center gap-1.5">
                   <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
                   <span>已启用 · {aiConfig.model}</span>
@@ -208,7 +229,7 @@ export const FileUploader: React.FC<FileUploaderProps> = ({
               )}
             </div>
             <p className="text-xs text-slate-300 mt-1 leading-relaxed">
-              {aiConfig.apiKey && aiConfig.enabled
+              {hasEffectiveAiCredentials(aiConfig) && aiConfig.enabled
                 ? "已开启大模型深度语义解析，自动攻克试卷跨行断句、紧凑选项、完形填空与复杂公式，准确率 99%+"
                 : "当前使用本地基础规则解析。接入 DeepSeek / OpenAI / 通义千问 等大模型可大幅消除题目错位与遗漏！"}
             </p>
@@ -532,7 +553,7 @@ export const FileUploader: React.FC<FileUploaderProps> = ({
         <button
           type="button"
           disabled={!paperFile || isLoading}
-          onClick={() => paperFile && onStartParsing(paperFile, answerFile)}
+          onClick={handleStartParsingClick}
           className={`flex items-center gap-2 px-7 py-3 rounded-xl font-bold text-sm transition shadow-sm ${
             paperFile && !isLoading
               ? "bg-blue-600 hover:bg-blue-700 text-white shadow-blue-500/20"

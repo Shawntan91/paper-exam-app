@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ExamResult } from "@/types/exam";
@@ -14,6 +14,15 @@ interface ScoreOverviewProps {
 export const ScoreOverview: React.FC<ScoreOverviewProps> = ({ result }) => {
   const router = useRouter();
   const [showRetakeChoiceModal, setShowRetakeChoiceModal] = useState(false);
+
+  useEffect(() => {
+    if (!showRetakeChoiceModal) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setShowRetakeChoiceModal(false);
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [showRetakeChoiceModal]);
   const isPracticeMode = result.answerMode === "practice";
   const isAiMode = result.answerMode === "ai";
 
@@ -30,7 +39,7 @@ export const ScoreOverview: React.FC<ScoreOverviewProps> = ({ result }) => {
     <div className="bg-white rounded-3xl border border-slate-200 p-5 sm:p-8 shadow-sm mb-8">
       {/* Title */}
       <div className="text-center mb-6 sm:mb-8">
-        <h2 className="text-xl sm:text-2xl font-black text-slate-900 mb-2">{result.title}</h2>
+        <h2 className="text-xl sm:text-2xl font-black text-slate-900 mb-2">{result.title?.trim() || "未命名试卷"}</h2>
         <div className="flex items-center justify-center gap-2 flex-wrap">
           <p className="text-xs sm:text-sm text-slate-500">
             {isPracticeMode
@@ -180,6 +189,8 @@ export const ScoreOverview: React.FC<ScoreOverviewProps> = ({ result }) => {
       {/* Retake Mode Prompt Modal */}
       {showRetakeChoiceModal && (
         <div
+          role="dialog"
+          aria-modal="true"
           className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-fade-in"
           onClick={() => setShowRetakeChoiceModal(false)}
         >

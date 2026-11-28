@@ -43,6 +43,15 @@ export default function AuthModal({ open, initialMode, allowRegister, user, onCl
     }
   }, [open, initialMode]);
 
+  useEffect(() => {
+    if (!open) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [open, onClose]);
+
   if (!open) return null;
 
   const handleResult = (r: AuthResult) => {
@@ -76,6 +85,9 @@ export default function AuthModal({ open, initialMode, allowRegister, user, onCl
 
   return (
     <div
+      role="dialog"
+      aria-modal="true"
+      data-sync-auth-modal="true"
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 px-4"
       onClick={onClose}
     >

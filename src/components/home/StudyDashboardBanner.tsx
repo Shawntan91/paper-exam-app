@@ -88,6 +88,15 @@ export const StudyDashboardBanner: React.FC = () => {
     };
   }, []);
 
+  useEffect(() => {
+    if (!showSettingsModal) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setShowSettingsModal(false);
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [showSettingsModal]);
+
   // 进度计算
   const wordPercent = Math.min(100, Math.round((todayRecord.vocabCount / (goal.dailyWordGoal || 20)) * 100));
   const timeMinutes = Math.round(todayRecord.timeSpentSeconds / 60);
@@ -122,37 +131,37 @@ export const StudyDashboardBanner: React.FC = () => {
         <div className="p-4 sm:p-6 bg-gradient-to-r from-indigo-50/80 via-white to-pink-50/60 border-b border-slate-100">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
             {/* 1. 考研倒计时看板 (5 Cols) */}
-            <div className="lg:col-span-5 flex items-center justify-between sm:justify-start gap-4 sm:gap-5 border-b lg:border-b-0 lg:border-r border-slate-200/80 pb-5 lg:pb-0 lg:pr-6">
-              <div className="flex items-center gap-4">
-                <div className="relative">
-                  <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-gradient-to-tr from-indigo-600 to-purple-600 text-white flex flex-col items-center justify-center shadow-lg shadow-indigo-500/20 shrink-0">
+            <div className="lg:col-span-5 flex items-center justify-between gap-2.5 sm:gap-5 border-b lg:border-b-0 lg:border-r border-slate-200/80 pb-5 lg:pb-0 lg:pr-6">
+              <div className="flex items-center gap-3 sm:gap-4 min-w-0 flex-1">
+                <div className="relative shrink-0">
+                  <div className="w-14 h-14 sm:w-20 sm:h-20 rounded-2xl bg-gradient-to-tr from-indigo-600 to-purple-600 text-white flex flex-col items-center justify-center shadow-lg shadow-indigo-500/20 shrink-0">
                     <span className="text-[10px] sm:text-xs font-bold uppercase tracking-wider opacity-90">
                       {daysUntil >= 0 ? "倒计时" : "已考完"}
                     </span>
-                    <span className="text-xl sm:text-2xl font-black font-mono leading-none mt-0.5">
+                    <span className="text-lg sm:text-2xl font-black font-mono leading-none mt-0.5">
                       {daysUntil >= 0 ? `D-${daysUntil}` : `+${Math.abs(daysUntil)}`}
                     </span>
                     <span className="text-[9px] opacity-80 mt-0.5">天</span>
                   </div>
                 </div>
 
-                <div>
-                  <div className="flex items-center gap-2">
-                    <span className="text-xs font-black text-indigo-700 bg-indigo-100/80 px-2 py-0.5 rounded-md border border-indigo-200/60">
+                <div className="min-w-0 flex-1">
+                  <div className="flex items-center gap-1.5 flex-wrap">
+                    <span className="text-xs font-black text-indigo-700 bg-indigo-100/80 px-2 py-0.5 rounded-md border border-indigo-200/60 whitespace-nowrap">
                       {goal.targetExamName}
                     </span>
                     <button
                       type="button"
                       onClick={() => setShowSettingsModal(true)}
-                      className="text-slate-400 hover:text-indigo-600 transition p-1 cursor-pointer"
+                      className="text-slate-400 hover:text-indigo-600 transition p-1 cursor-pointer shrink-0"
                       title="自定义考研目标与每日任务量"
                     >
                       <Settings className="w-3.5 h-3.5" />
                     </button>
                   </div>
-                  <h3 className="text-sm sm:text-base font-black text-slate-900 mt-1 flex items-center gap-1.5">
-                    <span>目标分: </span>
-                    <span className="text-indigo-600 font-mono text-lg">{goal.targetScore}</span>
+                  <h3 className="text-sm sm:text-base font-black text-slate-900 mt-1 flex items-center gap-1 whitespace-nowrap">
+                    <span>目标分:</span>
+                    <span className="text-indigo-600 font-mono text-base sm:text-lg">{goal.targetScore}</span>
                     <span className="text-xs font-normal text-slate-500">分+</span>
                   </h3>
                   <p className="text-[11px] text-slate-500 mt-0.5">
@@ -166,7 +175,7 @@ export const StudyDashboardBanner: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setShowSettingsModal(true)}
-                className="lg:hidden text-xs text-indigo-600 font-bold px-3 py-1.5 rounded-xl bg-indigo-50 border border-indigo-200 cursor-pointer"
+                className="lg:hidden text-xs text-indigo-700 font-bold px-2.5 sm:px-3 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 cursor-pointer whitespace-nowrap shrink-0"
               >
                 设定目标
               </button>
@@ -280,13 +289,13 @@ export const StudyDashboardBanner: React.FC = () => {
             </div>
 
             {/* 颜色标尺与图例 */}
-            <div className="flex items-center gap-1.5 text-[10px] text-slate-400 self-end sm:self-auto">
+            <div className="flex items-center gap-1.5 text-[10px] text-slate-500 self-end sm:self-auto">
               <span>少</span>
-              <span className="w-3 h-3 rounded-xs bg-slate-200" />
-              <span className="w-3 h-3 rounded-xs bg-emerald-200" />
-              <span className="w-3 h-3 rounded-xs bg-emerald-300" />
-              <span className="w-3 h-3 rounded-xs bg-emerald-400" />
-              <span className="w-3 h-3 rounded-xs bg-emerald-600" />
+              <span className="w-3 h-3 rounded-xs bg-slate-200 border border-slate-300/80" />
+              <span className="w-3 h-3 rounded-xs bg-emerald-200 border border-emerald-300/80" />
+              <span className="w-3 h-3 rounded-xs bg-emerald-300 border border-emerald-400/80" />
+              <span className="w-3 h-3 rounded-xs bg-emerald-400 border border-emerald-500/80" />
+              <span className="w-3 h-3 rounded-xs bg-emerald-700 border border-emerald-800/80" />
               <span>多</span>
             </div>
           </div>
@@ -296,25 +305,38 @@ export const StudyDashboardBanner: React.FC = () => {
             <div className="grid grid-cols-7 sm:grid-cols-7 md:grid-cols-7 lg:grid-cols-7 gap-1 sm:gap-2">
               {heatmap.map((item, idx) => {
                 const isToday = idx === heatmap.length - 1;
-                // 色块等级映射
-                let bgClass = "bg-slate-200/80 hover:border-slate-400";
-                if (item.level === 1) bgClass = "bg-emerald-200 hover:border-emerald-400";
-                if (item.level === 2) bgClass = "bg-emerald-300 hover:border-emerald-500";
-                if (item.level === 3) bgClass = "bg-emerald-400 text-white hover:border-emerald-600";
-                if (item.level === 4) bgClass = "bg-emerald-600 text-white shadow-xs hover:border-emerald-700";
+                // 色块等级映射：保障各活跃等级文字与背景高对比可读性
+                let bgClass = "bg-slate-200/90 text-slate-700 border-slate-300/60 hover:border-slate-400";
+                let subLabelClass = "text-slate-600";
+                if (item.level === 1) {
+                  bgClass = "bg-emerald-200 text-emerald-950 border-emerald-300/70 hover:border-emerald-500 heatmap-cell-active";
+                  subLabelClass = "text-emerald-900";
+                }
+                if (item.level === 2) {
+                  bgClass = "bg-emerald-300 text-emerald-950 border-emerald-400/70 hover:border-emerald-600 heatmap-cell-active";
+                  subLabelClass = "text-emerald-950";
+                }
+                if (item.level === 3) {
+                  bgClass = "bg-emerald-400 text-slate-950 border-emerald-500/80 hover:border-emerald-700 heatmap-cell-active";
+                  subLabelClass = "text-slate-900 font-semibold";
+                }
+                if (item.level === 4) {
+                  bgClass = "bg-emerald-700 text-white border-emerald-800 shadow-xs hover:border-emerald-900 heatmap-cell-high";
+                  subLabelClass = "text-emerald-100";
+                }
 
                 return (
                   <div
                     key={item.date}
                     onMouseEnter={() => setHoveredDay(item)}
                     onMouseLeave={() => setHoveredDay(null)}
-                    className={`relative rounded-lg sm:rounded-xl border border-transparent p-1 sm:p-2 text-center transition-all cursor-pointer select-none flex flex-col justify-between h-12 sm:h-16 group ${bgClass} ${
-                      isToday ? "ring-2 ring-indigo-500/80 shadow-md scale-102" : ""
+                    className={`relative rounded-lg sm:rounded-xl border p-1 sm:p-2 text-center transition-all cursor-pointer select-none flex flex-col justify-between h-12 sm:h-16 group ${bgClass} ${
+                      isToday ? "ring-2 ring-indigo-500/90 shadow-md scale-102" : ""
                     }`}
                   >
                     {/* Top Date Label */}
                     <div className="flex items-center justify-between text-[10px] font-mono leading-none">
-                      <span className="opacity-70 font-semibold">{item.dayNumber}</span>
+                      <span className="font-bold">{item.dayNumber}</span>
                       {isToday && (
                         <span className="text-[8px] px-1 py-0.2 rounded font-black bg-indigo-600 text-white shadow-2xs">
                           今
@@ -329,12 +351,12 @@ export const StudyDashboardBanner: React.FC = () => {
                       ) : item.vocabCount > 0 ? (
                         <span>{item.vocabCount}词</span>
                       ) : (
-                        <span className="opacity-30">-</span>
+                        <span className={subLabelClass}>-</span>
                       )}
                     </div>
 
                     {/* Weekday indicator */}
-                    <div className="text-[9px] opacity-60">
+                    <div className={`text-[9px] font-medium ${subLabelClass}`}>
                       {["日", "一", "二", "三", "四", "五", "六"][item.dayOfWeek]}
                     </div>
                   </div>
@@ -386,7 +408,13 @@ export const StudyDashboardBanner: React.FC = () => {
 
       {/* 设定考研目标 Modal */}
       {showSettingsModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-fade-in">
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="study-goal-modal-title"
+          onClick={() => setShowSettingsModal(false)}
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-fade-in"
+        >
           <div
             className="bg-white rounded-3xl shadow-2xl border border-slate-200 w-full max-w-md overflow-hidden"
             onClick={(e) => e.stopPropagation()}
@@ -394,7 +422,7 @@ export const StudyDashboardBanner: React.FC = () => {
             <div className="px-6 py-4 border-b border-slate-100 flex items-center justify-between bg-slate-50">
               <div className="flex items-center gap-2">
                 <Target className="w-5 h-5 text-indigo-600" />
-                <h3 className="font-bold text-slate-900 text-base">考研备考目标设置</h3>
+                <h3 id="study-goal-modal-title" className="font-bold text-slate-900 text-base">考研备考目标设置</h3>
               </div>
               <button
                 type="button"

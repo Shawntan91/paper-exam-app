@@ -384,48 +384,57 @@ export const IeltsPassagePane: React.FC<IeltsPassagePaneProps> = ({
     });
   };
 
+  useEffect(() => {
+    if (!activeNoteModal) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setActiveNoteModal(null);
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [activeNoteModal]);
+
   return (
     <div
       ref={containerRef}
       onMouseUp={handleMouseUp}
-      className={`h-full flex flex-col overflow-hidden border-r select-text relative transition-colors duration-200 ${themeClasses}`}
+      className={`h-full min-h-0 flex flex-col overflow-hidden border-r select-text relative transition-colors duration-200 ${themeClasses}`}
     >
       {/* Passage Header Bar */}
-      <div className="px-5 py-3 border-b flex items-center justify-between flex-shrink-0 bg-slate-50/70 border-slate-200/70">
-        <div className="flex items-center gap-2">
+      <div className="px-4 sm:px-5 py-2.5 sm:py-3 border-b flex flex-wrap items-center justify-between gap-2 flex-shrink-0 bg-slate-50/70 border-slate-200/70">
+        <div className="flex items-center flex-wrap gap-2 min-w-0 flex-1">
           <BookOpen className="w-4 h-4 text-red-600 flex-shrink-0" />
-          <h2 className="font-bold text-sm truncate max-w-[280px] sm:max-w-md">
+          <h2 className="font-bold text-sm min-w-0 break-words leading-snug">
             {passageTitle || "Reading Passage"}
           </h2>
           {isClozePassage && (
-            <span className="px-2 py-0.5 bg-amber-100 text-amber-800 text-[10px] font-bold rounded-full border border-amber-200 flex-shrink-0">
+            <span className="px-2 py-0.5 bg-amber-100 text-amber-800 text-[10px] font-bold rounded-full border border-amber-200 whitespace-normal leading-tight max-w-full">
               完形填空模式 · 点击空格直达试题
             </span>
           )}
-          <span className="text-[11px] text-slate-400 font-mono hidden sm:inline">
+          <span className="text-[11px] text-slate-400 font-mono hidden sm:inline whitespace-nowrap">
             (约 {wordCount} 词)
           </span>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 flex-shrink-0">
           {currentPassageHighlights.length > 0 && (
             <button
               type="button"
               onClick={() => onClearPassageHighlights(passageId)}
-              className="text-[11px] text-slate-500 hover:text-red-600 px-2 py-1 rounded hover:bg-red-50 border border-slate-200 hover:border-red-200 transition flex items-center gap-1"
+              className="text-[11px] text-slate-500 hover:text-red-600 px-2 py-1 rounded hover:bg-red-50 border border-slate-200 hover:border-red-200 transition flex items-center gap-1 whitespace-nowrap"
             >
               <Trash2 className="w-3 h-3" />
-              <span>清除所有高亮 ({currentPassageHighlights.length})</span>
+              <span>清除高亮 ({currentPassageHighlights.length})</span>
             </button>
           )}
-          <span className="text-[11px] text-slate-400 hidden lg:inline">
+          <span className="text-[11px] text-slate-400 hidden lg:inline whitespace-nowrap">
             选词即可高亮 / 做笔记
           </span>
         </div>
       </div>
 
       {/* Passage Body Area (Independent Scrolling) */}
-      <div className="flex-1 overflow-y-auto px-6 sm:px-8 py-6 space-y-5 font-serif">
+      <div className="flex-1 min-h-0 overflow-y-auto px-5 sm:px-8 pt-6 pb-24 space-y-5 font-serif">
         {rawParagraphs.length === 0 ? (
           <div className="py-24 text-center text-slate-400 text-sm select-none">
             <BookOpen className="w-10 h-10 mx-auto mb-3 opacity-30 text-slate-500" />
@@ -517,8 +526,16 @@ export const IeltsPassagePane: React.FC<IeltsPassagePaneProps> = ({
 
       {/* Note View / Edit / Delete Modal */}
       {activeNoteModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 backdrop-blur-xs p-4">
-          <div className="bg-white rounded-2xl shadow-2xl max-w-md w-full p-5 border border-slate-200 animate-scale-in">
+        <div
+          role="dialog"
+          aria-modal="true"
+          onClick={() => setActiveNoteModal(null)}
+          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 backdrop-blur-xs p-4"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="bg-white rounded-2xl shadow-2xl max-w-md w-full p-5 border border-slate-200 animate-scale-in"
+          >
             <div className="flex items-center justify-between mb-3">
               <div className="flex items-center gap-2 text-sm font-bold text-slate-900">
                 <StickyNote className="w-4 h-4 text-amber-600" />

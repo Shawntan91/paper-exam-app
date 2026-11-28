@@ -276,7 +276,7 @@ export default function ReviewPage() {
         }
       />
 
-      <main className="flex-1 max-w-5xl mx-auto w-full px-4 sm:px-6 py-8">
+      <main className="flex-1 max-w-5xl mx-auto w-full px-4 sm:px-6 py-8 pb-24">
         {/* Multi-file Source Banner if applicable */}
         {isMultiFile && (
           <div className="bg-emerald-50 border border-emerald-200 rounded-2xl p-4 mb-6 flex items-center justify-between text-xs text-emerald-900 shadow-sm">

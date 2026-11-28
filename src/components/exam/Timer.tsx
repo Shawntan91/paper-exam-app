@@ -8,6 +8,7 @@ interface TimerProps {
   startTime: number;
   durationSeconds: number;
   onTimeUp: () => void;
+  paused?: boolean;
   className?: string;
 }
 
@@ -15,6 +16,7 @@ export const Timer: React.FC<TimerProps> = ({
   startTime,
   durationSeconds,
   onTimeUp,
+  paused = false,
   className = "",
 }) => {
   const [remaining, setRemaining] = useState<number>(() =>
@@ -25,6 +27,9 @@ export const Timer: React.FC<TimerProps> = ({
     // Initial check
     const initialRemaining = getRemainingSeconds(startTime, durationSeconds);
     setRemaining(initialRemaining);
+    if (paused) {
+      return;
+    }
     if (initialRemaining <= 0) {
       onTimeUp();
       return;
@@ -42,7 +47,7 @@ export const Timer: React.FC<TimerProps> = ({
     }, 500);
 
     return () => clearInterval(interval);
-  }, [startTime, durationSeconds, onTimeUp]);
+  }, [startTime, durationSeconds, onTimeUp, paused]);
 
   const urgency = getTimerUrgency(remaining);
   const formatted = formatTime(remaining);
@@ -69,7 +74,7 @@ export const Timer: React.FC<TimerProps> = ({
       className={`inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl border text-sm transition-colors ${getUrgencyStyles(
         urgency
       )} ${className}`}
-      title="离开后重新进入，将按本次进入重新计时"
+      title="真实倒计时：按累计有效作答时间持续计时（恢复弹窗期间计时已暂停）"
     >
       {showWarningIcon ? (
         <AlertTriangle className="w-4 h-4 text-inherit flex-shrink-0" />

@@ -28,6 +28,8 @@ export default function ExamRoomPage() {
   const [currentIndex, setCurrentIndex] = useState(0);
   const [showSubmitConfirm, setShowSubmitConfirm] = useState(false);
   const [showResumeModal, setShowResumeModal] = useState(false);
+  const [resumePausedAt, setResumePausedAt] = useState<number | null>(null);
+  const [frozenResumeSeconds, setFrozenResumeSeconds] = useState<number | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitMessage, setSubmitMessage] = useState("");
   const [layoutMode, setLayoutMode] = useState<"ielts" | "standard">("standard");
@@ -146,18 +148,25 @@ export default function ExamRoomPage() {
     }
 
     if (answeredCount > 0 && Date.now() - (loaded.startTime || Date.now()) > 3000) {
+      const now = Date.now();
+      setResumePausedAt(now);
+      setFrozenResumeSeconds(getRemainingSeconds(loaded.startTime || now, loaded.duration));
       setShowResumeModal(true);
     }
   }, [router]);
 
   useEffect(() => {
-    if (!showStandardTimeAdjust) return;
+    if (!showStandardTimeAdjust && !showSubmitConfirm && !showMobileNavigator) return;
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setShowStandardTimeAdjust(false);
+      if (e.key === "Escape") {
+        setShowStandardTimeAdjust(false);
+        setShowSubmitConfirm(false);
+        setShowMobileNavigator(false);
+      }
     };
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [showStandardTimeAdjust]);
+  }, [showStandardTimeAdjust, showSubmitConfirm, showMobileNavigator]);
 
   useEffect(() => {
     if (!examId) return;
@@ -237,6 +246,8 @@ export default function ExamRoomPage() {
               defaultDuration = 50 * 60;
             } else if (baseBuiltinId.includes("math2027")) {
               defaultDuration = 90 * 60;
+            } else if (baseBuiltinId.startsWith("gmat-")) {
+              defaultDuration = Math.max(15, Math.ceil((fetchedData.questions?.length || 8) * 2.5)) * 60;
             }
           }
         }
@@ -529,6 +540,7 @@ export default function ExamRoomPage() {
           onToggleStandardLayout={() => setLayoutMode("standard")}
           onAdjustDuration={handleAdjustDuration}
           onSetDuration={handleSetDuration}
+          timerPaused={showResumeModal}
         />
       ) : (
         <>
@@ -581,6 +593,7 @@ export default function ExamRoomPage() {
                   <Timer
                     startTime={exam.startTime || Date.now()}
                     durationSeconds={exam.duration}
+                    paused={showResumeModal}
                     onTimeUp={() => handleSubmitExam(undefined, true)}
                   />
                   <button
@@ -741,6 +754,8 @@ export default function ExamRoomPage() {
           {/* Mobile Question Navigator Bottom Sheet Modal */}
           {showMobileNavigator && (
             <div
+              role="dialog"
+              aria-modal="true"
               className="lg:hidden fixed inset-0 z-50 flex flex-col justify-end bg-slate-900/60 backdrop-blur-sm animate-in fade-in duration-150"
               onClick={() => setShowMobileNavigator(false)}
             >
@@ -780,9 +795,18 @@ export default function ExamRoomPage() {
 
       {/* Submit Confirmation Modal */}
       {showSubmitConfirm && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4">
-          <div className="bg-white rounded-2xl shadow-xl max-w-md w-full p-6 border border-slate-200">
-            <h3 className="text-lg font-bold text-slate-900 mb-2">确定要提交试卷吗？</h3>
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="submit-confirm-title"
+          onClick={() => setShowSubmitConfirm(false)}
+          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="bg-white rounded-2xl shadow-xl max-w-md w-full p-6 border border-slate-200"
+          >
+            <h3 id="submit-confirm-title" className="text-lg font-bold text-slate-900 mb-2">确定要提交试卷吗？</h3>
             <p className="text-sm text-slate-600 mb-5">
               提交后将立即进行自动判分与成绩核算，无法再次修改答案。
             </p>
@@ -835,9 +859,26 @@ export default function ExamRoomPage() {
         isOpen={showResumeModal}
         answeredCount={answeredCount}
         totalQuestions={exam.questions.length}
-        remainingSeconds={remainingSeconds}
-        onResume={() => setShowResumeModal(false)}
+        remainingSeconds={
+          showResumeModal && frozenResumeSeconds !== null ? frozenResumeSeconds : remainingSeconds
+        }
+        onResume={() => {
+          if (exam && resumePausedAt) {
+            const pausedMs = Math.max(0, Date.now() - resumePausedAt);
+            const resumedExam: Exam = {
+              ...exam,
+              startTime: (exam.startTime || Date.now()) + pausedMs,
+            };
+            setExam(resumedExam);
+            saveActiveExam(resumedExam);
+          }
+          setResumePausedAt(null);
+          setFrozenResumeSeconds(null);
+          setShowResumeModal(false);
+        }}
         onRestart={() => {
+          setResumePausedAt(null);
+          setFrozenResumeSeconds(null);
           setShowResumeModal(false);
           const restarted: Exam = {
             ...exam,

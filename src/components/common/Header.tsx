@@ -65,12 +65,12 @@ export const Header: React.FC<HeaderProps> = ({
       <header className="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-slate-200 shadow-xs transition-colors">
         <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 h-14 sm:h-16 flex items-center justify-between gap-2">
           {/* Brand Logo & Title */}
-          <Link href="/" className="flex items-center space-x-2 sm:space-x-3 group min-w-0 flex-shrink">
+          <Link href="/" className="flex items-center space-x-2 sm:space-x-3 group min-w-0 flex-1 lg:flex-initial">
             <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-xl bg-blue-600 flex items-center justify-center text-white shadow-md shadow-blue-500/20 group-hover:bg-blue-700 transition flex-shrink-0">
               <BookOpen className="w-4 h-4 sm:w-5 sm:h-5" />
             </div>
             <div className="min-w-0">
-              <h1 className="text-sm sm:text-base md:text-lg font-bold text-slate-900 leading-tight group-hover:text-blue-600 transition truncate max-w-[140px] xs:max-w-[200px] sm:max-w-none">
+              <h1 className="text-sm sm:text-base md:text-lg font-bold text-slate-900 leading-tight group-hover:text-blue-600 transition truncate max-w-[116px] sm:max-w-none">
                 {title}
               </h1>
               {subtitle ? (
@@ -90,7 +90,7 @@ export const Header: React.FC<HeaderProps> = ({
               <button
                 type="button"
                 onClick={() => setShowModal(true)}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-gradient-to-r from-amber-500/15 via-yellow-500/20 to-amber-500/15 border border-amber-300 text-amber-800 text-xs font-bold transition hover:shadow-xs cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-gradient-to-r from-amber-500/15 via-yellow-500/20 to-amber-500/15 border border-amber-300 text-amber-800 text-xs font-bold transition hover:shadow-xs cursor-pointer whitespace-nowrap shrink-0"
                 title="已开通 VIP 学员特权"
               >
                 <Award className="w-3.5 h-3.5 text-amber-600" />
@@ -100,7 +100,7 @@ export const Header: React.FC<HeaderProps> = ({
               <button
                 type="button"
                 onClick={() => setShowModal(true)}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-800 text-xs font-semibold transition cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-800 text-xs font-semibold transition cursor-pointer whitespace-nowrap shrink-0"
                 title="输入卡密兑换码解锁全部试卷"
               >
                 <KeyRound className="w-3.5 h-3.5 text-amber-600" />
@@ -111,7 +111,7 @@ export const Header: React.FC<HeaderProps> = ({
             {/* 考研词库 Link */}
             <Link
               href="/vocab"
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-blue-50 hover:bg-blue-100 border border-blue-200 text-blue-700 text-xs font-semibold transition"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-blue-50 hover:bg-blue-100 border border-blue-200 text-blue-700 text-xs font-semibold transition whitespace-nowrap shrink-0"
               title="考研英语真题核心词库 & 熟词僻义"
             >
               <span>📖 词汇</span>
@@ -120,7 +120,7 @@ export const Header: React.FC<HeaderProps> = ({
             {/* Mistake Bank Link */}
             <Link
               href="/mistakes"
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-700 text-xs font-semibold transition"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-700 text-xs font-semibold transition whitespace-nowrap shrink-0"
               title="查看我的错题库与一键导出"
             >
               <span>📕 错题</span>
@@ -135,7 +135,7 @@ export const Header: React.FC<HeaderProps> = ({
             <button
               type="button"
               onClick={() => setShowBgModal(true)}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-indigo-50/90 hover:bg-indigo-100 border border-indigo-200 text-indigo-700 text-xs font-semibold transition cursor-pointer shadow-2xs"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-indigo-50/90 hover:bg-indigo-100 border border-indigo-200 text-indigo-700 text-xs font-semibold transition cursor-pointer shadow-2xs whitespace-nowrap shrink-0"
               title="设置网页背景与外观主题"
             >
               <Palette className="w-3.5 h-3.5 text-indigo-600" />
@@ -145,7 +145,7 @@ export const Header: React.FC<HeaderProps> = ({
             {/* Fe-C Phase Diagram Link */}
             <Link
               href="/fec"
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-teal-50/90 hover:bg-teal-100 border border-teal-200 text-teal-700 text-xs font-semibold transition cursor-pointer shadow-2xs"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-teal-50/90 hover:bg-teal-100 border border-teal-200 text-teal-700 text-xs font-semibold transition cursor-pointer shadow-2xs whitespace-nowrap shrink-0"
               title="铁碳相图与二元相图交互研学实验台"
             >
               <span>🔬 相图</span>
@@ -154,7 +154,7 @@ export const Header: React.FC<HeaderProps> = ({
             {/* Study Report Link */}
             <Link
               href="/report"
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-emerald-50/90 hover:bg-emerald-100 border border-emerald-200 text-emerald-700 text-xs font-semibold transition cursor-pointer shadow-2xs"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-emerald-50/90 hover:bg-emerald-100 border border-emerald-200 text-emerald-700 text-xs font-semibold transition cursor-pointer shadow-2xs whitespace-nowrap shrink-0"
               title="查看备考学习周报与做题正确率趋势"
             >
               <TrendingUp className="w-3.5 h-3.5 text-emerald-600" />
@@ -165,7 +165,7 @@ export const Header: React.FC<HeaderProps> = ({
             <button
               type="button"
               onClick={() => setShowBackupModal(true)}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-slate-100/90 hover:bg-slate-200/90 border border-slate-200 text-slate-700 text-xs font-semibold transition cursor-pointer shadow-2xs"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-slate-100/90 hover:bg-slate-200/90 border border-slate-200 text-slate-700 text-xs font-semibold transition cursor-pointer shadow-2xs whitespace-nowrap shrink-0"
               title="全站学习数据导出备份与一键还原"
             >
               <Database className="w-3.5 h-3.5 text-blue-600" />
@@ -176,13 +176,13 @@ export const Header: React.FC<HeaderProps> = ({
           </div>
 
           {/* Mobile Actions Bar (< lg) */}
-          <div className="flex lg:hidden items-center gap-1 sm:gap-2">
+          <div className="flex lg:hidden items-center gap-1 sm:gap-2 flex-shrink-0">
             {/* VIP Quick Badge */}
             {vipStatus.isVip ? (
               <button
                 type="button"
                 onClick={() => setShowModal(true)}
-                className="px-2 py-1 rounded-full bg-amber-500/15 border border-amber-300 text-amber-800 text-[11px] font-bold"
+                className="inline-flex items-center gap-0.5 px-2 py-1 rounded-full bg-amber-500/15 border border-amber-300 text-amber-800 text-[11px] font-bold whitespace-nowrap shrink-0"
                 title="已开通 VIP 学员特权"
               >
                 👑 VIP
@@ -191,7 +191,7 @@ export const Header: React.FC<HeaderProps> = ({
               <button
                 type="button"
                 onClick={() => setShowModal(true)}
-                className="px-2 py-1 rounded-full bg-amber-50 border border-amber-200 text-amber-800 text-[11px] font-semibold"
+                className="inline-flex items-center px-2 py-1 rounded-full bg-amber-50 border border-amber-200 text-amber-800 text-[11px] font-semibold whitespace-nowrap shrink-0"
                 title="输入卡密"
               >
                 卡密
@@ -201,7 +201,7 @@ export const Header: React.FC<HeaderProps> = ({
             {/* 考研词库 Link */}
             <Link
               href="/vocab"
-              className="px-2 py-1 rounded-full bg-blue-50 border border-blue-200 text-blue-700 text-[11px] font-semibold"
+              className="inline-flex items-center px-2 py-1 rounded-full bg-blue-50 border border-blue-200 text-blue-700 text-[11px] font-semibold whitespace-nowrap shrink-0"
             >
               词汇
             </Link>
@@ -209,11 +209,11 @@ export const Header: React.FC<HeaderProps> = ({
             {/* 错题 Link with Badge */}
             <Link
               href="/mistakes"
-              className="relative px-2 py-1 rounded-full bg-rose-50 border border-rose-200 text-rose-700 text-[11px] font-semibold"
+              className="relative inline-flex items-center gap-1 px-2 py-1 rounded-full bg-rose-50 border border-rose-200 text-rose-700 text-[11px] font-semibold whitespace-nowrap shrink-0"
             >
-              错题
+              <span>错题</span>
               {unmasteredCount > 0 && (
-                <span className="ml-1 px-1 bg-rose-600 text-white rounded-full text-[9px] font-bold leading-none">
+                <span className="px-1 py-0.5 bg-rose-600 text-white rounded-full text-[9px] font-bold leading-none">
                   {unmasteredCount}
                 </span>
               )}
@@ -225,7 +225,7 @@ export const Header: React.FC<HeaderProps> = ({
             <button
               type="button"
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              className="p-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 active:bg-slate-300 text-slate-700 transition cursor-pointer"
+              className="p-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 active:bg-slate-300 text-slate-700 transition cursor-pointer shrink-0"
               aria-label="展开菜单"
             >
               {mobileMenuOpen ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}

@@ -1,6 +1,6 @@
 "use client";
 
-import React from "react";
+import React, { useEffect } from "react";
 import { AlertCircle, Play } from "lucide-react";
 import { formatTime } from "@/utils/timer";
 
@@ -21,20 +21,34 @@ export const ResumeExamModal: React.FC<ResumeExamModalProps> = ({
   onResume,
   onRestart,
 }) => {
+  useEffect(() => {
+    if (!isOpen) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onResume();
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [isOpen, onResume]);
+
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4">
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="resume-exam-modal-title"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4"
+    >
       <div className="bg-white rounded-2xl shadow-xl max-w-md w-full p-6 border border-slate-200 animate-in fade-in zoom-in-95 duration-150">
         <div className="flex items-center gap-3 text-amber-600 mb-4">
           <div className="p-2 bg-amber-100 rounded-xl">
             <AlertCircle className="w-6 h-6" />
           </div>
-          <h3 className="text-lg font-bold text-slate-900">发现未完成考试</h3>
+          <h3 id="resume-exam-modal-title" className="text-lg font-bold text-slate-900">发现未完成考试</h3>
         </div>
 
         <p className="text-sm text-slate-600 mb-5">
-          系统检测到您此前有一场正在进行的考试记录，已为您保持答题进度与计时（离开后重新进入，将按本次进入重新计时）。
+          系统检测到您此前有一场正在进行的考试记录，已为您保留答题进度与剩余时间（当前提示弹窗期间倒计时已暂停，点击「继续考试」后继续计时）。
         </p>
 
         <div className="bg-slate-50 rounded-xl p-4 mb-6 border border-slate-200 space-y-2 text-sm">

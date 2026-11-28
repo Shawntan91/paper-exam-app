@@ -28,6 +28,13 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: "未上传试卷文件" }, { status: 400 });
     }
 
+    if (file.size === 0) {
+      return NextResponse.json(
+        { error: "上传的试卷文件为空（0 字节），请确认文件内容完整后重新上传。" },
+        { status: 422 }
+      );
+    }
+
     const MAX_UPLOAD_BYTES = 25 * 1024 * 1024;
     if (file.size > MAX_UPLOAD_BYTES || (answerFile && answerFile.size > MAX_UPLOAD_BYTES)) {
       return NextResponse.json({ error: "单个上传文件大小不能超过 25 MB" }, { status: 413 });
@@ -109,10 +116,52 @@ export async function POST(req: NextRequest) {
     }
 
     if (!extractedText.trim() && (!structuredFromOcr || structuredFromOcr.length === 0)) {
-      return NextResponse.json({
-        error: "未能从文件中提取到任何文字内容。若该 PDF 为图片扫描件，请检查是否已在 .env.local 中配置大模型视觉或 OCR 接口，或建议上传 Word/导出文字版试卷。",
-        isScanned: true,
-      }, { status: 422 });
+      const isTextFile =
+        lowerName.endsWith(".txt") ||
+        lowerName.endsWith(".md") ||
+        (file.type || "").toLowerCase().startsWith("text/");
+      const isImageFile =
+        lowerName.endsWith(".jpg") ||
+        lowerName.endsWith(".jpeg") ||
+        lowerName.endsWith(".png");
+
+      if (isTextFile) {
+        return NextResponse.json(
+          {
+            error: "文本文件内容为空（未包含有效文字），请补充试卷内容后重新上传。",
+            isScanned: false,
+          },
+          { status: 422 }
+        );
+      }
+
+      if (lowerName.endsWith(".docx")) {
+        return NextResponse.json(
+          {
+            error: "未能从 Word (.docx) 文档中提取到有效文字（可能为空白文档或仅含嵌入图片），请检查文件内容或转为文字版后重新上传。",
+            isScanned: false,
+          },
+          { status: 422 }
+        );
+      }
+
+      if (isImageFile) {
+        return NextResponse.json(
+          {
+            error: "未能从图片中识别出有效文字。请在上传页「AI 配置」中配置并启用支持视觉识别的大模型，或改为上传清晰的文字版 PDF / DOCX / TXT 试卷。",
+            isScanned: true,
+          },
+          { status: 422 }
+        );
+      }
+
+      return NextResponse.json(
+        {
+          error: "未能从该 PDF 中提取到有效文字。若该 PDF 为纯图片扫描件，请在上传页「AI 配置」中配置支持视觉识别的大模型，或建议上传 Word (.docx) / 可复制文字的电子版试卷。",
+          isScanned: true,
+        },
+        { status: 422 }
+      );
     }
 
     let questions: Question[] = [];

@@ -139,16 +139,36 @@ body.dark-theme [class*="to-indigo-50/"] {
   background-color: #1e293b !important;
 }
 
-/* 浅色卡片与药丸徽章在深色模式下的自适应暗底高对比转换（不误伤 -500/-600 主按钮） */
+/* 浅色卡片与药丸徽章在深色模式下的自适应暗底高对比转换（不误伤 -500/-600 主按钮与开关轨道） */
 body.dark-theme .bg-slate-100,
 body.dark-theme [class*="bg-slate-100/"],
 body.dark-theme .bg-gray-100,
 body.dark-theme [class*="bg-gray-100/"],
-body.dark-theme .bg-slate-200,
-body.dark-theme [class*="bg-slate-200/"]:not(.peer-checked\:bg-blue-600) {
+body.dark-theme .bg-slate-200:not(.peer-checked\:bg-blue-600):not(.toggle-track-off),
+body.dark-theme [class*="bg-slate-200/"]:not(.peer-checked\:bg-blue-600):not(.heatmap-cell-active) {
   background-color: rgba(51, 65, 85, 0.85) !important;
   color: #f8fafc !important;
   border-color: rgba(255, 255, 255, 0.16) !important;
+}
+
+/* 深色模式下开关轨道增强对比度（开启与关闭态均清晰可辨） */
+body.dark-theme .toggle-track-off,
+body.dark-theme .peer + .bg-slate-200 {
+  background-color: #475569 !important;
+  border: 1.5px solid #94a3b8 !important;
+}
+body.dark-theme .peer:checked + div,
+body.dark-theme .remember-toggle-active {
+  background-color: #2563eb !important;
+  border-color: #60a5fa !important;
+}
+
+/* 深色模式下学习热力图高亮格强制保持清晰文字对比度 */
+body.dark-theme .heatmap-cell-active {
+  color: #022c22 !important;
+}
+body.dark-theme .heatmap-cell-high {
+  color: #ffffff !important;
 }
 
 body.dark-theme .bg-black\/5 {

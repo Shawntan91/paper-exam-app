@@ -136,7 +136,11 @@ export default function VocabPage() {
         if (res.ok) {
           const data = await res.json();
           if (active && Array.isArray(data.words)) {
-            setAllWords(data.words);
+            const words: VocabWord[] = data.words;
+            const target = getVocabTarget();
+            setAllWords(words);
+            setStats(getVocabStats(words));
+            setDailyQueue(getDailyQueue(words, "all", target));
           }
         }
       } catch (e) {
@@ -149,6 +153,19 @@ export default function VocabPage() {
       active = false;
     };
   }, []);
+
+  useEffect(() => {
+    setPage(1);
+  }, [searchQuery, categoryFilter, statusFilter, mode]);
+
+  useEffect(() => {
+    if (!showTargetModal) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setShowTargetModal(false);
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [showTargetModal]);
 
   // 刷新全站词库记录
   const refreshData = useCallback(() => {
@@ -468,7 +485,11 @@ export default function VocabPage() {
     <div className="min-h-screen bg-slate-50 flex flex-col font-sans">
       <Header
         title="在线选择题考试系统"
-        subtitle={`2010-2026 考研英语真题 ${allWords.length} 核心高频与学术词库`}
+        subtitle={
+          wordsLoading
+            ? "2010-2026 考研英语真题核心高频与学术词库加载中..."
+            : `2010-2026 考研英语真题 ${allWords.length} 核心高频与学术词库`
+        }
       />
 
       {/* Toast Notification */}
@@ -478,7 +499,7 @@ export default function VocabPage() {
         </div>
       )}
 
-      <main className="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+      <main className="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 pb-24">
         {/* Banner Card */}
         <div className="bg-gradient-to-r from-blue-700 via-indigo-700 to-indigo-800 rounded-3xl p-5 sm:p-8 text-white shadow-xl shadow-indigo-900/10 mb-8 relative overflow-hidden">
           <div className="absolute top-0 right-0 -mr-16 -mt-16 w-64 h-64 bg-white/10 rounded-full blur-3xl pointer-events-none" />
@@ -492,27 +513,42 @@ export default function VocabPage() {
                 考研真题核心词库 ({wordsLoading ? "加载中..." : `${allWords.length} 词`})
               </h1>
               <p className="text-blue-100 text-xs sm:text-sm mt-2 max-w-2xl leading-relaxed">
-                包含 <span className="text-amber-300 font-bold">{polymeaningCount} 个熟词僻义</span>
-                、<span className="text-purple-300 font-bold">{academicCount} 个学术翻译考点词</span>及高频核心真题词汇。每日智能调度到期复习与新学任务。
+                包含{" "}
+                <span className="text-amber-300 font-bold">
+                  {wordsLoading ? "—" : polymeaningCount} 个熟词僻义
+                </span>
+                、
+                <span className="text-purple-300 font-bold">
+                  {wordsLoading ? "—" : academicCount} 个学术翻译考点词
+                </span>
+                及高频核心真题词汇。每日智能调度到期复习与新学任务。
               </p>
             </div>
 
             {/* Quick Stats Grid (严格四类统计相加恒等于总词数) */}
             <div className="grid grid-cols-4 gap-2 bg-white/10 backdrop-blur rounded-2xl p-3 sm:p-4 border border-white/15 text-center min-w-[280px]">
               <div>
-                <div className="text-lg sm:text-xl font-black text-emerald-300">{stats.mastered}</div>
+                <div className="text-lg sm:text-xl font-black text-emerald-300">
+                  {wordsLoading ? "—" : stats.mastered}
+                </div>
                 <div className="text-[10px] sm:text-[11px] text-blue-200 mt-0.5">已掌握</div>
               </div>
               <div>
-                <div className="text-lg sm:text-xl font-black text-amber-300">{stats.fuzzy}</div>
+                <div className="text-lg sm:text-xl font-black text-amber-300">
+                  {wordsLoading ? "—" : stats.fuzzy}
+                </div>
                 <div className="text-[10px] sm:text-[11px] text-blue-200 mt-0.5">待巩固</div>
               </div>
               <div>
-                <div className="text-lg sm:text-xl font-black text-rose-300">{stats.unknown}</div>
+                <div className="text-lg sm:text-xl font-black text-rose-300">
+                  {wordsLoading ? "—" : stats.unknown}
+                </div>
                 <div className="text-[10px] sm:text-[11px] text-blue-200 mt-0.5">未掌握</div>
               </div>
               <div>
-                <div className="text-lg sm:text-xl font-black text-white">{stats.unstudied}</div>
+                <div className="text-lg sm:text-xl font-black text-white">
+                  {wordsLoading ? "—" : stats.unstudied}
+                </div>
                 <div className="text-[10px] sm:text-[11px] text-blue-200 mt-0.5">待学新词</div>
               </div>
             </div>
@@ -613,7 +649,7 @@ export default function VocabPage() {
               }`}
             >
               <BookOpen className="w-3.5 h-3.5 shrink-0" />
-              <span>全部词表 ({allWords.length})</span>
+              <span>全部词表 ({wordsLoading ? "…" : allWords.length})</span>
             </button>
           </div>
 
@@ -636,7 +672,7 @@ export default function VocabPage() {
                   : "bg-amber-50 text-amber-800 border border-amber-200 hover:bg-amber-100"
               }`}
             >
-              🎯 熟词僻义 ({polymeaningCount})
+              🎯 熟词僻义 ({wordsLoading ? "…" : polymeaningCount})
             </button>
             <button
               onClick={() => setCategoryFilter(categoryFilter === "academic" ? "all" : "academic")}
@@ -646,7 +682,7 @@ export default function VocabPage() {
                   : "bg-purple-50 text-purple-800 border border-purple-200 hover:bg-purple-100"
               }`}
             >
-              🏛️ 学术概念 ({academicCount})
+              🏛️ 学术概念 ({wordsLoading ? "…" : academicCount})
             </button>
             <button
               onClick={() => setCategoryFilter(categoryFilter === "core" ? "all" : "core")}
@@ -656,7 +692,7 @@ export default function VocabPage() {
                   : "bg-white text-slate-600 border border-slate-200 hover:bg-slate-50"
               }`}
             >
-              🔥 高频核心 ({coreCount})
+              🔥 高频核心 ({wordsLoading ? "…" : coreCount})
             </button>
             <button
               onClick={() => setCategoryFilter(categoryFilter === "favorite" ? "all" : "favorite")}
@@ -675,7 +711,20 @@ export default function VocabPage() {
         {/* ----------------- MODE 1: 今日任务 (TODAY TASK QUEUE) ----------------- */}
         {mode === "today" && (
           <div className="max-w-xl mx-auto">
-            {dailyQueue.completed && dailyQueue.queue.length > 0 ? (
+            {wordsLoading || (allWords.length > 0 && !dailyQueue.date) ? (
+              <div className="bg-white rounded-3xl border border-slate-200/90 shadow-xl shadow-slate-200/50 p-8 sm:p-10 min-h-[380px] flex flex-col justify-between animate-pulse">
+                <div className="flex items-center justify-between">
+                  <div className="h-4 w-28 bg-slate-200 rounded-full" />
+                  <div className="h-4 w-24 bg-slate-200 rounded-full" />
+                </div>
+                <div className="my-auto py-8 flex flex-col items-center gap-4">
+                  <div className="h-10 w-48 bg-slate-200 rounded-2xl" />
+                  <div className="h-4 w-28 bg-slate-100 rounded-full" />
+                  <p className="text-xs text-slate-400 mt-4">正在加载词库并生成今日学习队列…</p>
+                </div>
+                <div className="h-11 w-full bg-slate-200 rounded-2xl" />
+              </div>
+            ) : dailyQueue.completed && dailyQueue.queue.length > 0 ? (
               /* 今日任务达成完成态卡片 */
               <div className="bg-white rounded-3xl border border-slate-200 shadow-xl p-8 sm:p-10 text-center animate-in zoom-in-95 duration-200">
                 <div className="w-16 h-16 rounded-2xl bg-gradient-to-tr from-amber-400 to-orange-500 text-white flex items-center justify-center mx-auto mb-4 shadow-lg shadow-amber-500/25">
@@ -980,7 +1029,13 @@ export default function VocabPage() {
         {/* ----------------- MODE 2: 自由卡片模式 (FREE FLASHCARD) ----------------- */}
         {mode === "card" && (
           <div className="max-w-xl mx-auto">
-            {currentCard ? (
+            {wordsLoading ? (
+              <div className="bg-white rounded-3xl p-10 min-h-[380px] border border-slate-200 flex flex-col items-center justify-center gap-3 animate-pulse">
+                <div className="h-9 w-44 bg-slate-200 rounded-2xl" />
+                <div className="h-4 w-28 bg-slate-100 rounded-full" />
+                <p className="text-xs text-slate-400 mt-2">正在加载词汇卡片…</p>
+              </div>
+            ) : currentCard ? (
               <div>
                 {/* 模式操作栏：断点位置 + 乱序切换 */}
                 <div className="flex items-center justify-between text-xs text-slate-500 mb-3 px-1">
@@ -1251,7 +1306,13 @@ export default function VocabPage() {
               </div>
             )}
 
-            {currentCard ? (
+            {wordsLoading ? (
+              <div className="bg-white rounded-3xl p-10 min-h-[340px] border border-slate-200 flex flex-col items-center justify-center gap-3 animate-pulse">
+                <div className="h-7 w-48 bg-slate-200 rounded-xl" />
+                <div className="h-12 w-full max-w-xs bg-slate-100 rounded-2xl" />
+                <p className="text-xs text-slate-400">正在加载默写词库…</p>
+              </div>
+            ) : currentCard ? (
               <div className="bg-white rounded-3xl border border-slate-200 shadow-xl shadow-slate-200/50 p-8 sm:p-10">
                 <div className="flex items-center justify-between text-xs text-slate-400 mb-6">
                   <span className="font-mono">
@@ -1401,133 +1462,163 @@ export default function VocabPage() {
 
             {/* 单词列表卡片 */}
             <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-              <div className="divide-y divide-slate-100">
-                {baseFilteredWords
-                  .slice((page - 1) * pageSize, page * pageSize)
-                  .map((item) => {
-                    const record = records[item.word];
-                    const isFav = favorites.includes(item.word);
-                    const isKnown = record?.status === "mastered" || record?.status === "known";
-                    return (
-                      <div
-                        key={item.word}
-                        className="p-4 sm:p-5 hover:bg-slate-50/70 transition flex flex-col sm:flex-row sm:items-center justify-between gap-3 group"
-                      >
-                        <div className="flex-1 min-w-0">
-                          <div className="flex items-center gap-2.5 flex-wrap">
-                            <span className="font-black text-slate-900 text-lg">{item.word}</span>
-                            <button
-                              type="button"
-                              onClick={() => speakWord(item.word)}
-                              className="text-slate-400 hover:text-blue-600 transition"
-                              title="发音"
-                            >
-                              <Volume2 className="w-4 h-4" />
-                            </button>
-                            <span className="text-xs text-slate-400 font-mono">{item.phonetic}</span>
-
-                            {item.category === "polymeaning" && (
-                              <span className="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-bold">
-                                熟词僻义
-                              </span>
-                            )}
-                            {item.category === "academic" && (
-                              <span className="px-2 py-0.5 rounded-full bg-purple-100 text-purple-800 text-[10px] font-bold">
-                                学术考点
-                              </span>
-                            )}
-                            {item.exam_years && (
-                              <span className="text-[10px] text-slate-400 bg-slate-100 px-2 py-0.5 rounded">
-                                年份: {item.exam_years}
-                              </span>
-                            )}
-                          </div>
-
-                          <p className="text-xs sm:text-sm text-slate-700 mt-1.5 leading-relaxed">
-                            {item.meaning}
-                          </p>
-
-                          {item.example && (
-                            <div className="mt-1">
-                              <p
-                                onClick={() => toggleExampleExpand(item.word)}
-                                className={`text-xs text-slate-500 italic cursor-pointer transition ${
-                                  expandedExamples[item.word] ? "whitespace-normal break-words" : "line-clamp-1"
-                                }`}
-                                title="点击展开/收起例句全文"
+              {wordsLoading ? (
+                <div className="p-10 space-y-4 animate-pulse">
+                  <div className="h-5 w-40 bg-slate-200 rounded" />
+                  <div className="h-14 bg-slate-100 rounded-xl" />
+                  <div className="h-14 bg-slate-100 rounded-xl" />
+                  <div className="h-14 bg-slate-100 rounded-xl" />
+                </div>
+              ) : baseFilteredWords.length === 0 ? (
+                <div className="p-12 text-center">
+                  <Search className="w-10 h-10 text-slate-300 mx-auto mb-3" />
+                  <h3 className="text-base font-bold text-slate-800">未找到匹配单词</h3>
+                  <p className="text-xs text-slate-500 mt-1.5">
+                    {searchQuery.trim()
+                      ? `未找到与「${searchQuery.trim()}」相关的单词，请检查拼写或放宽筛选条件。`
+                      : "当前分类与掌握状态筛选下暂无匹配单词。"}
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSearchQuery("");
+                      setCategoryFilter("all");
+                      setStatusFilter("all");
+                    }}
+                    className="mt-4 px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold transition cursor-pointer"
+                  >
+                    清除筛选与搜索
+                  </button>
+                </div>
+              ) : (
+                <div className="divide-y divide-slate-100">
+                  {baseFilteredWords
+                    .slice((page - 1) * pageSize, page * pageSize)
+                    .map((item) => {
+                      const record = records[item.word];
+                      const isFav = favorites.includes(item.word);
+                      const isKnown = record?.status === "mastered" || record?.status === "known";
+                      return (
+                        <div
+                          key={item.word}
+                          className="p-4 sm:p-5 hover:bg-slate-50/70 transition flex flex-col sm:flex-row sm:items-center justify-between gap-3 group"
+                        >
+                          <div className="flex-1 min-w-0">
+                            <div className="flex items-center gap-2.5 flex-wrap">
+                              <span className="font-black text-slate-900 text-lg">{item.word}</span>
+                              <button
+                                type="button"
+                                onClick={() => speakWord(item.word)}
+                                className="text-slate-400 hover:text-blue-600 transition"
+                                title="发音"
                               >
-                                &ldquo;{item.example}&rdquo;
-                              </p>
-                              {item.example.length > 50 && (
-                                <button
-                                  type="button"
-                                  onClick={() => toggleExampleExpand(item.word)}
-                                  className="text-[10px] text-blue-500 hover:text-blue-700 font-medium select-none mt-0.5 cursor-pointer"
-                                >
-                                  {expandedExamples[item.word] ? "收起全文" : "展开全文"}
-                                </button>
+                                <Volume2 className="w-4 h-4" />
+                              </button>
+                              <span className="text-xs text-slate-400 font-mono">{item.phonetic}</span>
+
+                              {item.category === "polymeaning" && (
+                                <span className="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-bold">
+                                  熟词僻义
+                                </span>
+                              )}
+                              {item.category === "academic" && (
+                                <span className="px-2 py-0.5 rounded-full bg-purple-100 text-purple-800 text-[10px] font-bold">
+                                  学术考点
+                                </span>
+                              )}
+                              {item.exam_years && (
+                                <span className="text-[10px] text-slate-400 bg-slate-100 px-2 py-0.5 rounded">
+                                  年份: {item.exam_years}
+                                </span>
                               )}
                             </div>
-                          )}
-                        </div>
 
-                        {/* 操作栏：收藏与三档快速标星 */}
-                        <div className="flex items-center gap-2 self-end sm:self-center">
-                          <button
-                            onClick={() => toggleFavoriteWord(item.word)}
-                            className="p-1.5 rounded-lg hover:bg-slate-100 transition"
-                            title="收藏单词"
-                          >
-                            <Star
-                              className={`w-4 h-4 ${
-                                isFav ? "text-amber-500 fill-amber-500" : "text-slate-300"
-                              }`}
-                            />
-                          </button>
+                            <p className="text-xs sm:text-sm text-slate-700 mt-1.5 leading-relaxed">
+                              {item.meaning}
+                            </p>
 
-                          <div className="inline-flex rounded-lg bg-slate-100 p-0.5 text-xs">
+                            {item.example && (
+                              <div className="mt-1">
+                                <p
+                                  onClick={() => toggleExampleExpand(item.word)}
+                                  className={`text-xs text-slate-500 italic cursor-pointer transition ${
+                                    expandedExamples[item.word] ? "whitespace-normal break-words" : "line-clamp-1"
+                                  }`}
+                                  title="点击展开/收起例句全文"
+                                >
+                                  &ldquo;{item.example}&rdquo;
+                                </p>
+                                {item.example.length > 50 && (
+                                  <button
+                                    type="button"
+                                    onClick={() => toggleExampleExpand(item.word)}
+                                    className="text-[10px] text-blue-500 hover:text-blue-700 font-medium select-none mt-0.5 cursor-pointer"
+                                  >
+                                    {expandedExamples[item.word] ? "收起全文" : "展开全文"}
+                                  </button>
+                                )}
+                              </div>
+                            )}
+                          </div>
+
+                          {/* 操作栏：收藏与三档快速标星 */}
+                          <div className="flex items-center gap-2 self-end sm:self-center">
                             <button
-                              onClick={() => saveWordStatus(item.word, 1)}
-                              className={`px-2 py-1 rounded-md text-[11px] font-medium transition ${
-                                record?.status === "unknown"
-                                  ? "bg-rose-500 text-white shadow-xs"
-                                  : "text-slate-500 hover:text-slate-900"
-                              }`}
-                              title="标记为不认识"
+                              onClick={() => toggleFavoriteWord(item.word)}
+                              className="p-1.5 rounded-lg hover:bg-slate-100 transition"
+                              title="收藏单词"
                             >
-                              不认
+                              <Star
+                                className={`w-4 h-4 ${
+                                  isFav ? "text-amber-500 fill-amber-500" : "text-slate-300"
+                                }`}
+                              />
                             </button>
-                            <button
-                              onClick={() => saveWordStatus(item.word, 3)}
-                              className={`px-2 py-1 rounded-md text-[11px] font-medium transition ${
-                                record?.status === "fuzzy"
-                                  ? "bg-amber-500 text-white shadow-xs"
-                                  : "text-slate-500 hover:text-slate-900"
-                              }`}
-                              title="标记为模糊"
-                            >
-                              模糊
-                            </button>
-                            <button
-                              onClick={() => saveWordStatus(item.word, 5)}
-                              className={`px-2 py-1 rounded-md text-[11px] font-medium transition ${
-                                isKnown
-                                  ? "bg-emerald-600 text-white shadow-xs"
-                                  : "text-slate-500 hover:text-slate-900"
-                              }`}
-                              title="标记为认识"
-                            >
-                              认识
-                            </button>
+
+                            <div className="inline-flex rounded-lg bg-slate-100 p-0.5 text-xs">
+                              <button
+                                onClick={() => saveWordStatus(item.word, 1)}
+                                className={`px-2 py-1 rounded-md text-[11px] font-medium transition ${
+                                  record?.status === "unknown"
+                                    ? "bg-rose-500 text-white shadow-xs"
+                                    : "text-slate-500 hover:text-slate-900"
+                                }`}
+                                title="标记为不认识"
+                              >
+                                不认
+                              </button>
+                              <button
+                                onClick={() => saveWordStatus(item.word, 3)}
+                                className={`px-2 py-1 rounded-md text-[11px] font-medium transition ${
+                                  record?.status === "fuzzy"
+                                    ? "bg-amber-500 text-white shadow-xs"
+                                    : "text-slate-500 hover:text-slate-900"
+                                }`}
+                                title="标记为模糊"
+                              >
+                                模糊
+                              </button>
+                              <button
+                                onClick={() => saveWordStatus(item.word, 5)}
+                                className={`px-2 py-1 rounded-md text-[11px] font-medium transition ${
+                                  isKnown
+                                    ? "bg-emerald-600 text-white shadow-xs"
+                                    : "text-slate-500 hover:text-slate-900"
+                                }`}
+                                title="标记为认识"
+                              >
+                                认识
+                              </button>
+                            </div>
                           </div>
                         </div>
-                      </div>
-                    );
-                  })}
-              </div>
+                      );
+                    })}
+                </div>
+              )}
 
               {/* 分页控制器 */}
-              {baseFilteredWords.length > pageSize && (
+              {!wordsLoading && baseFilteredWords.length > pageSize && (
                 <div className="p-4 bg-slate-50/50 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
                   <div>
                     共 {baseFilteredWords.length} 词 · 第 {page} /{" "}
@@ -1562,7 +1653,13 @@ export default function VocabPage() {
 
       {/* 设定每日背词目标弹窗 */}
       {showTargetModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-fade-in">
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="vocab-target-modal-title"
+          onClick={() => setShowTargetModal(false)}
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-fade-in"
+        >
           <div
             className="bg-white rounded-3xl shadow-2xl border border-slate-200 w-full max-w-sm overflow-hidden"
             onClick={(e) => e.stopPropagation()}
@@ -1570,7 +1667,7 @@ export default function VocabPage() {
             <div className="px-6 py-4 border-b border-slate-100 flex items-center justify-between bg-slate-50">
               <div className="flex items-center gap-2">
                 <Target className="w-5 h-5 text-indigo-600" />
-                <h3 className="font-bold text-slate-900 text-sm">设定每日背词目标</h3>
+                <h3 id="vocab-target-modal-title" className="font-bold text-slate-900 text-sm">设定每日背词目标</h3>
               </div>
               <button
                 type="button"

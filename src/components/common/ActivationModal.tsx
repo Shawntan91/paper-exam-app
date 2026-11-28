@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { KeyRound, Award, CheckCircle2, AlertCircle, X, Sparkles, ShieldCheck } from "lucide-react";
 import { activateLicenseAsync, getVipStatus } from "@/utils/license";
 
@@ -19,6 +19,15 @@ export const ActivationModal: React.FC<ActivationModalProps> = ({
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [successMsg, setSuccessMsg] = useState<string | null>(null);
   const [isActivating, setIsActivating] = useState(false);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [isOpen, onClose]);
 
   if (!isOpen) return null;
 
@@ -52,8 +61,17 @@ export const ActivationModal: React.FC<ActivationModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs animate-in fade-in duration-200">
-      <div className="relative w-full max-w-md bg-white rounded-3xl shadow-2xl border border-slate-100 p-6 sm:p-7 overflow-hidden">
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="vip-activation-modal-title"
+      onClick={onClose}
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs animate-in fade-in duration-200"
+    >
+      <div
+        onClick={(e) => e.stopPropagation()}
+        className="relative w-full max-w-md bg-white rounded-3xl shadow-2xl border border-slate-100 p-6 sm:p-7 overflow-hidden"
+      >
         {/* Top Gold Ambient Glow */}
         <div className="absolute top-0 left-0 right-0 h-2 bg-gradient-to-r from-amber-400 via-yellow-500 to-amber-600" />
 
@@ -61,6 +79,7 @@ export const ActivationModal: React.FC<ActivationModalProps> = ({
         <button
           type="button"
           onClick={onClose}
+          aria-label="关闭 VIP 激活弹窗"
           className="absolute top-5 right-5 p-1.5 rounded-full text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition cursor-pointer"
         >
           <X className="w-5 h-5" />
@@ -71,7 +90,7 @@ export const ActivationModal: React.FC<ActivationModalProps> = ({
           <div className="mx-auto w-14 h-14 rounded-2xl bg-gradient-to-tr from-amber-500 to-yellow-400 text-white flex items-center justify-center shadow-lg shadow-amber-500/30 mb-3.5">
             <KeyRound className="w-7 h-7 stroke-[2.2]" />
           </div>
-          <h3 className="text-xl font-black text-slate-900 tracking-tight flex items-center justify-center gap-1.5">
+          <h3 id="vip-activation-modal-title" className="text-xl font-black text-slate-900 tracking-tight flex items-center justify-center gap-1.5">
             <span>VIP 学员特权激活</span>
             <Sparkles className="w-4 h-4 text-amber-500" />
           </h3>

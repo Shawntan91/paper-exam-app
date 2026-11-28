@@ -85,12 +85,12 @@ export const IeltsQuestionPane: React.FC<IeltsQuestionPaneProps> = ({
   }[fontSize];
 
   return (
-    <div className={`h-full flex flex-col justify-between overflow-y-auto p-5 sm:p-7 select-text transition-colors duration-200 ${themeClasses}`}>
+    <div className={`h-full min-h-0 flex flex-col justify-between overflow-y-auto p-4 sm:p-7 pb-24 sm:pb-24 select-text transition-colors duration-200 ${themeClasses}`}>
       <div>
         {/* Section Directions Header */}
         <div className="mb-5 pb-3 border-b border-slate-200/80">
-          <div className="flex items-center justify-between">
-            <h3 className="text-xs font-bold uppercase tracking-wider text-slate-500">
+          <div className="flex flex-wrap items-center justify-between gap-1.5">
+            <h3 className="text-xs font-bold uppercase tracking-wider text-slate-500 whitespace-nowrap">
               {passageQuestionRangeText || `第 1 - ${totalQuestions} 题`}
             </h3>
             {question.isCloze ? (
@@ -110,37 +110,37 @@ export const IeltsQuestionPane: React.FC<IeltsQuestionPaneProps> = ({
         </div>
 
         {/* Main Question Card */}
-        <div className={`rounded-2xl border p-6 sm:p-7 mb-4 transition-colors ${cardThemeClasses}`}>
+        <div className={`rounded-2xl border p-4 sm:p-7 mb-4 transition-colors ${cardThemeClasses}`}>
           {/* Top question badge & Review Checkbox */}
-          <div className="flex items-center justify-between mb-5">
-            <div className="flex items-center gap-2">
-              <span className="px-3 py-1 bg-slate-900 text-white font-mono font-bold rounded-lg text-sm">
+          <div className="flex flex-wrap items-center justify-between gap-2 mb-5">
+            <div className="flex items-center flex-wrap gap-2 min-w-0">
+              <span className="px-3 py-1 bg-slate-900 text-white font-mono font-bold rounded-lg text-sm whitespace-nowrap shrink-0">
                 第 {question.number} 题
               </span>
               {question.isCloze && (
-                <span className="px-2.5 py-1 bg-amber-100 text-amber-900 border border-amber-300 font-bold rounded-lg text-xs flex items-center gap-1">
+                <span className="px-2.5 py-1 bg-amber-100 text-amber-900 border border-amber-300 font-bold rounded-lg text-xs inline-flex items-center gap-1 whitespace-nowrap">
                   <span>📝 完形填空 · 第 {question.clozeBlankNumber || question.number} 空</span>
                 </span>
               )}
               {question.questionType && (
-                <span className="px-2.5 py-1 bg-emerald-50 text-emerald-800 border border-emerald-200 font-bold rounded-lg text-xs">
+                <span className="px-2.5 py-1 bg-emerald-50 text-emerald-800 border border-emerald-200 font-bold rounded-lg text-xs whitespace-nowrap">
                   {question.questionType}
                 </span>
               )}
-              <span className="text-xs text-slate-400">
+              <span className="text-xs text-slate-400 whitespace-nowrap">
                 (第 {currentIndex + 1} / 共 {totalQuestions} 题)
               </span>
             </div>
 
             {/* "Review" Checkbox */}
-            <label className="flex items-center gap-2 cursor-pointer select-none bg-slate-100/80 hover:bg-slate-200/80 px-3 py-1.5 rounded-xl border border-slate-300/80 transition text-xs font-bold text-slate-700">
+            <label className="flex items-center gap-2 cursor-pointer select-none bg-slate-100/80 hover:bg-slate-200/80 px-3 py-1.5 rounded-xl border border-slate-300/80 transition text-xs font-bold text-slate-700 whitespace-nowrap shrink-0">
               <input
                 type="checkbox"
                 checked={isMarked}
                 onChange={onToggleMark}
                 className="w-4 h-4 rounded text-blue-600 focus:ring-blue-500 border-slate-400 cursor-pointer"
               />
-              <span className="flex items-center gap-1">
+              <span className="flex items-center gap-1 whitespace-nowrap">
                 <Flag className={`w-3.5 h-3.5 ${isMarked ? "fill-amber-500 text-amber-500" : "text-slate-500"}`} />
                 <span>标记复查</span>
               </span>

@@ -80,6 +80,23 @@ export default function HomePage() {
   const [importingAllEnglish2, setImportingAllEnglish2] = useState(false);
   const [english2Exams, setEnglish2Exams] = useState<any[]>([]);
   const [english2Tab, setEnglish2Tab] = useState<"all" | "cloze" | "reading" | "full">("all");
+  const [catalogSummary, setCatalogSummary] = useState({
+    englishTotalSets: 55,
+    english1: { sets: 17, questions: 765, minYear: 2010, maxYear: 2026 },
+    english2: {
+      sets: 15,
+      questions: 340,
+      clozeSets: 7,
+      clozeQuestions: 140,
+      readingSets: 6,
+      readingQuestions: 120,
+      fullSets: 2,
+      fullQuestions: 80,
+      minYear: 2010,
+      maxYear: 2021,
+    },
+    gmat: { days: 23, articles: 23, logicQuestions: 115, readingQuestions: 79, questions: 194 },
+  });
   const [toastMsg, setToastMsg] = useState<string | null>(null);
   const [vipStatus, setVipStatus] = useState<VipStatus>({ isVip: false });
   const [activationModalOpen, setActivationModalOpen] = useState(false);
@@ -308,6 +325,20 @@ export default function HomePage() {
       })
       .catch((err) => console.error("Failed to load english2 summary", err));
 
+    fetch("/api/catalog-summary")
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (data?.english1 && data?.english2 && data?.gmat) {
+          setCatalogSummary({
+            englishTotalSets: data.englishTotalSets,
+            english1: data.english1,
+            english2: data.english2,
+            gmat: data.gmat,
+          });
+        }
+      })
+      .catch(() => {});
+
     const handleVipChange = (e: any) => {
       if (e?.detail) {
         setVipStatus(e.detail);
@@ -331,6 +362,20 @@ export default function HomePage() {
       window.removeEventListener("focus", handleRecentsChange);
     };
   }, []);
+
+  useEffect(() => {
+    if (!vipPreviewModal && !deleteConfirmItem && !showClearAllConfirm && !retakeModal?.isOpen) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setVipPreviewModal(null);
+        setDeleteConfirmItem(null);
+        setShowClearAllConfirm(false);
+        setRetakeModal(null);
+      }
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [vipPreviewModal, deleteConfirmItem, showClearAllConfirm, retakeModal]);
 
   const handleSelectTab = (tab: HomeSubjectTab) => {
     setCurrentTab(tab);
@@ -445,7 +490,9 @@ export default function HomePage() {
 
   const handleImportAllEnglish = async () => {
     if (!vipStatus.isVip) {
-      setActivationTargetTitle("考研英语历年真题全题库 (2010~2026 全17年·765题)");
+      setActivationTargetTitle(
+        `考研英语历年真题全题库 (${catalogSummary.english1.minYear}~${catalogSummary.english1.maxYear} 全${catalogSummary.english1.sets}年·${catalogSummary.english1.questions}题)`
+      );
       setActivationModalOpen(true);
       return;
     }
@@ -458,7 +505,13 @@ export default function HomePage() {
 
       importBatchExamsToRecents(data.exams);
       setRecents(getRecentExams());
-      showToast("🎉 已成功将 2012~2026 考研英语真题全 15 年（675题·含新题型）导入至最近试卷库！");
+      const importedSets = Array.isArray(data.exams) ? data.exams.length : catalogSummary.english1.sets;
+      const importedQuestions = Array.isArray(data.exams)
+        ? data.exams.reduce((sum: number, item: any) => sum + (item.questions?.length || 0), 0)
+        : catalogSummary.english1.questions;
+      showToast(
+        `🎉 已成功将 ${catalogSummary.english1.minYear}~${catalogSummary.english1.maxYear} 考研英语真题全 ${importedSets} 年（${importedQuestions}题·含新题型）导入至最近试卷库！`
+      );
     } catch (e: any) {
       console.error("Failed to import all English exams", e);
       showToast(e.message || "导入英语真题失败");
@@ -543,7 +596,9 @@ export default function HomePage() {
 
   const handleImportAllEnglish2 = async () => {
     if (!vipStatus.isVip) {
-      setActivationTargetTitle("考研英语二历年精选真题题库 (全15套·260题)");
+      setActivationTargetTitle(
+        `考研英语二历年精选真题题库 (全${catalogSummary.english2.sets}套·${catalogSummary.english2.questions}题)`
+      );
       setActivationModalOpen(true);
       return;
     }
@@ -566,7 +621,9 @@ export default function HomePage() {
 
       importBatchExamsToRecents(batch);
       setRecents(getRecentExams());
-      showToast("🎉 已成功将 15 套考研英语二精选题库（260题）导入至最近试卷库！");
+      const importedSets = batch.length;
+      const importedQs = batch.reduce((sum: number, item: any) => sum + (item.questionCount || 0), 0);
+      showToast(`🎉 已成功将 ${importedSets} 套考研英语二精选题库（${importedQs}题）导入至最近试卷库！`);
     } catch (e: any) {
       console.error("Failed to import all English2 exams", e);
       showToast(e.message || "导入失败");
@@ -1139,7 +1196,7 @@ export default function HomePage() {
                 <span className={`text-[10px] px-1.5 py-0.2 rounded-full ${
                   currentTab === "english" ? "bg-indigo-500 text-white" : "bg-slate-100 text-slate-500"
                 }`}>
-                  53套
+                  {catalogSummary.englishTotalSets}套
                 </span>
               </button>
 
@@ -1238,7 +1295,7 @@ export default function HomePage() {
                 }`}
               >
                 <BookOpen className="w-3.5 h-3.5 text-indigo-600" />
-                <span>英语（一）历年真题 (15年)</span>
+                <span>英语（一）历年真题 ({catalogSummary.english1.sets}年)</span>
               </button>
 
               <button
@@ -1251,7 +1308,9 @@ export default function HomePage() {
                 }`}
               >
                 <Shuffle className="w-3.5 h-3.5 text-blue-600" />
-                <span>英语（二）精选互刷 (15套·260题)</span>
+                <span>
+                  英语（二）精选互刷 ({catalogSummary.english2.sets}套·{catalogSummary.english2.questions}题)
+                </span>
               </button>
 
               <button
@@ -1264,7 +1323,7 @@ export default function HomePage() {
                 }`}
               >
                 <Award className="w-3.5 h-3.5 text-emerald-600" />
-                <span>GMAT 23天双轨集训</span>
+                <span>GMAT {catalogSummary.gmat.days}天双轨集训</span>
               </button>
 
               <Link
@@ -1277,7 +1336,7 @@ export default function HomePage() {
               </Link>
             </div>
 
-            {/* Sub-tab 1: 英语一真题 (15年) */}
+            {/* Sub-tab 1: 英语一真题 */}
             {englishSubTab === "english1" && (
               <div className="bg-gradient-to-br from-indigo-50/60 via-white to-blue-50/40 border-2 border-indigo-200/90 rounded-3xl p-6 sm:p-7 shadow-sm">
                 <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 mb-6 pb-5 border-b border-indigo-100">
@@ -1288,12 +1347,14 @@ export default function HomePage() {
                         考研英语（一）官方真题
                       </span>
                       <span className="text-xs font-bold text-indigo-700 bg-indigo-100/80 px-2.5 py-0.5 rounded-md border border-indigo-200">
-                        🇬🇧 2010~2026 完整收录（全17年 · 765题已内置 · 含新题型）
+                        🇬🇧 {catalogSummary.english1.minYear}~{catalogSummary.english1.maxYear} 完整收录（全{catalogSummary.english1.sets}年 · {catalogSummary.english1.questions}题已内置 · 含新题型）
                       </span>
                     </div>
                     <h3 className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight flex items-center gap-2">
                       <BookOpen className="w-6 h-6 text-indigo-600 flex-shrink-0" />
-                      <span>历年真题客观选择题专项（2010-2026 · 含Part B新题型）</span>
+                      <span>
+                        历年真题客观选择题专项（{catalogSummary.english1.minYear}-{catalogSummary.english1.maxYear} · 含Part B新题型）
+                      </span>
                     </h3>
                     <p className="text-xs sm:text-sm text-slate-600 mt-1.5 leading-relaxed">
                       标准考研英语规格：每套含 <strong className="text-slate-800 font-semibold">完形填空20题（各0.5分）+ 传统四篇阅读20题（各2分）+ Part B新题型5题（各2分）</strong>，满分 60 分。
@@ -1306,17 +1367,24 @@ export default function HomePage() {
                       onClick={handleImportAllEnglish}
                       disabled={importingAllEnglish}
                       className="inline-flex items-center gap-2 px-4 py-2.5 bg-indigo-600 hover:bg-indigo-700 active:bg-indigo-800 text-white rounded-xl text-xs sm:text-sm font-bold transition shadow-sm hover:shadow cursor-pointer disabled:opacity-50"
-                      title="将全部17年英语真题一次性存入本地最近试卷列表"
+                      title={`将全部${catalogSummary.english1.sets}年英语真题一次性存入本地最近试卷列表`}
                     >
                       <Download className="w-4 h-4" />
-                      <span>{importingAllEnglish ? "正在导入全17年..." : "一键存入我的题库 (全17年·765题)"}</span>
+                      <span>
+                        {importingAllEnglish
+                          ? `正在导入全${catalogSummary.english1.sets}年...`
+                          : `一键存入我的题库 (全${catalogSummary.english1.sets}年·${catalogSummary.english1.questions}题)`}
+                      </span>
                     </button>
                   </div>
                 </div>
 
-                {/* 17 Years Grid (2010~2026) */}
+                {/* All Years Grid */}
                 <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-2.5">
-                  {[2010, 2011, 2012, 2013, 2014, 2015, 2016, 2017, 2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025, 2026].map((year) => {
+                  {Array.from(
+                    { length: Math.max(1, catalogSummary.english1.maxYear - catalogSummary.english1.minYear + 1) },
+                    (_, i) => catalogSummary.english1.minYear + i
+                  ).map((year) => {
                     const isLoading = loadingEnglish === year;
                     const isFree = isExamFree("english", year);
                     const isUnlocked = isFree || vipStatus.isVip;
@@ -1475,7 +1543,7 @@ export default function HomePage() {
               </div>
             )}
 
-            {/* Sub-tab 2: 英语二精选互刷 (15套·260题) */}
+            {/* Sub-tab 2: 英语二精选互刷 */}
             {englishSubTab === "english2" && (
               <div className="bg-gradient-to-br from-blue-50/80 via-white to-purple-50/40 border-2 border-blue-200/90 rounded-3xl p-6 sm:p-7 shadow-sm">
                 <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 mb-6 pb-5 border-b border-blue-100">
@@ -1486,7 +1554,7 @@ export default function HomePage() {
                         考研英语一专属备考 · 互做难度贴近原则
                       </span>
                       <span className="text-xs font-bold text-blue-800 bg-blue-100/80 px-2.5 py-0.5 rounded-md border border-blue-200">
-                        🎯 历年精选真题互刷题库（全15套 · 260题已内置）
+                        🎯 历年精选真题互刷题库（全{catalogSummary.english2.sets}套 · {catalogSummary.english2.questions}题已内置）
                       </span>
                     </div>
                     <h3 className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight flex items-center gap-2">
@@ -1494,7 +1562,7 @@ export default function HomePage() {
                       <span>英语（二）历年精选真题专项互刷题库</span>
                     </h3>
                     <p className="text-xs sm:text-sm text-slate-600 mt-1.5 leading-relaxed">
-                      精选收录 2010~2024 年英语二高价值真题：完形填空精练（7套·140题）+ 传统阅读4篇（6套·120题）+ 完整套卷模拟（2套·80题）。支持全真双栏分屏模考！
+                      精选收录 {catalogSummary.english2.minYear}~{catalogSummary.english2.maxYear} 年英语二高价值真题：完形填空精练（{catalogSummary.english2.clozeSets}套·{catalogSummary.english2.clozeQuestions}题）+ 传统阅读4篇（{catalogSummary.english2.readingSets}套·{catalogSummary.english2.readingQuestions}题）+ 完整套卷模拟（{catalogSummary.english2.fullSets}套·{catalogSummary.english2.fullQuestions}题）。支持全真双栏分屏模考！
                     </p>
                   </div>
 
@@ -1506,7 +1574,11 @@ export default function HomePage() {
                       className="inline-flex items-center gap-2 px-4 py-2.5 bg-blue-600 hover:bg-blue-700 active:bg-blue-800 text-white rounded-xl text-xs sm:text-sm font-bold transition shadow-sm hover:shadow cursor-pointer disabled:opacity-50"
                     >
                       <Download className="w-4 h-4" />
-                      <span>{importingAllEnglish2 ? "正在导入..." : "一键存入我的题库 (全15套·260题)"}</span>
+                      <span>
+                        {importingAllEnglish2
+                          ? "正在导入..."
+                          : `一键存入我的题库 (全${catalogSummary.english2.sets}套·${catalogSummary.english2.questions}题)`}
+                      </span>
                     </button>
                   </div>
                 </div>
@@ -1520,7 +1592,7 @@ export default function HomePage() {
                       english2Tab === "all" ? "bg-white text-blue-900 shadow-sm" : "text-slate-600 hover:text-blue-700"
                     }`}
                   >
-                    全部 15 套
+                    全部 {catalogSummary.english2.sets} 套
                   </button>
                   <button
                     type="button"
@@ -1529,7 +1601,7 @@ export default function HomePage() {
                       english2Tab === "cloze" ? "bg-white text-blue-900 shadow-sm" : "text-slate-600 hover:text-blue-700"
                     }`}
                   >
-                    完形填空 (7套)
+                    完形填空 ({catalogSummary.english2.clozeSets}套)
                   </button>
                   <button
                     type="button"
@@ -1538,7 +1610,7 @@ export default function HomePage() {
                       english2Tab === "reading" ? "bg-white text-blue-900 shadow-sm" : "text-slate-600 hover:text-blue-700"
                     }`}
                   >
-                    传统阅读4篇 (6套)
+                    传统阅读4篇 ({catalogSummary.english2.readingSets}套)
                   </button>
                   <button
                     type="button"
@@ -1547,7 +1619,7 @@ export default function HomePage() {
                       english2Tab === "full" ? "bg-white text-blue-900 shadow-sm" : "text-slate-600 hover:text-blue-700"
                     }`}
                   >
-                    完整套卷 (2套)
+                    完整套卷 ({catalogSummary.english2.fullSets}套)
                   </button>
                 </div>
 
@@ -1734,32 +1806,32 @@ export default function HomePage() {
                         GMAT 考研英语一双轨集训
                       </span>
                       <span className="text-xs font-bold text-emerald-800 bg-emerald-100/80 px-2.5 py-0.5 rounded-md border border-emerald-200">
-                        📖 23天全周期精编题库（共194题 · 逻辑115题 + 阅读23篇已内置）
+                        📖 {catalogSummary.gmat.days}天全周期精编题库（共{catalogSummary.gmat.questions}题 · 逻辑{catalogSummary.gmat.logicQuestions}题 + 阅读{catalogSummary.gmat.articles}篇已内置）
                       </span>
                     </div>
                     <h3 className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight flex items-center gap-2">
                       <Award className="w-6 h-6 text-emerald-600 flex-shrink-0" />
-                      <span>GMAT 逻辑 × 阅读 · 考研英语一双轨集训（23 份独立训练单元）</span>
+                      <span>GMAT 逻辑 × 阅读 · 考研英语一双轨集训（{catalogSummary.gmat.days} 份独立训练单元）</span>
                     </h3>
                     <p className="text-xs sm:text-sm text-slate-600 mt-1.5 leading-relaxed">
-                      严格划分为 23 份独立单元，完整保留逻辑题型（削弱、加强、假设、解释、评价）与阅读精读篇章，支持双栏分屏与错题3次掌握！
+                      严格划分为 {catalogSummary.gmat.days} 份独立单元，完整保留逻辑题型（削弱、加强、假设、解释、评价）与阅读精读篇章，支持双栏分屏与错题3次掌握！
                     </p>
                   </div>
 
                   <div className="flex items-center gap-2.5 shrink-0 self-start lg:self-center">
                     <Link
                       href="/practice/english"
-                      className="inline-flex items-center gap-2 px-5 py-2.5 bg-emerald-600 hover:bg-emerald-700 active:bg-emerald-800 text-white rounded-xl text-xs sm:text-sm font-bold transition shadow-sm hover:shadow cursor-pointer"
+                      className="inline-flex items-center gap-2 px-5 py-2.5 bg-emerald-600 hover:bg-emerald-700 active:bg-emerald-800 text-white rounded-xl text-xs sm:text-sm font-bold transition shadow-sm hover:shadow cursor-pointer whitespace-nowrap"
                     >
                       <Sparkles className="w-4 h-4" />
-                      <span>进入 23 天集训中心</span>
+                      <span>进入 {catalogSummary.gmat.days} 天集训中心</span>
                     </Link>
                   </div>
                 </div>
 
                 {/* 23 Days Grid */}
                 <div className="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-6 gap-2.5">
-                  {Array.from({ length: 23 }).map((_, idx) => {
+                  {Array.from({ length: catalogSummary.gmat.days }).map((_, idx) => {
                     const dayNum = idx + 1;
                     const badge = getExamBadgeStatus(`gmat-day-${dayNum}`);
                     const isSubmitted = badge?.type === "submitted";
@@ -1857,13 +1929,15 @@ export default function HomePage() {
                             <Link
                               href={`/practice/english/${dayNum}`}
                               className="w-full py-1.5 px-1 bg-emerald-600 hover:bg-emerald-700 active:bg-emerald-800 text-white rounded-lg text-xs font-bold text-center transition flex items-center justify-center gap-0.5 cursor-pointer shadow-xs"
+                              title={`进入 Day ${dayNum} 逐题精练与 AI 私教解析`}
                             >
                               <span>练题</span>
                               <ChevronRight className="w-3 h-3" />
                             </Link>
                             <Link
-                              href={`/practice/english/${dayNum}`}
+                              href={`/settings?examId=gmat-day-${dayNum}`}
                               className="w-full py-1.5 px-1 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg text-xs font-medium text-center transition cursor-pointer flex items-center justify-center"
+                              title={`进入 Day ${dayNum} 计时与分屏模考设置`}
                             >
                               模考
                             </Link>
@@ -3572,14 +3646,22 @@ export default function HomePage() {
         )}
       </main>
 
-      <footer className="py-6 border-t border-slate-200 bg-white text-center text-xs text-slate-400 mt-12">
+      <footer className="py-6 pb-20 sm:pb-8 border-t border-slate-200 bg-white text-center text-xs text-slate-400 mt-12">
         在线选择题智能模考系统 · 单选/多选 · 英语完形动态填词 · 标准双栏分屏 · 错题3次掌握 · 真实时钟防休眠
       </footer>
 
       {/* Delete Single Exam Confirmation Modal */}
       {deleteConfirmItem && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs animate-in fade-in duration-150">
-          <div className="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl border border-slate-200 animate-in zoom-in-95 duration-150 space-y-4">
+        <div
+          role="dialog"
+          aria-modal="true"
+          onClick={() => setDeleteConfirmItem(null)}
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs animate-in fade-in duration-150"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl border border-slate-200 animate-in zoom-in-95 duration-150 space-y-4"
+          >
             <div className="flex items-center gap-3">
               <div className="w-10 h-10 rounded-2xl bg-rose-100 text-rose-700 flex items-center justify-center flex-shrink-0">
                 <Trash2 className="w-5 h-5" />
@@ -3621,8 +3703,16 @@ export default function HomePage() {
 
       {/* Clear All Confirmation Modal */}
       {showClearAllConfirm && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs animate-in fade-in duration-150">
-          <div className="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl border border-slate-200 animate-in zoom-in-95 duration-150 space-y-4">
+        <div
+          role="dialog"
+          aria-modal="true"
+          onClick={() => setShowClearAllConfirm(false)}
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs animate-in fade-in duration-150"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl border border-slate-200 animate-in zoom-in-95 duration-150 space-y-4"
+          >
             <div className="flex items-center gap-3">
               <div className="w-10 h-10 rounded-2xl bg-rose-100 text-rose-700 flex items-center justify-center flex-shrink-0">
                 <Trash2 className="w-5 h-5" />
@@ -3663,8 +3753,16 @@ export default function HomePage() {
 
       {/* Retake Confirmation Modal */}
       {retakeModal && retakeModal.isOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs animate-in fade-in duration-150">
-          <div className="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl border border-slate-200 animate-in zoom-in-95 duration-150 space-y-4">
+        <div
+          role="dialog"
+          aria-modal="true"
+          onClick={() => setRetakeModal(null)}
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs animate-in fade-in duration-150"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl border border-slate-200 animate-in zoom-in-95 duration-150 space-y-4"
+          >
             <div className="flex items-center gap-3">
               <div className="w-10 h-10 rounded-2xl bg-amber-100 text-amber-700 flex items-center justify-center flex-shrink-0">
                 <RotateCcw className="w-5 h-5" />
@@ -3751,6 +3849,9 @@ export default function HomePage() {
       {/* VIP 试看前 3 题预览弹窗 */}
       {vipPreviewModal && (
         <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="vip-preview-modal-title"
           className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs"
           onClick={() => setVipPreviewModal(null)}
         >
@@ -3766,7 +3867,7 @@ export default function HomePage() {
                   </span>
                   <span className="text-xs text-slate-400">VIP 专享完整解析</span>
                 </div>
-                <h3 className="text-sm font-black text-slate-900 mt-1 truncate">
+                <h3 id="vip-preview-modal-title" className="text-sm font-black text-slate-900 mt-1 truncate">
                   {vipPreviewModal.title}
                 </h3>
               </div>

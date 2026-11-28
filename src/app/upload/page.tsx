@@ -35,6 +35,16 @@ export default function UploadPage() {
   const [recents, setRecents] = useState<RecentExamItem[]>([]);
   const [draft, setDraft] = useState<any>(null);
   const [toastMsg, setToastMsg] = useState<string | null>(null);
+  const [english1Summary, setEnglish1Summary] = useState({
+    sets: 17,
+    questions: 765,
+    minYear: 2010,
+    maxYear: 2026,
+  });
+  const [xutaoSummary, setXutaoSummary] = useState({
+    sets: 10,
+    questions: 330,
+  });
   const [pendingDraftReplace, setPendingDraftReplace] = useState<{
     paperFile: File;
     answerFile: File | null;
@@ -66,7 +76,28 @@ export default function UploadPage() {
     } else {
       setDraft(loadedDraft);
     }
+    fetch("/api/catalog-summary")
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (data?.english1) setEnglish1Summary(data.english1);
+        if (data?.politics) {
+          setXutaoSummary({
+            sets: data.politics.xutaoSets || 10,
+            questions: data.politics.xutaoQuestions || 330,
+          });
+        }
+      })
+      .catch(() => {});
   }, []);
+
+  useEffect(() => {
+    if (!pendingDraftReplace) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setPendingDraftReplace(null);
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [pendingDraftReplace]);
 
   const proceedToParsing = (paperFile: File, answerFile: File | null) => {
     setIsLoading(true);
@@ -136,7 +167,7 @@ export default function UploadPage() {
     <div className="flex-1 flex flex-col bg-slate-50 min-h-screen">
       <Header title="上传试卷与答案" subtitle="支持单选/多选题识别、英语阅读理解文章自动关联" />
 
-      <main className="flex-1 max-w-4xl mx-auto w-full px-4 sm:px-6 py-10 space-y-8">
+      <main className="flex-1 max-w-4xl mx-auto w-full px-4 sm:px-6 py-10 pb-24 space-y-8">
         {/* Toast notification */}
         {toastMsg && (
           <div className="p-3 bg-slate-900 text-white text-xs font-semibold rounded-xl flex items-center justify-between shadow-lg animate-in fade-in slide-in-from-top-2 duration-150">
@@ -170,9 +201,13 @@ export default function UploadPage() {
                 <Globe className="w-5 h-5" />
               </div>
               <div>
-                <div className="text-xs font-bold text-indigo-900 flex items-center gap-1.5">
-                  <span>🇬🇧 2012~2026 考研英语（一）真题</span>
-                  <span className="px-1.5 py-0.2 bg-indigo-100 text-indigo-700 text-[10px] rounded font-medium">全15年·675题（含新题型）</span>
+                <div className="text-xs font-bold text-indigo-900 flex items-center gap-1.5 flex-wrap">
+                  <span>
+                    🇬🇧 {english1Summary.minYear}~{english1Summary.maxYear} 考研英语（一）真题
+                  </span>
+                  <span className="px-1.5 py-0.2 bg-indigo-100 text-indigo-700 text-[10px] rounded font-medium">
+                    全{english1Summary.sets}年·{english1Summary.questions}题（含新题型）
+                  </span>
                 </div>
                 <p className="text-xs text-slate-600 mt-1">
                   含完形填空（20题）+ 4篇阅读理解（20题）+ Part B新题型（5题），客观题满分60分，官方标准答案。
@@ -197,9 +232,11 @@ export default function UploadPage() {
                 <Flame className="w-5 h-5" />
               </div>
               <div>
-                <div className="text-xs font-bold text-red-800 flex items-center gap-1.5">
+                <div className="text-xs font-bold text-red-800 flex items-center gap-1.5 flex-wrap">
                   <span>🔥 2026 考研政治徐涛模拟卷</span>
-                  <span className="px-1.5 py-0.2 bg-red-100 text-red-700 text-[10px] rounded font-medium">全10套·330题</span>
+                  <span className="px-1.5 py-0.2 bg-red-100 text-red-700 text-[10px] rounded font-medium">
+                    全{xutaoSummary.sets}套·{xutaoSummary.questions}题
+                  </span>
                 </div>
                 <p className="text-xs text-slate-600 mt-1">
                   单选16题(1分) + 多选17题(2分)，含官方答案，可在首页直接开考或导入题库。
@@ -295,7 +332,7 @@ export default function UploadPage() {
                 >
                   <div className="min-w-0 flex-1">
                     <div className="font-semibold text-sm text-slate-900 truncate mb-1">
-                      {item.title}
+                      {item.title?.trim() || "未命名试卷"}
                     </div>
                     <div className="flex items-center gap-3 text-xs text-slate-500">
                       <span>{item.questionCount} 道题目</span>
@@ -360,8 +397,16 @@ export default function UploadPage() {
       </main>
 
       {pendingDraftReplace && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs">
-          <div className="bg-white rounded-2xl border border-slate-200 shadow-2xl max-w-md w-full p-6 space-y-4">
+        <div
+          role="dialog"
+          aria-modal="true"
+          onClick={() => setPendingDraftReplace(null)}
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="bg-white rounded-2xl border border-slate-200 shadow-2xl max-w-md w-full p-6 space-y-4"
+          >
             <h3 className="text-base font-bold text-slate-900">替换未确认草稿？</h3>
             <p className="text-xs text-slate-600 leading-relaxed">
               当前已有未确认的试卷草稿《<strong className="text-slate-800">{pendingDraftReplace.existingTitle}</strong>》，继续解析新文件将覆盖该草稿。

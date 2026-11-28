@@ -8,6 +8,7 @@ import {
   loadStoredAiConfig,
   saveStoredAiConfig,
   getDefaultAiConfig,
+  hasEffectiveAiCredentials,
 } from "@/types/aiConfig";
 import {
   Sparkles,
@@ -47,11 +48,23 @@ export const AiConfigModal: React.FC<AiConfigModalProps> = ({
   useEffect(() => {
     if (isOpen) {
       const stored = loadStoredAiConfig();
-      setConfig(stored);
+      setConfig({
+        ...stored,
+        enabled: hasEffectiveAiCredentials(stored) ? stored.enabled : false,
+      });
       setTestResult(null);
       setSaveSuccess(false);
     }
   }, [isOpen]);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [isOpen, onClose]);
 
   if (!isOpen) return null;
 
@@ -59,12 +72,17 @@ export const AiConfigModal: React.FC<AiConfigModalProps> = ({
 
   const handleSelectProvider = (provider: AiProvider) => {
     const preset = AI_PROVIDER_PRESETS[provider];
-    setConfig((prev) => ({
-      ...prev,
-      provider,
-      baseUrl: preset.defaultBaseUrl,
-      model: preset.defaultModel,
-    }));
+    setConfig((prev) => {
+      const nextBaseUrl = preset.defaultBaseUrl;
+      const canEnable = hasEffectiveAiCredentials({ apiKey: prev.apiKey, baseUrl: nextBaseUrl });
+      return {
+        ...prev,
+        provider,
+        baseUrl: nextBaseUrl,
+        model: preset.defaultModel,
+        enabled: canEnable ? prev.enabled : false,
+      };
+    });
     setTestResult(null);
   };
 
@@ -115,8 +133,12 @@ export const AiConfigModal: React.FC<AiConfigModalProps> = ({
   };
 
   const handleSave = () => {
-    saveStoredAiConfig(config);
-    onConfigUpdated?.(config);
+    const normalized: AiConfig = {
+      ...config,
+      enabled: hasEffectiveAiCredentials(config) ? config.enabled : false,
+    };
+    saveStoredAiConfig(normalized);
+    onConfigUpdated?.(normalized);
     setSaveSuccess(true);
     setTimeout(() => {
       onClose();
@@ -136,8 +158,17 @@ export const AiConfigModal: React.FC<AiConfigModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4 animate-fade-in">
-      <div className="bg-white rounded-3xl border border-slate-200 shadow-2xl max-w-xl w-full p-6 sm:p-7 relative overflow-hidden animate-scale-in">
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="ai-config-modal-title"
+      onClick={onClose}
+      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4 animate-fade-in"
+    >
+      <div
+        onClick={(e) => e.stopPropagation()}
+        className="bg-white rounded-3xl border border-slate-200 shadow-2xl max-w-xl w-full p-6 sm:p-7 relative overflow-hidden animate-scale-in"
+      >
         {/* Header */}
         <div className="flex items-start justify-between pb-4 border-b border-slate-100">
           <div className="flex items-center gap-2.5">
@@ -145,7 +176,7 @@ export const AiConfigModal: React.FC<AiConfigModalProps> = ({
               <Sparkles className="w-5 h-5" />
             </div>
             <div>
-              <h3 className="text-base font-bold text-slate-900 flex items-center gap-2">
+              <h3 id="ai-config-modal-title" className="text-base font-bold text-slate-900 flex items-center gap-2">
                 <span>AI 智能高精度题目识别配置</span>
                 <span className="px-2 py-0.5 bg-blue-50 text-blue-700 text-[11px] font-semibold rounded-full border border-blue-200">
                   准确率 99%+
@@ -160,7 +191,8 @@ export const AiConfigModal: React.FC<AiConfigModalProps> = ({
           <button
             type="button"
             onClick={onClose}
-            className="p-1.5 text-slate-400 hover:text-slate-600 rounded-xl hover:bg-slate-100 transition"
+            aria-label="关闭弹窗"
+            className="p-1.5 text-slate-400 hover:text-slate-600 rounded-xl hover:bg-slate-100 transition cursor-pointer"
           >
             <X className="w-5 h-5" />
           </button>
@@ -174,17 +206,31 @@ export const AiConfigModal: React.FC<AiConfigModalProps> = ({
               <Cpu className="w-4 h-4 text-blue-600" />
               <div>
                 <span className="text-xs font-bold text-slate-800">启用 AI 智能识别试卷</span>
-                <p className="text-[11px] text-slate-400">开启后优先使用 AI 大模型解析，若未配置或异常自动回退规则引擎</p>
+                <p className="text-[11px] text-slate-400">
+                  {hasEffectiveAiCredentials(config)
+                    ? "开启后优先使用 AI 大模型解析，若异常将自动回退规则引擎"
+                    : "请先在下方填写有效 API Key（或配置本地模型地址）后再开启"}
+                </p>
               </div>
             </div>
             <label className="relative inline-flex items-center cursor-pointer">
               <input
                 type="checkbox"
                 checked={config.enabled}
-                onChange={(e) => setConfig({ ...config, enabled: e.target.checked })}
+                onChange={(e) => {
+                  const checked = e.target.checked;
+                  if (checked && !hasEffectiveAiCredentials(config)) {
+                    setTestResult({
+                      ok: false,
+                      msg: "请先填写有效的 API Key 或本地模型地址后再启用 AI 识别。",
+                    });
+                    return;
+                  }
+                  setConfig({ ...config, enabled: checked });
+                }}
                 className="sr-only peer"
               />
-              <div className="w-11 h-6 bg-slate-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-blue-600"></div>
+              <div className="w-11 h-6 bg-slate-200 border border-slate-300 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-blue-600 peer-checked:border-blue-600"></div>
             </label>
           </div>
 
@@ -249,7 +295,20 @@ export const AiConfigModal: React.FC<AiConfigModalProps> = ({
               <input
                 type={showKey ? "text" : "password"}
                 value={config.apiKey}
-                onChange={(e) => setConfig({ ...config, apiKey: e.target.value })}
+                onChange={(e) => {
+                  const nextKey = e.target.value;
+                  setConfig((prev) => {
+                    const nextBase = prev.baseUrl;
+                    const hadKey = Boolean(prev.apiKey.trim());
+                    const hasKey = Boolean(nextKey.trim());
+                    const hasLocal = hasEffectiveAiCredentials({ apiKey: nextKey, baseUrl: nextBase });
+                    return {
+                      ...prev,
+                      apiKey: nextKey,
+                      enabled: !hadKey && hasKey ? true : !hasLocal ? false : prev.enabled,
+                    };
+                  });
+                }}
                 placeholder={activePreset.placeholderKey}
                 className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-blue-500 text-xs font-mono text-slate-900 bg-white"
               />

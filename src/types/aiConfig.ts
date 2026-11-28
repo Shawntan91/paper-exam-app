@@ -88,9 +88,18 @@ export const AI_PROVIDER_PRESETS: Record<AiProvider, ProviderPreset> = {
 
 const STORAGE_KEY = "paper_exam_ai_config";
 
+export function hasEffectiveAiCredentials(
+  cfg?: Partial<Pick<AiConfig, "apiKey" | "baseUrl">> | null
+): boolean {
+  if (!cfg) return false;
+  const key = (cfg.apiKey || "").trim();
+  const base = (cfg.baseUrl || "").trim();
+  return Boolean(key || base.includes("localhost") || base.includes("127.0.0.1"));
+}
+
 export function getDefaultAiConfig(): AiConfig {
   return {
-    enabled: true,
+    enabled: false,
     provider: "antigravity",
     apiKey: "",
     baseUrl: AI_PROVIDER_PRESETS.antigravity.defaultBaseUrl,
@@ -110,10 +119,14 @@ export function loadStoredAiConfig(): AiConfig {
       if (/^gemini-3\.\d+-flash$/i.test(String(parsed.model || ""))) {
         parsed.model = "gemini-2.5-flash";
       }
-      return {
+      const merged: AiConfig = {
         ...getDefaultAiConfig(),
         ...parsed,
       };
+      if (!hasEffectiveAiCredentials(merged)) {
+        merged.enabled = false;
+      }
+      return merged;
     }
   } catch (e) {
     console.error("Failed to load AI config from localStorage", e);

@@ -42,9 +42,9 @@ export const IeltsBottomBar: React.FC<IeltsBottomBarProps> = ({
 
   return (
     <footer className="w-full bg-slate-900 text-white border-t border-slate-800 select-none z-30 flex-shrink-0 shadow-lg">
-      <div className="max-w-[1920px] mx-auto px-3 sm:px-5 py-2 flex flex-col md:flex-row items-center justify-between gap-3 min-h-[56px]">
+      <div className="max-w-[1920px] mx-auto px-3 sm:px-5 py-2 flex flex-col md:flex-row items-stretch md:items-center justify-between gap-2 sm:gap-3 min-h-[56px]">
         {/* Left: Passage Tabs (e.g. Passage 1, Passage 2, Passage 3) */}
-        <div className="flex items-center gap-1.5 overflow-x-auto max-w-full pb-1 md:pb-0 scrollbar-none">
+        <div className="flex items-center gap-1.5 overflow-x-auto min-w-0 max-w-full md:max-w-[45%] pb-1 md:pb-0 scrollbar-none">
           {passageGroups.map((group, gIdx) => {
             const isActive = gIdx === activePassageIndex;
             const startNum = group.questionNumbers[0] || 1;
@@ -82,7 +82,7 @@ export const IeltsBottomBar: React.FC<IeltsBottomBarProps> = ({
         </div>
 
         {/* Center / Right: Question Squares Palette & Arrows */}
-        <div className="flex items-center gap-2 sm:gap-4 overflow-x-auto max-w-full">
+        <div className="flex items-center gap-2 sm:gap-4 overflow-x-auto min-w-0 max-w-full md:flex-1 md:justify-end">
           {/* Question Status Matrix */}
           <div className="flex items-center gap-1.5 overflow-x-auto scrollbar-none py-1">
             {questionIds.map((qId, idx) => {

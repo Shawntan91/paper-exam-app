@@ -62,6 +62,27 @@ export default function English2MutualPracticePage() {
   const [vipStatus, setVipStatus] = useState<VipStatus>({ isVip: false });
   const [activationModalOpen, setActivationModalOpen] = useState(false);
   const [activationTargetTitle, setActivationTargetTitle] = useState<string | undefined>();
+  const [gmatDays, setGmatDays] = useState(23);
+
+  const countQuestions = (list: English2ExamItem[]) =>
+    list.reduce((sum, item) => sum + (item.questions?.length || item.questionCount || 0), 0);
+
+  const clozeExams = exams.filter((e) => e.moduleType === "cloze");
+  const readingExams = exams.filter((e) => e.moduleType === "reading");
+  const fullExamsList = exams.filter((e) => e.moduleType === "full");
+
+  const totalSets = exams.length || 15;
+  const totalQuestions = exams.length ? countQuestions(exams) : 340;
+  const clozeSets = exams.length ? clozeExams.length : 7;
+  const clozeQuestions = exams.length ? countQuestions(clozeExams) : 140;
+  const readingSets = exams.length ? readingExams.length : 6;
+  const readingQuestions = exams.length ? countQuestions(readingExams) : 120;
+  const fullSets = exams.length ? fullExamsList.length : 2;
+  const fullQuestions = exams.length ? countQuestions(fullExamsList) : 80;
+
+  const yearValues = exams.map((e) => e.year).filter((y) => y > 0);
+  const minYear = yearValues.length ? Math.min(...yearValues) : 2010;
+  const maxYear = yearValues.length ? Math.max(...yearValues) : 2021;
 
   const showToast = (msg: string) => {
     setToastMsg(msg);
@@ -71,6 +92,12 @@ export default function English2MutualPracticePage() {
   useEffect(() => {
     setVipStatus(getVipStatus());
     fetchExams();
+    fetch("/api/catalog-summary")
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (data?.gmat?.days) setGmatDays(data.gmat.days);
+      })
+      .catch(() => {});
   }, []);
 
   const fetchExams = async () => {
@@ -177,7 +204,9 @@ export default function English2MutualPracticePage() {
 
   const handleImportAll = async () => {
     if (!vipStatus.isVip) {
-      setActivationTargetTitle("考研英语二历年精选真题题库 (全15套·260题)");
+      setActivationTargetTitle(
+        `考研英语二历年精选真题题库 (全${totalSets}套·${totalQuestions}题)`
+      );
       setActivationModalOpen(true);
       return;
     }
@@ -198,8 +227,12 @@ export default function English2MutualPracticePage() {
         questions: exam.questions,
       }));
 
+      const batchQuestions = batch.reduce(
+        (sum: number, item: any) => sum + (item.questionCount || 0),
+        0
+      );
       importBatchExamsToRecents(batch);
-      showToast("🎉 已成功将 15 套考研英语二精选题库（260题）导入至最近试卷库！");
+      showToast(`🎉 已成功将 ${batch.length} 套考研英语二精选题库（${batchQuestions}题）导入至最近试卷库！`);
     } catch (e: any) {
       console.error("Failed to import all exams", e);
       showToast(e.message || "导入失败");
@@ -226,18 +259,18 @@ export default function English2MutualPracticePage() {
         targetTitle={activationTargetTitle}
       />
 
-      <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
+      <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 pb-24">
         {/* Navigation Tabs (Switcher between English 1 GMAT and English 2 Mutual) */}
-        <div className="flex items-center gap-2 mb-6 p-1.5 bg-slate-200/80 rounded-2xl w-fit">
+        <div className="flex flex-wrap items-center gap-2 mb-6 p-1.5 bg-slate-200/80 rounded-2xl w-fit">
           <Link
             href="/practice/english"
-            className="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 hover:text-slate-900 transition flex items-center gap-1.5"
+            className="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 hover:text-slate-900 transition flex items-center gap-1.5 whitespace-nowrap"
           >
-            <span>GMAT 考研双轨集训 (23天)</span>
+            <span>GMAT 考研双轨集训 ({gmatDays}天)</span>
           </Link>
-          <div className="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-white text-blue-700 shadow-sm flex items-center gap-1.5 border border-blue-200">
+          <div className="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-white text-blue-700 shadow-sm flex items-center gap-1.5 border border-blue-200 whitespace-nowrap">
             <Sparkles className="w-4 h-4 text-blue-600" />
-            <span>英语二历年精选题库 (互刷 260 题)</span>
+            <span>英语二历年精选题库 (互刷 {totalQuestions} 题)</span>
           </div>
         </div>
 
@@ -247,13 +280,13 @@ export default function English2MutualPracticePage() {
             <div className="max-w-2xl">
               <div className="inline-flex items-center space-x-2 px-3 py-1 rounded-full bg-white/10 backdrop-blur-md text-xs font-semibold tracking-wide border border-white/20 mb-3 text-blue-200">
                 <Globe className="w-3.5 h-3.5" />
-                <span>考研英语一做英语二 · 难度贴近互做原则 · 260 题全解析</span>
+                <span>考研英语一做英语二 · 难度贴近互做原则 · {totalSets} 套 {totalQuestions} 题全解析</span>
               </div>
               <h1 className="text-2xl sm:text-3xl font-black tracking-tight">
                 考研英语二历年精选真题题库
               </h1>
               <p className="text-sm text-blue-100/90 mt-2 leading-relaxed">
-                完型填空（7年140题 · 2010~2021）+ 传统阅读（6年24篇120题 · 2011~2020）｜ 支持空格动态填词与雅思全真机考双栏分屏 ｜ 错题自动强化掌握
+                完型填空（{clozeSets}年{clozeQuestions}题）+ 传统阅读（{readingSets}年{readingSets * 4}篇{readingQuestions}题）+ 综合特训卷（{fullSets}套{fullQuestions}题），共 {minYear}~{maxYear} 年 {totalSets} 套 {totalQuestions} 题 ｜ 支持空格动态填词与雅思全真机考双栏分屏 ｜ 错题自动强化掌握
               </p>
             </div>
 
@@ -261,7 +294,7 @@ export default function English2MutualPracticePage() {
               <button
                 type="button"
                 onClick={() => handleStartRandomExam("ielts")}
-                className="px-5 py-3 rounded-2xl bg-white text-blue-900 font-bold text-sm hover:bg-blue-50 transition-all shadow-lg shadow-black/10 flex items-center space-x-2 cursor-pointer"
+                className="px-5 py-3 rounded-2xl bg-white text-blue-900 font-bold text-sm hover:bg-blue-50 transition-all shadow-lg shadow-black/10 flex items-center space-x-2 cursor-pointer whitespace-nowrap"
               >
                 <Columns className="w-4 h-4 text-blue-600" />
                 <span>雅思机考随机模考</span>
@@ -271,10 +304,10 @@ export default function English2MutualPracticePage() {
                 type="button"
                 onClick={handleImportAll}
                 disabled={importingAll}
-                className="px-5 py-3 rounded-2xl bg-blue-950/80 hover:bg-blue-900 border border-blue-400/40 text-white font-bold text-sm transition-all shadow-lg flex items-center space-x-2 cursor-pointer disabled:opacity-50"
+                className="px-5 py-3 rounded-2xl bg-blue-950/80 hover:bg-blue-900 border border-blue-400/40 text-white font-bold text-sm transition-all shadow-lg flex items-center space-x-2 cursor-pointer disabled:opacity-50 whitespace-nowrap"
               >
                 <Download className="w-4 h-4 text-blue-300" />
-                <span>{importingAll ? "导入中..." : "一键存入我的题库 (全15套)"}</span>
+                <span>{importingAll ? "导入中..." : `一键存入我的题库 (全${totalSets}套)`}</span>
               </button>
             </div>
           </div>
@@ -283,15 +316,15 @@ export default function English2MutualPracticePage() {
           <div className="mt-6 pt-5 border-t border-white/15 grid grid-cols-2 sm:grid-cols-4 gap-4 text-center sm:text-left">
             <div>
               <div className="text-xs text-blue-200">总题目数</div>
-              <div className="text-xl font-black">260 题</div>
+              <div className="text-xl font-black">{totalQuestions} 题</div>
             </div>
             <div>
               <div className="text-xs text-blue-200">完型填空专项</div>
-              <div className="text-xl font-black">7 年 · 140 题</div>
+              <div className="text-xl font-black">{clozeSets} 套 · {clozeQuestions} 题</div>
             </div>
             <div>
-              <div className="text-xs text-blue-200">传统四篇阅读</div>
-              <div className="text-xl font-black">6 年 · 24 篇 120 题</div>
+              <div className="text-xs text-blue-200">阅读与综合特训</div>
+              <div className="text-xl font-black">{readingSets + fullSets} 套 · {readingQuestions + fullQuestions} 题</div>
             </div>
             <div>
               <div className="text-xs text-blue-200">机考适配</div>
@@ -302,50 +335,50 @@ export default function English2MutualPracticePage() {
 
         {/* Filter Tabs */}
         <div className="flex items-center justify-between gap-4 mb-6 flex-wrap">
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <button
               type="button"
               onClick={() => setActiveTab("all")}
-              className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition cursor-pointer ${
+              className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition cursor-pointer whitespace-nowrap ${
                 activeTab === "all"
                   ? "bg-blue-600 text-white shadow-sm"
                   : "bg-white text-slate-700 hover:bg-slate-100 border border-slate-200"
               }`}
             >
-              全部题库 (15 套)
+              全部题库 ({totalSets} 套)
             </button>
             <button
               type="button"
               onClick={() => setActiveTab("cloze")}
-              className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition cursor-pointer ${
+              className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition cursor-pointer whitespace-nowrap ${
                 activeTab === "cloze"
                   ? "bg-amber-600 text-white shadow-sm"
                   : "bg-white text-slate-700 hover:bg-slate-100 border border-slate-200"
               }`}
             >
-              完型填空专项 (7 套 · 140 题)
+              完型填空专项 ({clozeSets} 套 · {clozeQuestions} 题)
             </button>
             <button
               type="button"
               onClick={() => setActiveTab("reading")}
-              className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition cursor-pointer ${
+              className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition cursor-pointer whitespace-nowrap ${
                 activeTab === "reading"
                   ? "bg-indigo-600 text-white shadow-sm"
                   : "bg-white text-slate-700 hover:bg-slate-100 border border-slate-200"
               }`}
             >
-              四篇阅读专项 (6 套 · 120 题)
+              四篇阅读专项 ({readingSets} 套 · {readingQuestions} 题)
             </button>
             <button
               type="button"
               onClick={() => setActiveTab("full")}
-              className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition cursor-pointer ${
+              className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition cursor-pointer whitespace-nowrap ${
                 activeTab === "full"
                   ? "bg-purple-600 text-white shadow-sm"
                   : "bg-white text-slate-700 hover:bg-slate-100 border border-slate-200"
               }`}
             >
-              综合特训卷 (2 套 · 80 题)
+              综合特训卷 ({fullSets} 套 · {fullQuestions} 题)
             </button>
           </div>
 

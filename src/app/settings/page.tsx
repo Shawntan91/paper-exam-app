@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState, Suspense } from "react";
+import React, { useEffect, useState, useRef, Suspense } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import Header from "@/components/common/Header";
@@ -84,6 +84,9 @@ function SettingsForm() {
   const [rawQuestions, setRawQuestions] = useState<Question[]>([]);
   const [noExamContext, setNoExamContext] = useState(false);
   const [title, setTitle] = useState("在线选择题练习");
+  const [defaultTitle, setDefaultTitle] = useState("在线选择题练习");
+  const [titleError, setTitleError] = useState<string | null>(null);
+  const titleInputRef = useRef<HTMLInputElement>(null);
   const [answerMode, setAnswerMode] = useState<"official" | "ai" | "practice">("official");
 
   // "记忆我选项" (Remember my options) state
@@ -163,9 +166,12 @@ function SettingsForm() {
               const data = await res.json();
               const qs = data.questions || [];
               if (qs.length > 0 && isSubscribed) {
+                const resolvedTitle = data.title?.trim() || "在线选择题练习";
                 setNoExamContext(false);
                 setRawQuestions(qs);
-                setTitle(data.title || "在线选择题练习");
+                setTitle(resolvedTitle);
+                setDefaultTitle(resolvedTitle);
+                setTitleError(null);
                 setAnswerMode("official");
                 setCustomCount(Math.min(10, qs.length));
                 return;
@@ -211,9 +217,12 @@ function SettingsForm() {
                 const qLen = qs.length;
                 const recDur =
                   qLen <= 15 ? 20 : qLen <= 25 ? 30 : qLen <= 45 ? 60 : qLen <= 70 ? 120 : 180;
+                const resolvedTitle = (ex?.title || rec.title || "").trim() || "在线选择题练习";
                 setNoExamContext(false);
                 setRawQuestions(qs);
-                setTitle(ex?.title || rec.title || "在线选择题练习");
+                setTitle(resolvedTitle);
+                setDefaultTitle(resolvedTitle);
+                setTitleError(null);
                 setAnswerMode(ex?.answerMode || "official");
                 setCustomCount(Math.min(10, qs.length));
                 setSelectedDurationOption(recDur);
@@ -236,8 +245,11 @@ function SettingsForm() {
     }
     setNoExamContext(false);
 
+    const cleanInitialTitle = (titleToUse || "").trim() || "在线选择题练习";
     setRawQuestions(questionsToUse);
-    setTitle(titleToUse);
+    setTitle(cleanInitialTitle);
+    setDefaultTitle(cleanInitialTitle);
+    setTitleError(null);
     setAnswerMode(modeToUse);
     setCustomCount(Math.min(10, questionsToUse.length));
 
@@ -373,6 +385,14 @@ function SettingsForm() {
   };
 
   const handleStartExam = () => {
+    const trimmedTitle = title.trim();
+    if (!trimmedTitle) {
+      setTitleError("请输入试卷名称后再开始考试");
+      titleInputRef.current?.focus();
+      titleInputRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
+      return;
+    }
+
     let pool = [...rawQuestions];
 
     let targetCount = pool.length;
@@ -479,7 +499,7 @@ function SettingsForm() {
     const { classifyExamSubject, createNamespacedExamId, inferExamSource } = require("@/utils/examSubject");
     const targetSubject = classifyExamSubject(
       examIdParam || draftExam?.id,
-      draftExam?.title || title
+      draftExam?.title || trimmedTitle
     );
     const examId =
       examIdParam ||
@@ -510,7 +530,7 @@ function SettingsForm() {
       id: examId,
       subject: targetSubject,
       source: examSource,
-      title,
+      title: trimmedTitle,
       questions: finalQuestions,
       masterQuestions: rawQuestions,
       originalTotalQuestions: rawQuestions.length,
@@ -523,7 +543,7 @@ function SettingsForm() {
       status: "in_progress",
       answerMode,
       settings: {
-        title,
+        title: trimmedTitle,
         questionCount: finalQuestions.length,
         durationMinutes,
         allowPrev,
@@ -558,9 +578,9 @@ function SettingsForm() {
           <button
             type="button"
             onClick={handleResetToDefaults}
-            className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 transition cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 transition cursor-pointer whitespace-nowrap shrink-0"
           >
-            <RotateCcw className="w-3.5 h-3.5" />
+            <RotateCcw className="w-3.5 h-3.5 shrink-0" />
             <span>恢复默认设置</span>
           </button>
           <Link
@@ -589,10 +609,10 @@ function SettingsForm() {
             <BookmarkCheck className="w-5 h-5" />
           </div>
           <div>
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-2 flex-wrap">
               <h4 className="text-sm font-bold text-slate-900">记忆我选项功能</h4>
               {rememberOptions && (
-                <span className="px-2 py-0.5 bg-blue-600/10 text-blue-700 text-[10px] font-bold rounded-full border border-blue-200 flex items-center gap-1">
+                <span className="px-2 py-0.5 bg-blue-600/10 text-blue-700 text-[10px] font-bold rounded-full border border-blue-200 inline-flex items-center gap-1 whitespace-nowrap shrink-0">
                   <span className="w-1.5 h-1.5 rounded-full bg-blue-600 animate-pulse" />
                   <span>已开启自动记忆</span>
                 </span>
@@ -604,18 +624,18 @@ function SettingsForm() {
           </div>
         </div>
 
-        <div className="flex items-center gap-3 self-end sm:self-auto">
+        <div className="flex items-center gap-3 self-end sm:self-auto shrink-0">
           <button
             type="button"
             onClick={handleResetToDefaults}
-            className="text-[11px] text-slate-500 hover:text-slate-800 flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 transition cursor-pointer"
+            className="text-[11px] text-slate-600 hover:text-slate-900 inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 transition cursor-pointer whitespace-nowrap shrink-0"
             title="恢复系统默认设置"
           >
-            <RotateCcw className="w-3 h-3" />
+            <RotateCcw className="w-3 h-3 shrink-0" />
             <span>恢复默认</span>
           </button>
 
-          <label className="relative inline-flex items-center cursor-pointer">
+          <label className="relative inline-flex items-center cursor-pointer shrink-0">
             <input
               type="checkbox"
               checked={rememberOptions}
@@ -624,8 +644,10 @@ function SettingsForm() {
             />
             <div
               style={rememberOptions ? { backgroundColor: "#2563eb" } : undefined}
-              className={`w-11 h-6 rounded-full peer peer-focus:outline-none peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all ${
-                rememberOptions ? "!bg-blue-600 remember-toggle-active" : "bg-slate-200"
+              className={`w-11 h-6 rounded-full border peer peer-focus:outline-none peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-400 after:border after:rounded-full after:h-5 after:w-5 after:shadow-xs after:transition-all ${
+                rememberOptions
+                  ? "!bg-blue-600 !border-blue-600 remember-toggle-active"
+                  : "bg-slate-300 border-slate-400 toggle-track-off"
               }`}
             ></div>
           </label>
@@ -634,13 +656,45 @@ function SettingsForm() {
 
       {/* Section 1: Title */}
       <div className="min-w-0">
-        <label className="block text-sm font-bold text-slate-800 mb-2">试卷名称</label>
+        <div className="flex items-center justify-between gap-2 mb-2">
+          <label htmlFor="exam-title-input" className="block text-sm font-bold text-slate-800">
+            试卷名称 <span className="text-rose-500">*</span>
+          </label>
+          {!title.trim() && (
+            <button
+              type="button"
+              onClick={() => {
+                setTitle(defaultTitle);
+                setTitleError(null);
+              }}
+              className="text-[11px] font-semibold text-blue-600 hover:underline whitespace-nowrap cursor-pointer"
+            >
+              填入默认标题
+            </button>
+          )}
+        </div>
         <input
+          id="exam-title-input"
+          ref={titleInputRef}
           type="text"
           value={title}
-          onChange={(e) => setTitle(e.target.value)}
-          className="w-full min-w-0 max-w-full box-border px-4 py-3 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-blue-500 font-medium text-slate-900"
+          placeholder="请输入试卷名称（必填）"
+          aria-invalid={Boolean(titleError)}
+          onChange={(e) => {
+            setTitle(e.target.value);
+            if (e.target.value.trim()) setTitleError(null);
+          }}
+          className={`w-full min-w-0 max-w-full box-border px-4 py-3 rounded-xl border focus:outline-none focus:ring-2 font-medium text-slate-900 ${
+            titleError
+              ? "border-rose-500 focus:ring-rose-500 bg-rose-50/40"
+              : "border-slate-300 focus:ring-blue-500"
+          }`}
         />
+        {titleError && (
+          <p className="mt-1.5 text-xs font-medium text-rose-600">
+            {titleError}
+          </p>
+        )}
       </div>
 
       {/* Section 2: Question Count */}
@@ -991,7 +1045,7 @@ export default function SettingsPage() {
   return (
     <div className="flex-1 flex flex-col bg-slate-50 min-w-0 overflow-x-hidden">
       <Header title="考试设置" subtitle="配置题量、考试时长与答题规则" />
-      <main className="flex-1 max-w-3xl mx-auto w-full min-w-0 px-4 sm:px-6 py-8">
+      <main className="flex-1 max-w-3xl mx-auto w-full min-w-0 px-4 sm:px-6 py-8 pb-24">
         <Suspense fallback={<div className="p-8 text-center text-slate-500">正在准备考试设置...</div>}>
           <SettingsForm />
         </Suspense>

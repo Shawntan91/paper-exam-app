@@ -32,6 +32,7 @@ interface IeltsExamLayoutProps {
   onToggleStandardLayout: () => void;
   onAdjustDuration?: (additionalMinutes: number) => void;
   onSetDuration?: (newMinutes: number) => void;
+  timerPaused?: boolean;
 }
 
 export const IeltsExamLayout: React.FC<IeltsExamLayoutProps> = ({
@@ -47,6 +48,7 @@ export const IeltsExamLayout: React.FC<IeltsExamLayoutProps> = ({
   onToggleStandardLayout,
   onAdjustDuration,
   onSetDuration,
+  timerPaused = false,
 }) => {
   // Mobile view switcher (passage vs question)
   const [mobilePane, setMobilePane] = useState<"passage" | "question">("question");
@@ -319,6 +321,7 @@ export const IeltsExamLayout: React.FC<IeltsExamLayoutProps> = ({
         activePassageTitle={activeGroup.passageTitle}
         onAdjustDuration={onAdjustDuration}
         onSetDuration={onSetDuration}
+        paused={timerPaused}
       />
 
       {/* Mobile Passage / Question Switcher Bar (< md) */}
@@ -350,7 +353,7 @@ export const IeltsExamLayout: React.FC<IeltsExamLayoutProps> = ({
       {/* 2. Main Resizable 2-Pane Split Body */}
       <div
         ref={containerRef}
-        className={`flex-1 flex flex-col md:flex-row overflow-hidden relative ${
+        className={`flex-1 min-h-0 flex flex-col md:flex-row overflow-hidden relative ${
           isDragging ? "select-none cursor-col-resize" : ""
         }`}
       >
@@ -365,7 +368,7 @@ export const IeltsExamLayout: React.FC<IeltsExamLayoutProps> = ({
         {/* Left Pane: Reading Passage with Highlight & Note Tools */}
         <div
           style={{ ["--left-pane-width" as any]: `${leftPercent}%` }}
-          className={`h-full overflow-hidden relative flex-shrink-0 w-full md:w-[var(--left-pane-width)] ${
+          className={`h-full min-h-0 overflow-hidden relative flex-shrink-0 w-full md:w-[var(--left-pane-width)] ${
             mobilePane === "passage" ? "block flex-1 md:flex-none" : "hidden md:block"
           } ${isDragging ? "pointer-events-none select-none" : ""}`}
         >
@@ -408,7 +411,7 @@ export const IeltsExamLayout: React.FC<IeltsExamLayoutProps> = ({
 
         {/* Right Pane: Question Card & Options */}
         <div
-          className={`flex-1 min-w-0 h-full overflow-hidden ${
+          className={`flex-1 min-w-0 min-h-0 h-full overflow-hidden ${
             mobilePane === "question" ? "block" : "hidden md:block"
           } ${isDragging ? "pointer-events-none select-none" : ""}`}
         >

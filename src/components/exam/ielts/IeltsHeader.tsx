@@ -33,6 +33,7 @@ interface IeltsHeaderProps {
   activePassageTitle?: string;
   onAdjustDuration?: (additionalMinutes: number) => void;
   onSetDuration?: (newMinutes: number) => void;
+  paused?: boolean;
 }
 
 export const IeltsHeader: React.FC<IeltsHeaderProps> = ({
@@ -50,6 +51,7 @@ export const IeltsHeader: React.FC<IeltsHeaderProps> = ({
   activePassageTitle,
   onAdjustDuration,
   onSetDuration,
+  paused = false,
 }) => {
   const [remaining, setRemaining] = useState<number>(() =>
     getRemainingSeconds(startTime, durationSeconds)
@@ -62,6 +64,7 @@ export const IeltsHeader: React.FC<IeltsHeaderProps> = ({
 
   useEffect(() => {
     setRemaining(getRemainingSeconds(startTime, durationSeconds));
+    if (paused) return;
     const timer = setInterval(() => {
       const rem = getRemainingSeconds(startTime, durationSeconds);
       setRemaining(rem);
@@ -78,7 +81,7 @@ export const IeltsHeader: React.FC<IeltsHeaderProps> = ({
     }, 500);
 
     return () => clearInterval(timer);
-  }, [startTime, durationSeconds, onTimeUp, hideTimer]);
+  }, [startTime, durationSeconds, onTimeUp, hideTimer, paused]);
 
   const toggleFullscreen = () => {
     if (!document.fullscreenElement) {
@@ -97,8 +100,8 @@ export const IeltsHeader: React.FC<IeltsHeaderProps> = ({
     <header className="w-full bg-slate-900 text-white border-b border-slate-800 select-none shadow-md z-30 flex-shrink-0">
       <div className="max-w-[1920px] mx-auto px-2 sm:px-5 h-14 flex items-center justify-between gap-1.5 sm:gap-3 text-xs">
         {/* Left: Brand & Candidate Info */}
-        <div className="flex items-center gap-2 sm:gap-3 min-w-0 flex-1 overflow-hidden mr-2">
-          <div className="flex items-center gap-2 flex-shrink-0">
+        <div className="flex items-center gap-2 sm:gap-3 min-w-0 flex-1 overflow-hidden mr-1 sm:mr-2">
+          <div className="flex items-center gap-2 min-w-0 flex-1">
             <span className="px-1.5 sm:px-2 py-0.5 bg-red-600 text-white font-extrabold text-[11px] sm:text-[12px] tracking-wider rounded font-mono shadow-sm flex-shrink-0 whitespace-nowrap">
               {title.includes("GMAT")
                 ? "GMAT 英语"
@@ -112,7 +115,7 @@ export const IeltsHeader: React.FC<IeltsHeaderProps> = ({
                 ? "考研数学"
                 : "全真机考"}
             </span>
-            <span className="font-semibold text-slate-200 hidden md:inline text-xs truncate max-w-[140px] lg:max-w-[200px] whitespace-nowrap">
+            <span className="font-semibold text-slate-200 hidden md:inline text-xs truncate min-w-0 max-w-[140px] lg:max-w-[200px]">
               {title || "全真机考模拟试卷"}
             </span>
           </div>
@@ -166,7 +169,7 @@ export const IeltsHeader: React.FC<IeltsHeaderProps> = ({
             className="ml-1 text-[11px] text-slate-300 hover:text-white px-1.5 py-0.5 rounded hover:bg-slate-700 transition flex items-center gap-1 cursor-pointer"
           >
             {hideTimer ? <Eye className="w-3.5 h-3.5" /> : <EyeOff className="w-3.5 h-3.5" />}
-            <span className="hidden sm:inline">{hideTimer ? "Show" : "Hide"}</span>
+            <span className="hidden lg:inline">{hideTimer ? "Show" : "Hide"}</span>
           </button>
 
           {onAdjustDuration && (
@@ -177,7 +180,7 @@ export const IeltsHeader: React.FC<IeltsHeaderProps> = ({
               className="text-[11px] text-slate-300 hover:text-white px-1.5 py-0.5 rounded hover:bg-slate-700 transition flex items-center gap-1 cursor-pointer"
             >
               <Clock className="w-3.5 h-3.5 text-blue-400" />
-              <span className="hidden md:inline">调整时间</span>
+              <span className="hidden lg:inline">调整时间</span>
             </button>
           )}
 
@@ -381,7 +384,7 @@ export const IeltsHeader: React.FC<IeltsHeaderProps> = ({
             className="hidden sm:flex p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white border border-slate-700 transition items-center gap-1 text-[11px]"
           >
             <HelpCircle className="w-3.5 h-3.5 text-amber-400" />
-            <span className="hidden md:inline">考场说明</span>
+            <span className="hidden lg:inline">考场说明</span>
           </button>
 
           {/* Switch to Standard Mode */}
@@ -389,10 +392,10 @@ export const IeltsHeader: React.FC<IeltsHeaderProps> = ({
             type="button"
             onClick={onToggleLayout}
             title="切换到经典卡片答题模式"
-            className="px-2 sm:px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white border border-slate-700 transition inline-flex items-center gap-1 text-[11px] flex-shrink-0"
+            className="px-2 sm:px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white border border-slate-700 transition inline-flex items-center gap-1 text-[11px] flex-shrink-0 whitespace-nowrap"
           >
             <LayoutGrid className="w-3.5 h-3.5 text-blue-400" />
-            <span className="hidden sm:inline">卡片模式</span>
+            <span className="hidden lg:inline">卡片模式</span>
           </button>
 
           {/* Finish Test (Submit) */}
