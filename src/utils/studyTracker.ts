@@ -230,7 +230,15 @@ export function detectSubject(titleOrId: string): string {
   if (s.includes("数学") || s.includes("math")) {
     return "考研数学";
   }
-  if (s.includes("政治") || s.includes("xutao") || s.includes("徐涛")) {
+  if (
+    s.includes("政治") ||
+    s.includes("xutao") ||
+    s.includes("xiaoba") ||
+    s.includes("politics2027") ||
+    s.includes("徐涛") ||
+    s.includes("肖八") ||
+    s.includes("肖秀荣")
+  ) {
     return "考研政治";
   }
   if (s.includes("858") || s.includes("材料") || s.includes("suda858")) {

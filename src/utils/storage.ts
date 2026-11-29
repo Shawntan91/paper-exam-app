@@ -838,8 +838,42 @@ function doesResultMatchTarget(
     return false;
   }
 
-  // F. 徐涛政治模拟卷（如 xutao-set-1）
+  // F. 考研政治内置模拟卷（严防 27肖八 / 27政治预测卷 / 26徐涛 同套号互相串号）
   if (targetCat === "xutao") {
+    const detectPoliticsSeries = (
+      idStr: string,
+      keyStr: string,
+      titleStr: string
+    ): "xiaoba" | "politics2027" | "xutao" | "unknown" => {
+      const combinedId = `${idStr} ${keyStr}`;
+      if (
+        combinedId.includes("xiaoba") ||
+        titleStr.includes("肖秀荣") ||
+        titleStr.includes("肖八")
+      ) {
+        return "xiaoba";
+      }
+      if (
+        combinedId.includes("politics2027") ||
+        (titleStr.includes("预测卷") &&
+          !titleStr.includes("徐涛") &&
+          !titleStr.includes("肖秀荣"))
+      ) {
+        return "politics2027";
+      }
+      if (combinedId.includes("xutao") || titleStr.includes("徐涛")) {
+        return "xutao";
+      }
+      return "unknown";
+    };
+
+    const targetSeries = detectPoliticsSeries(cleanTarget, "", "");
+    const recordSeries = detectPoliticsSeries(pExamId, cleanKey, pTitle);
+
+    if (targetSeries !== "unknown" && recordSeries !== targetSeries) {
+      return false;
+    }
+
     const matchSet = cleanTarget.match(/set[-_]?0*(\d+)\b/i);
     if (matchSet) {
       const sNum = parseInt(matchSet[1], 10);
@@ -849,7 +883,10 @@ function doesResultMatchTarget(
       if (
         setRegex.test(pExamId) ||
         setRegex.test(cleanKey) ||
-        (cNum && pTitle.includes(`第${cNum}套`)) ||
+        (cNum &&
+          (pTitle.includes(`第${cNum}套`) ||
+            pTitle.includes(`（${cNum}）`) ||
+            pTitle.includes(`(${cNum})`))) ||
         new RegExp(`第\\s*0*${sNum}\\s*套`).test(pTitle)
       ) {
         return true;

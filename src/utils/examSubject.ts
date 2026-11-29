@@ -64,7 +64,11 @@ export function classifyExamSubject(
 
   if (
     s.includes("xutao") ||
+    s.includes("xiaoba") ||
+    s.includes("politics2027") ||
     s.includes("徐涛") ||
+    s.includes("肖秀荣") ||
+    s.includes("肖八") ||
     s.includes("考研政治") ||
     s.includes("政治")
   ) {
