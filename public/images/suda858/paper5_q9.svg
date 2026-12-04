@@ -1,0 +1,83 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 540" width="760" height="540" role="img" aria-label="下列相图中正确的是（A、B、C、D 四个二元相图对比）">
+  <rect width="760" height="540" rx="12" fill="#ffffff" />
+  <style>
+    .axis { stroke: #1e293b; stroke-width: 2; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+    .curve { stroke: #0f172a; stroke-width: 1.85; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+    .label { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; font-size: 16px; font-weight: 700; fill: #0f172a; }
+    .sub { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; font-size: 14px; font-weight: 600; fill: #334155; }
+    .opt { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; font-size: 18px; font-weight: 700; fill: #0f172a; }
+  </style>
+
+  <!-- Panel A (Top-Left) -->
+  <g transform="translate(55, 25)">
+    <text x="-28" y="218" class="opt">A.</text>
+    <!-- Axes -->
+    <polyline points="0,10 0,210 240,210 240,10" class="axis" />
+    <text x="-16" y="18" class="sub">T</text>
+    <text x="-6" y="230" class="sub">A</text>
+    <text x="234" y="230" class="sub">B</text>
+    <!-- Phase labels -->
+    <text x="115" y="42" class="label">L</text>
+    <text x="112" y="145" class="label">α</text>
+    <!-- Liquidus & Solidus -->
+    <path d="M 0,105 Q 110,60 240,42" class="curve" />
+    <path d="M 0,105 Q 140,115 240,42" class="curve" />
+    <!-- Erroneous extra closed loop on left -->
+    <path d="M 0,122 C 32,126 32,158 0,162" class="curve" />
+  </g>
+
+  <!-- Panel B (Top-Right) -->
+  <g transform="translate(435, 25)">
+    <text x="-28" y="218" class="opt">B.</text>
+    <!-- Axes -->
+    <polyline points="0,10 0,210 240,210 240,10" class="axis" />
+    <text x="-16" y="18" class="sub">T</text>
+    <text x="-6" y="230" class="sub">A</text>
+    <text x="234" y="230" class="sub">B</text>
+    <!-- Phase labels -->
+    <text x="115" y="42" class="label">L</text>
+    <text x="14" y="160" class="label">α</text>
+    <text x="214" y="160" class="label">β</text>
+    <!-- Liquidus -->
+    <path d="M 0,72 Q 55,95 120,112" class="curve" />
+    <path d="M 240,68 Q 185,95 120,112" class="curve" />
+    <!-- Eutectic horizontal & solvus -->
+    <line x1="28" y1="112" x2="212" y2="112" class="curve" />
+    <path d="M 0,72 Q 22,92 28,112 Q 22,165 18,210" class="curve" />
+    <path d="M 240,68 Q 218,90 212,112 Q 218,165 222,210" class="curve" />
+    <!-- Erroneous inner dome/vertical curves -->
+    <path d="M 35,142 Q 120,122 205,142" class="curve" />
+    <path d="M 85,210 Q 98,155 120,132 Q 142,155 155,210" class="curve" />
+  </g>
+
+  <!-- Panel C (Bottom-Left - Correct Isomorphous) -->
+  <g transform="translate(55, 290)">
+    <text x="-28" y="218" class="opt">C.</text>
+    <!-- Axes -->
+    <polyline points="0,10 0,210 240,210 240,10" class="axis" />
+    <text x="-16" y="18" class="sub">T</text>
+    <text x="-6" y="230" class="sub">A</text>
+    <text x="234" y="230" class="sub">B</text>
+    <!-- Phase labels -->
+    <text x="115" y="42" class="label">L</text>
+    <text x="112" y="155" class="label">α</text>
+    <!-- Standard smooth spindle -->
+    <path d="M 0,115 Q 110,58 240,38" class="curve" />
+    <path d="M 0,115 Q 145,112 240,38" class="curve" />
+  </g>
+
+  <!-- Panel D (Bottom-Right) -->
+  <g transform="translate(435, 290)">
+    <text x="-28" y="218" class="opt">D.</text>
+    <!-- Axes -->
+    <polyline points="0,10 0,210 240,210 240,10" class="axis" />
+    <text x="-16" y="18" class="sub">T</text>
+    <text x="-6" y="230" class="sub">A</text>
+    <text x="234" y="230" class="sub">B</text>
+    <!-- Phase labels -->
+    <text x="115" y="42" class="label">L</text>
+    <!-- Sharp V-shaped minimum curves -->
+    <path d="M 0,58 Q 62,102 120,126 Q 178,102 240,58" class="curve" />
+    <path d="M 0,58 Q 48,118 120,126 Q 192,118 240,58" class="curve" />
+  </g>
+</svg>
