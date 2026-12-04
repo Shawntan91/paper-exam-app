@@ -7,6 +7,9 @@ import Header from "@/components/common/Header";
 import ExportMistakesButton from "@/components/common/ExportMistakesButton";
 import MathText from "@/utils/katexRenderer";
 import AiTutorModal from "@/components/tutor/AiTutorModal";
+import MistakePaperBuilderModal, {
+  MistakePaperSource,
+} from "@/components/mistakes/MistakePaperBuilderModal";
 import {
   MistakeItem,
   getMistakeBank,
@@ -47,6 +50,9 @@ import {
   BookmarkPlus,
   HelpCircle,
   Flame,
+  FilePlus2,
+  CheckSquare,
+  Square,
 } from "lucide-react";
 
 export default function MistakesBankPage() {
@@ -86,6 +92,40 @@ export default function MistakesBankPage() {
   // AI Tutor Modal state
   const [tutorOpen, setTutorOpen] = useState(false);
   const [tutorItem, setTutorItem] = useState<MistakeItem | null>(null);
+
+  // Custom Paper Builder state
+  const [builderOpen, setBuilderOpen] = useState(false);
+  const [builderSource, setBuilderSource] = useState<MistakePaperSource | undefined>(undefined);
+  const [selectedIds, setSelectedIds] = useState<string[]>([]);
+
+  const selectedIdSet = useMemo(() => new Set(selectedIds), [selectedIds]);
+  const selectedMistakes = useMemo(
+    () => mistakes.filter((m) => selectedIdSet.has(m.id)),
+    [mistakes, selectedIdSet]
+  );
+
+  const handleToggleSelect = (id: string) => {
+    setSelectedIds((prev) =>
+      prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
+    );
+  };
+
+  const handleSelectAllFiltered = () => {
+    const filteredIds = filteredMistakes.map((m) => m.id);
+    const allSelected =
+      filteredIds.length > 0 && filteredIds.every((id) => selectedIdSet.has(id));
+    if (allSelected) {
+      const filteredSet = new Set(filteredIds);
+      setSelectedIds((prev) => prev.filter((id) => !filteredSet.has(id)));
+    } else {
+      setSelectedIds((prev) => Array.from(new Set([...prev, ...filteredIds])));
+    }
+  };
+
+  const handleOpenBuilder = (preferredSource?: MistakePaperSource) => {
+    setBuilderSource(preferredSource);
+    setBuilderOpen(true);
+  };
 
   const handleStartAiTutor = (specificItem?: MistakeItem) => {
     if (specificItem) {
@@ -638,7 +678,7 @@ export default function MistakesBankPage() {
         }
       />
 
-      <main className="flex-1 max-w-5xl mx-auto w-full px-4 sm:px-6 py-8">
+      <main className="flex-1 max-w-5xl mx-auto w-full px-4 sm:px-6 py-8 pb-24">
         {/* Banner with Stats */}
         <div className="bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 rounded-3xl p-6 sm:p-8 text-white shadow-xl mb-8 relative overflow-hidden">
           <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
@@ -683,6 +723,20 @@ export default function MistakesBankPage() {
               >
                 <Play className="w-4 h-4 fill-white" />
                 <span>错题专项重练 ({filteredMistakes.length} 题)</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => handleOpenBuilder()}
+                disabled={mistakes.length === 0}
+                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 active:bg-emerald-600 text-slate-950 font-extrabold text-xs sm:text-sm shadow-lg shadow-emerald-500/20 transition cursor-pointer disabled:opacity-40"
+              >
+                <FilePlus2 className="w-4 h-4" />
+                <span>
+                  {selectedMistakes.length > 0
+                    ? `错题组卷 (已选 ${selectedMistakes.length} 题)`
+                    : "错题组卷"}
+                </span>
               </button>
 
               <button
@@ -887,6 +941,54 @@ export default function MistakesBankPage() {
           </div>
         </div>
 
+        {/* Selection Toolbar for Paper Builder */}
+        {isClientReady && filteredMistakes.length > 0 && (
+          <div className="mb-4 flex flex-wrap items-center justify-between gap-2 bg-white border border-slate-200 rounded-2xl px-4 py-2.5 shadow-2xs text-xs">
+            <div className="flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                onClick={handleSelectAllFiltered}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold transition cursor-pointer"
+              >
+                {filteredMistakes.every((m) => selectedIdSet.has(m.id)) ? (
+                  <CheckSquare className="w-3.5 h-3.5 text-indigo-600" />
+                ) : (
+                  <Square className="w-3.5 h-3.5 text-slate-400" />
+                )}
+                <span>
+                  {filteredMistakes.every((m) => selectedIdSet.has(m.id))
+                    ? "取消全选当前列表"
+                    : `全选当前列表 (${filteredMistakes.length}题)`}
+                </span>
+              </button>
+
+              {selectedMistakes.length > 0 && (
+                <button
+                  type="button"
+                  onClick={() => setSelectedIds([])}
+                  className="px-2.5 py-1.5 rounded-lg text-slate-500 hover:text-slate-800 hover:bg-slate-100 font-semibold transition cursor-pointer"
+                >
+                  清空已选 ({selectedMistakes.length})
+                </button>
+              )}
+              <span className="text-[11px] text-slate-400 hidden sm:inline">
+                勾选错题卡片左上角复选框可定向自选组卷，或点击上方「错题组卷」按条件智能抽题
+              </span>
+            </div>
+
+            {selectedMistakes.length > 0 && (
+              <button
+                type="button"
+                onClick={() => handleOpenBuilder("selected")}
+                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold shadow-xs transition cursor-pointer"
+              >
+                <FilePlus2 className="w-3.5 h-3.5" />
+                <span>用已选 {selectedMistakes.length} 题组卷</span>
+              </button>
+            )}
+          </div>
+        )}
+
         {/* Mistakes List */}
         {!isClientReady ? (
           <div className="bg-white rounded-2xl border border-slate-200 p-10 flex flex-col items-center justify-center text-slate-400 text-xs gap-2">
@@ -903,17 +1005,35 @@ export default function MistakesBankPage() {
               const isAiExpanded = expandedAiIds[item.id] || Boolean(item.aiExplanation);
               const isAiLoading = aiLoadingId === item.id;
               const currentSub = item.subject || inferSubject(item.examTitle, item.examId);
+              const isChecked = selectedIdSet.has(item.id);
 
               return (
                 <div
                   key={item.id}
                   className={`bg-white rounded-2xl border transition-all p-5 shadow-xs hover:shadow-md ${
-                    item.mastered ? "border-emerald-200/80 bg-emerald-50/10" : "border-slate-200"
+                    isChecked
+                      ? "border-indigo-400 ring-2 ring-indigo-500/20"
+                      : item.mastered
+                      ? "border-emerald-200/80 bg-emerald-50/10"
+                      : "border-slate-200"
                   }`}
                 >
                   {/* Card Header */}
                   <div className="flex items-center justify-between gap-3 mb-3 pb-3 border-b border-slate-100 flex-wrap">
                     <div className="flex items-center gap-2 flex-wrap">
+                      <button
+                        type="button"
+                        onClick={() => handleToggleSelect(item.id)}
+                        aria-label={isChecked ? `取消选择错题 ${index + 1}` : `选择错题 ${index + 1} 用于组卷`}
+                        className={`inline-flex items-center justify-center w-6 h-6 rounded-lg border transition cursor-pointer ${
+                          isChecked
+                            ? "bg-indigo-600 border-indigo-600 text-white"
+                            : "bg-slate-50 border-slate-300 text-slate-400 hover:border-indigo-400 hover:text-indigo-500"
+                        }`}
+                        title={isChecked ? "取消勾选组卷" : "勾选加入自选组卷"}
+                      >
+                        {isChecked ? <CheckSquare className="w-3.5 h-3.5" /> : <Square className="w-3.5 h-3.5" />}
+                      </button>
                       <span className="font-mono text-xs font-black text-blue-700 bg-blue-50 px-2 py-0.5 rounded-md border border-blue-200/50">
                         错题 #{index + 1}
                       </span>
@@ -1459,6 +1579,25 @@ export default function MistakesBankPage() {
         setId={tutorItem?.examId}
         onNextQuestion={handleNextTutorQuestion}
         fromMistakes={true}
+      />
+
+      {/* Custom Paper Builder Modal */}
+      <MistakePaperBuilderModal
+        isOpen={builderOpen}
+        onClose={() => setBuilderOpen(false)}
+        allMistakes={mistakes}
+        filteredMistakes={filteredMistakes}
+        selectedMistakes={selectedMistakes}
+        initialSubject={selectedSubject}
+        initialSource={builderSource}
+        onExamCreated={(exam, action) => {
+          setBuilderOpen(false);
+          if (action === "start") {
+            router.push(`/exam/${exam.id}`);
+          } else {
+            showToast(`✅ 已组卷《${exam.title}》并存入首页最近试卷库`);
+          }
+        }}
       />
 
       {/* Custom Confirmation Modal (Replaces blocked window.confirm) */}
