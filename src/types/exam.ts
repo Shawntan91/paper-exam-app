@@ -9,6 +9,7 @@ export type ExamSubject =
   | "math"
   | "xutao"
   | "xiaoba"
+  | "xiaosi"
   | "gmat"
   | "custom";
 

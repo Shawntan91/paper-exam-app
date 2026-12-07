@@ -70,6 +70,7 @@ export default function HomePage() {
   const [loadingSample, setLoadingSample] = useState(false);
   const [loadingXutao, setLoadingXutao] = useState<number | null>(null);
   const [loadingXiaoba, setLoadingXiaoba] = useState<number | null>(null);
+  const [loadingXiaosi, setLoadingXiaosi] = useState<number | null>(null);
   const [loadingPoliticsPredict, setLoadingPoliticsPredict] = useState<number | null>(null);
   const [importingAll, setImportingAll] = useState(false);
   const [loadingEnglish, setLoadingEnglish] = useState<number | null>(null);
@@ -96,6 +97,7 @@ export default function HomePage() {
       maxYear: 2021,
     },
     gmat: { days: 23, articles: 23, logicQuestions: 115, readingQuestions: 79, questions: 194 },
+    politics: { sets: 28 },
   });
   const [toastMsg, setToastMsg] = useState<string | null>(null);
   const [vipStatus, setVipStatus] = useState<VipStatus>({ isVip: false });
@@ -334,6 +336,7 @@ export default function HomePage() {
             english1: data.english1,
             english2: data.english2,
             gmat: data.gmat,
+            politics: data.politics ? { sets: data.politics.sets } : { sets: 28 },
           });
         }
       })
@@ -804,6 +807,60 @@ export default function HomePage() {
     }
   };
 
+  const handleStartXiaosi = async (setNum: number, target: "exam" | "review") => {
+    setLoadingXiaosi(setNum);
+    try {
+      const res = await fetch(`/api/xiaosi?set=${setNum}`);
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "获取试卷失败");
+
+      saveDraftExam({
+        id: data.id,
+        title: data.title,
+        questions: data.questions,
+        originalFileName: `${data.title}.md`,
+        answerMode: "official",
+      });
+
+      if (target === "exam") {
+        const examId = `xiaosi-set-${setNum}`;
+        const durationMinutes = 50;
+        const activeExam: Exam = {
+          id: examId,
+          title: data.title,
+          questions: data.questions,
+          duration: durationMinutes * 60,
+          startTime: Date.now(),
+          answers: {},
+          markedQuestions: [],
+          currentQuestion: 0,
+          status: "in_progress",
+          answerMode: "official",
+          settings: {
+            title: data.title,
+            questionCount: data.questions.length,
+            durationMinutes,
+            allowPrev: true,
+            allowMark: true,
+            autoSubmit: true,
+            shuffleQuestions: false,
+            shuffleOptions: false,
+            answerMode: "official",
+          },
+        };
+        saveActiveExam(activeExam);
+        router.push(`/exam/${examId}`);
+      } else {
+        router.push("/review");
+      }
+    } catch (e: any) {
+      console.error("Failed to load Xiaosi exam", e);
+      showToast(e.message || "加载试卷失败");
+    } finally {
+      setLoadingXiaosi(null);
+    }
+  };
+
   const handleImportAllXuTao = async () => {
     if (!vipStatus.isVip) {
       setActivationTargetTitle("2026 徐涛考研政治核心模拟卷 (全10套·330题)");
@@ -1232,7 +1289,7 @@ export default function HomePage() {
                 <span className={`text-[10px] px-1.5 py-0.2 rounded-full ${
                   currentTab === "politics" ? "bg-red-500 text-white" : "bg-slate-100 text-slate-500"
                 }`}>
-                  10套
+                  {catalogSummary.politics?.sets || 28}套
                 </span>
               </button>
 
@@ -2048,6 +2105,102 @@ export default function HomePage() {
           <div className="bg-gradient-to-br from-red-50 via-white to-amber-50/40 border-2 border-red-200/90 rounded-3xl p-6 sm:p-7 shadow-sm">
             <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 mb-6 pb-5 border-b border-red-100">
               <div className="min-w-0 flex-1">
+          {/* 2027 肖秀荣终极预测4套卷（肖四） */}
+          <div className="mb-8 rounded-3xl border border-amber-200/90 bg-gradient-to-br from-amber-50/80 via-white to-rose-50/50 p-5 sm:p-6 shadow-sm">
+            <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 mb-5">
+              <div>
+                <div className="flex items-center gap-2 mb-2 flex-wrap">
+                  <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-amber-600 text-white text-[11px] font-bold tracking-wide shadow-sm">
+                    <Flame className="w-3.5 h-3.5" />
+                    2027 考前终极押题
+                  </span>
+                  <span className="text-xs font-bold text-amber-800 bg-amber-100/90 px-2.5 py-0.5 rounded-md border border-amber-200">
+                    🔥 肖秀荣终极预测4套卷（肖四）· 全4套已内置（共132题）
+                  </span>
+                </div>
+                <h3 className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight flex items-center gap-2">
+                  <GraduationCap className="w-6 h-6 text-amber-600 flex-shrink-0" />
+                  <span>2027 肖秀荣考研政治终极预测4套卷（肖四选择题）</span>
+                </h3>
+                <p className="text-xs sm:text-sm text-slate-600 mt-1.5 leading-relaxed">
+                  每套严格对标考研真题规格：含 <strong className="text-slate-800 font-semibold">16道单选题（各1分）+ 17道多选题（各2分）</strong>，满分 50 分。配套官方答案与逐题深度解析！
+                </p>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+              {Array.from({ length: 4 }).map((_, idx) => {
+                const setNum = idx + 1;
+                const isLoading = loadingXiaosi === setNum;
+                const badge = getExamBadgeStatus(`xiaosi-set-${setNum}`);
+                const isSubmitted = badge?.type === "submitted";
+                const isInProgress = badge?.type === "in_progress";
+
+                return (
+                  <div
+                    key={setNum}
+                    className={`rounded-2xl border transition-all p-3 flex flex-col justify-between group relative ${
+                      isSubmitted
+                        ? "bg-gradient-to-b from-emerald-50/80 via-white to-emerald-50/30 border-emerald-300 ring-1 ring-emerald-300/60 shadow-xs"
+                        : isInProgress
+                        ? "bg-gradient-to-b from-blue-50/70 to-white border-blue-300 ring-1 ring-blue-300/60 shadow-xs"
+                        : "bg-white border-amber-100 hover:border-amber-400 hover:shadow-md"
+                    }`}
+                  >
+                    <div className="flex items-center justify-between gap-1 mb-2">
+                      <span className="text-xs font-bold text-amber-800 bg-amber-50 px-2 py-0.5 rounded-md border border-amber-200/70">
+                        第 {setNum} 套
+                      </span>
+                      {isSubmitted ? (
+                        <span className="text-[10px] font-bold text-emerald-700 bg-emerald-100 px-1.5 py-0.5 rounded">
+                          已完成 {badge?.score !== undefined ? `${badge.score}分` : ""}
+                        </span>
+                      ) : isInProgress ? (
+                        <span className="text-[10px] font-bold text-blue-700 bg-blue-100 px-1.5 py-0.5 rounded">
+                          进行中
+                        </span>
+                      ) : (
+                        <span className="text-[10px] font-semibold text-slate-400">
+                          33题·50分
+                        </span>
+                      )}
+                    </div>
+                    <div className="text-xs font-bold text-slate-800 mb-3 line-clamp-1">
+                      2027 肖四预测卷（{["一", "二", "三", "四"][idx]}）
+                    </div>
+                    <div className="flex items-center gap-1.5">
+                      {isSubmitted ? (
+                        <Link
+                          href={`/result/${badge?.summary?.resultExamId || `xiaosi-set-${setNum}`}`}
+                          className="flex-1 py-1.5 px-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold text-center transition cursor-pointer"
+                        >
+                          看成绩
+                        </Link>
+                      ) : (
+                        <button
+                          type="button"
+                          disabled={isLoading}
+                          onClick={() => handleStartXiaosi(setNum, "exam")}
+                          className="flex-1 py-1.5 px-2 rounded-lg bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold transition cursor-pointer disabled:opacity-50"
+                        >
+                          {isLoading ? "加载中..." : isInProgress ? "继续" : "刷题"}
+                        </button>
+                      )}
+                      <button
+                        type="button"
+                        disabled={isLoading}
+                        onClick={() => handleStartXiaosi(setNum, isSubmitted ? "exam" : "review")}
+                        className="py-1.5 px-2.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition cursor-pointer disabled:opacity-50"
+                      >
+                        {isSubmitted ? "重刷" : "背题"}
+                      </button>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+
           {/* 2027 肖秀荣冲刺8套卷 */}
           <div className="mb-8 rounded-3xl border border-rose-200/80 bg-gradient-to-br from-rose-50/70 via-white to-orange-50/40 p-5 sm:p-6 shadow-sm">
             <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 mb-5">

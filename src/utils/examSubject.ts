@@ -7,6 +7,7 @@ export const BUILTIN_EXAM_PREFIXES = [
   "suda858-",
   "xutao-",
   "xiaoba-",
+  "xiaosi-",
   "politics2027-",
   "math2027-",
   "english2-",
@@ -65,10 +66,12 @@ export function classifyExamSubject(
   if (
     s.includes("xutao") ||
     s.includes("xiaoba") ||
+    s.includes("xiaosi") ||
     s.includes("politics2027") ||
     s.includes("徐涛") ||
     s.includes("肖秀荣") ||
     s.includes("肖八") ||
+    s.includes("肖四") ||
     s.includes("考研政治") ||
     s.includes("政治")
   ) {
@@ -156,6 +159,10 @@ export function getBuiltinExamApiUrl(examId: string): string | null {
   if (clean.startsWith("xiaoba-")) {
     const m = clean.match(/set[-_]?0*(\d+)/);
     return `/api/xiaoba?set=${m ? m[1] : "1"}`;
+  }
+  if (clean.startsWith("xiaosi-")) {
+    const m = clean.match(/set[-_]?0*(\d+)/);
+    return `/api/xiaosi?set=${m ? m[1] : "1"}`;
   }
   if (clean.startsWith("politics2027-")) {
     const m = clean.match(/set[-_]?0*(\d+)/);

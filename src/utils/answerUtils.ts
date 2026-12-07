@@ -5,7 +5,7 @@
 
 export function isPoliticsExamIdOrTitle(id?: string, title?: string, subject?: string): boolean {
   if (subject === "xutao") return true;
-  return /xiaoba|xutao|politics2027|政治|肖八|徐涛|腿姐/i.test(`${id || ""} ${title || ""}`);
+  return /xiaoba|xiaosi|xutao|politics2027|政治|肖八|肖四|徐涛|腿姐/i.test(`${id || ""} ${title || ""}`);
 }
 
 export function canonicalChoiceAnswer(ans?: string | null): string {

@@ -5,6 +5,7 @@ import { resolveAiCredentials } from "@/lib/server/aiSecurity";
 const EXPLANATION_BANK_MAP: { prefix: string; file: string }[] = [
   { prefix: "xutao-", file: "xutaoExams.json" },
   { prefix: "xiaoba-", file: "xiaobaExams.json" },
+  { prefix: "xiaosi-", file: "xiaosiExams.json" },
   { prefix: "politics2027-", file: "politicsPredictExams.json" },
   { prefix: "kaoyan-english-", file: "englishExams.json" },
   { prefix: "english2-", file: "english2MutualExams.json" },

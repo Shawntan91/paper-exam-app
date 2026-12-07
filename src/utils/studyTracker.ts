@@ -234,9 +234,11 @@ export function detectSubject(titleOrId: string): string {
     s.includes("政治") ||
     s.includes("xutao") ||
     s.includes("xiaoba") ||
+    s.includes("xiaosi") ||
     s.includes("politics2027") ||
     s.includes("徐涛") ||
     s.includes("肖八") ||
+    s.includes("肖四") ||
     s.includes("肖秀荣")
   ) {
     return "考研政治";

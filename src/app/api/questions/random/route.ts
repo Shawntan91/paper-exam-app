@@ -51,6 +51,7 @@ export async function GET(req: NextRequest) {
     if (!subjectParam || subjectParam === "考研政治" || subjectParam === "all") {
       appendBank("xutaoExams.json", "考研政治");
       appendBank("xiaobaExams.json", "考研政治");
+      appendBank("xiaosiExams.json", "考研政治");
       appendBank("politicsPredictExams.json", "考研政治");
     }
 

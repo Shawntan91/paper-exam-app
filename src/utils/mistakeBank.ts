@@ -47,9 +47,11 @@ export function inferSubject(examTitle?: string, examId?: string): string {
     str.includes("政治") ||
     str.includes("xutao") ||
     str.includes("xiaoba") ||
+    str.includes("xiaosi") ||
     str.includes("politics2027") ||
     str.includes("徐涛") ||
     str.includes("肖八") ||
+    str.includes("肖四") ||
     str.includes("马原") ||
     str.includes("毛中特")
   ) {

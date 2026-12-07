@@ -37,6 +37,8 @@ export interface CatalogSummary {
     xutaoQuestions: number;
     xiaobaSets: number;
     xiaobaQuestions: number;
+    xiaosiSets: number;
+    xiaosiQuestions: number;
     predictSets: number;
     predictQuestions: number;
     sets: number;
@@ -54,6 +56,7 @@ export async function GET() {
   const math = loadJsonCached<any[]>("math2027Exams.json") || [];
   const xutao = loadJsonCached<any[]>("xutaoExams.json") || [];
   const xiaoba = loadJsonCached<any[]>("xiaobaExams.json") || [];
+  const xiaosi = loadJsonCached<any[]>("xiaosiExams.json") || [];
   const predict = loadJsonCached<any[]>("politicsPredictExams.json") || [];
   const suda858 = loadJsonCached<any[]>("suda858Exams.json") || [];
 
@@ -120,9 +123,11 @@ export async function GET() {
       xutaoQuestions: countQs(xutao),
       xiaobaSets: xiaoba.length,
       xiaobaQuestions: countQs(xiaoba),
+      xiaosiSets: xiaosi.length,
+      xiaosiQuestions: countQs(xiaosi),
       predictSets: predict.length,
       predictQuestions: countQs(predict),
-      sets: xutao.length + xiaoba.length + predict.length,
+      sets: xutao.length + xiaoba.length + xiaosi.length + predict.length,
     },
     suda858: {
       sets: suda858.length,

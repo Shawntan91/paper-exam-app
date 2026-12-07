@@ -271,6 +271,22 @@ export default function MistakesBankPage() {
           }
         }
 
+        const hasXiaosi = current.some(
+          (m) =>
+            m.examId?.includes("xiaosi") ||
+            m.question?.id?.includes("xiaosi") ||
+            m.examTitle?.includes("肖四")
+        );
+        if (hasXiaosi) {
+          const res = await fetch("/api/xiaosi?all=true");
+          if (res.ok) {
+            const data = await res.json();
+            for (const s of data.sets || []) {
+              for (const q of s.questions || []) qMap.set(q.id, q);
+            }
+          }
+        }
+
         const hasPolitics2027 = current.some(
           (m) =>
             m.examId?.includes("politics2027") ||

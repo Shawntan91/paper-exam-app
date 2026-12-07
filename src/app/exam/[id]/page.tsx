@@ -242,7 +242,12 @@ export default function ExamRoomPage() {
               defaultDuration = fetchedData.durationMinutes * 60;
             } else if (baseBuiltinId.startsWith("suda858")) {
               defaultDuration = Math.max(20, Math.ceil((fetchedData.questions?.length || 20) * 1.5)) * 60;
-            } else if (baseBuiltinId.includes("xutao") || baseBuiltinId.includes("xiaoba") || baseBuiltinId.includes("politics2027")) {
+            } else if (
+              baseBuiltinId.includes("xutao") ||
+              baseBuiltinId.includes("xiaoba") ||
+              baseBuiltinId.includes("xiaosi") ||
+              baseBuiltinId.includes("politics2027")
+            ) {
               defaultDuration = 50 * 60;
             } else if (baseBuiltinId.includes("math2027")) {
               defaultDuration = 90 * 60;

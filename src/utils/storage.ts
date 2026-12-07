@@ -604,6 +604,7 @@ export type ExamSubjectCategory =
   | "math"
   | "xutao"
   | "xiaoba"
+  | "xiaosi"
   | "other";
 
 /**
@@ -844,8 +845,15 @@ function doesResultMatchTarget(
       idStr: string,
       keyStr: string,
       titleStr: string
-    ): "xiaoba" | "politics2027" | "xutao" | "unknown" => {
+    ): "xiaosi" | "xiaoba" | "politics2027" | "xutao" | "unknown" => {
       const combinedId = `${idStr} ${keyStr}`;
+      if (
+        combinedId.includes("xiaosi") ||
+        titleStr.includes("肖四") ||
+        titleStr.includes("终极预测")
+      ) {
+        return "xiaosi";
+      }
       if (
         combinedId.includes("xiaoba") ||
         titleStr.includes("肖秀荣") ||
