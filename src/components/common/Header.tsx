@@ -15,9 +15,17 @@ import {
   ChevronRight,
   Sparkles,
   FlaskConical,
+  Clock,
 } from "lucide-react";
 import { getVipStatus, VipStatus } from "@/utils/license";
 import { getMistakeStats } from "@/utils/mistakeBank";
+import {
+  TIMER_CHANGED_EVENT,
+  loadTimerState,
+  computeElapsedMs,
+  computeRemainingMs,
+  formatClockParts,
+} from "@/utils/standaloneTimer";
 import ActivationModal from "./ActivationModal";
 import BackgroundSettingsModal from "./BackgroundSettingsModal";
 import DataBackupModal from "./DataBackupModal";
@@ -39,6 +47,7 @@ export const Header: React.FC<HeaderProps> = ({
   const [showBackupModal, setShowBackupModal] = useState(false);
   const [unmasteredCount, setUnmasteredCount] = useState<number>(0);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [runningTimerLabel, setRunningTimerLabel] = useState<string | null>(null);
 
   useEffect(() => {
     setVipStatus(getVipStatus());
@@ -52,11 +61,50 @@ export const Header: React.FC<HeaderProps> = ({
       setVipStatus(getVipStatus());
     };
 
+    let timerInterval: ReturnType<typeof setInterval> | null = null;
+    const refreshRunningTimer = () => {
+      const s = loadTimerState();
+      if (!s.running) {
+        setRunningTimerLabel(null);
+        return;
+      }
+      const now = Date.now();
+      if (s.mode === "stopwatch") {
+        const elapsed = computeElapsedMs(s, now);
+        setRunningTimerLabel(formatClockParts(elapsed, false).compact);
+      } else {
+        const rem = computeRemainingMs(s, now);
+        if (rem <= 0) {
+          setRunningTimerLabel("00:00");
+        } else {
+          setRunningTimerLabel(formatClockParts(rem, true).compact);
+        }
+      }
+    };
+
+    const syncTimerLoop = () => {
+      refreshRunningTimer();
+      const s = loadTimerState();
+      if (s.running && !timerInterval) {
+        timerInterval = setInterval(refreshRunningTimer, 1000);
+      } else if (!s.running && timerInterval) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+      }
+    };
+
+    syncTimerLoop();
+
     window.addEventListener("vip-status-changed", onVipChange);
     window.addEventListener("mistake-bank-changed", updateMistakes);
+    window.addEventListener(TIMER_CHANGED_EVENT, syncTimerLoop);
+    window.addEventListener("storage", syncTimerLoop);
     return () => {
       window.removeEventListener("vip-status-changed", onVipChange);
       window.removeEventListener("mistake-bank-changed", updateMistakes);
+      window.removeEventListener(TIMER_CHANGED_EVENT, syncTimerLoop);
+      window.removeEventListener("storage", syncTimerLoop);
+      if (timerInterval) clearInterval(timerInterval);
     };
   }, []);
 
@@ -84,7 +132,7 @@ export const Header: React.FC<HeaderProps> = ({
           </Link>
 
           {/* Desktop Navigation Pill Bar (lg and above) */}
-          <div className="hidden lg:flex items-center space-x-2 sm:space-x-2.5">
+          <div className="hidden lg:flex items-center space-x-1.5 xl:space-x-2">
             {/* VIP Status & Activation Button */}
             {vipStatus.isVip ? (
               <button
@@ -154,11 +202,34 @@ export const Header: React.FC<HeaderProps> = ({
             {/* Study Report Link */}
             <Link
               href="/report"
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-emerald-50/90 hover:bg-emerald-100 border border-emerald-200 text-emerald-700 text-xs font-semibold transition cursor-pointer shadow-2xs whitespace-nowrap shrink-0"
+              className="inline-flex items-center gap-1.5 px-2.5 xl:px-3 py-1.5 rounded-full bg-emerald-50/90 hover:bg-emerald-100 border border-emerald-200 text-emerald-700 text-xs font-semibold transition cursor-pointer shadow-2xs whitespace-nowrap shrink-0"
               title="查看备考学习周报与做题正确率趋势"
             >
               <TrendingUp className="w-3.5 h-3.5 text-emerald-600" />
               <span>📈 周报</span>
+            </Link>
+
+            {/* Standalone Timer Link */}
+            <Link
+              href="/timer"
+              className={`inline-flex items-center gap-1.5 px-2.5 xl:px-3 py-1.5 rounded-full border text-xs font-semibold transition cursor-pointer shadow-2xs whitespace-nowrap shrink-0 ${
+                runningTimerLabel
+                  ? "bg-orange-50 hover:bg-orange-100 border-orange-300 text-orange-800"
+                  : "bg-sky-50/90 hover:bg-sky-100 border-sky-200 text-sky-700"
+              }`}
+              title="独立专注计时器：倒计时 · 正计时秒表 · 番茄专注钟"
+            >
+              {runningTimerLabel ? (
+                <>
+                  <span className="w-2 h-2 rounded-full bg-orange-500 animate-pulse shrink-0" />
+                  <span className="font-mono font-bold">{runningTimerLabel}</span>
+                </>
+              ) : (
+                <>
+                  <Clock className="w-3.5 h-3.5 text-sky-600" />
+                  <span>⏱️ 计时</span>
+                </>
+              )}
             </Link>
 
             {/* Data Backup & Restore Button */}
@@ -286,6 +357,24 @@ export const Header: React.FC<HeaderProps> = ({
                   <TrendingUp className="w-4 h-4" />
                 </div>
                 <span>学习周报</span>
+              </Link>
+
+              <Link
+                href="/timer"
+                onClick={() => setMobileMenuOpen(false)}
+                className="flex items-center gap-2.5 p-3 rounded-2xl bg-slate-50 hover:bg-slate-100 text-slate-800 font-semibold border border-slate-100"
+              >
+                <div className="w-7 h-7 rounded-lg bg-sky-100 text-sky-700 flex items-center justify-center">
+                  <Clock className="w-4 h-4" />
+                </div>
+                <div className="flex-1 flex items-center justify-between gap-1">
+                  <span>计时器</span>
+                  {runningTimerLabel && (
+                    <span className="px-1.5 py-0.5 bg-orange-500 text-white rounded-full text-[10px] font-mono font-bold leading-none">
+                      {runningTimerLabel}
+                    </span>
+                  )}
+                </div>
               </Link>
 
               <Link

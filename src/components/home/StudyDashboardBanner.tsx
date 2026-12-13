@@ -197,13 +197,23 @@ export const StudyDashboardBanner: React.FC = () => {
                   )}
                 </div>
 
-                <Link
-                  href="/report"
-                  className="text-xs font-bold text-indigo-600 hover:text-indigo-800 transition flex items-center gap-1 group cursor-pointer"
-                >
-                  <span>查看学习周报</span>
-                  <ChevronRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
-                </Link>
+                <div className="flex items-center gap-3">
+                  <Link
+                    href="/timer"
+                    className="text-xs font-bold text-sky-600 hover:text-sky-800 transition flex items-center gap-1 group cursor-pointer"
+                  >
+                    <Clock className="w-3.5 h-3.5" />
+                    <span>专注计时器</span>
+                  </Link>
+                  <span className="text-slate-300">|</span>
+                  <Link
+                    href="/report"
+                    className="text-xs font-bold text-indigo-600 hover:text-indigo-800 transition flex items-center gap-1 group cursor-pointer"
+                  >
+                    <span>查看学习周报</span>
+                    <ChevronRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
+                  </Link>
+                </div>
               </div>
 
               {/* 3 个任务进度条 */}
