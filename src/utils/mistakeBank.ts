@@ -1,6 +1,15 @@
 import { ExamResult } from "../types/exam";
 import { Question } from "../types/question";
 import { isQuestionAnswerMatch } from "./answerUtils";
+import { safeSetLocalStorage } from "./storage";
+import {
+  FULL_MISTAKES_IDB_KEY,
+  getMemoryFullMistakes,
+  pushMistakeActionToServer,
+  setMemoryFullMistakes,
+  slimMistakesListForLocalStorage,
+} from "./serverRecords";
+import { getIdbCache, setIdbCache } from "./examIndexedDb";
 
 export interface MistakeItem {
   id: string; // unique ID: `${examId}_${questionId}`
@@ -366,7 +375,31 @@ export function getMistakeBank(): MistakeItem[] {
     });
 
     if (hasCleaned) {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(finalList));
+      safeSetLocalStorage(
+        STORAGE_KEY,
+        JSON.stringify(slimMistakesListForLocalStorage(finalList))
+      );
+    }
+
+    const memFull = getMemoryFullMistakes();
+    if (memFull && memFull.length > 0) {
+      const passageMap = new Map<string, string>();
+      for (const m of memFull) {
+        if (m?.id && m?.question?.passageContent) {
+          passageMap.set(m.id, m.question.passageContent);
+        }
+      }
+      if (passageMap.size > 0) {
+        return finalList.map((m) => {
+          if (m.question && !m.question.passageContent && passageMap.has(m.id)) {
+            return {
+              ...m,
+              question: { ...m.question, passageContent: passageMap.get(m.id) },
+            };
+          }
+          return m;
+        });
+      }
     }
 
     return finalList;
@@ -376,13 +409,29 @@ export function getMistakeBank(): MistakeItem[] {
   }
 }
 
+export async function hydrateMistakeBankFromIdb(): Promise<void> {
+  if (typeof window === "undefined") return;
+  try {
+    const full = await getIdbCache<MistakeItem[]>(FULL_MISTAKES_IDB_KEY);
+    if (Array.isArray(full) && full.length > 0) {
+      setMemoryFullMistakes(full);
+      window.dispatchEvent(new Event("mistake-bank-changed"));
+    }
+  } catch {}
+}
+
 /**
- * 保存全局错题库列表
+ * 保存全局错题库列表（全量保留在内存与 IndexedDB，localStorage 存入去重瘦身版防超 5MB 配额）
  */
 function saveMistakeBank(items: MistakeItem[]): void {
   if (typeof window === "undefined") return;
   try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
+    setMemoryFullMistakes(items);
+    void setIdbCache(FULL_MISTAKES_IDB_KEY, items);
+    safeSetLocalStorage(
+      STORAGE_KEY,
+      JSON.stringify(slimMistakesListForLocalStorage(items))
+    );
     window.dispatchEvent(new Event("mistake-bank-changed"));
   } catch (e) {
     console.error("Failed to save mistake bank", e);
@@ -398,6 +447,7 @@ export function saveMistakesFromExamResult(result: ExamResult): void {
   const bankMap = new Map(currentBank.map((item) => [item.id, item]));
 
   let addedCount = 0;
+  const changedItems: MistakeItem[] = [];
   for (const detail of result.questionDetails) {
     // 严格过滤：仅记录考生真实作答且答错的题目（未作答的不算错题）
     const isUnanswered =
@@ -435,11 +485,15 @@ export function saveMistakesFromExamResult(result: ExamResult): void {
       };
 
       bankMap.set(id, newItem);
+      changedItems.push(newItem);
       addedCount++;
     }
   }
 
   saveMistakeBank(Array.from(bankMap.values()));
+  if (changedItems.length > 0) {
+    void pushMistakeActionToServer("upsert", { items: changedItems });
+  }
 }
 
 /**
@@ -462,6 +516,7 @@ export function toggleMistakeMastered(id: string): boolean {
   }
   item.lastReviewedAt = Date.now();
   saveMistakeBank(bank);
+  void pushMistakeActionToServer("upsert", { items: [item] });
   return item.mastered;
 }
 
@@ -474,6 +529,7 @@ export function updateMistakeNote(id: string, notes: string): void {
   if (!item) return;
   item.notes = notes;
   saveMistakeBank(bank);
+  void pushMistakeActionToServer("upsert", { items: [item] });
 }
 
 /**
@@ -485,17 +541,25 @@ export function updateMistakeAiExplanation(id: string, aiExplanation: string): v
   if (!item) return;
   item.aiExplanation = aiExplanation;
   saveMistakeBank(bank);
+  void pushMistakeActionToServer("upsert", { items: [item] });
 }
 
 /**
  * 删除单道错题（支持多种 ID 格式匹配）
  */
 export function deleteMistakeItem(id: string): void {
-  const bank = getMistakeBank().filter((m) => {
+  const all = getMistakeBank();
+  const deletedIds: string[] = [];
+  const bank = all.filter((m) => {
     const fallbackId = `${m.examId}_${m.question?.id}`;
-    return m.id !== id && fallbackId !== id && m.question?.id !== id;
+    const match = m.id === id || fallbackId === id || m.question?.id === id;
+    if (match && m.id) deletedIds.push(m.id);
+    return !match;
   });
   saveMistakeBank(bank);
+  if (deletedIds.length > 0) {
+    void pushMistakeActionToServer("delete", { ids: deletedIds });
+  }
 }
 
 /**
@@ -504,6 +568,7 @@ export function deleteMistakeItem(id: string): void {
 export function clearMasteredMistakes(): void {
   const bank = getMistakeBank().filter((m) => !m.mastered);
   saveMistakeBank(bank);
+  void pushMistakeActionToServer("clear_mastered");
 }
 
 /**
@@ -514,6 +579,7 @@ export function clearUnansweredMistakes(): void {
     (m) => m.userAnswer && m.userAnswer !== "未作答" && m.userAnswer.trim().length > 0
   );
   saveMistakeBank(bank);
+  void pushMistakeActionToServer("clear_unanswered");
 }
 
 /**
@@ -521,6 +587,7 @@ export function clearUnansweredMistakes(): void {
  */
 export function clearAllMistakes(): void {
   saveMistakeBank([]);
+  void pushMistakeActionToServer("clear_all");
 }
 
 /**

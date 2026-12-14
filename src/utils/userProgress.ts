@@ -9,6 +9,15 @@
 
 import { Question } from "@/types/question";
 import { getMistakeBank } from "./mistakeBank";
+import { safeSetLocalStorage } from "./storage";
+import {
+  FULL_MISTAKES_IDB_KEY,
+  pushMistakeActionToServer,
+  pushProgressToServer,
+  setMemoryFullMistakes,
+  slimMistakesListForLocalStorage,
+} from "./serverRecords";
+import { setIdbCache } from "./examIndexedDb";
 
 export type QuestionStatus = "UNATTEMPTED" | "CORRECT" | "WRONG" | "MASTERED";
 
@@ -52,7 +61,7 @@ export function getAllQuestionProgress(): Record<string, UserQuestionProgress> {
 function saveAllQuestionProgress(data: Record<string, UserQuestionProgress>): void {
   if (typeof window === "undefined") return;
   try {
-    localStorage.setItem(STORAGE_KEY_PROGRESS, JSON.stringify(data));
+    safeSetLocalStorage(STORAGE_KEY_PROGRESS, JSON.stringify(data));
     window.dispatchEvent(new Event("user-progress-changed"));
   } catch (e) {
     console.error("Failed to save user question progress", e);
@@ -175,6 +184,7 @@ export function recordQuestionAttempt(params: {
 
   all[questionId] = updated;
   saveAllQuestionProgress(all);
+  void pushProgressToServer([updated]);
 
   // 同步更新近期题目历史
   pushRecentQuestion(questionId);
@@ -222,10 +232,16 @@ function syncMistakeBankWithProgress(
         list[idx].userAnswer = progress.lastAnswer;
       }
 
-      localStorage.setItem("paper_mistake_bank", JSON.stringify(list));
+      setMemoryFullMistakes(list);
+      void setIdbCache(FULL_MISTAKES_IDB_KEY, list);
+      safeSetLocalStorage(
+        "paper_mistake_bank",
+        JSON.stringify(slimMistakesListForLocalStorage(list))
+      );
       window.dispatchEvent(new Event("mistake-bank-changed"));
+      void pushMistakeActionToServer("upsert", { items: [list[idx]] });
     } else if (progress.status === "WRONG" && question && !options?.isTutorPractice) {
-      list.unshift({
+      const created = {
         id: mistakeId,
         examId: progress.setId,
         examTitle: examTitle || progress.setId,
@@ -237,9 +253,16 @@ function syncMistakeBankWithProgress(
         mastered: false,
         consecutiveCorrect: progress.consecutiveCorrect,
         lastReviewedAt: Date.now(),
-      });
-      localStorage.setItem("paper_mistake_bank", JSON.stringify(list));
+      };
+      list.unshift(created);
+      setMemoryFullMistakes(list);
+      void setIdbCache(FULL_MISTAKES_IDB_KEY, list);
+      safeSetLocalStorage(
+        "paper_mistake_bank",
+        JSON.stringify(slimMistakesListForLocalStorage(list))
+      );
       window.dispatchEvent(new Event("mistake-bank-changed"));
+      void pushMistakeActionToServer("upsert", { items: [created] });
     }
   } catch (e) {
     console.error("Failed to sync mistake bank with progress", e);

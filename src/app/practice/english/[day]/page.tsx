@@ -9,7 +9,7 @@ import MathText from "@/utils/katexRenderer";
 import AiTutorModal from "@/components/tutor/AiTutorModal";
 import { Question } from "@/types/question";
 import { Exam } from "@/types/exam";
-import { saveActiveExam } from "@/utils/storage";
+import { loadExam, saveActiveExam } from "@/utils/storage";
 import {
   recordQuestionAttempt,
   getQuestionProgress,
@@ -173,6 +173,16 @@ export default function EnglishDayPracticePage() {
   const handleConfirmStartExam = (durationMinutes: number) => {
     if (!dayData) return;
     const examId = `gmat-day-${dayData.day}`;
+    const existing = loadExam(examId);
+    if (
+      existing &&
+      existing.status === "in_progress" &&
+      Object.keys(existing.answers || {}).length > 0
+    ) {
+      setShowDurationModal(false);
+      router.push(`/exam/${examId}`);
+      return;
+    }
     const activeExam: Exam = {
       id: examId,
       title: `GMAT 考研英语双轨集训 · ${dayData.title}`,

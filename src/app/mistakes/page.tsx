@@ -13,6 +13,7 @@ import MistakePaperBuilderModal, {
 import {
   MistakeItem,
   getMistakeBank,
+  hydrateMistakeBankFromIdb,
   toggleMistakeMastered,
   updateMistakeNote,
   updateMistakeAiExplanation,
@@ -22,7 +23,14 @@ import {
   clearAllMistakes,
   inferSubject,
 } from "@/utils/mistakeBank";
-import { saveActiveExam } from "@/utils/storage";
+import { saveActiveExam, safeSetLocalStorage } from "@/utils/storage";
+import {
+  FULL_MISTAKES_IDB_KEY,
+  pushMistakeActionToServer,
+  setMemoryFullMistakes,
+  slimMistakesListForLocalStorage,
+} from "@/utils/serverRecords";
+import { setIdbCache } from "@/utils/examIndexedDb";
 import { Exam } from "@/types/exam";
 import { isQuestionAnswerMatch } from "@/utils/answerUtils";
 import {
@@ -179,6 +187,7 @@ export default function MistakesBankPage() {
 
   useEffect(() => {
     loadData();
+    void hydrateMistakeBankFromIdb();
     // Auto-sync authoritative officialAnswer & explanation for Xutao / Suda858 / English built-in items in mistake bank
     (async () => {
       try {
@@ -389,8 +398,14 @@ export default function MistakesBankPage() {
           });
 
           if (updated) {
-            localStorage.setItem("paper_mistake_bank", JSON.stringify(synced));
+            setMemoryFullMistakes(synced);
+            void setIdbCache(FULL_MISTAKES_IDB_KEY, synced);
+            safeSetLocalStorage(
+              "paper_mistake_bank",
+              JSON.stringify(slimMistakesListForLocalStorage(synced))
+            );
             setMistakes(synced);
+            void pushMistakeActionToServer("upsert", { items: synced });
           }
         }
       } catch {
@@ -398,7 +413,11 @@ export default function MistakesBankPage() {
       }
     })();
     window.addEventListener("mistake-bank-changed", loadData);
-    return () => window.removeEventListener("mistake-bank-changed", loadData);
+    window.addEventListener("paper-server-hydrated", loadData);
+    return () => {
+      window.removeEventListener("mistake-bank-changed", loadData);
+      window.removeEventListener("paper-server-hydrated", loadData);
+    };
   }, []);
 
   // Subject statistics

@@ -9,6 +9,7 @@ import {
   type AuthResult,
   type SyncUser,
 } from '@/utils/cloudSync';
+import { bootstrapServerRecords } from '@/utils/serverRecords';
 
 export type AuthModalMode = 'login' | 'register' | 'account';
 
@@ -113,6 +114,7 @@ export default function AuthModal({ open, initialMode, allowRegister, user, onCl
             {info && <p className="text-sm text-green-600">{info}</p>}
             <button
               onClick={() => {
+                void bootstrapServerRecords({ forceFull: true });
                 void syncNow();
                 setInfo('已触发同步');
               }}

@@ -5,6 +5,7 @@ import { useParams, useRouter } from "next/navigation";
 import { Exam, ExamResult } from "@/types/exam";
 import { OptionKey, Question } from "@/types/question";
 import { loadExam, saveActiveExam, saveExamResult } from "@/utils/storage";
+import { fetchSingleExamFromServer, pushExamToServer } from "@/utils/serverRecords";
 import { getRemainingSeconds } from "@/utils/timer";
 import Timer from "@/components/exam/Timer";
 import ExamQuestionCard from "@/components/exam/ExamQuestionCard";
@@ -91,8 +92,15 @@ export default function ExamRoomPage() {
       }
 
       const examResult = calculateExamResult(finalExam);
-      saveActiveExam(finalExam);
-      saveExamResult(examResult);
+      saveActiveExam(finalExam, { skipServerSync: true });
+      saveExamResult(examResult, { skipServerSync: true });
+
+      setSubmitMessage("正在将成绩与错题同步保存至服务器主库...");
+      await pushExamToServer({
+        exam: finalExam,
+        result: examResult,
+        awaitConfirm: true,
+      });
 
       router.replace(`/result/${finalExam.id}`);
     } catch (e) {
@@ -114,7 +122,7 @@ export default function ExamRoomPage() {
       loaded.answers = {};
       loaded.startTime = Date.now();
       loaded.currentQuestion = 0;
-      saveActiveExam(loaded);
+      saveActiveExam(loaded, { forceReset: true });
     }
 
     const answeredCount = Object.keys(loaded.answers || {}).length;
@@ -227,6 +235,23 @@ export default function ExamRoomPage() {
 
     async function recoverExamFromServer() {
       try {
+        // 先向服务器主表查询该用户是否已有该试卷的进度或已交卷记录，防止换设备直接访问 URL 时被空试卷覆盖
+        let serverExam: Exam | null = loaded || null;
+        if (!serverExam || !serverExam.answers || Object.keys(serverExam.answers).length === 0) {
+          const srv = await fetchSingleExamFromServer(examId);
+          if (!isMounted) return;
+          if (srv?.exam) {
+            serverExam = srv.exam;
+            if (Array.isArray(srv.exam.questions) && srv.exam.questions.length > 0) {
+              initExamState(srv.exam);
+              return;
+            }
+          } else if (srv?.result && !window.location.search.includes("retake=true")) {
+            router.replace(`/result/${srv.result.examId || examId}`);
+            return;
+          }
+        }
+
         let fetchedData: any = null;
         let defaultDuration = 60 * 60;
 
@@ -261,28 +286,28 @@ export default function ExamRoomPage() {
 
         if (fetchedData && fetchedData.questions && fetchedData.questions.length > 0) {
           let hydratedQuestions = fetchedData.questions;
-          if (loaded?.questionIds && loaded.questionIds.length > 0) {
+          if (serverExam?.questionIds && serverExam.questionIds.length > 0) {
             const qMap = new Map(hydratedQuestions.map((q: any) => [q.id, q]));
-            const filtered = loaded.questionIds.map((qid: string) => qMap.get(qid)).filter(Boolean);
+            const filtered = serverExam.questionIds.map((qid: string) => qMap.get(qid)).filter(Boolean);
             if (filtered.length > 0) hydratedQuestions = filtered;
           }
-          const durationMinutes = Math.round((loaded?.duration || defaultDuration) / 60) || 60;
+          const durationMinutes = Math.round((serverExam?.duration || defaultDuration) / 60) || 60;
           const { classifyExamSubject, inferExamSource } = require("@/utils/examSubject");
           const recoveredExam: Exam = {
             id: examId,
-            subject: loaded?.subject || classifyExamSubject(examId, fetchedData.title),
-            source: inferExamSource(examId, loaded?.source),
-            title: loaded?.title || fetchedData.title,
-            originalFileName: loaded?.originalFileName || `${fetchedData.title}.docx`,
+            subject: serverExam?.subject || classifyExamSubject(examId, fetchedData.title),
+            source: inferExamSource(examId, serverExam?.source),
+            title: serverExam?.title || fetchedData.title,
+            originalFileName: serverExam?.originalFileName || `${fetchedData.title}.docx`,
             questions: hydratedQuestions,
-            duration: loaded?.duration || defaultDuration,
-            startTime: loaded?.startTime || Date.now(),
-            answers: loaded?.answers || {},
-            markedQuestions: loaded?.markedQuestions || [],
-            currentQuestion: loaded?.currentQuestion || 0,
-            status: loaded?.status || "in_progress",
-            answerMode: loaded?.answerMode || "official",
-            settings: loaded?.settings || {
+            duration: serverExam?.duration || defaultDuration,
+            startTime: serverExam?.startTime || Date.now(),
+            answers: serverExam?.answers || {},
+            markedQuestions: serverExam?.markedQuestions || [],
+            currentQuestion: serverExam?.currentQuestion || 0,
+            status: serverExam?.status || "in_progress",
+            answerMode: serverExam?.answerMode || "official",
+            settings: serverExam?.settings || {
               title: fetchedData.title,
               questionCount: hydratedQuestions.length,
               durationMinutes,
@@ -294,7 +319,7 @@ export default function ExamRoomPage() {
               answerMode: "official",
             },
           };
-          saveActiveExam(recoveredExam);
+          saveActiveExam(recoveredExam, { skipServerSync: true });
           initExamState(recoveredExam);
           return;
         }
@@ -893,7 +918,7 @@ export default function ExamRoomPage() {
             currentQuestion: 0,
           };
           setExam(restarted);
-          saveActiveExam(restarted);
+          saveActiveExam(restarted, { forceReset: true });
         }}
       />
 

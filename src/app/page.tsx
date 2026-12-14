@@ -11,6 +11,7 @@ import {
   RecentExamItem,
   saveDraftExam,
   saveActiveExam,
+  loadExam,
   deleteRecentExam,
   clearAllRecentExams,
   importBatchExamsToRecents,
@@ -280,7 +281,7 @@ export default function HomePage() {
               currentQuestion: 0,
               status: "in_progress",
             };
-            saveActiveExam(resetExam);
+            saveActiveExam(resetExam, { forceReset: true });
           }
           router.push(`/exam/${canonicalId}?retake=true`);
         } catch {
@@ -356,11 +357,13 @@ export default function HomePage() {
 
     window.addEventListener("vip-status-changed" as any, handleVipChange);
     window.addEventListener("paper-recent-exams-changed" as any, handleRecentsChange);
+    window.addEventListener("paper-server-hydrated" as any, handleRecentsChange);
     window.addEventListener("storage", handleRecentsChange);
     window.addEventListener("focus", handleRecentsChange);
     return () => {
       window.removeEventListener("vip-status-changed" as any, handleVipChange);
       window.removeEventListener("paper-recent-exams-changed" as any, handleRecentsChange);
+      window.removeEventListener("paper-server-hydrated" as any, handleRecentsChange);
       window.removeEventListener("storage", handleRecentsChange);
       window.removeEventListener("focus", handleRecentsChange);
     };
@@ -425,7 +428,11 @@ export default function HomePage() {
     return recents.find((r) => r.status === "submitted");
   }, [recents]);
 
-  const handleStartEnglish = async (year: number, target: "exam" | "review") => {
+  const handleStartEnglish = async (
+    year: number,
+    target: "exam" | "review",
+    opts?: { forceRestart?: boolean }
+  ) => {
     const isFree = isExamFree("english", year);
     if (!isFree && !vipStatus.isVip) {
       const lockTitle = `考研英语（一）${year}年真题（全套45题）`;
@@ -436,6 +443,18 @@ export default function HomePage() {
       setActivationTargetTitle(lockTitle);
       setActivationModalOpen(true);
       return;
+    }
+
+    if (target === "exam" && !opts?.forceRestart) {
+      const existing = loadExam(`kaoyan-english-${year}`);
+      if (
+        existing &&
+        existing.status === "in_progress" &&
+        Object.keys(existing.answers || {}).length > 0
+      ) {
+        router.push(`/exam/kaoyan-english-${year}`);
+        return;
+      }
     }
 
     setLoadingEnglish(year);
@@ -478,7 +497,7 @@ export default function HomePage() {
             answerMode: "official",
           },
         };
-        saveActiveExam(activeExam);
+        saveActiveExam(activeExam, { forceReset: opts?.forceRestart });
         router.push(`/exam/${examId}`);
       } else {
         router.push("/review");
@@ -525,7 +544,8 @@ export default function HomePage() {
 
   const handleStartEnglish2 = async (
     examItem: any,
-    mode: "standard" | "ielts" | "review"
+    mode: "standard" | "ielts" | "review",
+    opts?: { forceRestart?: boolean }
   ) => {
     const isFree = isExamFree("english2", examItem.id);
     if (!isFree && !vipStatus.isVip) {
@@ -536,6 +556,19 @@ export default function HomePage() {
       setActivationTargetTitle(examItem.title);
       setActivationModalOpen(true);
       return;
+    }
+
+    if (mode !== "review" && !opts?.forceRestart) {
+      const targetId = mode === "ielts" ? `ielts-${examItem.id}` : examItem.id;
+      const existing = loadExam(targetId);
+      if (
+        existing &&
+        existing.status === "in_progress" &&
+        Object.keys(existing.answers || {}).length > 0
+      ) {
+        router.push(`/exam/${targetId}`);
+        return;
+      }
     }
 
     setLoadingEnglish2(examItem.id);
@@ -587,7 +620,7 @@ export default function HomePage() {
         },
       };
 
-      saveActiveExam(activeExam);
+      saveActiveExam(activeExam, { forceReset: opts?.forceRestart });
       router.push(`/exam/${examId}`);
     } catch (e: any) {
       console.error("Failed to start english2 exam", e);
@@ -635,7 +668,11 @@ export default function HomePage() {
     }
   };
 
-  const handleStartXutao = async (setNum: number, target: "exam" | "review") => {
+  const handleStartXutao = async (
+    setNum: number,
+    target: "exam" | "review",
+    opts?: { forceRestart?: boolean }
+  ) => {
     const isFree = isExamFree("xutao", setNum);
     if (!isFree && !vipStatus.isVip) {
       const lockTitle = `2026 徐涛政治核心模拟卷 · 第${setNum}套（33题·50分）`;
@@ -646,6 +683,18 @@ export default function HomePage() {
       setActivationTargetTitle(lockTitle);
       setActivationModalOpen(true);
       return;
+    }
+
+    if (target === "exam" && !opts?.forceRestart) {
+      const existing = loadExam(`xutao-set-${setNum}`);
+      if (
+        existing &&
+        existing.status === "in_progress" &&
+        Object.keys(existing.answers || {}).length > 0
+      ) {
+        router.push(`/exam/xutao-set-${setNum}`);
+        return;
+      }
     }
 
     setLoadingXutao(setNum);
@@ -688,7 +737,7 @@ export default function HomePage() {
             answerMode: "official",
           },
         };
-        saveActiveExam(activeExam);
+        saveActiveExam(activeExam, { forceReset: opts?.forceRestart });
         router.push(`/exam/${examId}`);
       } else {
         router.push("/review");
@@ -701,7 +750,22 @@ export default function HomePage() {
     }
   };
 
-  const handleStartPoliticsPredict = async (setNum: number, target: "exam" | "review") => {
+  const handleStartPoliticsPredict = async (
+    setNum: number,
+    target: "exam" | "review",
+    opts?: { forceRestart?: boolean }
+  ) => {
+    if (target === "exam" && !opts?.forceRestart) {
+      const existing = loadExam(`politics2027-set-${setNum}`);
+      if (
+        existing &&
+        existing.status === "in_progress" &&
+        Object.keys(existing.answers || {}).length > 0
+      ) {
+        router.push(`/exam/politics2027-set-${setNum}`);
+        return;
+      }
+    }
     setLoadingPoliticsPredict(setNum);
     try {
       const res = await fetch(`/api/politics-predict?set=${setNum}`);
@@ -741,7 +805,7 @@ export default function HomePage() {
             answerMode: "official",
           },
         };
-        saveActiveExam(activeExam);
+        saveActiveExam(activeExam, { forceReset: opts?.forceRestart });
         router.push(`/exam/${examId}`);
       } else {
         router.push("/review");
@@ -753,7 +817,22 @@ export default function HomePage() {
     }
   };
 
-  const handleStartXiaoba = async (setNum: number, target: "exam" | "review") => {
+  const handleStartXiaoba = async (
+    setNum: number,
+    target: "exam" | "review",
+    opts?: { forceRestart?: boolean }
+  ) => {
+    if (target === "exam" && !opts?.forceRestart) {
+      const existing = loadExam(`xiaoba-set-${setNum}`);
+      if (
+        existing &&
+        existing.status === "in_progress" &&
+        Object.keys(existing.answers || {}).length > 0
+      ) {
+        router.push(`/exam/xiaoba-set-${setNum}`);
+        return;
+      }
+    }
     setLoadingXiaoba(setNum);
     try {
       const res = await fetch(`/api/xiaoba?set=${setNum}`);
@@ -794,7 +873,7 @@ export default function HomePage() {
             answerMode: "official",
           },
         };
-        saveActiveExam(activeExam);
+        saveActiveExam(activeExam, { forceReset: opts?.forceRestart });
         router.push(`/exam/${examId}`);
       } else {
         router.push("/review");
@@ -807,7 +886,22 @@ export default function HomePage() {
     }
   };
 
-  const handleStartXiaosi = async (setNum: number, target: "exam" | "review") => {
+  const handleStartXiaosi = async (
+    setNum: number,
+    target: "exam" | "review",
+    opts?: { forceRestart?: boolean }
+  ) => {
+    if (target === "exam" && !opts?.forceRestart) {
+      const existing = loadExam(`xiaosi-set-${setNum}`);
+      if (
+        existing &&
+        existing.status === "in_progress" &&
+        Object.keys(existing.answers || {}).length > 0
+      ) {
+        router.push(`/exam/xiaosi-set-${setNum}`);
+        return;
+      }
+    }
     setLoadingXiaosi(setNum);
     try {
       const res = await fetch(`/api/xiaosi?set=${setNum}`);
@@ -848,7 +942,7 @@ export default function HomePage() {
             answerMode: "official",
           },
         };
-        saveActiveExam(activeExam);
+        saveActiveExam(activeExam, { forceReset: opts?.forceRestart });
         router.push(`/exam/${examId}`);
       } else {
         router.push("/review");
@@ -889,7 +983,8 @@ export default function HomePage() {
     examId: string,
     title: string,
     identifier: number | string,
-    target: "exam" | "review"
+    target: "exam" | "review",
+    opts?: { forceRestart?: boolean }
   ) => {
     const isFree = isExamFree("suda858", identifier);
     if (!isFree && !vipStatus.isVip) {
@@ -900,6 +995,18 @@ export default function HomePage() {
       setActivationTargetTitle(title);
       setActivationModalOpen(true);
       return;
+    }
+
+    if (target === "exam" && !opts?.forceRestart) {
+      const existing = loadExam(examId);
+      if (
+        existing &&
+        existing.status === "in_progress" &&
+        Object.keys(existing.answers || {}).length > 0
+      ) {
+        router.push(`/exam/${examId}`);
+        return;
+      }
     }
 
     setLoadingSuda858(examId);
@@ -944,7 +1051,7 @@ export default function HomePage() {
             answerMode: "official",
           },
         };
-        saveActiveExam(activeExam);
+        saveActiveExam(activeExam, { forceReset: opts?.forceRestart });
         router.push(`/exam/${newExamId}`);
       } else {
         router.push("/review");
@@ -1528,7 +1635,7 @@ export default function HomePage() {
                                 confirmRetakeExam(
                                   `${year}年考研英语（一）全国统考真题`,
                                   `该卷上次提交成绩将重置覆盖`,
-                                  () => handleStartEnglish(year, "exam")
+                                  () => handleStartEnglish(year, "exam", { forceRestart: true })
                                 )
                               }
                               disabled={isLoading}
@@ -1774,7 +1881,7 @@ export default function HomePage() {
                                   confirmRetakeExam(
                                     `2026考研英语二联考模拟 · ${item.title}`,
                                     `该卷上次提交成绩将重置覆盖`,
-                                    () => handleStartEnglish2(item, "ielts")
+                                    () => handleStartEnglish2(item, "ielts", { forceRestart: true })
                                   )
                                 }
                                 disabled={isLoading}
@@ -2170,30 +2277,65 @@ export default function HomePage() {
                     </div>
                     <div className="flex items-center gap-1.5">
                       {isSubmitted ? (
-                        <Link
-                          href={`/result/${badge?.summary?.resultExamId || `xiaosi-set-${setNum}`}`}
-                          className="flex-1 py-1.5 px-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold text-center transition cursor-pointer"
-                        >
-                          看成绩
-                        </Link>
+                        <>
+                          <Link
+                            href={`/result/${badge?.summary?.resultExamId || `xiaosi-set-${setNum}`}`}
+                            className="flex-1 py-1.5 px-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold text-center transition cursor-pointer"
+                          >
+                            看成绩
+                          </Link>
+                          <button
+                            type="button"
+                            disabled={isLoading}
+                            onClick={() =>
+                              confirmRetakeExam(
+                                `2027 肖四终极预测（${["一", "二", "三", "四"][idx]}）`,
+                                "该卷上次提交成绩将重置覆盖",
+                                () => handleStartXiaosi(setNum, "exam", { forceRestart: true })
+                              )
+                            }
+                            className="py-1.5 px-2.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition cursor-pointer disabled:opacity-50"
+                          >
+                            重刷
+                          </button>
+                        </>
+                      ) : isInProgress ? (
+                        <>
+                          <Link
+                            href={`/exam/xiaosi-set-${setNum}`}
+                            className="flex-1 py-1.5 px-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold text-center transition cursor-pointer"
+                          >
+                            继续答题
+                          </Link>
+                          <button
+                            type="button"
+                            disabled={isLoading}
+                            onClick={() => handleStartXiaosi(setNum, "review")}
+                            className="py-1.5 px-2.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition cursor-pointer disabled:opacity-50"
+                          >
+                            背题
+                          </button>
+                        </>
                       ) : (
-                        <button
-                          type="button"
-                          disabled={isLoading}
-                          onClick={() => handleStartXiaosi(setNum, "exam")}
-                          className="flex-1 py-1.5 px-2 rounded-lg bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold transition cursor-pointer disabled:opacity-50"
-                        >
-                          {isLoading ? "加载中..." : isInProgress ? "继续" : "刷题"}
-                        </button>
+                        <>
+                          <button
+                            type="button"
+                            disabled={isLoading}
+                            onClick={() => handleStartXiaosi(setNum, "exam")}
+                            className="flex-1 py-1.5 px-2 rounded-lg bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold transition cursor-pointer disabled:opacity-50"
+                          >
+                            {isLoading ? "加载中..." : "刷题"}
+                          </button>
+                          <button
+                            type="button"
+                            disabled={isLoading}
+                            onClick={() => handleStartXiaosi(setNum, "review")}
+                            className="py-1.5 px-2.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition cursor-pointer disabled:opacity-50"
+                          >
+                            背题
+                          </button>
+                        </>
                       )}
-                      <button
-                        type="button"
-                        disabled={isLoading}
-                        onClick={() => handleStartXiaosi(setNum, isSubmitted ? "exam" : "review")}
-                        className="py-1.5 px-2.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition cursor-pointer disabled:opacity-50"
-                      >
-                        {isSubmitted ? "重刷" : "背题"}
-                      </button>
                     </div>
                   </div>
                 );
@@ -2265,22 +2407,66 @@ export default function HomePage() {
                       2027 肖八冲刺卷（{["一", "二", "三", "四", "五", "六", "七", "八"][idx]}）
                     </div>
                     <div className="flex items-center gap-1.5">
-                      <button
-                        type="button"
-                        disabled={isLoading}
-                        onClick={() => handleStartXiaoba(setNum, "exam")}
-                        className="flex-1 py-1.5 px-2 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold transition cursor-pointer disabled:opacity-50"
-                      >
-                        {isLoading ? "加载中..." : isInProgress ? "继续" : "刷题"}
-                      </button>
-                      <button
-                        type="button"
-                        disabled={isLoading}
-                        onClick={() => handleStartXiaoba(setNum, "review")}
-                        className="py-1.5 px-2.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition cursor-pointer disabled:opacity-50"
-                      >
-                        背题
-                      </button>
+                      {isSubmitted ? (
+                        <>
+                          <Link
+                            href={`/result/${badge?.summary?.resultExamId || `xiaoba-set-${setNum}`}`}
+                            className="flex-1 py-1.5 px-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold text-center transition cursor-pointer"
+                          >
+                            看成绩
+                          </Link>
+                          <button
+                            type="button"
+                            disabled={isLoading}
+                            onClick={() =>
+                              confirmRetakeExam(
+                                `2027 肖八冲刺卷（${["一", "二", "三", "四", "五", "六", "七", "八"][idx]}）`,
+                                "该卷上次提交成绩将重置覆盖",
+                                () => handleStartXiaoba(setNum, "exam", { forceRestart: true })
+                              )
+                            }
+                            className="py-1.5 px-2.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition cursor-pointer disabled:opacity-50"
+                          >
+                            重刷
+                          </button>
+                        </>
+                      ) : isInProgress ? (
+                        <>
+                          <Link
+                            href={`/exam/xiaoba-set-${setNum}`}
+                            className="flex-1 py-1.5 px-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold text-center transition cursor-pointer"
+                          >
+                            继续答题
+                          </Link>
+                          <button
+                            type="button"
+                            disabled={isLoading}
+                            onClick={() => handleStartXiaoba(setNum, "review")}
+                            className="py-1.5 px-2.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition cursor-pointer disabled:opacity-50"
+                          >
+                            背题
+                          </button>
+                        </>
+                      ) : (
+                        <>
+                          <button
+                            type="button"
+                            disabled={isLoading}
+                            onClick={() => handleStartXiaoba(setNum, "exam")}
+                            className="flex-1 py-1.5 px-2 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold transition cursor-pointer disabled:opacity-50"
+                          >
+                            {isLoading ? "加载中..." : "刷题"}
+                          </button>
+                          <button
+                            type="button"
+                            disabled={isLoading}
+                            onClick={() => handleStartXiaoba(setNum, "review")}
+                            className="py-1.5 px-2.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition cursor-pointer disabled:opacity-50"
+                          >
+                            背题
+                          </button>
+                        </>
+                      )}
                     </div>
                   </div>
                 );
@@ -2358,22 +2544,66 @@ export default function HomePage() {
                           <div className="text-xs font-bold text-slate-900 mb-1 truncate">{sub}</div>
                           <div className="text-[11px] text-slate-500 mb-3">33 题 · 满分 50 分</div>
                           <div className="flex items-center gap-1.5">
-                            <button
-                              type="button"
-                              onClick={() => handleStartPoliticsPredict(setNum, "exam")}
-                              disabled={isLoading}
-                              className="flex-1 py-1.5 px-2.5 bg-amber-600 hover:bg-amber-700 text-white rounded-xl text-[11px] font-bold transition cursor-pointer disabled:opacity-50"
-                            >
-                              {isLoading ? "加载中..." : isSubmitted ? "重新模考" : isInProgress ? "继续作答" : "立即模考"}
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() => handleStartPoliticsPredict(setNum, "review")}
-                              disabled={isLoading}
-                              className="py-1.5 px-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-[11px] font-semibold transition cursor-pointer disabled:opacity-50"
-                            >
-                              审题
-                            </button>
+                            {isSubmitted ? (
+                              <>
+                                <Link
+                                  href={`/result/${badge?.summary?.resultExamId || cardExamId}`}
+                                  className="flex-1 py-1.5 px-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-[11px] font-bold text-center transition cursor-pointer"
+                                >
+                                  看成绩
+                                </Link>
+                                <button
+                                  type="button"
+                                  onClick={() =>
+                                    confirmRetakeExam(
+                                      short,
+                                      "该卷上次提交成绩将重置覆盖",
+                                      () => handleStartPoliticsPredict(setNum, "exam", { forceRestart: true })
+                                    )
+                                  }
+                                  disabled={isLoading}
+                                  className="py-1.5 px-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-[11px] font-semibold transition cursor-pointer disabled:opacity-50"
+                                >
+                                  重测
+                                </button>
+                              </>
+                            ) : isInProgress ? (
+                              <>
+                                <Link
+                                  href={`/exam/${cardExamId}`}
+                                  className="flex-1 py-1.5 px-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-[11px] font-bold text-center transition cursor-pointer"
+                                >
+                                  继续作答
+                                </Link>
+                                <button
+                                  type="button"
+                                  onClick={() => handleStartPoliticsPredict(setNum, "review")}
+                                  disabled={isLoading}
+                                  className="py-1.5 px-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-[11px] font-semibold transition cursor-pointer disabled:opacity-50"
+                                >
+                                  审题
+                                </button>
+                              </>
+                            ) : (
+                              <>
+                                <button
+                                  type="button"
+                                  onClick={() => handleStartPoliticsPredict(setNum, "exam")}
+                                  disabled={isLoading}
+                                  className="flex-1 py-1.5 px-2.5 bg-amber-600 hover:bg-amber-700 text-white rounded-xl text-[11px] font-bold transition cursor-pointer disabled:opacity-50"
+                                >
+                                  {isLoading ? "加载中..." : "立即模考"}
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => handleStartPoliticsPredict(setNum, "review")}
+                                  disabled={isLoading}
+                                  className="py-1.5 px-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-[11px] font-semibold transition cursor-pointer disabled:opacity-50"
+                                >
+                                  审题
+                                </button>
+                              </>
+                            )}
                           </div>
                         </div>
                       );
@@ -2498,7 +2728,7 @@ export default function HomePage() {
                             confirmRetakeExam(
                               `2026徐涛考研政治冲刺模考 · 第 ${setNum} 套`,
                               `该卷上次提交成绩将重置覆盖`,
-                              () => handleStartXutao(setNum, "exam")
+                              () => handleStartXutao(setNum, "exam", { forceRestart: true })
                             )
                           }
                           disabled={isLoading}
@@ -2808,7 +3038,7 @@ export default function HomePage() {
                                   confirmRetakeExam(
                                     item.title,
                                     "该卷上次提交成绩将重置覆盖",
-                                    () => handleStartSuda858(examId, item.title, examId, "exam")
+                                    () => handleStartSuda858(examId, item.title, examId, "exam", { forceRestart: true })
                                   )
                                 }
                                 disabled={isLoading}
@@ -2941,7 +3171,8 @@ export default function HomePage() {
                                         examId,
                                         "苏州大学858材料学100道预测选择题（深度解析版）",
                                         "depth",
-                                        "exam"
+                                        "exam",
+                                        { forceRestart: true }
                                       )
                                   )
                                 }
@@ -3103,7 +3334,8 @@ export default function HomePage() {
                                         examId,
                                         "苏州大学858材料学100道预测选择题（2027版·四源综合）",
                                         "2027",
-                                        "exam"
+                                        "exam",
+                                        { forceRestart: true }
                                       )
                                   )
                                 }
@@ -3307,7 +3539,8 @@ export default function HomePage() {
                                         examId,
                                         `苏州大学858材料学2027考研冲刺预测卷（${item.char}）`,
                                         examId,
-                                        "exam"
+                                        "exam",
+                                        { forceRestart: true }
                                       )
                                   )
                                 }
@@ -3483,7 +3716,8 @@ export default function HomePage() {
                                     examId,
                                     `苏州大学858材料学${item.year}年考研真题选择题`,
                                     item.year,
-                                    "exam"
+                                    "exam",
+                                    { forceRestart: true }
                                   )
                               )
                             }

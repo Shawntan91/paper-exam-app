@@ -10,6 +10,7 @@ import AiTutorModal from "@/components/tutor/AiTutorModal";
 import { ExamResult } from "@/types/exam";
 import { Question } from "@/types/question";
 import { loadExamResult, updateStoredExamResultSilent, getRecentExams, RecentExamItem } from "@/utils/storage";
+import { fetchSingleExamFromServer } from "@/utils/serverRecords";
 import { convertQuestionDetailsToMistakes, getMistakeBank } from "@/utils/mistakeBank";
 import {
   evaluateStrongestDimension,
@@ -48,8 +49,10 @@ export default function ResultPage() {
 
   useEffect(() => {
     if (!examId) return;
-    const loaded = loadExamResult(examId);
-    if (loaded) {
+    let active = true;
+
+    const processLoadedResult = (loaded: ExamResult) => {
+      if (!active) return;
       setResult(loaded);
 
       // 自动补齐缺失题目、真实选项与逐题深度解析（确保旧成绩单或本地缓存与最新权威真题题库 100% 对齐）
@@ -240,8 +243,26 @@ export default function ResultPage() {
           }
         })();
       }
+    };
+
+    const localLoaded = loadExamResult(examId);
+    if (localLoaded) {
+      processLoadedResult(localLoaded);
+      setIsLoaded(true);
+    } else {
+      void fetchSingleExamFromServer(examId).then((srv) => {
+        if (!active) return;
+        const hydrated = srv?.result || loadExamResult(examId);
+        if (hydrated) {
+          processLoadedResult(hydrated);
+        }
+        setIsLoaded(true);
+      });
     }
-    setIsLoaded(true);
+
+    return () => {
+      active = false;
+    };
   }, [examId]);
 
   // Loading state

@@ -1,6 +1,12 @@
-// 云端同步引擎：localStorage 仍是本地事实来源，服务器 SQLite 只做跨设备副本。
-// 未登录时完全不联网，App 照常离线使用；登录后才开启同步。
-// 同步策略：每条记录带 updatedAt，后写胜出（LWW）；删除用墓碑同步。
+// 云端同步引擎：
+// 1. 做题记录 / 成绩 / 错题 / 单题进度已升级由 serverRecords.ts（Server-First 细粒度主表）接管。
+// 2. cloudSync.ts 负责其余轻量设置、词库背诵、学习目标、专注计时器等偏好数据的跨设备同步。
+import { isStructuredRecordKey } from '@/lib/server/syncKeys';
+import {
+  bootstrapServerRecords,
+  flushDebouncedExamSaves,
+  setServerRecordsUser,
+} from './serverRecords';
 
 export interface SyncUser {
   id: number;
@@ -72,12 +78,13 @@ export function getAllowRegister(): boolean {
   return allowRegisterFlag;
 }
 
-/** 与服务端一致的同步白名单。AI 配置（含 API Key）和 VIP 状态永不同步。 */
+/** 与服务端一致的同步白名单。AI 配置（含 API Key）、VIP 状态及结构化主表键不走 KV 整包覆盖。 */
 export function isSyncableKey(key: string): boolean {
   if (!key || key.length > 128) return false;
   if (key.startsWith('paper_sync_')) return false;
   if (key === 'paper_exam_ai_config') return false;
   if (key === 'paper_exam_vip_status') return false;
+  if (isStructuredRecordKey(key)) return false;
   if (key.startsWith('paper_')) return true;
   if (key === 'ielts_pref_fontsize' || key === 'ielts_pref_theme') return true;
   return false;
@@ -224,10 +231,12 @@ export async function refreshAuth(): Promise<SyncUser | null> {
     const data = (await fetchJson('/api/auth/me')) as { user: SyncUser | null; allowRegister: boolean };
     allowRegisterFlag = !!data.allowRegister;
     const next = data.user ?? null;
+    setServerRecordsUser(next?.id ?? null);
     if ((next?.id ?? null) !== (currentUser?.id ?? null)) {
       currentUser = next;
       if (next) {
-        // 换账号后先做一次同步（新账号在本设备上走首次迁移流程）
+        // 换账号/登录识别后立即引导服务端主表记录 + 同步轻量配置
+        void bootstrapServerRecords({ forceFull: true });
         void syncNow();
       } else {
         setStatus({ state: 'logged-out' });
@@ -248,8 +257,9 @@ export async function login(username: string, password: string): Promise<AuthRes
   const result = toAuthResult(r);
   if (!result.ok || !result.user) return result;
   currentUser = result.user;
+  setServerRecordsUser(result.user.id);
   setStatus({ state: 'syncing' });
-  await syncNow();
+  await Promise.all([bootstrapServerRecords({ forceFull: true }), syncNow()]);
   return result;
 }
 
@@ -262,8 +272,9 @@ export async function registerAccount(
   const result = toAuthResult(r);
   if (!result.ok || !result.user) return result;
   currentUser = result.user;
+  setServerRecordsUser(result.user.id);
   setStatus({ state: 'syncing' });
-  await syncNow();
+  await Promise.all([bootstrapServerRecords({ forceFull: true }), syncNow()]);
   return result;
 }
 
@@ -274,6 +285,7 @@ export async function logout(): Promise<void> {
     // 即使请求失败也清除本地会话认知；cookie 由服务端在下次请求时失效处理
   }
   currentUser = null;
+  setServerRecordsUser(null);
   setStatus({ state: 'logged-out' });
 }
 
@@ -314,10 +326,12 @@ function applyServerRecords(
   meta: SyncMeta,
   records: ServerRecord[],
   pendingLocalTimestamps?: Map<string, number>,
-): void {
+): boolean {
+  let updatedAny = false;
   suppressHook = true;
   try {
     for (const rec of records) {
+      if (!isSyncableKey(rec.key)) continue;
       const localPendingAt = pendingLocalTimestamps?.get(rec.key);
       if (localPendingAt !== undefined && localPendingAt >= rec.updatedAt) {
         // 本机有更新的未同步修改/删除，不让较旧的服务端记录覆盖本机
@@ -334,6 +348,7 @@ function applyServerRecords(
           if (meta.deleted[rec.key] && rec.updatedAt >= meta.deleted[rec.key]) {
             delete meta.deleted[rec.key];
           }
+          updatedAny = true;
         }
         continue;
       }
@@ -342,22 +357,33 @@ function applyServerRecords(
         meta.keys[rec.key] = { hash: hashValue(rec.value), updatedAt: rec.updatedAt };
         delete meta.deleted[rec.key];
         if (meta.dirty) delete meta.dirty[rec.key];
+        updatedAny = true;
       }
     }
   } finally {
     suppressHook = false;
   }
+  if (updatedAny && typeof window !== 'undefined') {
+    window.dispatchEvent(new Event('vocab-records-changed'));
+    window.dispatchEvent(new Event('paper-study-records-changed'));
+    window.dispatchEvent(new Event('paper-standalone-timer-changed'));
+    window.dispatchEvent(new Event('paper-cloud-synced'));
+  }
+  return updatedAny;
 }
 
-async function postRecords(records: ServerRecord[]): Promise<ServerRecord[]> {
+async function postRecords(records: ServerRecord[], keepalive: boolean = false): Promise<ServerRecord[]> {
   if (records.length === 0) return [];
   let latestServerRecords: ServerRecord[] = [];
   for (let i = 0; i < records.length; i += MAX_RECORDS_BATCH) {
     const chunk = records.slice(i, i + MAX_RECORDS_BATCH);
+    const bodyStr = JSON.stringify({ deviceId: getDeviceId(), records: chunk });
+    const useKeepalive = keepalive && new Blob([bodyStr]).size < 60 * 1024;
     const data = (await fetchJson('/api/sync', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ deviceId: getDeviceId(), records: chunk }),
+      body: bodyStr,
+      keepalive: useKeepalive,
     })) as { records?: ServerRecord[] };
     if (Array.isArray(data.records)) {
       latestServerRecords = data.records;
@@ -366,7 +392,7 @@ async function postRecords(records: ServerRecord[]): Promise<ServerRecord[]> {
   return latestServerRecords;
 }
 
-export async function syncNow(): Promise<void> {
+export async function syncNow(opts?: { keepalive?: boolean }): Promise<void> {
   if (syncInFlight) return syncInFlight;
   const run = (async () => {
     if (!currentUser) {
@@ -401,7 +427,7 @@ export async function syncNow(): Promise<void> {
             // ignore
           }
           if (localRecords.length > 0) {
-            await postRecords(localRecords);
+            await postRecords(localRecords, opts?.keepalive);
           }
           // 拉取服务端有、本机没有的键（补齐另一台设备的数据）
           const serverOnly = serverRecords.filter((r) => r.value !== null && safeGet(r.key) === null);
@@ -446,7 +472,7 @@ export async function syncNow(): Promise<void> {
         });
 
         if (toPush.length > 0) {
-          const merged = await postRecords(toPush);
+          const merged = await postRecords(toPush, opts?.keepalive);
           for (const c of toPush) {
             if (c.value !== null) {
               meta.keys[c.key] = { hash: hashValue(c.value), updatedAt: c.updatedAt };
@@ -519,19 +545,44 @@ export function startCloudSync(listener: (s: SyncStatus) => void): () => void {
   }
   started = true;
   installStorageHook();
-  void refreshAuth().then(() => {
-    if (currentUser) setTimeout(() => void syncNow(), 1500);
+  void refreshAuth().then((u) => {
+    if (u) {
+      void bootstrapServerRecords();
+      void syncNow();
+    }
   });
   const onVisibility = () => {
-    if (document.visibilityState === 'hidden') void syncNow();
+    if (document.visibilityState === 'hidden') {
+      flushDebouncedExamSaves(true);
+      void syncNow({ keepalive: true });
+    } else if (document.visibilityState === 'visible' && currentUser) {
+      void bootstrapServerRecords();
+      void syncNow();
+    }
   };
-  const onFocus = () => void syncNow();
-  const onOnline = () => void syncNow();
+  const onPageHide = () => {
+    flushDebouncedExamSaves(true);
+    void syncNow({ keepalive: true });
+  };
+  const onFocus = () => {
+    if (currentUser) {
+      void bootstrapServerRecords();
+      void syncNow();
+    }
+  };
+  const onOnline = () => {
+    if (currentUser) {
+      void bootstrapServerRecords();
+      void syncNow();
+    }
+  };
   document.addEventListener('visibilitychange', onVisibility);
+  window.addEventListener('pagehide', onPageHide);
   window.addEventListener('focus', onFocus);
   window.addEventListener('online', onOnline);
   return () => {
     document.removeEventListener('visibilitychange', onVisibility);
+    window.removeEventListener('pagehide', onPageHide);
     window.removeEventListener('focus', onFocus);
     window.removeEventListener('online', onOnline);
   };

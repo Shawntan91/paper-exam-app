@@ -8,6 +8,7 @@ import ExportMistakesButton from "@/components/common/ExportMistakesButton";
 import { ExamResult } from "@/types/exam";
 import { Question } from "@/types/question";
 import { loadExamResult, saveExamResult } from "@/utils/storage";
+import { fetchSingleExamFromServer } from "@/utils/serverRecords";
 import { convertQuestionDetailsToMistakes } from "@/utils/mistakeBank";
 import { ArrowLeft, BookX, Filter, RotateCcw, Loader2 } from "lucide-react";
 import Link from "next/link";
@@ -22,12 +23,11 @@ export default function WrongQuestionsPage() {
 
   useEffect(() => {
     if (!examId) return;
-    const loaded = loadExamResult(examId);
-    if (!loaded) {
-      router.replace("/");
-      return;
-    }
-    setResult(loaded);
+    let active = true;
+
+    const handleLoaded = (loaded: ExamResult) => {
+      if (!active) return;
+      setResult(loaded);
 
     // 自动补齐缺失解析：如果本地快照中题目的 explanation 为空，尝试从题库拉取最新官方解析并写回缓存
     const needsExplanation = loaded.questionDetails?.some(
@@ -104,6 +104,26 @@ export default function WrongQuestionsPage() {
         }
       })();
     }
+    };
+
+    const localLoaded = loadExamResult(examId);
+    if (localLoaded) {
+      handleLoaded(localLoaded);
+    } else {
+      void fetchSingleExamFromServer(examId).then((srv) => {
+        if (!active) return;
+        const hydrated = srv?.result || loadExamResult(examId);
+        if (!hydrated) {
+          router.replace("/");
+          return;
+        }
+        handleLoaded(hydrated);
+      });
+    }
+
+    return () => {
+      active = false;
+    };
   }, [examId, router]);
 
   const filteredQuestions = useMemo(() => {

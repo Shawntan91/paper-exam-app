@@ -8,7 +8,7 @@ import MathText from "@/utils/katexRenderer";
 import AiTutorModal from "@/components/tutor/AiTutorModal";
 import { Question } from "@/types/question";
 import { Exam } from "@/types/exam";
-import { saveActiveExam } from "@/utils/storage";
+import { loadExam, saveActiveExam } from "@/utils/storage";
 import {
   recordQuestionAttempt,
   getQuestionProgress,
@@ -67,6 +67,18 @@ export default function MathPracticePage() {
     fetchSets();
   }, []);
 
+  useEffect(() => {
+    const onHydrate = () => {
+      if (sets.length > 0) refreshStats(sets);
+    };
+    window.addEventListener("user-progress-changed", onHydrate);
+    window.addEventListener("paper-server-hydrated", onHydrate);
+    return () => {
+      window.removeEventListener("user-progress-changed", onHydrate);
+      window.removeEventListener("paper-server-hydrated", onHydrate);
+    };
+  }, [sets]);
+
   const fetchSets = async () => {
     setLoading(true);
     try {
@@ -93,6 +105,15 @@ export default function MathPracticePage() {
 
   const handleStartExam = (set: MathSet) => {
     const examId = set.id || `math2027-set-${set.set}`;
+    const existing = loadExam(examId);
+    if (
+      existing &&
+      existing.status === "in_progress" &&
+      Object.keys(existing.answers || {}).length > 0
+    ) {
+      router.push(`/exam/${examId}`);
+      return;
+    }
     const durationMinutes = set.durationMinutes || 55;
     const activeExam: Exam = {
       id: examId,

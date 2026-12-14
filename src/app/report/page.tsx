@@ -42,28 +42,40 @@ export default function StudyReportPage() {
   const [copyToast, setCopyToast] = useState<boolean>(false);
 
   useEffect(() => {
-    const data = getWeeklyReport(weekOffset);
-    setReport(data);
-    setStreak(getStreakDays());
-    setDaysUntil(getDaysUntilExam());
+    const refreshReport = () => {
+      const data = getWeeklyReport(weekOffset);
+      setReport(data);
+      setStreak(getStreakDays());
+      setDaysUntil(getDaysUntilExam());
 
-    // 默认高亮今天（如果在所选周内）或最近有做题/背词数据的一天，避免默认选中未来无数据的周日
-    const today = new Date();
-    const todayStr = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}-${String(today.getDate()).padStart(2, "0")}`;
-    const todayIdx = data.dailyMetrics.findIndex((d) => d.dateStr === todayStr);
+      // 默认高亮今天（如果在所选周内）或最近有做题/背词数据的一天，避免默认选中未来无数据的周日
+      const today = new Date();
+      const todayStr = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}-${String(today.getDate()).padStart(2, "0")}`;
+      const todayIdx = data.dailyMetrics.findIndex((d) => d.dateStr === todayStr);
 
-    if (weekOffset === 0 && todayIdx !== -1) {
-      setSelectedDayIndex(todayIdx);
-    } else {
-      let lastActiveIdx = -1;
-      for (let i = data.dailyMetrics.length - 1; i >= 0; i--) {
-        if (data.dailyMetrics[i].questions > 0 || data.dailyMetrics[i].timeMinutes > 0) {
-          lastActiveIdx = i;
-          break;
+      if (weekOffset === 0 && todayIdx !== -1) {
+        setSelectedDayIndex(todayIdx);
+      } else {
+        let lastActiveIdx = -1;
+        for (let i = data.dailyMetrics.length - 1; i >= 0; i--) {
+          if (data.dailyMetrics[i].questions > 0 || data.dailyMetrics[i].timeMinutes > 0) {
+            lastActiveIdx = i;
+            break;
+          }
         }
+        setSelectedDayIndex(lastActiveIdx !== -1 ? lastActiveIdx : (todayIdx !== -1 ? todayIdx : data.dailyMetrics.length - 1));
       }
-      setSelectedDayIndex(lastActiveIdx !== -1 ? lastActiveIdx : (todayIdx !== -1 ? todayIdx : data.dailyMetrics.length - 1));
-    }
+    };
+
+    refreshReport();
+    window.addEventListener("paper-server-hydrated", refreshReport);
+    window.addEventListener("paper-recent-exams-changed", refreshReport);
+    window.addEventListener("paper-study-records-changed", refreshReport);
+    return () => {
+      window.removeEventListener("paper-server-hydrated", refreshReport);
+      window.removeEventListener("paper-recent-exams-changed", refreshReport);
+      window.removeEventListener("paper-study-records-changed", refreshReport);
+    };
   }, [weekOffset]);
 
   if (!report) {

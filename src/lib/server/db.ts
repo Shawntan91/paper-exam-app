@@ -51,6 +51,70 @@ export function getDb(): Database.Database {
     CREATE INDEX IF NOT EXISTS idx_kv_user_updated ON kv(user_id, updated_at);
     CREATE INDEX IF NOT EXISTS idx_sessions_user ON sessions(user_id);
     CREATE INDEX IF NOT EXISTS idx_codes_status ON codes(status);
+
+    CREATE TABLE IF NOT EXISTS exam_records (
+      user_id INTEGER NOT NULL REFERENCES users(id),
+      exam_id TEXT NOT NULL,
+      subject TEXT,
+      source TEXT,
+      title TEXT,
+      status TEXT NOT NULL DEFAULT 'ready',
+      score REAL,
+      question_count INTEGER NOT NULL DEFAULT 0,
+      answered_count INTEGER NOT NULL DEFAULT 0,
+      exam_json TEXT,
+      result_json TEXT,
+      updated_at INTEGER NOT NULL,
+      submitted_at INTEGER,
+      device_id TEXT,
+      deleted INTEGER NOT NULL DEFAULT 0,
+      PRIMARY KEY (user_id, exam_id)
+    );
+    CREATE INDEX IF NOT EXISTS idx_exam_records_user_updated ON exam_records(user_id, updated_at DESC);
+
+    CREATE TABLE IF NOT EXISTS mistake_items (
+      user_id INTEGER NOT NULL REFERENCES users(id),
+      mistake_id TEXT NOT NULL,
+      exam_id TEXT NOT NULL,
+      exam_title TEXT,
+      subject TEXT,
+      mastered INTEGER NOT NULL DEFAULT 0,
+      consecutive_correct INTEGER NOT NULL DEFAULT 0,
+      user_answer TEXT,
+      correct_answer TEXT,
+      recorded_at INTEGER NOT NULL,
+      last_reviewed_at INTEGER,
+      item_json TEXT NOT NULL,
+      updated_at INTEGER NOT NULL,
+      deleted INTEGER NOT NULL DEFAULT 0,
+      PRIMARY KEY (user_id, mistake_id)
+    );
+    CREATE INDEX IF NOT EXISTS idx_mistake_items_user_updated ON mistake_items(user_id, updated_at DESC);
+
+    CREATE TABLE IF NOT EXISTS question_progress (
+      user_id INTEGER NOT NULL REFERENCES users(id),
+      question_id TEXT NOT NULL,
+      subject TEXT,
+      set_id TEXT,
+      attempt_count INTEGER NOT NULL DEFAULT 0,
+      correct_count INTEGER NOT NULL DEFAULT 0,
+      wrong_count INTEGER NOT NULL DEFAULT 0,
+      last_answer TEXT,
+      last_result INTEGER NOT NULL DEFAULT 0,
+      last_attempt_at INTEGER NOT NULL DEFAULT 0,
+      status TEXT NOT NULL DEFAULT 'UNATTEMPTED',
+      consecutive_correct INTEGER NOT NULL DEFAULT 0,
+      updated_at INTEGER NOT NULL,
+      PRIMARY KEY (user_id, question_id)
+    );
+    CREATE INDEX IF NOT EXISTS idx_qprogress_user_updated ON question_progress(user_id, updated_at DESC);
+
+    CREATE TABLE IF NOT EXISTS user_migrations (
+      user_id INTEGER NOT NULL REFERENCES users(id),
+      migration_name TEXT NOT NULL,
+      completed_at INTEGER NOT NULL,
+      PRIMARY KEY (user_id, migration_name)
+    );
   `);
   // Non-destructive migration for tombstone deletion sync on existing databases
   const kvCols = db.prepare("PRAGMA table_info('kv')").all() as { name: string }[];

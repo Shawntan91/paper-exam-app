@@ -14,6 +14,11 @@ import {
   getUploadedExamContent,
   saveUploadedExamContent,
 } from "./examIndexedDb";
+import {
+  deleteExamOnServer,
+  pushExamToServer,
+  slimMistakesListForLocalStorage,
+} from "./serverRecords";
 
 const KEYS = {
   DRAFT: "paper_exam_draft",
@@ -166,6 +171,21 @@ export function pruneStorageToFreeSpace(): number {
       } catch {}
     }
 
+    // 第三阶段：若仍空间紧张，对错题库中的内置题重复阅读原文（passageContent）瘦身（全量已保留在 IndexedDB 与服务端）
+    const mistakeRaw = localStorage.getItem("paper_mistake_bank");
+    if (mistakeRaw && mistakeRaw.length > 200000) {
+      try {
+        const parsedMistakes = JSON.parse(mistakeRaw);
+        if (Array.isArray(parsedMistakes)) {
+          const slimStr = JSON.stringify(slimMistakesListForLocalStorage(parsedMistakes));
+          if (slimStr.length < mistakeRaw.length) {
+            localStorage.setItem("paper_mistake_bank", slimStr);
+            freedCount++;
+          }
+        }
+      } catch {}
+    }
+
     // 清理多余的上传历史
     const historyRaw = localStorage.getItem(KEYS.UPLOAD_HISTORY);
     if (historyRaw) {
@@ -259,7 +279,10 @@ export function loadDraftExam(): Partial<Exam> | null {
   return null;
 }
 
-export function saveActiveExam(exam: Exam): void {
+export function saveActiveExam(
+  exam: Exam,
+  options?: { skipServerSync?: boolean; forceReset?: boolean }
+): void {
   if (typeof window === "undefined") return;
   const subject = exam.subject || classifyExamSubject(exam.id, exam.title);
   const source = inferExamSource(exam.id, exam.source);
@@ -327,6 +350,13 @@ export function saveActiveExam(exam: Exam): void {
       status: normalizedExam.status,
       fileName: normalizedExam.originalFileName,
     });
+
+    if (!options?.skipServerSync) {
+      void pushExamToServer({
+        exam: normalizedExam,
+        forceReset: options?.forceReset,
+      });
+    }
   } catch (e) {
     console.error("Failed to save active exam", e);
   }
@@ -479,12 +509,16 @@ export function updateStoredExamResultSilent(result: ExamResult): void {
         safeSetLocalStorage(KEYS.RECENTS, JSON.stringify(nextRecents));
       }
     }
+    void pushExamToServer({ result: enriched });
   } catch (e) {
     console.error("Failed to silently update stored exam result", e);
   }
 }
 
-export function saveExamResult(result: ExamResult): void {
+export function saveExamResult(
+  result: ExamResult,
+  options?: { skipServerSync?: boolean }
+): void {
   if (typeof window === "undefined") return;
   const subject = result.subject || classifyExamSubject(result.examId, result.title);
   const source = inferExamSource(result.examId, result.source);
@@ -587,6 +621,9 @@ export function saveExamResult(result: ExamResult): void {
       }
     } catch (err) {
       console.warn("Failed to sync to studyTracker directly", err);
+    }
+    if (!options?.skipServerSync) {
+      void pushExamToServer({ result: enriched });
     }
     if (typeof window !== "undefined") {
       window.dispatchEvent(new CustomEvent("paper-exam-submitted", { detail: result }));
@@ -1590,6 +1627,81 @@ export function getRecentExams(): RecentExamItem[] {
     const raw = localStorage.getItem(KEYS.RECENTS);
     let items: RecentExamItem[] = raw ? JSON.parse(raw) : [];
 
+    // 兜底找回曾因旧版 30 条上限被挤出列表的成绩单与活跃作答记录
+    try {
+      const knownIds = new Set(items.map((r) => canonicalizeBuiltinExamId(r?.id, r?.title)).filter(Boolean));
+      const recovered: RecentExamItem[] = [];
+      for (let i = 0; i < localStorage.length; i++) {
+        const k = localStorage.key(i);
+        if (!k) continue;
+        if (k.startsWith(KEYS.RESULT_PREFIX)) {
+          const rawRes = localStorage.getItem(k);
+          if (!rawRes) continue;
+          try {
+            const parsed: ExamResult = JSON.parse(rawRes);
+            const eid = canonicalizeBuiltinExamId(
+              parsed.examId || stripResultPrefixAndNamespace(k),
+              parsed.title
+            );
+            if (!eid || knownIds.has(eid) || isLegacyIncomplete2012EnglishOne(k, parsed)) continue;
+            knownIds.add(eid);
+            recovered.push({
+              id: eid,
+              subject: parsed.subject || classifyExamSubject(eid, parsed.title, k),
+              source: inferExamSource(eid, parsed.source),
+              title: parsed.title || eid,
+              questionCount: parsed.totalQuestions || parsed.questionDetails?.length || 0,
+              updatedAt: parsed.submittedAt || Date.now(),
+              status: "submitted",
+              score: parsed.score,
+            });
+          } catch {}
+        } else if (
+          k.startsWith(KEYS.EXAM_PREFIX) &&
+          k !== KEYS.DRAFT &&
+          k !== KEYS.CURRENT_EXAM &&
+          k !== KEYS.RECENTS &&
+          k !== KEYS.SAVED_OPTIONS &&
+          k !== KEYS.REMEMBER_OPTIONS_TOGGLE &&
+          k !== "paper_exam_vip_status" &&
+          k !== "paper_exam_bg_settings" &&
+          k !== "paper_exam_home_tab" &&
+          k !== "paper_exam_english_subtab" &&
+          k !== "paper_exam_858_cat" &&
+          k !== "paper_exam_politics_subtab" &&
+          !k.startsWith("paper_exam_ns_migrated")
+        ) {
+          const rawEx = localStorage.getItem(k);
+          if (!rawEx) continue;
+          try {
+            const parsed: Exam = JSON.parse(rawEx);
+            const eid = canonicalizeBuiltinExamId(parsed.id || k.slice(KEYS.EXAM_PREFIX.length), parsed.title);
+            if (!eid || knownIds.has(eid) || isLegacyIncomplete2012EnglishOne(k, parsed)) continue;
+            const ansCnt = parsed.answers ? Object.keys(parsed.answers).length : 0;
+            if (parsed.status === "submitted" || (parsed.status === "in_progress" && ansCnt > 0)) {
+              knownIds.add(eid);
+              recovered.push({
+                id: eid,
+                subject: parsed.subject || classifyExamSubject(eid, parsed.title, k),
+                source: inferExamSource(eid, parsed.source),
+                title: parsed.title || eid,
+                questionCount:
+                  parsed.questions?.length ||
+                  parsed.originalTotalQuestions ||
+                  parsed.questionIds?.length ||
+                  0,
+                updatedAt: parsed.submittedAt || parsed.startTime || Date.now(),
+                status: parsed.status,
+              });
+            }
+          } catch {}
+        }
+      }
+      if (recovered.length > 0) {
+        items = [...items, ...recovered];
+      }
+    } catch {}
+
     // 自动自愈与纠偏：
     // 1) 如果早期版本因跨科目串号把未考的内置试卷误标为 submitted，自动将其还原为 ready 并清除错误分数；
     // 2) 如果列表中的项处于 ready、draft 或 in_progress，但实际上存在真实成绩单，自动提升/恢复为 submitted。
@@ -1788,6 +1900,7 @@ export function deleteRecentExam(id: string): void {
     }
     deleteUploadHistoryItem(id);
     deleteUploadHistoryItem(cleanId);
+    void deleteExamOnServer(id);
     window.dispatchEvent(new CustomEvent("paper-recent-exams-changed", { detail: { id, deleted: true } }));
   } catch (e) {
     console.error("Failed to delete recent exam", e);
@@ -1818,6 +1931,7 @@ export function clearAllRecentExams(): void {
     localStorage.removeItem(KEYS.RECENTS);
     localStorage.removeItem(KEYS.CURRENT_EXAM);
     clearUploadHistory();
+    void deleteExamOnServer("ALL");
     window.dispatchEvent(new CustomEvent("paper-recent-exams-changed", { detail: { cleared: true } }));
   } catch (e) {
     console.error("Failed to clear all recent exams", e);
@@ -1859,7 +1973,7 @@ function updateRecentExam(item: RecentExamItem): void {
       return rBaseId !== itemBaseId;
     });
     recents.unshift(enrichedItem);
-    safeSetLocalStorage(KEYS.RECENTS, JSON.stringify(recents.slice(0, 30)));
+    safeSetLocalStorage(KEYS.RECENTS, JSON.stringify(recents.slice(0, 500)));
     // 派发全局事件通知首页及其他视图同步更新
     window.dispatchEvent(new CustomEvent("paper-recent-exams-changed", { detail: enrichedItem }));
   } catch (e) {
@@ -2101,7 +2215,7 @@ export function importBatchExamsToRecents(
       merged.push(remaining);
     }
 
-    safeSetLocalStorage(KEYS.RECENTS, JSON.stringify(merged.slice(0, 50)));
+    safeSetLocalStorage(KEYS.RECENTS, JSON.stringify(merged.slice(0, 500)));
   } catch (e) {
     console.error("Failed to import batch exams", e);
   }
