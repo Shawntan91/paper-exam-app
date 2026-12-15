@@ -13,18 +13,32 @@ import {
   CheckCircle2,
   AlertCircle,
   Sparkles,
+  Award,
+  RefreshCw,
 } from "lucide-react";
 import { MistakeItem, inferSubject } from "@/utils/mistakeBank";
 import { Exam } from "@/types/exam";
 import { Question } from "@/types/question";
 import { classifyExamSubject, createNamespacedExamId } from "@/utils/examSubject";
 import { saveActiveExam } from "@/utils/storage";
-import { shuffleArray, shuffleQuestionOptionsAndRemap } from "@/utils/questionShuffle";
+import { shuffleQuestionOptionsAndRemap } from "@/utils/questionShuffle";
+import { POLITICS_FIVE_DIMENSIONS } from "@/utils/examDiagnosis";
+import {
+  MistakePaperStrategy,
+  POLITICS_FULL_DEFAULT_DURATION_MIN,
+  POLITICS_FULL_MULTI_COUNT,
+  POLITICS_FULL_SINGLE_COUNT,
+  POLITICS_FULL_TOTAL_COUNT,
+  POLITICS_FULL_TOTAL_POINTS,
+  buildPoliticsFullPaperPlan,
+  rankMistakesByStrategy,
+} from "@/utils/mistakePaperBuilder";
 
 export type MistakePaperSource = "selected" | "filtered" | "rule";
-export type MistakePaperStrategy = "weakest" | "latest" | "random";
+export type { MistakePaperStrategy };
 export type MistakePaperMastery = "unmastered" | "mastered" | "all";
 export type MistakePaperTypeFilter = "all" | "single" | "multi" | "cloze" | "part_b";
+export type PoliticsPaperMode = "full_paper" | "custom";
 
 interface MistakePaperBuilderModalProps {
   isOpen: boolean;
@@ -86,7 +100,9 @@ export default function MistakePaperBuilderModal({
   const [subject, setSubject] = useState<string>("all");
   const [mastery, setMastery] = useState<MistakePaperMastery>("unmastered");
   const [typeFilter, setTypeFilter] = useState<MistakePaperTypeFilter>("all");
+  const [politicsPaperMode, setPoliticsPaperMode] = useState<PoliticsPaperMode>("full_paper");
   const [strategy, setStrategy] = useState<MistakePaperStrategy>("weakest");
+  const [randomRollSeed, setRandomRollSeed] = useState<number>(0);
   const [questionCount, setQuestionCount] = useState<number>(20);
   const [title, setTitle] = useState<string>("");
   const [isCustomTitle, setIsCustomTitle] = useState<boolean>(false);
@@ -108,7 +124,9 @@ export default function MistakePaperBuilderModal({
     setSubject(initialSubject || "all");
     setMastery("unmastered");
     setTypeFilter("all");
+    setPoliticsPaperMode("full_paper");
     setStrategy("weakest");
+    setRandomRollSeed((s) => s + 1);
     setIsCustomTitle(false);
     setIsCustomDuration(false);
     setErrorMsg(null);
@@ -124,6 +142,29 @@ export default function MistakePaperBuilderModal({
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [isOpen, onClose]);
 
+  const inferredFilteredSubject = useMemo(() => {
+    if (initialSubject && initialSubject !== "all") return initialSubject;
+    if (filteredMistakes.length === 0) return "all";
+    const subjects = new Set(
+      filteredMistakes.map((m) => m.subject || inferSubject(m.examTitle, m.examId))
+    );
+    return subjects.size === 1 ? Array.from(subjects)[0] : "all";
+  }, [initialSubject, filteredMistakes]);
+
+  const effectiveSubjectLabel = useMemo(() => {
+    if (source === "rule") return subject;
+    if (source === "filtered") return inferredFilteredSubject;
+    const subjects = new Set(
+      selectedMistakes.map((m) => m.subject || inferSubject(m.examTitle, m.examId))
+    );
+    return subjects.size === 1 ? Array.from(subjects)[0] : "all";
+  }, [source, subject, inferredFilteredSubject, selectedMistakes]);
+
+  const canUsePoliticsFullPaper =
+    effectiveSubjectLabel === "考研政治" && source !== "selected";
+  const isPoliticsFullMode =
+    canUsePoliticsFullPaper && politicsPaperMode === "full_paper";
+
   const candidatePool = useMemo(() => {
     if (source === "selected") {
       return selectedMistakes;
@@ -136,50 +177,116 @@ export default function MistakePaperBuilderModal({
       if (subject !== "all" && itemSub !== subject) return false;
       if (mastery === "unmastered" && item.mastered) return false;
       if (mastery === "mastered" && !item.mastered) return false;
-      if (!matchesQuestionType(item.question, typeFilter)) return false;
+      if (!isPoliticsFullMode && !matchesQuestionType(item.question, typeFilter)) {
+        return false;
+      }
       return true;
     });
-  }, [source, selectedMistakes, filteredMistakes, allMistakes, subject, mastery, typeFilter]);
+  }, [
+    source,
+    selectedMistakes,
+    filteredMistakes,
+    allMistakes,
+    subject,
+    mastery,
+    typeFilter,
+    isPoliticsFullMode,
+  ]);
+
+  const politicsFullPlan = useMemo(() => {
+    void randomRollSeed;
+    if (!isPoliticsFullMode) return null;
+    return buildPoliticsFullPaperPlan(candidatePool, strategy);
+  }, [isPoliticsFullMode, candidatePool, strategy, randomRollSeed]);
+
+  const customPickedPreview = useMemo(() => {
+    void randomRollSeed;
+    if (isPoliticsFullMode) return [];
+    const ranked = rankMistakesByStrategy(candidatePool, strategy);
+    const seenIds = new Set<string>();
+    const deduped: MistakeItem[] = [];
+    for (const item of ranked) {
+      const qKey = item.question?.id || item.id;
+      if (!qKey || seenIds.has(qKey)) continue;
+      seenIds.add(qKey);
+      deduped.push(item);
+    }
+    return deduped;
+  }, [isPoliticsFullMode, candidatePool, strategy, randomRollSeed]);
+
+  const customPoolLength = customPickedPreview.length;
 
   const effectiveCount = useMemo(() => {
-    if (candidatePool.length === 0) return 0;
-    return Math.max(1, Math.min(questionCount, candidatePool.length));
-  }, [candidatePool.length, questionCount]);
+    if (isPoliticsFullMode) {
+      return politicsFullPlan?.totalQuestions || 0;
+    }
+    if (customPoolLength === 0) return 0;
+    return Math.max(1, Math.min(questionCount, customPoolLength));
+  }, [isPoliticsFullMode, politicsFullPlan, customPoolLength, questionCount]);
 
   // Snap count to pool size on source switch when pool shrinks or expands from 0
   useEffect(() => {
-    if (!isOpen) return;
-    if (candidatePool.length === 0) return;
+    if (!isOpen || isPoliticsFullMode) return;
+    if (customPoolLength === 0) return;
     if (source === "selected") {
-      setQuestionCount(candidatePool.length);
+      setQuestionCount(customPoolLength);
     } else {
       setQuestionCount((prev) => {
-        if (prev <= 0) return Math.min(20, candidatePool.length);
-        return Math.min(prev, candidatePool.length);
+        if (prev <= 0) return Math.min(20, customPoolLength);
+        return Math.min(prev, customPoolLength);
       });
     }
-  }, [isOpen, source, candidatePool.length]);
-
-  const effectiveSubjectLabel = useMemo(() => {
-    if (source === "rule") return subject;
-    if (source === "filtered") return initialSubject || "all";
-    const subjects = new Set(
-      candidatePool.map((m) => m.subject || inferSubject(m.examTitle, m.examId))
-    );
-    return subjects.size === 1 ? Array.from(subjects)[0] : "all";
-  }, [source, subject, initialSubject, candidatePool]);
+  }, [isOpen, isPoliticsFullMode, source, customPoolLength]);
 
   // Keep auto-generated title & duration synced unless user edited them manually
   useEffect(() => {
     if (!isOpen || isCustomTitle) return;
-    setTitle(getDefaultTitle(effectiveSubjectLabel, effectiveCount || candidatePool.length, source));
-  }, [isOpen, isCustomTitle, effectiveSubjectLabel, effectiveCount, candidatePool.length, source]);
+    if (isPoliticsFullMode && politicsFullPlan) {
+      if (politicsFullPlan.totalQuestions === 0) {
+        setTitle(getDefaultTitle("考研政治", 0, source));
+      } else if (politicsFullPlan.isCompleteFullPaper) {
+        setTitle(
+          `【考研政治】错题全真整卷（${POLITICS_FULL_TOTAL_COUNT}题·${POLITICS_FULL_TOTAL_POINTS}分）`
+        );
+      } else {
+        setTitle(
+          `【考研政治】错题仿真整卷（${politicsFullPlan.totalQuestions}题·${politicsFullPlan.totalPoints}分）`
+        );
+      }
+      return;
+    }
+    setTitle(
+      getDefaultTitle(effectiveSubjectLabel, effectiveCount || customPoolLength, source)
+    );
+  }, [
+    isOpen,
+    isCustomTitle,
+    isPoliticsFullMode,
+    politicsFullPlan,
+    effectiveSubjectLabel,
+    effectiveCount,
+    customPoolLength,
+    source,
+  ]);
 
   useEffect(() => {
     if (!isOpen || isCustomDuration) return;
+    if (isPoliticsFullMode && politicsFullPlan) {
+      if (politicsFullPlan.isCompleteFullPaper) {
+        setDurationMinutes(POLITICS_FULL_DEFAULT_DURATION_MIN);
+      } else {
+        setDurationMinutes(
+          Math.max(
+            15,
+            Math.ceil(politicsFullPlan.singleCount * 1 + politicsFullPlan.multiCount * 1.5)
+          )
+        );
+      }
+      return;
+    }
     const count = Math.max(1, effectiveCount);
     setDurationMinutes(Math.max(10, Math.ceil(count * 2)));
-  }, [isOpen, isCustomDuration, effectiveCount]);
+  }, [isOpen, isCustomDuration, isPoliticsFullMode, politicsFullPlan, effectiveCount]);
 
   // Preview breakdown by question type
   const breakdown = useMemo(() => {
@@ -196,23 +303,6 @@ export default function MistakePaperBuilderModal({
 
   if (!isOpen) return null;
 
-  const pickQuestions = (): MistakeItem[] => {
-    const count = Math.max(1, Math.min(effectiveCount, candidatePool.length));
-    let ordered: MistakeItem[];
-    if (strategy === "random") {
-      ordered = shuffleArray(candidatePool);
-    } else if (strategy === "latest") {
-      ordered = [...candidatePool].sort((a, b) => (b.recordedAt || 0) - (a.recordedAt || 0));
-    } else {
-      ordered = [...candidatePool].sort((a, b) => {
-        const ccDiff = (a.consecutiveCorrect || 0) - (b.consecutiveCorrect || 0);
-        if (ccDiff !== 0) return ccDiff;
-        return (a.lastReviewedAt || 0) - (b.lastReviewedAt || 0);
-      });
-    }
-    return ordered.slice(0, count);
-  };
-
   const handleBuild = (action: "start" | "save") => {
     if (candidatePool.length === 0 || effectiveCount === 0) {
       setErrorMsg("当前筛选条件下没有可用错题，请调整选题来源或筛选条件。");
@@ -225,8 +315,9 @@ export default function MistakePaperBuilderModal({
       return;
     }
 
-    const pickedItems = pickQuestions();
-    const firstItem = pickedItems[0];
+    const firstItem = isPoliticsFullMode
+      ? politicsFullPlan?.items[0]?.mistake
+      : customPickedPreview[0];
     const resolvedSubject = classifyExamSubject(
       effectiveSubjectLabel === "all" ? firstItem?.examId : effectiveSubjectLabel,
       effectiveSubjectLabel === "all" ? firstItem?.examTitle : effectiveSubjectLabel
@@ -235,14 +326,31 @@ export default function MistakePaperBuilderModal({
     const examId = createNamespacedExamId(resolvedSubject, "retest");
     const safeDuration = Math.max(1, Math.min(300, Math.round(durationMinutes) || 30));
 
-    const questions: Question[] = pickedItems.map((m, idx) => {
-      const base: Question = {
-        ...m.question,
-        number: idx + 1,
-        officialAnswer: m.question.officialAnswer || m.correctAnswer,
-      };
-      return shuffleOptions ? shuffleQuestionOptionsAndRemap(base) : { ...base, options: { ...base.options } };
-    });
+    const questions: Question[] = isPoliticsFullMode && politicsFullPlan
+      ? politicsFullPlan.items.map((picked, idx) => {
+          const m = picked.mistake;
+          const base: Question = {
+            ...m.question,
+            number: idx + 1,
+            points: picked.points,
+            source: m.question.source || m.examTitle,
+            officialAnswer: m.question.officialAnswer || m.correctAnswer,
+          };
+          return shuffleOptions
+            ? shuffleQuestionOptionsAndRemap(base)
+            : { ...base, options: { ...base.options } };
+        })
+      : customPickedPreview.slice(0, effectiveCount).map((m, idx) => {
+          const base: Question = {
+            ...m.question,
+            number: idx + 1,
+            source: m.question.source || m.examTitle,
+            officialAnswer: m.question.officialAnswer || m.correctAnswer,
+          };
+          return shuffleOptions
+            ? shuffleQuestionOptionsAndRemap(base)
+            : { ...base, options: { ...base.options } };
+        });
 
     const exam: Exam = {
       id: examId,
@@ -267,7 +375,7 @@ export default function MistakePaperBuilderModal({
         allowPrev,
         allowMark: true,
         autoSubmit,
-        shuffleQuestions: strategy === "random",
+        shuffleQuestions: !isPoliticsFullMode && strategy === "random",
         shuffleOptions,
         answerMode,
       },
@@ -426,40 +534,145 @@ export default function MistakePaperBuilderModal({
 
                 <div>
                   <label className="block font-semibold text-slate-600 mb-1">题型范围</label>
-                  <select
-                    value={typeFilter}
-                    onChange={(e) => setTypeFilter(e.target.value as MistakePaperTypeFilter)}
-                    className="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-slate-700 font-semibold outline-none focus:border-indigo-500"
-                  >
-                    <option value="all">全部题型</option>
-                    <option value="single">仅单选题</option>
-                    <option value="multi">仅多选题</option>
-                    <option value="cloze">仅完形填空</option>
-                    <option value="part_b">仅新题型</option>
-                  </select>
+                  {isPoliticsFullMode ? (
+                    <div className="w-full px-3 py-2 rounded-xl border border-indigo-200 bg-indigo-50/70 text-indigo-800 font-semibold">
+                      全真整卷（16单选 + 17多选）
+                    </div>
+                  ) : (
+                    <select
+                      value={typeFilter}
+                      onChange={(e) => setTypeFilter(e.target.value as MistakePaperTypeFilter)}
+                      className="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-slate-700 font-semibold outline-none focus:border-indigo-500"
+                    >
+                      <option value="all">全部题型</option>
+                      <option value="single">仅单选题</option>
+                      <option value="multi">仅多选题</option>
+                      <option value="cloze">仅完形填空</option>
+                      <option value="part_b">仅新题型</option>
+                    </select>
+                  )}
                 </div>
               </div>
             </div>
           )}
 
-          {/* Pool Summary Banner */}
-          <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 rounded-xl bg-indigo-50/70 border border-indigo-200/80 text-indigo-900">
-            <div className="flex items-center gap-2 font-semibold">
-              <Sparkles className="w-4 h-4 text-indigo-600 flex-shrink-0" />
-              <span>
-                候选池共 <strong>{candidatePool.length}</strong> 题
-                {candidatePool.length > 0 && (
-                  <span className="text-indigo-700/80 font-normal ml-1.5">
-                    （单选 {breakdown.single} · 多选 {breakdown.multi}
-                    {breakdown.cloze > 0 ? ` · 完形 ${breakdown.cloze}` : ""}）
-                  </span>
-                )}
-              </span>
+          {/* Politics Paper Format Toggle */}
+          {canUsePoliticsFullPaper && (
+            <div className="space-y-2">
+              <label className="font-bold text-slate-700 flex items-center gap-1.5">
+                <Award className="w-3.5 h-3.5 text-red-600" />
+                <span>考研政治出题规格</span>
+              </label>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setPoliticsPaperMode("full_paper");
+                    setErrorMsg(null);
+                  }}
+                  className={`px-3.5 py-2.5 rounded-xl border text-left transition cursor-pointer ${
+                    politicsPaperMode === "full_paper"
+                      ? "bg-red-50/80 border-red-500 text-red-950 ring-1 ring-red-500/30"
+                      : "bg-slate-50 border-slate-200 text-slate-700 hover:bg-slate-100"
+                  }`}
+                >
+                  <div className="font-bold flex items-center justify-between gap-2">
+                    <span>按一整张卷子出题（33题·50分）</span>
+                    <span className="px-1.5 py-0.5 rounded-full bg-white text-[10px] border border-red-200 text-red-700 flex-shrink-0">
+                      16单选+17多选
+                    </span>
+                  </div>
+                  <div className="text-[11px] text-slate-500 mt-0.5 leading-snug">
+                    1–16单选(1分/题) + 17–33多选(2分/题)，按五科题位排布，不足自动补足 16+17
+                  </div>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    setPoliticsPaperMode("custom");
+                    setErrorMsg(null);
+                  }}
+                  className={`px-3.5 py-2.5 rounded-xl border text-left transition cursor-pointer ${
+                    politicsPaperMode === "custom"
+                      ? "bg-indigo-50 border-indigo-500 text-indigo-900 ring-1 ring-indigo-500/30"
+                      : "bg-slate-50 border-slate-200 text-slate-700 hover:bg-slate-100"
+                  }`}
+                >
+                  <div className="font-bold flex items-center justify-between gap-2">
+                    <span>自由抽题组卷</span>
+                    <span className="px-1.5 py-0.5 rounded-full bg-white text-[10px] border border-slate-200 text-slate-600 flex-shrink-0">
+                      自定题数
+                    </span>
+                  </div>
+                  <div className="text-[11px] text-slate-500 mt-0.5 leading-snug">
+                    自由选择 10/20/30/50 题或专项刷单选/多选错题
+                  </div>
+                </button>
+              </div>
             </div>
-            {candidatePool.length > 0 && (
-              <span className="text-[11px] font-bold text-indigo-700">
-                本次抽取 {effectiveCount} 题
-              </span>
+          )}
+
+          {/* Pool Summary Banner */}
+          <div className="px-4 py-3 rounded-xl bg-indigo-50/70 border border-indigo-200/80 text-indigo-900 space-y-2">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex items-center gap-2 font-semibold">
+                <Sparkles className="w-4 h-4 text-indigo-600 flex-shrink-0" />
+                <span>
+                  候选池共 <strong>{candidatePool.length}</strong> 题
+                  {candidatePool.length > 0 && (
+                    <span className="text-indigo-700/80 font-normal ml-1.5">
+                      （单选 {breakdown.single} · 多选 {breakdown.multi}
+                      {breakdown.cloze > 0 ? ` · 完形 ${breakdown.cloze}` : ""}）
+                    </span>
+                  )}
+                </span>
+              </div>
+              {candidatePool.length > 0 && (
+                <span className="text-[11px] font-bold text-indigo-700">
+                  {isPoliticsFullMode && politicsFullPlan
+                    ? `本次组卷 ${politicsFullPlan.totalQuestions} 题 · 满分 ${politicsFullPlan.totalPoints} 分`
+                    : `本次抽取 ${effectiveCount} 题`}
+                </span>
+              )}
+            </div>
+
+            {isPoliticsFullMode && politicsFullPlan && politicsFullPlan.totalQuestions > 0 && (
+              <div className="pt-2 border-t border-indigo-200/70 space-y-1.5 text-[11px]">
+                <div className="flex flex-wrap items-center justify-between gap-2 text-indigo-950 font-semibold">
+                  <span>
+                    卷面结构：单选 {politicsFullPlan.singleCount}/{POLITICS_FULL_SINGLE_COUNT} 题（{politicsFullPlan.singleCount}分）
+                    {" + "}
+                    多选 {politicsFullPlan.multiCount}/{POLITICS_FULL_MULTI_COUNT} 题（{politicsFullPlan.multiCount * 2}分）
+                  </span>
+                  <span className="text-indigo-700">
+                    原题位命中 {politicsFullPlan.exactMatchCount} 题
+                    {politicsFullPlan.dimensionFallbackCount > 0
+                      ? ` · 同科补位 ${politicsFullPlan.dimensionFallbackCount} 题`
+                      : ""}
+                    {politicsFullPlan.typeFallbackCount > 0
+                      ? ` · 同题型补足 ${politicsFullPlan.typeFallbackCount} 题`
+                      : ""}
+                  </span>
+                </div>
+
+                <div className="flex flex-wrap items-center gap-1.5">
+                  {POLITICS_FIVE_DIMENSIONS.map((dim) => (
+                    <span
+                      key={dim}
+                      className="px-2 py-0.5 rounded-md bg-white/85 border border-indigo-200/80 text-slate-700 font-medium"
+                    >
+                      {dim} {politicsFullPlan.dimensionCounts[dim] || 0}
+                    </span>
+                  ))}
+                </div>
+
+                {!politicsFullPlan.isCompleteFullPaper && (
+                  <div className="px-2.5 py-1.5 rounded-lg bg-amber-50 border border-amber-200 text-amber-800 font-medium leading-relaxed">
+                    当前错题池可用单选 {politicsFullPlan.poolSingleCount} 题、多选 {politicsFullPlan.poolMultiCount} 题，不足标准 16 单选 + 17 多选；已按可用题量尽量组成仿真整卷（{politicsFullPlan.totalQuestions} 题 · {politicsFullPlan.totalPoints} 分）。
+                  </div>
+                )}
+              </div>
             )}
           </div>
 
@@ -475,7 +688,12 @@ export default function MistakePaperBuilderModal({
                   <button
                     key={opt.key}
                     type="button"
-                    onClick={() => setStrategy(opt.key)}
+                    onClick={() => {
+                      setStrategy(opt.key);
+                      if (opt.key === "random") {
+                        setRandomRollSeed((s) => s + 1);
+                      }
+                    }}
                     className={`w-full px-3 py-2 rounded-xl border text-left transition cursor-pointer ${
                       strategy === opt.key
                         ? "bg-indigo-50 border-indigo-500 text-indigo-900"
@@ -492,58 +710,104 @@ export default function MistakePaperBuilderModal({
               </div>
             </div>
 
-            <div className="space-y-2">
-              <label className="font-bold text-slate-700 flex items-center justify-between">
-                <span>3. 抽题数量（最多 {candidatePool.length} 题）</span>
-              </label>
-              <div className="flex flex-wrap gap-1.5">
-                {QUICK_COUNTS.map((n) => (
+            {isPoliticsFullMode && politicsFullPlan ? (
+              <div className="space-y-2">
+                <div className="flex items-center justify-between gap-2">
+                  <label className="font-bold text-slate-700">
+                    3. 整卷配比与题号排布
+                  </label>
+                  {strategy === "random" && politicsFullPlan.totalQuestions > 0 && (
+                    <button
+                      type="button"
+                      onClick={() => setRandomRollSeed((s) => s + 1)}
+                      className="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-semibold transition cursor-pointer"
+                    >
+                      <RefreshCw className="w-3 h-3" />
+                      <span>换一组抽题</span>
+                    </button>
+                  )}
+                </div>
+
+                <div className="rounded-2xl border border-slate-200 bg-slate-50/80 p-3.5 space-y-2.5 text-[11px]">
+                  <div className="flex items-center justify-between">
+                    <span className="font-bold text-slate-800">
+                      第一部分 · 单项选择题
+                    </span>
+                    <span className="px-2 py-0.5 rounded-md bg-white border border-slate-200 font-bold text-slate-700">
+                      {politicsFullPlan.singleCount > 0
+                        ? `第 1–${politicsFullPlan.singleCount} 题 · ${politicsFullPlan.singleCount}分`
+                        : "0 题"}
+                    </span>
+                  </div>
+                  <div className="flex items-center justify-between">
+                    <span className="font-bold text-slate-800">
+                      第二部分 · 多项选择题
+                    </span>
+                    <span className="px-2 py-0.5 rounded-md bg-white border border-slate-200 font-bold text-purple-700">
+                      {politicsFullPlan.multiCount > 0
+                        ? `第 ${politicsFullPlan.singleCount + 1}–${politicsFullPlan.totalQuestions} 题 · ${politicsFullPlan.multiCount * 2}分`
+                        : "0 题"}
+                    </span>
+                  </div>
+                  <div className="pt-2 border-t border-slate-200 text-slate-500 leading-relaxed">
+                    规则：先按真题第 1–33 题标准题位精准匹配，题位空缺时同板块补位，仍不足则全局同题型补足 16 单选 + 17 多选；多选严格全对得分。
+                  </div>
+                </div>
+              </div>
+            ) : (
+              <div className="space-y-2">
+                <label className="font-bold text-slate-700 flex items-center justify-between">
+                  <span>3. 抽题数量（最多 {customPoolLength} 题）</span>
+                </label>
+                <div className="flex flex-wrap gap-1.5">
+                  {QUICK_COUNTS.map((n) => (
+                    <button
+                      key={n}
+                      type="button"
+                      disabled={customPoolLength === 0}
+                      onClick={() => setQuestionCount(Math.min(n, customPoolLength))}
+                      className={`px-3 py-1.5 rounded-lg border font-bold transition cursor-pointer disabled:opacity-40 ${
+                        effectiveCount === n
+                          ? "bg-indigo-600 border-indigo-600 text-white"
+                          : "bg-slate-50 border-slate-200 text-slate-700 hover:bg-slate-100"
+                      }`}
+                    >
+                      {n}题
+                    </button>
+                  ))}
                   <button
-                    key={n}
                     type="button"
-                    disabled={candidatePool.length === 0}
-                    onClick={() => setQuestionCount(Math.min(n, candidatePool.length))}
+                    disabled={customPoolLength === 0}
+                    onClick={() => setQuestionCount(customPoolLength)}
                     className={`px-3 py-1.5 rounded-lg border font-bold transition cursor-pointer disabled:opacity-40 ${
-                      effectiveCount === n
+                      customPoolLength > 0 && effectiveCount === customPoolLength
                         ? "bg-indigo-600 border-indigo-600 text-white"
                         : "bg-slate-50 border-slate-200 text-slate-700 hover:bg-slate-100"
                     }`}
                   >
-                    {n}题
+                    全部 ({customPoolLength})
                   </button>
-                ))}
-                <button
-                  type="button"
-                  disabled={candidatePool.length === 0}
-                  onClick={() => setQuestionCount(candidatePool.length)}
-                  className={`px-3 py-1.5 rounded-lg border font-bold transition cursor-pointer disabled:opacity-40 ${
-                    candidatePool.length > 0 && effectiveCount === candidatePool.length
-                      ? "bg-indigo-600 border-indigo-600 text-white"
-                      : "bg-slate-50 border-slate-200 text-slate-700 hover:bg-slate-100"
-                  }`}
-                >
-                  全部 ({candidatePool.length})
-                </button>
+                </div>
+                <div className="flex items-center gap-2 pt-1">
+                  <span className="text-slate-500">自定义题数：</span>
+                  <input
+                    type="number"
+                    min={1}
+                    max={Math.max(1, customPoolLength)}
+                    disabled={customPoolLength === 0}
+                    value={customPoolLength === 0 ? 0 : effectiveCount}
+                    onChange={(e) => {
+                      const val = parseInt(e.target.value, 10);
+                      if (!Number.isNaN(val)) {
+                        setQuestionCount(Math.max(1, Math.min(val, customPoolLength)));
+                      }
+                    }}
+                    className="w-24 px-3 py-1.5 rounded-xl border border-slate-200 font-bold text-slate-800 outline-none focus:border-indigo-500"
+                  />
+                  <span className="text-slate-400">题</span>
+                </div>
               </div>
-              <div className="flex items-center gap-2 pt-1">
-                <span className="text-slate-500">自定义题数：</span>
-                <input
-                  type="number"
-                  min={1}
-                  max={Math.max(1, candidatePool.length)}
-                  disabled={candidatePool.length === 0}
-                  value={candidatePool.length === 0 ? 0 : effectiveCount}
-                  onChange={(e) => {
-                    const val = parseInt(e.target.value, 10);
-                    if (!Number.isNaN(val)) {
-                      setQuestionCount(Math.max(1, Math.min(val, candidatePool.length)));
-                    }
-                  }}
-                  className="w-24 px-3 py-1.5 rounded-xl border border-slate-200 font-bold text-slate-800 outline-none focus:border-indigo-500"
-                />
-                <span className="text-slate-400">题</span>
-              </div>
-            </div>
+            )}
           </div>
 
           {/* 4. Paper Metadata & Exam Options */}
@@ -672,7 +936,7 @@ export default function MistakePaperBuilderModal({
           <div className="flex flex-wrap items-center justify-end gap-2.5">
             <button
               type="button"
-              disabled={candidatePool.length === 0}
+              disabled={candidatePool.length === 0 || effectiveCount === 0}
               onClick={() => handleBuild("save")}
               className="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold transition cursor-pointer disabled:opacity-45"
             >
@@ -681,12 +945,18 @@ export default function MistakePaperBuilderModal({
             </button>
             <button
               type="button"
-              disabled={candidatePool.length === 0}
+              disabled={candidatePool.length === 0 || effectiveCount === 0}
               onClick={() => handleBuild("start")}
               className="inline-flex items-center justify-center gap-1.5 px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-md shadow-indigo-500/20 transition cursor-pointer disabled:opacity-45"
             >
               <Play className="w-4 h-4 fill-white" />
-              <span>立即组卷开考 ({effectiveCount} 题)</span>
+              <span>
+                立即组卷开考 ({effectiveCount} 题
+                {isPoliticsFullMode && politicsFullPlan && politicsFullPlan.totalQuestions > 0
+                  ? ` · ${politicsFullPlan.totalPoints} 分`
+                  : ""}
+                )
+              </span>
             </button>
           </div>
         </div>
