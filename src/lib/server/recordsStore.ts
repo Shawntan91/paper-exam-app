@@ -184,7 +184,10 @@ export function ensureUserMigrated(userId: number): void {
   const done = db
     .prepare('SELECT 1 FROM user_migrations WHERE user_id = ? AND migration_name = ?')
     .get(userId, MIGRATION_KV_TO_STRUCTURED);
-  if (done) return;
+  if (done) {
+    ensureResultsToMistakesBackfilled(userId);
+    return;
+  }
 
   const migrate = db.transaction(() => {
     const again = db
