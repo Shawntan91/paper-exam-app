@@ -15,6 +15,8 @@ import {
   Sparkles,
   Award,
   RefreshCw,
+  FilterX,
+  PlusCircle,
 } from "lucide-react";
 import { MistakeItem, inferSubject } from "@/utils/mistakeBank";
 import { Exam } from "@/types/exam";
@@ -31,6 +33,8 @@ import {
   POLITICS_FULL_TOTAL_COUNT,
   POLITICS_FULL_TOTAL_POINTS,
   buildPoliticsFullPaperPlan,
+  collectComposedMistakeHistory,
+  filterOutComposedMistakes,
   rankMistakesByStrategy,
 } from "@/utils/mistakePaperBuilder";
 
@@ -48,7 +52,7 @@ interface MistakePaperBuilderModalProps {
   selectedMistakes: MistakeItem[];
   initialSubject: string;
   initialSource?: MistakePaperSource;
-  onExamCreated: (exam: Exam, action: "start" | "save") => void;
+  onExamCreated: (exam: Exam, action: "start" | "save" | "save_and_next") => void;
 }
 
 const SUBJECT_OPTIONS = [
@@ -68,10 +72,16 @@ const STRATEGY_OPTIONS: Array<{ key: MistakePaperStrategy; label: string; desc: 
 
 const QUICK_COUNTS = [10, 20, 30, 50] as const;
 
-function getDefaultTitle(subject: string, count: number, source: MistakePaperSource): string {
+function getDefaultTitle(
+  subject: string,
+  count: number,
+  source: MistakePaperSource,
+  seqNum?: number
+): string {
   const prefix = subject !== "all" ? `【${subject}】` : "【全科】";
   const tag = source === "selected" ? "自选错题组卷" : "错题精选组卷";
-  return `${prefix}${tag}（${count}题）`;
+  const seqSuffix = seqNum && seqNum >= 1 && source !== "selected" ? ` #${seqNum}` : "";
+  return `${prefix}${tag}${seqSuffix}（${count}题）`;
 }
 
 function matchesQuestionType(q: Question, typeFilter: MistakePaperTypeFilter): boolean {
@@ -101,6 +111,9 @@ export default function MistakePaperBuilderModal({
   const [mastery, setMastery] = useState<MistakePaperMastery>("unmastered");
   const [typeFilter, setTypeFilter] = useState<MistakePaperTypeFilter>("all");
   const [politicsPaperMode, setPoliticsPaperMode] = useState<PoliticsPaperMode>("full_paper");
+  const [excludeComposed, setExcludeComposed] = useState<boolean>(true);
+  const [composedRefreshVersion, setComposedRefreshVersion] = useState<number>(0);
+  const [savedBannerMsg, setSavedBannerMsg] = useState<string | null>(null);
   const [strategy, setStrategy] = useState<MistakePaperStrategy>("weakest");
   const [randomRollSeed, setRandomRollSeed] = useState<number>(0);
   const [questionCount, setQuestionCount] = useState<number>(20);
@@ -125,12 +138,23 @@ export default function MistakePaperBuilderModal({
     setMastery("unmastered");
     setTypeFilter("all");
     setPoliticsPaperMode("full_paper");
+    setExcludeComposed(true);
+    setComposedRefreshVersion((v) => v + 1);
+    setSavedBannerMsg(null);
     setStrategy("weakest");
     setRandomRollSeed((s) => s + 1);
     setIsCustomTitle(false);
     setIsCustomDuration(false);
     setErrorMsg(null);
   }, [isOpen, initialSource, initialSubject, selectedMistakes.length, filteredMistakes.length]);
+
+  // Refresh composed history if background cloud hydration completes while modal is open
+  useEffect(() => {
+    if (!isOpen) return;
+    const refresh = () => setComposedRefreshVersion((v) => v + 1);
+    window.addEventListener("paper-recent-exams-changed", refresh);
+    return () => window.removeEventListener("paper-recent-exams-changed", refresh);
+  }, [isOpen]);
 
   // Handle Escape key
   useEffect(() => {
@@ -141,6 +165,14 @@ export default function MistakePaperBuilderModal({
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [isOpen, onClose]);
+
+  const composedHistory = useMemo(() => {
+    void composedRefreshVersion;
+    if (!isOpen) {
+      return { papers: [], usedQuestionIds: new Set<string>() };
+    }
+    return collectComposedMistakeHistory();
+  }, [isOpen, composedRefreshVersion]);
 
   const inferredFilteredSubject = useMemo(() => {
     if (initialSubject && initialSubject !== "all") return initialSubject;
@@ -165,7 +197,7 @@ export default function MistakePaperBuilderModal({
   const isPoliticsFullMode =
     canUsePoliticsFullPaper && politicsPaperMode === "full_paper";
 
-  const candidatePool = useMemo(() => {
+  const baseCandidatePool = useMemo(() => {
     if (source === "selected") {
       return selectedMistakes;
     }
@@ -192,6 +224,35 @@ export default function MistakePaperBuilderModal({
     typeFilter,
     isPoliticsFullMode,
   ]);
+
+  const exclusionAnalysis = useMemo(
+    () => filterOutComposedMistakes(baseCandidatePool, composedHistory.usedQuestionIds),
+    [baseCandidatePool, composedHistory]
+  );
+
+  const candidatePool = useMemo(() => {
+    if (source !== "selected" && excludeComposed) {
+      return exclusionAnalysis.remaining;
+    }
+    return baseCandidatePool;
+  }, [source, excludeComposed, exclusionAnalysis.remaining, baseCandidatePool]);
+
+  const usedInPoolCount = exclusionAnalysis.excludedCount;
+
+  const nextPaperSeq = useMemo(() => {
+    const targetSub = classifyExamSubject(
+      effectiveSubjectLabel === "all" ? "custom" : effectiveSubjectLabel,
+      effectiveSubjectLabel === "all" ? "全科" : effectiveSubjectLabel
+    );
+    const matching = composedHistory.papers.filter((p) => {
+      if (p.subject !== targetSub) return false;
+      if (isPoliticsFullMode) {
+        return p.title.includes("全真整卷") || p.title.includes("仿真整卷");
+      }
+      return true;
+    });
+    return matching.length + 1;
+  }, [composedHistory.papers, effectiveSubjectLabel, isPoliticsFullMode]);
 
   const politicsFullPlan = useMemo(() => {
     void randomRollSeed;
@@ -243,20 +304,25 @@ export default function MistakePaperBuilderModal({
     if (!isOpen || isCustomTitle) return;
     if (isPoliticsFullMode && politicsFullPlan) {
       if (politicsFullPlan.totalQuestions === 0) {
-        setTitle(getDefaultTitle("考研政治", 0, source));
+        setTitle(getDefaultTitle("考研政治", 0, source, nextPaperSeq));
       } else if (politicsFullPlan.isCompleteFullPaper) {
         setTitle(
-          `【考研政治】错题全真整卷（${POLITICS_FULL_TOTAL_COUNT}题·${POLITICS_FULL_TOTAL_POINTS}分）`
+          `【考研政治】错题全真整卷 #${nextPaperSeq}（${POLITICS_FULL_TOTAL_COUNT}题·${POLITICS_FULL_TOTAL_POINTS}分）`
         );
       } else {
         setTitle(
-          `【考研政治】错题仿真整卷（${politicsFullPlan.totalQuestions}题·${politicsFullPlan.totalPoints}分）`
+          `【考研政治】错题仿真整卷 #${nextPaperSeq}（${politicsFullPlan.totalQuestions}题·${politicsFullPlan.totalPoints}分）`
         );
       }
       return;
     }
     setTitle(
-      getDefaultTitle(effectiveSubjectLabel, effectiveCount || customPoolLength, source)
+      getDefaultTitle(
+        effectiveSubjectLabel,
+        effectiveCount || customPoolLength,
+        source,
+        nextPaperSeq
+      )
     );
   }, [
     isOpen,
@@ -267,6 +333,7 @@ export default function MistakePaperBuilderModal({
     effectiveCount,
     customPoolLength,
     source,
+    nextPaperSeq,
   ]);
 
   useEffect(() => {
@@ -303,7 +370,7 @@ export default function MistakePaperBuilderModal({
 
   if (!isOpen) return null;
 
-  const handleBuild = (action: "start" | "save") => {
+  const handleBuild = (action: "start" | "save" | "save_and_next") => {
     if (candidatePool.length === 0 || effectiveCount === 0) {
       setErrorMsg("当前筛选条件下没有可用错题，请调整选题来源或筛选条件。");
       return;
@@ -382,6 +449,15 @@ export default function MistakePaperBuilderModal({
     };
 
     saveActiveExam(exam);
+    if (action === "save_and_next") {
+      setIsCustomTitle(false);
+      setComposedRefreshVersion((v) => v + 1);
+      setRandomRollSeed((s) => s + 1);
+      setErrorMsg(null);
+      setSavedBannerMsg(
+        `✅ 已存入《${trimmedTitle}》（${questions.length} 题），已自动排除本卷题目，可直接继续组下一套！`
+      );
+    }
     onExamCreated(exam, action);
   };
 
@@ -613,13 +689,16 @@ export default function MistakePaperBuilderModal({
             </div>
           )}
 
-          {/* Pool Summary Banner */}
+          {/* Pool Summary & Exclusion Banner */}
           <div className="px-4 py-3 rounded-xl bg-indigo-50/70 border border-indigo-200/80 text-indigo-900 space-y-2">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-2 font-semibold">
                 <Sparkles className="w-4 h-4 text-indigo-600 flex-shrink-0" />
                 <span>
-                  候选池共 <strong>{candidatePool.length}</strong> 题
+                  {excludeComposed && source !== "selected" && usedInPoolCount > 0
+                    ? "剩余未组卷 "
+                    : "候选池共 "}
+                  <strong>{candidatePool.length}</strong> 题
                   {candidatePool.length > 0 && (
                     <span className="text-indigo-700/80 font-normal ml-1.5">
                       （单选 {breakdown.single} · 多选 {breakdown.multi}
@@ -636,6 +715,57 @@ export default function MistakePaperBuilderModal({
                 </span>
               )}
             </div>
+
+            {source !== "selected" && (
+              <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-indigo-200/60 text-[11px]">
+                <label className="inline-flex items-center gap-1.5 cursor-pointer select-none font-semibold text-indigo-950">
+                  <input
+                    type="checkbox"
+                    checked={excludeComposed}
+                    onChange={(e) => {
+                      setExcludeComposed(e.target.checked);
+                      setErrorMsg(null);
+                    }}
+                    className="rounded border-indigo-300 text-indigo-600 focus:ring-indigo-500"
+                  />
+                  <FilterX className="w-3.5 h-3.5 text-indigo-600" />
+                  <span>排除已组卷错题（连续组不重复新卷）</span>
+                </label>
+                <span className="text-indigo-700/90 font-medium">
+                  {composedHistory.papers.length > 0 ? (
+                    excludeComposed ? (
+                      usedInPoolCount > 0 ? (
+                        `已自动跳过 ${usedInPoolCount} 道已组卷错题（来自 ${composedHistory.papers.length} 份组卷）`
+                      ) : (
+                        `当前池中暂无已组卷错题（已有 ${composedHistory.papers.length} 份组卷）`
+                      )
+                    ) : (
+                      `未开启排除（当前池中有 ${usedInPoolCount} 道已在过往组卷中）`
+                    )
+                  ) : (
+                    "尚无已组试卷记录"
+                  )}
+                </span>
+              </div>
+            )}
+
+            {source !== "selected" &&
+              excludeComposed &&
+              baseCandidatePool.length > 0 &&
+              candidatePool.length === 0 && (
+                <div className="px-3 py-2 rounded-lg bg-amber-50 border border-amber-200 text-amber-900 flex flex-wrap items-center justify-between gap-2 text-[11px] font-medium">
+                  <span>
+                    当前筛选范围的 {baseCandidatePool.length} 道错题已全部组过卷了！
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => setExcludeComposed(false)}
+                    className="px-2.5 py-1 rounded-lg bg-amber-600 hover:bg-amber-700 text-white font-bold transition cursor-pointer"
+                  >
+                    取消排除 · 重新复用错题
+                  </button>
+                </div>
+              )}
 
             {isPoliticsFullMode && politicsFullPlan && politicsFullPlan.totalQuestions > 0 && (
               <div className="pt-2 border-t border-indigo-200/70 space-y-1.5 text-[11px]">
@@ -915,6 +1045,22 @@ export default function MistakePaperBuilderModal({
             </div>
           </div>
 
+          {savedBannerMsg && (
+            <div className="flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 font-semibold">
+              <div className="flex items-center gap-2">
+                <CheckCircle2 className="w-4 h-4 text-emerald-600 flex-shrink-0" />
+                <span>{savedBannerMsg}</span>
+              </div>
+              <button
+                type="button"
+                onClick={() => setSavedBannerMsg(null)}
+                className="text-emerald-600 hover:text-emerald-800 px-1 cursor-pointer"
+              >
+                ✕
+              </button>
+            </div>
+          )}
+
           {errorMsg && (
             <div className="flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-red-50 border border-red-200 text-red-700 font-semibold">
               <AlertCircle className="w-4 h-4 flex-shrink-0" />
@@ -930,15 +1076,26 @@ export default function MistakePaperBuilderModal({
             onClick={onClose}
             className="px-4 py-2.5 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100 transition cursor-pointer"
           >
-            取消
+            {savedBannerMsg ? "完成关闭" : "取消"}
           </button>
 
-          <div className="flex flex-wrap items-center justify-end gap-2.5">
+          <div className="flex flex-wrap items-center justify-end gap-2">
+            {source !== "selected" && (
+              <button
+                type="button"
+                disabled={candidatePool.length === 0 || effectiveCount === 0}
+                onClick={() => handleBuild("save_and_next")}
+                className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-800 text-xs font-bold transition cursor-pointer disabled:opacity-45"
+              >
+                <PlusCircle className="w-4 h-4 text-emerald-600" />
+                <span>存库并继续下一套</span>
+              </button>
+            )}
             <button
               type="button"
               disabled={candidatePool.length === 0 || effectiveCount === 0}
               onClick={() => handleBuild("save")}
-              className="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold transition cursor-pointer disabled:opacity-45"
+              className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold transition cursor-pointer disabled:opacity-45"
             >
               <BookmarkPlus className="w-4 h-4 text-indigo-600" />
               <span>存入我的试卷库</span>

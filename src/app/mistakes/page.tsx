@@ -1633,6 +1633,10 @@ export default function MistakesBankPage() {
         initialSubject={selectedSubject}
         initialSource={builderSource}
         onExamCreated={(exam, action) => {
+          if (action === "save_and_next") {
+            showToast(`✅ 已存库《${exam.title}》，可继续组下一套不重复试卷`);
+            return;
+          }
           setBuilderOpen(false);
           if (action === "start") {
             router.push(`/exam/${exam.id}`);

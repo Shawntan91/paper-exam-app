@@ -1,3 +1,4 @@
+import { ExamSubject } from "@/types/exam";
 import { Question } from "@/types/question";
 import {
   POLITICS_FIVE_DIMENSIONS,
@@ -5,8 +6,10 @@ import {
   classifyPoliticsDimensionByNumber,
   extractCanonicalPoliticsQuestionNumber,
 } from "./examDiagnosis";
+import { classifyExamSubject } from "./examSubject";
 import { MistakeItem } from "./mistakeBank";
 import { shuffleArray } from "./questionShuffle";
+import { getRecentExams, loadExam, loadExamResult } from "./storage";
 
 export type MistakePaperStrategy = "weakest" | "latest" | "random";
 export type PoliticsSlotMatchKind = "exact" | "dimension" | "type";
@@ -264,4 +267,137 @@ export function buildPoliticsFullPaperPlan(
     poolSingleCount,
     poolMultiCount,
   };
+}
+
+export interface ComposedPaperSummary {
+  examId: string;
+  subject: ExamSubject;
+  title: string;
+  status: string;
+  questionIds: string[];
+}
+
+export interface ComposedMistakeHistory {
+  papers: ComposedPaperSummary[];
+  usedQuestionIds: Set<string>;
+}
+
+/**
+ * Filter out mistakes whose underlying question ID already appears in previously composed papers.
+ */
+export function filterOutComposedMistakes(
+  pool: MistakeItem[],
+  usedQuestionIds: Set<string>
+): { remaining: MistakeItem[]; excludedCount: number } {
+  if (!usedQuestionIds || usedQuestionIds.size === 0) {
+    return { remaining: pool, excludedCount: 0 };
+  }
+  const remaining: MistakeItem[] = [];
+  let excludedCount = 0;
+  for (const item of pool) {
+    const qId = item.question?.id;
+    if (qId && usedQuestionIds.has(qId)) {
+      excludedCount++;
+      continue;
+    }
+    remaining.push(item);
+  }
+  return { remaining, excludedCount };
+}
+
+/**
+ * Inspect existing mistake-composed exams (`retest-*`) from recents/localStorage
+ * so consecutive paper builds automatically exclude already-used questions across devices.
+ */
+export function collectComposedMistakeHistory(): ComposedMistakeHistory {
+  const papers: ComposedPaperSummary[] = [];
+  const usedQuestionIds = new Set<string>();
+  if (typeof window === "undefined") {
+    return { papers, usedQuestionIds };
+  }
+
+  const candidateIds = new Map<
+    string,
+    { title?: string; subject?: ExamSubject; status?: string }
+  >();
+
+  try {
+    for (const r of getRecentExams()) {
+      if (r?.id && r.id.startsWith("retest-")) {
+        candidateIds.set(r.id, {
+          title: r.title,
+          subject: r.subject,
+          status: r.status,
+        });
+      }
+    }
+  } catch {}
+
+  try {
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (!k) continue;
+      if (k.startsWith("paper_exam_retest-")) {
+        const eid = k.slice("paper_exam_".length);
+        if (eid && !candidateIds.has(eid)) {
+          candidateIds.set(eid, {});
+        }
+      } else if (k.startsWith("paper_result_")) {
+        const idx = k.indexOf("retest-");
+        if (idx > 0) {
+          const eid = k.slice(idx);
+          if (eid && !candidateIds.has(eid)) {
+            candidateIds.set(eid, {});
+          }
+        }
+      }
+    }
+  } catch {}
+
+  for (const [examId, meta] of Array.from(candidateIds.entries())) {
+    const exam = loadExam(examId);
+    const result = !exam?.questions?.length ? loadExamResult(examId) : null;
+
+    const qIdsSet = new Set<string>();
+    if (exam?.questions && exam.questions.length > 0) {
+      for (const q of exam.questions) {
+        if (q?.id) qIdsSet.add(q.id);
+      }
+    } else if (exam?.questionIds && exam.questionIds.length > 0) {
+      for (const qid of exam.questionIds) {
+        if (qid) qIdsSet.add(qid);
+      }
+    } else if (result?.questionDetails && result.questionDetails.length > 0) {
+      for (const d of result.questionDetails) {
+        if (d?.question?.id) qIdsSet.add(d.question.id);
+      }
+    }
+
+    if (qIdsSet.size === 0) continue;
+
+    const questionIds = Array.from(qIdsSet);
+    for (const qid of questionIds) {
+      usedQuestionIds.add(qid);
+    }
+
+    const title = exam?.title || result?.title || meta.title || examId;
+    const subject =
+      exam?.subject ||
+      result?.subject ||
+      meta.subject ||
+      classifyExamSubject(examId, title);
+    const status = result
+      ? "submitted"
+      : exam?.status || meta.status || "ready";
+
+    papers.push({
+      examId,
+      subject,
+      title,
+      status,
+      questionIds,
+    });
+  }
+
+  return { papers, usedQuestionIds };
 }
