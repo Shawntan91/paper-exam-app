@@ -1,12 +1,95 @@
 import { getDb } from './db';
+import { loadJsonCached } from './dataLoader';
 import {
   classifyExamSubject,
   inferExamSource,
   isLegacyIncomplete2012EnglishOne,
   stripResultPrefixAndNamespace,
 } from '@/utils/examSubject';
+import { isQuestionAnswerMatch } from '@/utils/answerUtils';
 
 const MIGRATION_KV_TO_STRUCTURED = 'kv_to_structured_v1';
+const MIGRATION_RESULTS_TO_MISTAKES = 'results_to_mistakes_v1';
+
+const BUILTIN_DATA_FILES = [
+  'suda858Exams.json',
+  'xiaosiExams.json',
+  'xiaobaExams.json',
+  'xutaoExams.json',
+  'politicsPredictExams.json',
+  'englishExams.json',
+  'english2MutualExams.json',
+  'gmatEnglishExams.json',
+  'math2027Exams.json',
+];
+
+let builtinQuestionIndexCache: Map<string, any> | null = null;
+
+function getBuiltinQuestionIndex(): Map<string, any> {
+  if (builtinQuestionIndexCache) return builtinQuestionIndexCache;
+  const map = new Map<string, any>();
+  for (const fileName of BUILTIN_DATA_FILES) {
+    try {
+      const list = loadJsonCached<any[]>(fileName);
+      if (!Array.isArray(list)) continue;
+      for (const exam of list) {
+        if (!exam || !Array.isArray(exam.questions)) continue;
+        for (const q of exam.questions) {
+          if (q?.id) map.set(String(q.id), q);
+        }
+      }
+    } catch {
+      // ignore missing optional data file
+    }
+  }
+  builtinQuestionIndexCache = map;
+  return map;
+}
+
+function inferMistakeSubject(examTitle?: string | null, examId?: string | null): string {
+  const str = `${examTitle || ''} ${examId || ''}`.toLowerCase();
+  if (
+    str.includes('858') ||
+    str.includes('材料学') ||
+    str.includes('suda858') ||
+    str.includes('苏州大学')
+  ) {
+    return '858材料学';
+  }
+  if (
+    str.includes('英语') ||
+    str.includes('english') ||
+    str.includes('gmat') ||
+    str.includes('完形') ||
+    str.includes('阅读')
+  ) {
+    return '考研英语';
+  }
+  if (
+    str.includes('政治') ||
+    str.includes('xutao') ||
+    str.includes('xiaoba') ||
+    str.includes('xiaosi') ||
+    str.includes('politics2027') ||
+    str.includes('徐涛') ||
+    str.includes('肖秀荣') ||
+    str.includes('肖八') ||
+    str.includes('肖四') ||
+    str.includes('马原') ||
+    str.includes('毛中特')
+  ) {
+    return '考研政治';
+  }
+  if (
+    str.includes('数学') ||
+    str.includes('math') ||
+    str.includes('高数') ||
+    str.includes('线代')
+  ) {
+    return '考研数学';
+  }
+  return '综合与其他';
+}
 
 const NON_RECORD_EXAM_KEYS = new Set([
   'paper_exam_recents',
@@ -375,6 +458,154 @@ export function ensureUserMigrated(userId: number): void {
   });
 
   migrate();
+  ensureResultsToMistakesBackfilled(userId);
+}
+
+/**
+ * 一次性无损补全：将 exam_records.result_json 中真实答错、但历史版本因 localStorage 配额/同步覆盖遗漏的错题
+ * 回填到 mistake_items，并从内置题库 JSON 补全被瘦身剥离的解析与原文。
+ * 绝不复活已在 mistake_items（含 deleted=1）中存在或被用户手工删除的错题。
+ */
+export function ensureResultsToMistakesBackfilled(userId: number): void {
+  const db = getDb();
+  const done = db
+    .prepare('SELECT 1 FROM user_migrations WHERE user_id = ? AND migration_name = ?')
+    .get(userId, MIGRATION_RESULTS_TO_MISTAKES);
+  if (done) return;
+
+  const backfill = db.transaction(() => {
+    const again = db
+      .prepare('SELECT 1 FROM user_migrations WHERE user_id = ? AND migration_name = ?')
+      .get(userId, MIGRATION_RESULTS_TO_MISTAKES);
+    if (again) return;
+
+    const now = Date.now();
+    const existingRows = db
+      .prepare('SELECT mistake_id, exam_id, item_json FROM mistake_items WHERE user_id = ?')
+      .all(userId) as { mistake_id: string; exam_id: string; item_json: string }[];
+
+    const existingIds = new Set<string>();
+    const existingExamQids = new Set<string>();
+    for (const r of existingRows) {
+      existingIds.add(r.mistake_id);
+      const parsed = safeParseJson<any>(r.item_json);
+      const qid = parsed?.question?.id;
+      if (qid) existingExamQids.add(`${r.exam_id}::${qid}`);
+    }
+
+    const resultRows = db
+      .prepare(
+        'SELECT exam_id, title, result_json, submitted_at, updated_at FROM exam_records WHERE user_id = ? AND deleted = 0 AND result_json IS NOT NULL'
+      )
+      .all(userId) as {
+      exam_id: string;
+      title: string | null;
+      result_json: string;
+      submitted_at: number | null;
+      updated_at: number;
+    }[];
+
+    const qIndex = getBuiltinQuestionIndex();
+
+    const insertMistake = db.prepare(`
+      INSERT INTO mistake_items (
+        user_id, mistake_id, exam_id, exam_title, subject,
+        mastered, consecutive_correct, user_answer, correct_answer,
+        recorded_at, last_reviewed_at, item_json, updated_at, deleted
+      ) VALUES (?, ?, ?, ?, ?, 0, 0, ?, ?, ?, ?, ?, ?, 0)
+      ON CONFLICT(user_id, mistake_id) DO NOTHING
+    `);
+
+    for (const row of resultRows) {
+      const res = safeParseJson<any>(row.result_json);
+      if (!res || !Array.isArray(res.questionDetails)) continue;
+
+      const examId = String(res.examId || row.exam_id);
+      const examTitle = String(res.title || row.title || examId);
+      const subj = inferMistakeSubject(examTitle, examId);
+      const recordedAt = Number(res.submittedAt || row.submitted_at || row.updated_at || now);
+
+      for (const detail of res.questionDetails) {
+        if (!detail || !detail.question) continue;
+        const userAns = typeof detail.userAnswer === 'string' ? detail.userAnswer.trim() : '';
+        const isUnanswered =
+          Boolean(detail.isUnanswered) || !userAns || userAns === '未作答';
+        if (detail.isCorrect || isUnanswered) continue;
+
+        const q = detail.question;
+        const qid = String(q.id || '');
+        if (!qid) continue;
+
+        const mistakeId = `${examId}_${qid}`;
+        if (existingIds.has(mistakeId) || existingExamQids.has(`${examId}::${qid}`)) {
+          continue;
+        }
+
+        const authQ = !q.optionsShuffled ? qIndex.get(qid) : undefined;
+        const effectiveCorrect = String(
+          authQ?.officialAnswer ||
+            detail.effectiveAnswer ||
+            q.verifiedAnswer ||
+            q.officialAnswer ||
+            q.aiAnswer ||
+            '未指定'
+        );
+
+        // 若权威题库更新答案后考生作答实际上已正确，则不作为误判错题回填
+        if (isQuestionAnswerMatch(userAns, effectiveCorrect, q.type || authQ?.type)) {
+          continue;
+        }
+
+        const hydratedQuestion = {
+          ...q,
+          explanation: q.explanation || authQ?.explanation,
+          passageContent: q.passageContent || authQ?.passageContent,
+          officialAnswer: effectiveCorrect !== '未指定' ? effectiveCorrect : q.officialAnswer,
+        };
+
+        const newItem = {
+          id: mistakeId,
+          examId,
+          examTitle,
+          subject: subj,
+          question: hydratedQuestion,
+          userAnswer: userAns,
+          correctAnswer: effectiveCorrect,
+          recordedAt,
+          mastered: false,
+          consecutiveCorrect: 0,
+          notes: '',
+          aiExplanation: '',
+          tags: [],
+          lastReviewedAt: recordedAt,
+        };
+
+        // updated_at 必须使用迁移时刻 now，保证已开启增量同步的客户端能立即拉取到全部找回错题
+        insertMistake.run(
+          userId,
+          mistakeId,
+          examId,
+          examTitle,
+          subj,
+          userAns,
+          effectiveCorrect,
+          recordedAt,
+          recordedAt,
+          JSON.stringify(newItem),
+          now
+        );
+
+        existingIds.add(mistakeId);
+        existingExamQids.add(`${examId}::${qid}`);
+      }
+    }
+
+    db.prepare(
+      'INSERT INTO user_migrations (user_id, migration_name, completed_at) VALUES (?, ?, ?)'
+    ).run(userId, MIGRATION_RESULTS_TO_MISTAKES, now);
+  });
+
+  backfill();
 }
 
 export function getUserBootstrapData(userId: number, since: number = 0) {

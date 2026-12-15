@@ -328,6 +328,7 @@ export default function MistakesBankPage() {
 
         if (qMap.size > 0 || aliasMap.size > 0) {
           let updated = false;
+          const removedIds: string[] = [];
           const cnMap: Record<string, string> = { 一: "1", 二: "2", 三: "3", 四: "4", 五: "5", 六: "6" };
           const syncedRaw = current.map((item) => {
             let authQ = qMap.get(item.question?.id);
@@ -392,6 +393,7 @@ export default function MistakesBankPage() {
           const synced = syncedRaw.filter((it) => {
             if (isQuestionAnswerMatch(it.userAnswer, it.correctAnswer, it.question?.type)) {
               updated = true;
+              if (it.id) removedIds.push(it.id);
               return false;
             }
             return true;
@@ -405,7 +407,12 @@ export default function MistakesBankPage() {
               JSON.stringify(slimMistakesListForLocalStorage(synced))
             );
             setMistakes(synced);
-            void pushMistakeActionToServer("upsert", { items: synced });
+            if (synced.length > 0) {
+              void pushMistakeActionToServer("upsert", { items: synced });
+            }
+            if (removedIds.length > 0) {
+              void pushMistakeActionToServer("delete", { ids: removedIds });
+            }
           }
         }
       } catch {
