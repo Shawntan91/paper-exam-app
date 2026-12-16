@@ -36,10 +36,10 @@ export default function UploadPage() {
   const [draft, setDraft] = useState<any>(null);
   const [toastMsg, setToastMsg] = useState<string | null>(null);
   const [english1Summary, setEnglish1Summary] = useState({
-    sets: 17,
-    questions: 765,
+    sets: 18,
+    questions: 810,
     minYear: 2010,
-    maxYear: 2026,
+    maxYear: 2027,
   });
   const [xutaoSummary, setXutaoSummary] = useState({
     sets: 10,

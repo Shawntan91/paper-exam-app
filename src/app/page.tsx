@@ -83,8 +83,8 @@ export default function HomePage() {
   const [english2Exams, setEnglish2Exams] = useState<any[]>([]);
   const [english2Tab, setEnglish2Tab] = useState<"all" | "cloze" | "reading" | "full">("all");
   const [catalogSummary, setCatalogSummary] = useState({
-    englishTotalSets: 55,
-    english1: { sets: 17, questions: 765, minYear: 2010, maxYear: 2026 },
+    englishTotalSets: 56,
+    english1: { sets: 18, questions: 810, minYear: 2010, maxYear: 2027 },
     english2: {
       sets: 15,
       questions: 340,
