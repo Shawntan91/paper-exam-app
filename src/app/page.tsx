@@ -1164,6 +1164,9 @@ export default function HomePage() {
       if (recentsFilterSubject === "suda858") {
         return titleLower.includes("858") || titleLower.includes("材料") || idLower.includes("suda858");
       }
+      if (recentsFilterSubject === "retest") {
+        return idLower.startsWith("retest-");
+      }
       return true;
     });
 
@@ -3878,6 +3881,7 @@ export default function HomePage() {
                     { id: "math", label: "考研数学" },
                     { id: "politics", label: "考研政治" },
                     { id: "suda858", label: "858材料学" },
+                    { id: "retest", label: "错题组卷" },
                   ].map((sub) => (
                     <button
                       key={sub.id}

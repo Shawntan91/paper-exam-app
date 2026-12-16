@@ -7,7 +7,7 @@ import {
   extractCanonicalPoliticsQuestionNumber,
 } from "./examDiagnosis";
 import { classifyExamSubject } from "./examSubject";
-import { MistakeItem } from "./mistakeBank";
+import { MistakeItem, inferSubject } from "./mistakeBank";
 import { shuffleArray } from "./questionShuffle";
 import { getRecentExams, loadExam, loadExamResult } from "./storage";
 
@@ -272,14 +272,39 @@ export function buildPoliticsFullPaperPlan(
 export interface ComposedPaperSummary {
   examId: string;
   subject: ExamSubject;
+  subjectLabel: string;
   title: string;
-  status: string;
+  status: "ready" | "in_progress" | "submitted";
+  score?: number;
+  totalPoints: number;
+  questionCount: number;
+  answeredCount: number;
+  durationMinutes: number;
+  updatedAt: number;
   questionIds: string[];
 }
 
 export interface ComposedMistakeHistory {
   papers: ComposedPaperSummary[];
   usedQuestionIds: Set<string>;
+}
+
+function getQuestionDefaultPoints(q: Question): number {
+  if (typeof q.points === "number" && !Number.isNaN(q.points)) return q.points;
+  if (q.isCloze) return 0.5;
+  if (q.type === "fill_in_blank") return 5;
+  if (q.type === "multiple_choice") return 2;
+  return 1;
+}
+
+function getSubjectDisplayLabel(subject: ExamSubject, title: string, examId: string): string {
+  const inferred = inferSubject(title, examId);
+  if (inferred !== "综合与其他") return inferred;
+  if (subject === "xutao") return "考研政治";
+  if (subject === "suda858") return "858材料学";
+  if (subject === "math") return "考研数学";
+  if (subject === "english1" || subject === "english2" || subject === "gmat") return "考研英语";
+  return "综合与其他";
 }
 
 /**
@@ -318,7 +343,7 @@ export function collectComposedMistakeHistory(): ComposedMistakeHistory {
 
   const candidateIds = new Map<
     string,
-    { title?: string; subject?: ExamSubject; status?: string }
+    { title?: string; subject?: ExamSubject; status?: string; score?: number; updatedAt?: number }
   >();
 
   try {
@@ -328,6 +353,8 @@ export function collectComposedMistakeHistory(): ComposedMistakeHistory {
           title: r.title,
           subject: r.subject,
           status: r.status,
+          score: r.score,
+          updatedAt: r.updatedAt,
         });
       }
     }
@@ -356,7 +383,7 @@ export function collectComposedMistakeHistory(): ComposedMistakeHistory {
 
   for (const [examId, meta] of Array.from(candidateIds.entries())) {
     const exam = loadExam(examId);
-    const result = !exam?.questions?.length ? loadExamResult(examId) : null;
+    const result = loadExamResult(examId);
 
     const qIdsSet = new Set<string>();
     if (exam?.questions && exam.questions.length > 0) {
@@ -386,18 +413,69 @@ export function collectComposedMistakeHistory(): ComposedMistakeHistory {
       result?.subject ||
       meta.subject ||
       classifyExamSubject(examId, title);
-    const status = result
+    const subjectLabel = getSubjectDisplayLabel(subject, title, examId);
+    const rawStatus = result
       ? "submitted"
       : exam?.status || meta.status || "ready";
+    const status: "ready" | "in_progress" | "submitted" =
+      rawStatus === "submitted"
+        ? "submitted"
+        : rawStatus === "in_progress"
+        ? "in_progress"
+        : "ready";
+
+    const questionCount =
+      exam?.questions?.length ||
+      result?.totalQuestions ||
+      result?.questionDetails?.length ||
+      questionIds.length;
+    const totalPoints =
+      typeof result?.totalScore === "number"
+        ? Math.round(result.totalScore * 10) / 10
+        : exam?.questions?.length
+        ? Math.round(
+            exam.questions.reduce((sum, q) => sum + getQuestionDefaultPoints(q), 0) * 10
+          ) / 10
+        : questionCount;
+    const answeredCount =
+      typeof result?.answeredCount === "number"
+        ? result.answeredCount
+        : exam?.answers
+        ? Object.values(exam.answers).filter((v) => String(v || "").trim().length > 0).length
+        : 0;
+    const score =
+      typeof result?.score === "number"
+        ? result.score
+        : typeof meta.score === "number"
+        ? meta.score
+        : undefined;
+    const durationMinutes =
+      exam?.settings?.durationMinutes ||
+      (exam?.duration ? Math.max(1, Math.round(exam.duration / 60)) : Math.max(10, questionCount * 2));
+    const updatedAt =
+      result?.submittedAt ||
+      exam?.submittedAt ||
+      exam?.startTime ||
+      meta.updatedAt ||
+      Date.now();
 
     papers.push({
       examId,
       subject,
+      subjectLabel,
       title,
       status,
+      score,
+      totalPoints,
+      questionCount,
+      answeredCount,
+      durationMinutes,
+      updatedAt,
       questionIds,
     });
   }
+
+  papers.sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
 
   return { papers, usedQuestionIds };
 }

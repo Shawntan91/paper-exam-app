@@ -455,7 +455,7 @@ export default function MistakePaperBuilderModal({
       setRandomRollSeed((s) => s + 1);
       setErrorMsg(null);
       setSavedBannerMsg(
-        `✅ 已存入《${trimmedTitle}》（${questions.length} 题），已自动排除本卷题目，可直接继续组下一套！`
+        `✅ 已存入「我的错题组卷库」：《${trimmedTitle}》（${questions.length} 题），已自动排除本卷题目，可直接继续组下一套！`
       );
     }
     onExamCreated(exam, action);

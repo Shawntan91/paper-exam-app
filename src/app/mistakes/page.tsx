@@ -10,6 +10,11 @@ import AiTutorModal from "@/components/tutor/AiTutorModal";
 import MistakePaperBuilderModal, {
   MistakePaperSource,
 } from "@/components/mistakes/MistakePaperBuilderModal";
+import ComposedMistakePapersVault from "@/components/mistakes/ComposedMistakePapersVault";
+import {
+  ComposedPaperSummary,
+  collectComposedMistakeHistory,
+} from "@/utils/mistakePaperBuilder";
 import {
   MistakeItem,
   getMistakeBank,
@@ -23,7 +28,7 @@ import {
   clearAllMistakes,
   inferSubject,
 } from "@/utils/mistakeBank";
-import { saveActiveExam, safeSetLocalStorage } from "@/utils/storage";
+import { saveActiveExam, deleteRecentExam, safeSetLocalStorage } from "@/utils/storage";
 import {
   FULL_MISTAKES_IDB_KEY,
   pushMistakeActionToServer,
@@ -59,6 +64,7 @@ import {
   HelpCircle,
   Flame,
   FilePlus2,
+  FolderArchive,
   CheckSquare,
   Square,
 } from "lucide-react";
@@ -105,6 +111,9 @@ export default function MistakesBankPage() {
   const [builderOpen, setBuilderOpen] = useState(false);
   const [builderSource, setBuilderSource] = useState<MistakePaperSource | undefined>(undefined);
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
+  const [composedPapers, setComposedPapers] = useState<ComposedPaperSummary[]>([]);
+  const [vaultExpanded, setVaultExpanded] = useState<boolean>(true);
+  const [showEmptyVault, setShowEmptyVault] = useState<boolean>(false);
 
   const selectedIdSet = useMemo(() => new Set(selectedIds), [selectedIds]);
   const selectedMistakes = useMemo(
@@ -180,8 +189,13 @@ export default function MistakesBankPage() {
     setTutorItem(picked);
   };
 
+  const refreshComposedPapers = () => {
+    setComposedPapers(collectComposedMistakeHistory().papers);
+  };
+
   const loadData = () => {
     setMistakes(getMistakeBank());
+    refreshComposedPapers();
     setIsClientReady(true);
   };
 
@@ -421,9 +435,13 @@ export default function MistakesBankPage() {
     })();
     window.addEventListener("mistake-bank-changed", loadData);
     window.addEventListener("paper-server-hydrated", loadData);
+    window.addEventListener("paper-recent-exams-changed", refreshComposedPapers);
+    window.addEventListener("storage", refreshComposedPapers);
     return () => {
       window.removeEventListener("mistake-bank-changed", loadData);
       window.removeEventListener("paper-server-hydrated", loadData);
+      window.removeEventListener("paper-recent-exams-changed", refreshComposedPapers);
+      window.removeEventListener("storage", refreshComposedPapers);
     };
   }, []);
 
@@ -783,6 +801,24 @@ export default function MistakesBankPage() {
 
               <button
                 type="button"
+                onClick={() => {
+                  setShowEmptyVault(true);
+                  setVaultExpanded(true);
+                  setTimeout(() => {
+                    document
+                      .getElementById("composed-mistake-papers-vault")
+                      ?.scrollIntoView({ behavior: "smooth", block: "start" });
+                  }, 50);
+                }}
+                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white border border-white/20 font-bold text-xs sm:text-sm transition cursor-pointer"
+                title="查看并管理已生成保存的错题卷"
+              >
+                <FolderArchive className="w-4 h-4 text-emerald-300" />
+                <span>错题组卷库 ({composedPapers.length})</span>
+              </button>
+
+              <button
+                type="button"
                 onClick={() => handleStartAiTutor()}
                 disabled={filteredMistakes.length === 0}
                 className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 text-white font-bold text-xs sm:text-sm shadow-lg shadow-indigo-500/25 transition cursor-pointer disabled:opacity-40"
@@ -830,6 +866,29 @@ export default function MistakesBankPage() {
             </div>
           </div>
         </div>
+
+        {/* Dedicated Storage Vault for Generated Mistake Papers */}
+        {(composedPapers.length > 0 || showEmptyVault) && (
+          <ComposedMistakePapersVault
+            papers={composedPapers}
+            expanded={vaultExpanded}
+            onToggleExpand={() => setVaultExpanded((v) => !v)}
+            onOpenBuilder={() => handleOpenBuilder("rule")}
+            onDeletePaper={(paper) => {
+              setConfirmModal({
+                title: "删除错题组卷？",
+                message: `确定删除《${paper.title}》吗？删除后该试卷及其做题进度将被移除，其中包含的 ${paper.questionCount} 道错题会自动释放回可组卷错题池。`,
+                confirmText: "确定删除",
+                isDanger: true,
+                onConfirm: () => {
+                  deleteRecentExam(paper.examId);
+                  refreshComposedPapers();
+                  showToast(`🗑️ 已删除《${paper.title}》，其题目已释放回错题组卷池`);
+                },
+              });
+            }}
+          />
+        )}
 
         {/* Filters and Subject Navigation */}
         <div className="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm mb-6 space-y-4">
@@ -1633,15 +1692,17 @@ export default function MistakesBankPage() {
         initialSubject={selectedSubject}
         initialSource={builderSource}
         onExamCreated={(exam, action) => {
+          refreshComposedPapers();
+          setVaultExpanded(true);
           if (action === "save_and_next") {
-            showToast(`✅ 已存库《${exam.title}》，可继续组下一套不重复试卷`);
+            showToast(`✅ 已存入上方「我的错题组卷库」：《${exam.title}》，可继续组下一套`);
             return;
           }
           setBuilderOpen(false);
           if (action === "start") {
             router.push(`/exam/${exam.id}`);
           } else {
-            showToast(`✅ 已组卷《${exam.title}》并存入首页最近试卷库`);
+            showToast(`✅ 已组卷《${exam.title}》并存入「我的错题组卷库」`);
           }
         }}
       />
