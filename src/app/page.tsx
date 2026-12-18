@@ -1066,7 +1066,7 @@ export default function HomePage() {
 
   const handleImportAllSuda858 = async () => {
     if (!vipStatus.isVip) {
-      setActivationTargetTitle("苏州大学858材料学历年真题及预测模拟题库 (全30套·925题)");
+      setActivationTargetTitle("苏州大学858材料学历年真题及预测模拟题库 (全31套·955题)");
       setActivationModalOpen(true);
       return;
     }
@@ -1079,7 +1079,7 @@ export default function HomePage() {
 
       importBatchExamsToRecents(data.exams);
       setRecents(getRecentExams());
-      showToast("🎉 已成功将苏州大学858材料学真题与冲刺/预测/仿真新卷全30套（925题）导入至最近试卷库！");
+      showToast("🎉 已成功将苏州大学858材料学真题与冲刺/预测/仿真新卷全31套（955题）导入至最近试卷库！");
     } catch (e: any) {
       console.error("Failed to import all SuDa 858 exams", e);
       showToast(e.message || "导入试卷失败");
@@ -1417,7 +1417,7 @@ export default function HomePage() {
                 <span className={`text-[10px] px-1.5 py-0.2 rounded-full ${
                   currentTab === "suda858" ? "bg-emerald-500 text-white" : "bg-slate-100 text-slate-500"
                 }`}>
-                  30套
+                  31套
                 </span>
               </button>
 
@@ -2813,7 +2813,7 @@ export default function HomePage() {
                     苏大 858 材料学官方专区
                   </span>
                   <span className="text-xs font-bold text-emerald-800 bg-emerald-100/80 px-2.5 py-0.5 rounded-md border border-emerald-200">
-                    🧪 历年真题200题 + 2027冲刺卷165题 + 预测&仿真&模考新卷360题 + 模拟强化200题（全30套·925题）
+                    🧪 历年真题200题 + 2027冲刺卷165题 + 预测&仿真&模考新卷390题 + 模拟强化200题（全31套·955题）
                   </span>
                 </div>
                 <h3 className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight flex items-center gap-2">
@@ -2821,7 +2821,7 @@ export default function HomePage() {
                   <span>苏州大学858材料学历年真题与2027预测模拟题库</span>
                 </h3>
                 <p className="text-xs sm:text-sm text-slate-600 mt-1.5 leading-relaxed">
-                  全面收录苏州大学858材料学（F）初试历年真题客观选择题（2010~2026年，共10年·200题）、2027考研冲刺预测卷（卷一至卷六·165题）、2027 Muse版/EP版/第1·4·5套仿真押题卷及辅导班模考（三/四）（共12套·360题），以及百题强化卷（200题）。
+                  全面收录苏州大学858材料学（F）初试历年真题客观选择题（2010~2026年，共10年·200题）、2027考研冲刺预测卷（卷一至卷六·165题）、2027 Muse版/EP版/第1·4·5·6套预测押题卷及辅导班模考（三/四）（共13套·390题），以及百题强化卷（200题）。
                 </p>
               </div>
 
@@ -2833,7 +2833,7 @@ export default function HomePage() {
                   className="inline-flex items-center gap-2 px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 active:bg-emerald-800 text-white rounded-xl text-xs sm:text-sm font-bold transition shadow-sm hover:shadow cursor-pointer disabled:opacity-50"
                 >
                   <Download className="w-4 h-4" />
-                  <span>{importingAllSuda858 ? "正在导入全30套..." : "一键存入我的题库 (全30套·925题)"}</span>
+                  <span>{importingAllSuda858 ? "正在导入全31套..." : "一键存入我的题库 (全31套·955题)"}</span>
                 </button>
               </div>
             </div>
@@ -2886,7 +2886,7 @@ export default function HomePage() {
               <div className="text-xs font-black text-slate-700 mb-3 flex items-center justify-between flex-wrap gap-2">
                 <span className="flex items-center gap-1.5">
                   <span className="w-2 h-2 rounded-full bg-indigo-500 inline-block" />
-                  <span>🆕 2027 预测卷、仿真押题卷与辅导班模考（全12套 · 360题）</span>
+                  <span>🆕 2027 预测卷、仿真押题卷与辅导班模考（全13套 · 390题）</span>
                 </span>
                 <span className="text-[11px] text-indigo-700 bg-indigo-50 px-2 py-0.5 rounded-full border border-indigo-200 font-semibold">
                   每卷30题·满分60分
@@ -2954,6 +2954,12 @@ export default function HomePage() {
                     tag: "第五套创新覆盖 · B卷",
                     title: "苏州大学858材料学2027第五套创新覆盖预测卷（B卷）",
                     desc: "2022–2026 实证筛查低频与未考考纲盲区，含深度辨析与命制依据。",
+                  },
+                  {
+                    id: "suda858-sim6",
+                    tag: "第六套终极收官 · 教材溯源版",
+                    title: "苏州大学858材料学2027第六套终极收官预测卷",
+                    desc: "100% 溯源顾宜《材料科学与工程基础》第三版，涵盖四量子数、硅酸盐骨架、铁氧体烧成与单向板模量等核心考点。",
                   },
                   {
                     id: "suda858-tutor-3",
