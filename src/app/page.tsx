@@ -1526,6 +1526,17 @@ export default function HomePage() {
                 </span>
               </button>
 
+              <Link
+                href="/ielts"
+                className="px-4 py-2 rounded-2xl text-xs sm:text-sm font-bold transition flex items-center gap-2 cursor-pointer flex-shrink-0 bg-gradient-to-r from-rose-50 to-amber-50 text-rose-800 hover:from-rose-100 hover:to-amber-100 border border-rose-200 shadow-2xs"
+              >
+                <Globe className="w-4 h-4 text-rose-600" />
+                <span>雅思专区</span>
+                <span className="text-[10px] px-1.5 py-0.2 rounded-full bg-rose-600 text-white font-bold">
+                  {catalogSummary.ielts.sets}套
+                </span>
+              </Link>
+
               <button
                 type="button"
                 onClick={() => handleSelectTab("recents")}
@@ -1585,18 +1596,13 @@ export default function HomePage() {
                 </span>
               </button>
 
-              <button
-                type="button"
-                onClick={() => handleSelectEnglishSubTab("ielts")}
-                className={`px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-bold transition cursor-pointer flex items-center gap-1.5 ${
-                  englishSubTab === "ielts"
-                    ? "bg-white text-rose-900 shadow-sm border border-rose-200"
-                    : "text-slate-600 hover:text-rose-700"
-                }`}
+              <Link
+                href="/ielts"
+                className="px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-bold transition cursor-pointer flex items-center gap-1.5 text-rose-700 hover:bg-rose-50"
               >
                 <Globe className="w-3.5 h-3.5 text-rose-600" />
-                <span>雅思阅读 剑{catalogSummary.ielts.minBook}–{catalogSummary.ielts.maxBook} ({catalogSummary.ielts.sets}套)</span>
-              </button>
+                <span>雅思专区 ({catalogSummary.ielts.sets}套) →</span>
+              </Link>
 
               <button
                 type="button"

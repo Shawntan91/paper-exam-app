@@ -98,7 +98,7 @@ export async function GET() {
   }
 
   const summary: CatalogSummary = {
-    englishTotalSets: e1.length + e2.length + gmat.length + ielts.length,
+    englishTotalSets: e1.length + e2.length + gmat.length,
     english1: {
       sets: e1.length,
       questions: e1Questions,

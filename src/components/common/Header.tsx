@@ -156,6 +156,15 @@ export const Header: React.FC<HeaderProps> = ({
               </button>
             )}
 
+            {/* 雅思专区 Link */}
+            <Link
+              href="/ielts"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-700 text-xs font-semibold transition whitespace-nowrap shrink-0"
+              title="剑桥雅思真题中心（剑15–21 阅读分屏 + 剑20 听力）"
+            >
+              <span>🌍 雅思</span>
+            </Link>
+
             {/* 考研词库 Link */}
             <Link
               href="/vocab"
@@ -269,6 +278,14 @@ export const Header: React.FC<HeaderProps> = ({
               </button>
             )}
 
+            {/* 雅思 Link */}
+            <Link
+              href="/ielts"
+              className="inline-flex items-center px-2 py-1 rounded-full bg-rose-50 border border-rose-200 text-rose-700 text-[11px] font-semibold whitespace-nowrap shrink-0"
+            >
+              雅思
+            </Link>
+
             {/* 考研词库 Link */}
             <Link
               href="/vocab"
@@ -317,6 +334,17 @@ export const Header: React.FC<HeaderProps> = ({
                   <BookOpen className="w-4 h-4" />
                 </div>
                 <span>题库大厅</span>
+              </Link>
+
+              <Link
+                href="/ielts"
+                onClick={() => setMobileMenuOpen(false)}
+                className="flex items-center gap-2.5 p-3 rounded-2xl bg-rose-50 hover:bg-rose-100 text-rose-800 font-semibold border border-rose-100"
+              >
+                <div className="w-7 h-7 rounded-lg bg-rose-100 text-rose-700 flex items-center justify-center">
+                  <BookOpen className="w-4 h-4" />
+                </div>
+                <span>雅思专区</span>
               </Link>
 
               <Link
