@@ -81,8 +81,8 @@ export function parsePassageParagraphs(
   );
 
   // Detect authentic IELTS section labels: "**Section A**", "**A** text", "Section A text", or "A Text..."
-  const standaloneSecRe = /^(?:\*\*)?(?:Section\s+)?([A-H])(?:\*\*)?$/;
-  const inlineSecRe = /^(?:\*\*(?:Section\s+)?([A-H])\*\*|\[([A-H])\]|Section\s+([A-H])(?:[:.\s]+)|([A-H])[\.\)\:]\s+|([A-H])\s+(?=[A-Z'"“‘\d]))(.*)$/s;
+  const standaloneSecRe = /^(?:\*\*)?(?:Section\s+)?([A-I])(?:\*\*)?$/;
+  const inlineSecRe = /^(?:\*\*(?:Section\s+)?([A-I])\*\*\s*|\[([A-I])\]\s*|Section\s+([A-I])(?:[:.\s]+)|([A-I])[\.\)\:]\s+|([A-I])\s+(?=[A-Z'"“‘\d]))(.*)$/s;
 
   const detectedLetters = new Set<string>();
   for (const p of rawParagraphs) {
@@ -98,10 +98,11 @@ export function parsePassageParagraphs(
     }
   }
 
-  // Require both A and B (or at least 2 distinct sequential section letters) to avoid misidentifying "A recent study..."
+  // Require A+B, B+C, or >=3 distinct section letters (resilient even if one letter is skipped)
   const hasExplicitSections =
     (detectedLetters.has("A") && detectedLetters.has("B")) ||
-    (detectedLetters.has("B") && detectedLetters.has("C"));
+    (detectedLetters.has("B") && detectedLetters.has("C")) ||
+    (detectedLetters.size >= 3 && detectedLetters.has("C") && detectedLetters.has("D"));
 
   const paragraphs: ParsedPassageParagraph[] = [];
   if (hasExplicitSections) {
@@ -119,12 +120,12 @@ export function parsePassageParagraphs(
       if (mi) {
         const ch = mi[1] || mi[2] || mi[3] || mi[4] || mi[5];
         const rest = (mi[6] || "").trim();
-        // Only start a new section if letter advances or matches expected section progression (prevents false match on "A new..." inside Section C)
-        const expectedNextCode = activeSection ? activeSection.charCodeAt(0) + 1 : 65;
+        // Only start a new section if letter advances forward (prevents false match on "A new..." inside Section C)
+        const prevCode = activeSection ? activeSection.charCodeAt(0) : 64;
         const chCode = ch.charCodeAt(0);
         const isValidSectionStart =
           Boolean(mi[1] || mi[2] || mi[3] || mi[4]) ||
-          chCode === expectedNextCode ||
+          (chCode > prevCode && chCode <= prevCode + 2) ||
           (!activeSection && ch === "A");
 
         if (isValidSectionStart && rest.length > 0) {

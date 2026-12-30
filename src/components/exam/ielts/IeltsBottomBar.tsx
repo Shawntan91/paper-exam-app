@@ -53,7 +53,7 @@ export const IeltsBottomBar: React.FC<IeltsBottomBarProps> = ({
     <footer className="w-full bg-slate-900 text-white border-t border-slate-800 select-none z-30 flex-shrink-0 shadow-lg">
       <div className="max-w-[1920px] mx-auto px-3 sm:px-5 py-2 flex flex-col md:flex-row items-stretch md:items-center justify-between gap-2 sm:gap-3 min-h-[56px]">
         {/* Left: Passage Tabs (e.g. Passage 1, Passage 2, Passage 3) */}
-        <div className="flex items-center gap-1.5 overflow-x-auto min-w-0 max-w-full md:max-w-[45%] pb-1 md:pb-0 scrollbar-none">
+        <div className="flex items-center gap-1.5 overflow-x-auto min-w-0 max-w-full md:max-w-[42%] lg:max-w-[44%] pb-1 md:pb-0 scrollbar-none shrink-0">
           {passageGroups.map((group, gIdx) => {
             const isActive = gIdx === activePassageIndex;
             const startNum = group.questionNumbers[0] || 1;
@@ -65,25 +65,36 @@ export const IeltsBottomBar: React.FC<IeltsBottomBarProps> = ({
               return qId && answers[qId];
             }).length;
 
+            const rawTitle = group.passageTitle || `篇章 ${gIdx + 1}`;
+            const ieltsMatch = rawTitle.match(/^(Passage\s+\d+)\s*[:：]\s*(.+)$/i);
+            const shortLabel = ieltsMatch ? ieltsMatch[1] : rawTitle;
+            const subTitle = ieltsMatch ? ieltsMatch[2] : "";
+
             return (
               <button
                 key={group.passageId || gIdx}
                 type="button"
+                title={`${rawTitle} (${startNum}-${endNum})`}
                 onClick={() => onSelectPassage(gIdx)}
-                className={`px-3 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-2 flex-shrink-0 ${
+                className={`px-2.5 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1.5 flex-shrink-0 whitespace-nowrap ${
                   isActive
                     ? "bg-blue-600 text-white shadow-sm"
                     : "bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white border border-slate-700"
                 }`}
               >
-                <span className="max-w-[120px] sm:max-w-[170px] lg:max-w-[210px] truncate">{group.passageTitle || `篇章 ${gIdx + 1}`}</span>
-                <span className={`text-[10px] px-1.5 py-0.2 rounded font-mono ${
+                <span className="shrink-0">{shortLabel}</span>
+                {subTitle && (
+                  <span className="hidden 2xl:inline max-w-[110px] truncate opacity-85 font-medium">
+                    {subTitle}
+                  </span>
+                )}
+                <span className={`text-[10px] px-1.5 py-0.2 rounded font-mono shrink-0 ${
                   isActive ? "bg-blue-700 text-blue-100" : "bg-slate-900 text-slate-400"
                 }`}>
                   {startNum}-{endNum}
                 </span>
                 {groupAnswered === group.questionIndices.length && group.questionIndices.length > 0 && (
-                  <span className="w-2 h-2 rounded-full bg-emerald-400" title="该篇题目已全答" />
+                  <span className="w-2 h-2 rounded-full bg-emerald-400 shrink-0" title="该篇题目已全答" />
                 )}
               </button>
             );

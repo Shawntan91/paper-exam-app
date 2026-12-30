@@ -75,13 +75,20 @@ function formatTime(sec: number): string {
 }
 
 function renderInlineMarkdown(text: string): React.ReactNode {
-  const parts = text.split(/(\*\*[^*]+\*\*|`[^`]+`)/g);
+  const parts = text.split(/(\*\*[^*]+\*\*|\*[^*\n]+\*|`[^`]+`)/g);
   return parts.map((part, idx) => {
     if (part.startsWith("**") && part.endsWith("**") && part.length > 4) {
       return (
         <strong key={idx} className="font-bold text-slate-900">
           {part.slice(2, -2)}
         </strong>
+      );
+    }
+    if (part.startsWith("*") && part.endsWith("*") && part.length > 2 && !part.startsWith("**")) {
+      return (
+        <em key={idx} className="italic text-slate-600">
+          {part.slice(1, -1)}
+        </em>
       );
     }
     if (part.startsWith("`") && part.endsWith("`") && part.length > 2) {
@@ -148,17 +155,33 @@ function renderSimpleMarkdown(md: string) {
       }
       continue;
     }
-    if (!line.trim()) {
+    const trimmed = line.trim();
+    if (!trimmed) {
       i++;
       continue;
     }
-    if (line.trim().startsWith("**") && line.trim().endsWith("**") && line.trim().indexOf("**", 2) === line.trim().length - 2) {
+    if (/^-{3,}$/.test(trimmed)) {
+      blocks.push(<hr key={`hr-${i}`} className="my-3 border-slate-200" />);
+    } else if (/^#{1,4}\s+/.test(trimmed)) {
+      const headingText = trimmed.replace(/^#{1,4}\s+/, "");
+      const isSub = trimmed.startsWith("#### ");
       blocks.push(
-        <h4 key={`h-${i}`} className="text-sm sm:text-base font-black text-slate-900 mt-3 mb-1">
-          {line.trim().slice(2, -2)}
+        <h4
+          key={`mh-${i}`}
+          className={`${
+            isSub ? "text-xs sm:text-sm font-extrabold text-slate-800" : "text-sm sm:text-base font-black text-slate-900"
+          } mt-3 mb-1`}
+        >
+          {renderInlineMarkdown(headingText)}
         </h4>
       );
-    } else if (line.trim().startsWith("- ")) {
+    } else if (trimmed.startsWith("**") && trimmed.endsWith("**") && trimmed.indexOf("**", 2) === trimmed.length - 2) {
+      blocks.push(
+        <h4 key={`h-${i}`} className="text-sm sm:text-base font-black text-slate-900 mt-3 mb-1">
+          {trimmed.slice(2, -2)}
+        </h4>
+      );
+    } else if (trimmed.startsWith("- ")) {
       const indent = line.startsWith("  - ");
       blocks.push(
         <div
@@ -168,7 +191,7 @@ function renderSimpleMarkdown(md: string) {
           }`}
         >
           <span className="text-amber-600 font-bold mt-0.5">•</span>
-          <span>{renderInlineMarkdown(line.trim().slice(2))}</span>
+          <span>{renderInlineMarkdown(trimmed.slice(2))}</span>
         </div>
       );
     } else {

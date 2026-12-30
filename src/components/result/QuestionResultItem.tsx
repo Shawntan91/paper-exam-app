@@ -144,17 +144,18 @@ export const QuestionResultItem: React.FC<QuestionResultItemProps> = ({
       .map((p) => p.trim())
       .filter(Boolean);
 
-    // For IELTS section-matching / heading-matching questions, restrict search pool strictly to the TRUE target section A–H!
+    // For IELTS section-matching / heading-matching questions, restrict search pool strictly to the TRUE target section A–I!
     let sectionSearchPool: string | null = null;
+    let targetSectionLetter: string | null = null;
     if (parsedPassage?.hasExplicitSections) {
-      let targetSectionLetter: string | null = null;
       if (
-        question.questionType?.includes("段落信息匹配") &&
-        /^[A-H]$/.test(cleanStandardAnswer)
+        (question.questionType?.includes("段落信息匹配") ||
+          /Which (?:section|paragraph) contains/i.test(stemClean)) &&
+        /^[A-I]$/.test(cleanStandardAnswer)
       ) {
         targetSectionLetter = cleanStandardAnswer;
       } else {
-        const secM = stemClean.match(/(?:Section\s*\/\s*Paragraph|Section|Paragraph)\s+([A-H])\b/i);
+        const secM = stemClean.match(/(?:Section\s*\/\s*Paragraph|Section|Paragraph)\s+([A-I])\b/i);
         if (secM) targetSectionLetter = secM[1].toUpperCase();
       }
       if (targetSectionLetter) {
@@ -198,6 +199,14 @@ export const QuestionResultItem: React.FC<QuestionResultItemProps> = ({
         bestScore = score;
         bestSent = sent;
       }
+    }
+    // If strictly locked to a verified IELTS Section (A–I) and paraphrased wording yielded score=0,
+    // use the opening sentence of that true section rather than returning empty or citing another section.
+    if (!bestSent && sectionSearchPool && sentences.length > 0) {
+      bestSent = sentences[0];
+    }
+    if (bestSent && sectionSearchPool && targetSectionLetter) {
+      return `[Section ${targetSectionLetter}] ${bestSent}`;
     }
     return bestSent || "";
   }, [question, examId, examTitle, parsedPassage, cleanStandardAnswer]);
