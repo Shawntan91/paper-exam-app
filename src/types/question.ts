@@ -1,4 +1,4 @@
-export type OptionKey = "A" | "B" | "C" | "D" | "E" | "F" | "G" | "H";
+export type OptionKey = "A" | "B" | "C" | "D" | "E" | "F" | "G" | "H" | "I" | "J";
 export type QuestionType = "single_choice" | "multiple_choice" | "fill_in_blank";
 
 export interface Question {

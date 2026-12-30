@@ -41,12 +41,13 @@ export const IeltsQuestionPane: React.FC<IeltsQuestionPaneProps> = ({
   fontSize,
   passageQuestionRangeText,
 }) => {
-  const ALL_OPTION_KEYS: OptionKey[] = ["A", "B", "C", "D", "E", "F", "G", "H"];
+  const ALL_OPTION_KEYS: OptionKey[] = ["A", "B", "C", "D", "E", "F", "G", "H", "I", "J"];
   const optionKeys: OptionKey[] = ALL_OPTION_KEYS.filter((k) => {
     const val = question.options[k];
     return val !== undefined && val !== null && val.trim() !== "";
   });
   const isMulti = question.type === "multiple_choice";
+  const isFillBlank = question.type === "fill_in_blank";
   const selectedArray = selectedAnswer ? selectedAnswer.split("") : [];
 
   const handleOptionClick = (key: OptionKey) => {
@@ -97,13 +98,17 @@ export const IeltsQuestionPane: React.FC<IeltsQuestionPaneProps> = ({
               <span className="text-[11px] font-bold text-amber-700 bg-amber-100/80 border border-amber-300 px-2 py-0.5 rounded-md">
                 完形填空（选择最佳词汇填入文中空格）
               </span>
+            ) : isFillBlank ? (
+              <span className="text-[11px] font-bold text-teal-700 bg-teal-100/80 border border-teal-300 px-2 py-0.5 rounded-md">
+                填空题（请根据原文作答）
+              </span>
             ) : isMulti ? (
               <span className="text-[11px] font-bold text-purple-700 bg-purple-100 px-2 py-0.5 rounded-full">
                 多项选择题（请选择两个或多个正确选项）
               </span>
             ) : (
               <span className="text-[11px] text-slate-500 font-medium">
-                单项选择题：请在 <strong>{optionKeys.length > 4 ? "A、B、C、D、E" : "A、B、C、D"}</strong> 中选出最佳选项
+                单项选择题：请在 <strong>{optionKeys.join("、")}</strong> 中选出最佳选项
               </span>
             )}
           </div>
@@ -169,7 +174,36 @@ export const IeltsQuestionPane: React.FC<IeltsQuestionPaneProps> = ({
             </div>
           )}
 
-          {/* Options */}
+          {/* Options or Fill-in-the-blank Input */}
+          {isFillBlank ? (
+            <div className="pt-2 space-y-2.5">
+              <label className="block text-xs font-bold text-slate-600">
+                请输入第 {question.number} 题答案（大小写不敏感）：
+              </label>
+              <input
+                type="text"
+                value={selectedAnswer}
+                onChange={(e) => onSelectAnswer(e.target.value)}
+                placeholder={`输入第 ${question.number} 空答案...`}
+                autoComplete="off"
+                spellCheck={false}
+                className={`w-full px-4 py-3.5 rounded-xl border-2 text-base font-medium outline-none transition ${
+                  theme === "inverted"
+                    ? "bg-[#1a1d1f] border-slate-600 text-slate-100 focus:border-blue-400"
+                    : theme === "yellow-black"
+                    ? "bg-[#fffff0] border-black text-black focus:border-amber-700"
+                    : theme === "sepia"
+                    ? "bg-[#fdf6e7] border-[#cbb28a] text-[#433422] focus:border-amber-700"
+                    : "bg-slate-50 border-slate-300 text-slate-900 focus:bg-white focus:border-teal-600 focus:ring-2 focus:ring-teal-100"
+                }`}
+              />
+              {selectedAnswer.trim() && (
+                <div className="text-xs text-teal-700 font-medium">
+                  已填写：<strong className="font-mono">{selectedAnswer}</strong>
+                </div>
+              )}
+            </div>
+          ) : (
           <div className="space-y-3 pt-2">
             {optionKeys.map((key) => {
               const optText = question.options[key];
@@ -212,6 +246,7 @@ export const IeltsQuestionPane: React.FC<IeltsQuestionPaneProps> = ({
               );
             })}
           </div>
+          )}
 
           {isMulti && (
             <div className="mt-4 text-xs text-purple-700 bg-purple-50/60 p-2.5 rounded-xl border border-purple-200 flex items-center justify-between">

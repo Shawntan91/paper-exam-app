@@ -636,6 +636,7 @@ export function saveExamResult(
 export type ExamSubjectCategory =
   | "english1"
   | "english2"
+  | "ielts"
   | "gmat"
   | "suda858"
   | "math"
@@ -1222,7 +1223,7 @@ export function loadExamResult(id: string): ExamResult | null {
   }
   const subj = classifyExamSubject(id);
   const allNamespaces: ExamSubject[] = Array.from(
-    new Set<ExamSubject>([subj, "suda858", "english1", "english2", "math", "xutao", "gmat", "custom"])
+    new Set<ExamSubject>([subj, "suda858", "english1", "english2", "ielts", "math", "xutao", "gmat", "custom"])
   );
   const candidateKeys = [
     ...allNamespaces.map((ns) => getResultStorageKey(ns, id)),

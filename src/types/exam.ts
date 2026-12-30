@@ -6,6 +6,7 @@ export type ExamSubject =
   | "suda858"
   | "english1"
   | "english2"
+  | "ielts"
   | "math"
   | "xutao"
   | "xiaoba"

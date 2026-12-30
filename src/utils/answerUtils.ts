@@ -12,7 +12,7 @@ export function canonicalChoiceAnswer(ans?: string | null): string {
   if (!ans) return "";
   return ans
     .toUpperCase()
-    .replace(/[^A-H]/g, "")
+    .replace(/[^A-J]/g, "")
     .split("")
     .sort()
     .join("");
@@ -73,16 +73,29 @@ export function isFillBlankAnswerMatch(userAns?: string | null, targetAns?: stri
   const rawTarget = (targetAns || "").trim();
   if (!rawTarget) return false;
 
-  // Support alternative answers annotated with `或` / `or`
-  const alternatives = rawTarget
-    .split(/\s*(?:或|\bor\b)\s*/i)
-    .map((part) => normalizeFillBlankAnswer(part))
+  // Support alternative answers annotated with `或` / `or` / ` / ` (spaced slash for IELTS variants like "labour / labor")
+  const rawAlts = rawTarget
+    .split(/\s*(?:或|\bor\b)\s*|\s+\/\s+/i)
+    .map((part) => part.trim())
     .filter(Boolean);
 
-  if (alternatives.includes(normUser)) {
-    return true;
+  const candidates = new Set<string>();
+  candidates.add(normalizeFillBlankAnswer(rawTarget));
+  for (const part of rawAlts) {
+    // Full text without parentheses (e.g. "(food) consumption" -> "foodconsumption")
+    candidates.add(normalizeFillBlankAnswer(part.replace(/[()]/g, "")));
+    // Text with optional parenthetical segments stripped (e.g. "(food) consumption" -> "consumption")
+    const strippedOpt = part.replace(/\([^)]*\)/g, "").trim();
+    if (strippedOpt) candidates.add(normalizeFillBlankAnswer(strippedOpt));
+    // Handle IELTS singular/plural shortcut like "railway(s)" / "plant(s)"
+    candidates.add(normalizeFillBlankAnswer(part));
+    // Ignore hyphens/apostrophes variant for IELTS words like "car (-) sharing" / "orang-utan"
+    const noHyphen = part.replace(/[()]/g, "").replace(/[-–']/g, "");
+    if (noHyphen) candidates.add(normalizeFillBlankAnswer(noHyphen));
   }
-  return normUser === normalizeFillBlankAnswer(rawTarget);
+
+  const userNoHyphen = normUser.replace(/[-–']/g, "");
+  return candidates.has(normUser) || (Boolean(userNoHyphen) && candidates.has(userNoHyphen));
 }
 
 export function isQuestionAnswerMatch(

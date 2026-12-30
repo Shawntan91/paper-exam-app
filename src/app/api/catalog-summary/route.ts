@@ -21,6 +21,14 @@ export interface CatalogSummary {
     minYear: number;
     maxYear: number;
   };
+  ielts: {
+    books: number;
+    sets: number;
+    passages: number;
+    questions: number;
+    minBook: number;
+    maxBook: number;
+  };
   gmat: {
     days: number;
     articles: number;
@@ -59,6 +67,8 @@ export async function GET() {
   const xiaosi = loadJsonCached<any[]>("xiaosiExams.json") || [];
   const predict = loadJsonCached<any[]>("politicsPredictExams.json") || [];
   const suda858 = loadJsonCached<any[]>("suda858Exams.json") || [];
+  const ielts = loadJsonCached<any[]>("ieltsReadingExams.json") || [];
+  const ieltsBooks = Array.from(new Set(ielts.map((x) => Number(x.book)).filter((b) => b > 0)));
 
   const e1Years = e1.map((x) => Number(x.year)).filter((y) => y > 0);
   const e1Questions = e1.reduce(
@@ -88,7 +98,7 @@ export async function GET() {
   }
 
   const summary: CatalogSummary = {
-    englishTotalSets: e1.length + e2.length + gmat.length,
+    englishTotalSets: e1.length + e2.length + gmat.length + ielts.length,
     english1: {
       sets: e1.length,
       questions: e1Questions,
@@ -106,6 +116,14 @@ export async function GET() {
       fullQuestions: countQs(e2Full),
       minYear: e2Years.length > 0 ? Math.min(...e2Years) : 2010,
       maxYear: e2Years.length > 0 ? Math.max(...e2Years) : 2021,
+    },
+    ielts: {
+      books: ieltsBooks.length,
+      sets: ielts.length,
+      passages: ielts.length * 3,
+      questions: countQs(ielts),
+      minBook: ieltsBooks.length > 0 ? Math.min(...ieltsBooks) : 15,
+      maxBook: ieltsBooks.length > 0 ? Math.max(...ieltsBooks) : 21,
     },
     gmat: {
       days: gmat.length,

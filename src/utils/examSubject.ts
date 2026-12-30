@@ -20,7 +20,7 @@ export function isBuiltinExamId(idOrKey?: string): boolean {
   if (!idOrKey) return false;
   const clean = idOrKey
     .replace(/^paper_(?:exam|result)_/, "")
-    .replace(/^(?:suda858|english1|english2|math|xutao|gmat|custom)_/, "")
+    .replace(/^(?:suda858|english1|english2|ielts|math|xutao|gmat|custom)_/, "")
     .toLowerCase();
   return BUILTIN_EXAM_PREFIXES.some((prefix) => clean.startsWith(prefix));
 }
@@ -35,10 +35,14 @@ export function classifyExamSubject(
 
   // Check explicit namespace prefixes first (`paper_result_<subject>_<id>` or `<kind>-<subject>-...`)
   const nsMatch = `${id || ""} ${storageKey || ""}`.match(
-    /(?:^|paper_(?:result|exam)_|custom-|retest-)(suda858|english1|english2|math|xutao|gmat)(?:[_-]|$)/i
+    /(?:^|paper_(?:result|exam)_|custom-|retest-)(suda858|english1|english2|ielts|math|xutao|gmat)(?:[_-]|$)/i
   );
   if (nsMatch) {
     return nsMatch[1].toLowerCase() as ExamSubject;
+  }
+
+  if (s.includes("ielts-reading") || s.includes("剑桥雅思") || s.includes("雅思阅读")) {
+    return "ielts";
   }
 
   if (
@@ -144,7 +148,7 @@ export function getResultStorageKey(subject: ExamSubject, examId: string): strin
 
 export function stripResultPrefixAndNamespace(storageKey: string): string {
   const noPrefix = storageKey.replace(/^paper_result_/, "");
-  return noPrefix.replace(/^(suda858|english1|english2|math|xutao|gmat|custom)_/, "");
+  return noPrefix.replace(/^(suda858|english1|english2|ielts|math|xutao|gmat|custom)_/, "");
 }
 
 export function getBuiltinExamApiUrl(examId: string): string | null {
@@ -170,6 +174,9 @@ export function getBuiltinExamApiUrl(examId: string): string | null {
   }
   if (clean.startsWith("math2027-")) {
     return `/api/math2027?id=${encodeURIComponent(examId)}`;
+  }
+  if (clean.startsWith("ielts-reading-")) {
+    return `/api/ielts-reading?id=${encodeURIComponent(examId)}`;
   }
   if (clean.startsWith("english2-") || clean.startsWith("ielts-english2")) {
     return `/api/english2-mutual?id=${encodeURIComponent(examId.replace(/^ielts-/, ""))}`;

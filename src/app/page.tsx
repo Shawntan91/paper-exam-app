@@ -58,7 +58,7 @@ import {
 } from "lucide-react";
 
 export type HomeSubjectTab = "english" | "math" | "politics" | "suda858" | "recents";
-export type EnglishSubTab = "english1" | "english2" | "gmat" | "vocab";
+export type EnglishSubTab = "english1" | "english2" | "ielts" | "gmat" | "vocab";
 
 export default function HomePage() {
   const router = useRouter();
@@ -82,6 +82,10 @@ export default function HomePage() {
   const [importingAllEnglish2, setImportingAllEnglish2] = useState(false);
   const [english2Exams, setEnglish2Exams] = useState<any[]>([]);
   const [english2Tab, setEnglish2Tab] = useState<"all" | "cloze" | "reading" | "full">("all");
+  const [ieltsExams, setIeltsExams] = useState<any[]>([]);
+  const [ieltsBookFilter, setIeltsBookFilter] = useState<number | "all">("all");
+  const [loadingIelts, setLoadingIelts] = useState<string | null>(null);
+  const [importingAllIelts, setImportingAllIelts] = useState(false);
   const [catalogSummary, setCatalogSummary] = useState({
     englishTotalSets: 56,
     english1: { sets: 18, questions: 810, minYear: 2010, maxYear: 2027 },
@@ -98,6 +102,7 @@ export default function HomePage() {
       maxYear: 2021,
     },
     gmat: { days: 23, articles: 23, logicQuestions: 115, readingQuestions: 79, questions: 194 },
+    ielts: { books: 7, sets: 28, passages: 84, questions: 1099, minBook: 15, maxBook: 21 },
     politics: { sets: 28 },
   });
   const [toastMsg, setToastMsg] = useState<string | null>(null);
@@ -316,7 +321,7 @@ export default function HomePage() {
       }
 
       const savedEngSub = localStorage.getItem("paper_exam_english_subtab");
-      if (savedEngSub && ["english1", "english2", "gmat", "vocab"].includes(savedEngSub)) {
+      if (savedEngSub && ["english1", "english2", "ielts", "gmat", "vocab"].includes(savedEngSub)) {
         setEnglishSubTab(savedEngSub as EnglishSubTab);
       }
     }
@@ -328,6 +333,13 @@ export default function HomePage() {
       })
       .catch((err) => console.error("Failed to load english2 summary", err));
 
+    fetch("/api/ielts-reading?list=true")
+      .then((res) => res.json())
+      .then((data) => {
+        if (data.exams) setIeltsExams(data.exams);
+      })
+      .catch((err) => console.error("Failed to load ielts reading summary", err));
+
     fetch("/api/catalog-summary")
       .then((res) => (res.ok ? res.json() : null))
       .then((data) => {
@@ -337,6 +349,7 @@ export default function HomePage() {
             english1: data.english1,
             english2: data.english2,
             gmat: data.gmat,
+            ielts: data.ielts || { books: 7, sets: 28, passages: 84, questions: 1099, minBook: 15, maxBook: 21 },
             politics: data.politics ? { sets: data.politics.sets } : { sets: 28 },
           });
         }
@@ -665,6 +678,98 @@ export default function HomePage() {
       showToast(e.message || "导入失败");
     } finally {
       setImportingAllEnglish2(false);
+    }
+  };
+
+  const handleStartIeltsReading = async (
+    examItem: any,
+    mode: "exam" | "review",
+    opts?: { forceRestart?: boolean }
+  ) => {
+    setLoadingIelts(examItem.id);
+    try {
+      const res = await fetch(`/api/ielts-reading?id=${encodeURIComponent(examItem.id)}`);
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "获取雅思阅读试卷失败");
+
+      saveDraftExam({
+        id: data.id,
+        subject: "ielts",
+        source: "builtin",
+        title: data.title,
+        questions: data.questions,
+        originalFileName: `${data.title}.md`,
+        answerMode: "official",
+      });
+
+      if (mode === "review") {
+        router.push("/review");
+        return;
+      }
+
+      const activeExam: Exam = {
+        id: data.id,
+        subject: "ielts",
+        source: "builtin",
+        title: data.title,
+        questions: data.questions,
+        duration: data.duration || 3600,
+        startTime: Date.now(),
+        answers: {},
+        markedQuestions: [],
+        currentQuestion: 0,
+        status: "in_progress",
+        answerMode: "official",
+        settings: {
+          title: data.title,
+          questionCount: data.questions.length,
+          durationMinutes: Math.round((data.duration || 3600) / 60),
+          allowPrev: true,
+          allowMark: true,
+          autoSubmit: true,
+          shuffleQuestions: false,
+          shuffleOptions: false,
+          answerMode: "official",
+        },
+      };
+
+      saveActiveExam(activeExam, { forceReset: opts?.forceRestart });
+      router.push(`/exam/${data.id}`);
+    } catch (e: any) {
+      console.error("Failed to start IELTS reading exam", e);
+      showToast(e.message || "开考失败，请重试");
+    } finally {
+      setLoadingIelts(null);
+    }
+  };
+
+  const handleImportAllIelts = async () => {
+    setImportingAllIelts(true);
+    try {
+      const res = await fetch("/api/ielts-reading?all=true");
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "获取雅思阅读题库失败");
+
+      const batch = data.exams.map((exam: any) => ({
+        id: exam.id,
+        subject: "ielts" as const,
+        source: "builtin" as const,
+        title: exam.title,
+        questionCount: exam.questions.length,
+        createdAt: Date.now(),
+        status: "ready" as const,
+        answerMode: "official" as const,
+        questions: exam.questions,
+      }));
+
+      importBatchExamsToRecents(batch);
+      setRecents(getRecentExams());
+      showToast(`🎉 已将 ${batch.length} 套剑桥雅思阅读真题（剑15–21）存入我的题库！`);
+    } catch (e: any) {
+      console.error("Failed to import all IELTS exams", e);
+      showToast(e.message || "导入失败");
+    } finally {
+      setImportingAllIelts(false);
     }
   };
 
@@ -1153,7 +1258,7 @@ export default function HomePage() {
       const idLower = item.id.toLowerCase();
 
       if (recentsFilterSubject === "english") {
-        return titleLower.includes("英语") || idLower.includes("english") || idLower.includes("gmat");
+        return titleLower.includes("英语") || titleLower.includes("雅思") || idLower.includes("english") || idLower.includes("gmat") || idLower.includes("ielts");
       }
       if (recentsFilterSubject === "math") {
         return titleLower.includes("数学") || idLower.includes("math");
@@ -1478,6 +1583,19 @@ export default function HomePage() {
                 <span>
                   英语（二）精选互刷 ({catalogSummary.english2.sets}套·{catalogSummary.english2.questions}题)
                 </span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => handleSelectEnglishSubTab("ielts")}
+                className={`px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-bold transition cursor-pointer flex items-center gap-1.5 ${
+                  englishSubTab === "ielts"
+                    ? "bg-white text-rose-900 shadow-sm border border-rose-200"
+                    : "text-slate-600 hover:text-rose-700"
+                }`}
+              >
+                <Globe className="w-3.5 h-3.5 text-rose-600" />
+                <span>雅思阅读 剑{catalogSummary.ielts.minBook}–{catalogSummary.ielts.maxBook} ({catalogSummary.ielts.sets}套)</span>
               </button>
 
               <button
@@ -1948,6 +2066,196 @@ export default function HomePage() {
                               <button
                                 type="button"
                                 onClick={() => handleStartEnglish2(item, "review")}
+                                disabled={isLoading}
+                                className="py-1.5 px-1 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg text-xs font-medium text-center transition cursor-pointer"
+                              >
+                                审题
+                              </button>
+                            </div>
+                          )}
+                        </div>
+                      );
+                    })}
+                </div>
+              </div>
+            )}
+
+            {/* Sub-tab 2.5: 剑桥雅思阅读 (剑15–21) */}
+            {englishSubTab === "ielts" && (
+              <div className="bg-gradient-to-br from-rose-50/70 via-white to-amber-50/40 border-2 border-rose-200/90 rounded-3xl p-6 sm:p-7 shadow-sm">
+                <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 mb-6 pb-5 border-b border-rose-100">
+                  <div className="min-w-0 flex-1">
+                    <div className="flex items-center gap-2 mb-2 flex-wrap">
+                      <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-rose-600 text-white text-[11px] font-bold tracking-wide shadow-sm">
+                        <Globe className="w-3.5 h-3.5" />
+                        Cambridge IELTS Academic Reading
+                      </span>
+                      <span className="text-xs font-bold text-rose-800 bg-rose-100/80 px-2.5 py-0.5 rounded-md border border-rose-200">
+                        剑{catalogSummary.ielts.minBook}–{catalogSummary.ielts.maxBook} 共 {catalogSummary.ielts.books} 本 · {catalogSummary.ielts.sets} 套 · {catalogSummary.ielts.passages} 篇（全部免费开放）
+                      </span>
+                    </div>
+                    <h3 className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight flex items-center gap-2">
+                      <BookOpen className="w-6 h-6 text-rose-600 flex-shrink-0" />
+                      <span>剑桥雅思真题阅读分屏机考库（剑15–21）</span>
+                    </h3>
+                    <p className="text-xs sm:text-sm text-slate-600 mt-1.5 leading-relaxed">
+                      完整收录剑 15–21 全部 Academic 阅读真题（每套 3 篇 · 满分 40 分 · 60 分钟），涵盖单选、多选（选两项）、T/F/NG、Y/N/NG、段落/标题/人物匹配、选词填空与笔记/表格/摘要填空，默认以雅思双栏分屏界面开考并支持高亮划词与错题沉淀。
+                    </p>
+                  </div>
+
+                  <div className="flex items-center gap-2.5 shrink-0 self-start lg:self-center">
+                    <button
+                      type="button"
+                      onClick={handleImportAllIelts}
+                      disabled={importingAllIelts}
+                      className="inline-flex items-center gap-2 px-4 py-2.5 bg-rose-600 hover:bg-rose-700 active:bg-rose-800 text-white rounded-xl text-xs sm:text-sm font-bold transition shadow-sm hover:shadow cursor-pointer disabled:opacity-50"
+                    >
+                      <Download className="w-4 h-4" />
+                      <span>
+                        {importingAllIelts
+                          ? "正在导入..."
+                          : `一键存入我的题库 (全${catalogSummary.ielts.sets}套)`}
+                      </span>
+                    </button>
+                  </div>
+                </div>
+
+                {/* Book Filter Pills */}
+                <div className="flex items-center gap-1.5 mb-6 p-1.5 bg-rose-50/80 rounded-2xl w-fit flex-wrap border border-rose-100">
+                  <button
+                    type="button"
+                    onClick={() => setIeltsBookFilter("all")}
+                    className={`px-3 py-1.5 rounded-xl text-xs font-bold transition cursor-pointer ${
+                      ieltsBookFilter === "all" ? "bg-white text-rose-900 shadow-sm" : "text-slate-600 hover:text-rose-700"
+                    }`}
+                  >
+                    全部 {catalogSummary.ielts.sets} 套
+                  </button>
+                  {[15, 16, 17, 18, 19, 20, 21].map((bk) => (
+                    <button
+                      key={bk}
+                      type="button"
+                      onClick={() => setIeltsBookFilter(bk)}
+                      className={`px-3 py-1.5 rounded-xl text-xs font-bold transition cursor-pointer ${
+                        ieltsBookFilter === bk ? "bg-white text-rose-900 shadow-sm" : "text-slate-600 hover:text-rose-700"
+                      }`}
+                    >
+                      剑 {bk}
+                    </button>
+                  ))}
+                </div>
+
+                {/* IELTS Reading Grid */}
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+                  {ieltsExams
+                    .filter((item) => ieltsBookFilter === "all" || item.book === ieltsBookFilter)
+                    .map((item) => {
+                      const isLoading = loadingIelts === item.id;
+                      const badge = getExamBadgeStatus(item.id);
+                      const isSubmitted = badge?.type === "submitted";
+                      const isInProgress = badge?.type === "in_progress";
+
+                      return (
+                        <div
+                          key={item.id}
+                          className={`rounded-2xl p-4 border transition-all flex flex-col justify-between ${
+                            isSubmitted
+                              ? "bg-gradient-to-b from-emerald-50/80 via-white to-emerald-50/30 border-emerald-300 ring-1 ring-emerald-300/60 shadow-xs"
+                              : isInProgress
+                              ? "bg-gradient-to-b from-blue-50/70 to-white border-blue-300 ring-1 ring-blue-300/60 shadow-xs"
+                              : "bg-white/95 border-rose-100 hover:border-rose-300 shadow-2xs hover:shadow-sm"
+                          }`}
+                        >
+                          <div>
+                            <div className="flex items-center justify-between gap-1 mb-2">
+                              <span className="px-2 py-0.5 rounded text-[10px] font-black bg-rose-100 text-rose-800 border border-rose-200">
+                                剑 {item.book} · Test {item.testNumber}
+                              </span>
+                              {isSubmitted ? (
+                                <span className="text-[10px] font-bold text-emerald-800 bg-emerald-100 px-2 py-0.5 rounded-full border border-emerald-300 flex items-center gap-1">
+                                  <CheckCircle2 className="w-3 h-3 text-emerald-600" />
+                                  <span>{badge.label}</span>
+                                </span>
+                              ) : isInProgress ? (
+                                <span className="text-[10px] font-bold text-blue-800 bg-blue-100 px-2 py-0.5 rounded-full border border-blue-300 flex items-center gap-1">
+                                  <span className="w-1.5 h-1.5 rounded-full bg-blue-500 animate-pulse" />
+                                  <span>{badge.label}</span>
+                                </span>
+                              ) : (
+                                <span className="text-[10px] font-bold text-slate-500 bg-slate-100 px-1.5 py-0.5 rounded">
+                                  3篇 · 40分
+                                </span>
+                              )}
+                            </div>
+
+                            <h4 className="text-sm font-bold text-slate-900 leading-snug line-clamp-1 mb-1">
+                              {item.title}
+                            </h4>
+                            <p className="text-[11px] text-slate-500 leading-normal line-clamp-2 mb-3">
+                              {item.subtitle}
+                            </p>
+                          </div>
+
+                          {isSubmitted ? (
+                            <div className="grid grid-cols-2 gap-1.5 pt-2 border-t border-emerald-200/70">
+                              <Link
+                                href={`/result/${badge?.summary?.resultExamId || item.id}`}
+                                className="py-1.5 px-1 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-xs font-bold text-center transition flex items-center justify-center gap-0.5 cursor-pointer"
+                              >
+                                <FileCheck2 className="w-3 h-3" />
+                                <span>看成绩</span>
+                              </Link>
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  confirmRetakeExam(
+                                    item.title,
+                                    "该套雅思阅读上次提交成绩将重置覆盖",
+                                    () => handleStartIeltsReading(item, "exam", { forceRestart: true })
+                                  )
+                                }
+                                disabled={isLoading}
+                                className="py-1.5 px-1 bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 rounded-lg text-xs font-bold text-center transition cursor-pointer"
+                              >
+                                重测
+                              </button>
+                            </div>
+                          ) : isInProgress ? (
+                            <div className="grid grid-cols-2 gap-1.5 pt-2 border-t border-blue-200/70">
+                              <Link
+                                href={`/exam/${item.id}`}
+                                className="py-1.5 px-1 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-xs font-bold text-center transition flex items-center justify-center gap-0.5 cursor-pointer"
+                              >
+                                <span>继续答题</span>
+                                <ChevronRight className="w-3 h-3" />
+                              </Link>
+                              <button
+                                type="button"
+                                onClick={() => handleStartIeltsReading(item, "review")}
+                                disabled={isLoading}
+                                className="py-1.5 px-1 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg text-xs font-medium text-center transition cursor-pointer"
+                              >
+                                审题
+                              </button>
+                            </div>
+                          ) : (
+                            <div className="grid grid-cols-2 gap-1.5 pt-2 border-t border-slate-100">
+                              <button
+                                type="button"
+                                onClick={() => handleStartIeltsReading(item, "exam")}
+                                disabled={isLoading}
+                                className="py-1.5 px-1 bg-rose-600 hover:bg-rose-700 text-white rounded-lg text-xs font-bold text-center transition flex items-center justify-center gap-0.5 cursor-pointer disabled:opacity-50"
+                              >
+                                {isLoading ? "..." : (
+                                  <>
+                                    <span>分屏开考</span>
+                                    <ChevronRight className="w-3 h-3" />
+                                  </>
+                                )}
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => handleStartIeltsReading(item, "review")}
                                 disabled={isLoading}
                                 className="py-1.5 px-1 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg text-xs font-medium text-center transition cursor-pointer"
                               >

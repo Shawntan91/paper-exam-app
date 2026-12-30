@@ -303,6 +303,7 @@ function getSubjectDisplayLabel(subject: ExamSubject, title: string, examId: str
   if (subject === "xutao") return "考研政治";
   if (subject === "suda858") return "858材料学";
   if (subject === "math") return "考研数学";
+  if (subject === "ielts") return "雅思阅读";
   if (subject === "english1" || subject === "english2" || subject === "gmat") return "考研英语";
   return "综合与其他";
 }
