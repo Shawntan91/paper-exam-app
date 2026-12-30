@@ -224,6 +224,14 @@ export function getDailyRecord(dateStr?: string): DailyStudyRecord {
  */
 export function detectSubject(titleOrId: string): string {
   const s = titleOrId.toLowerCase();
+  if (
+    s.includes("ielts-reading") ||
+    s.includes("ielts-listening") ||
+    s.includes("剑桥雅思") ||
+    s.includes("雅思")
+  ) {
+    return "剑桥雅思";
+  }
   if (s.includes("英语") || s.includes("english") || s.includes("gmat") || s.includes("ielts")) {
     return "考研英语";
   }
@@ -551,6 +559,7 @@ export function getWeeklyReport(weekOffset = 0): WeeklyReportData {
 
   // 科目拆解列表
   const SUBJECT_COLORS: Record<string, { icon: string; color: string }> = {
+    剑桥雅思: { icon: "🌍", color: "rose" },
     考研英语: { icon: "🇬🇧", color: "indigo" },
     考研数学: { icon: "📐", color: "blue" },
     考研政治: { icon: "🚩", color: "red" },

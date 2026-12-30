@@ -399,7 +399,7 @@ export default function ExamRoomPage() {
     });
   }, []);
 
-  // Answer selection: stores single choice ("A") or multi-choice ("ACD")
+  // Answer selection: stores single choice ("A"), multi-choice ("ACD"), or synced IELTS pair letters
   const handleSelectAnswer = useCallback(
     (ans: string) => {
       if (!exam) return;
@@ -410,7 +410,27 @@ export default function ExamRoomPage() {
         ...exam.answers,
       };
 
-      if (!ans || ans.trim().length === 0) {
+      if (currentQ.pairGroupId) {
+        const siblings = exam.questions
+          .filter((q) => q.pairGroupId === currentQ.pairGroupId)
+          .sort((a, b) => a.number - b.number);
+        const maxSel = currentQ.maxSelections || siblings.length;
+        const letters = Array.from(
+          new Set(
+            ans
+              .toUpperCase()
+              .replace(/[^A-K]/g, "")
+              .split("")
+              .filter(Boolean)
+          )
+        )
+          .sort()
+          .slice(0, maxSel);
+        siblings.forEach((sq, idx) => {
+          if (letters[idx]) nextAnswers[sq.id] = letters[idx];
+          else delete nextAnswers[sq.id];
+        });
+      } else if (!ans || ans.trim().length === 0) {
         delete nextAnswers[currentQ.id];
       } else {
         nextAnswers[currentQ.id] = ans;
@@ -719,7 +739,20 @@ export default function ExamRoomPage() {
               {currentQ ? (
                 <ExamQuestionCard
                   question={currentQ}
-                  selectedAnswer={exam.answers[currentQ.id]}
+                  selectedAnswer={
+                    currentQ.pairGroupId
+                      ? Array.from(
+                          new Set(
+                            exam.questions
+                              .filter((sq) => sq.pairGroupId === currentQ.pairGroupId)
+                              .flatMap((sq) => (exam.answers[sq.id] || "").toUpperCase().split(""))
+                              .filter((c) => /[A-K]/.test(c))
+                          )
+                        )
+                          .sort()
+                          .join("")
+                      : exam.answers[currentQ.id]
+                  }
                   isMarked={exam.markedQuestions.includes(currentQ.id)}
                   onSelectAnswer={handleSelectAnswer}
                   onToggleMark={handleToggleMark}

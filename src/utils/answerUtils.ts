@@ -12,10 +12,116 @@ export function canonicalChoiceAnswer(ans?: string | null): string {
   if (!ans) return "";
   return ans
     .toUpperCase()
-    .replace(/[^A-J]/g, "")
+    .replace(/[^A-K]/g, "")
     .split("")
     .sort()
     .join("");
+}
+
+export function estimateIeltsReadingBand(score: number): string {
+  if (score >= 39) return "9.0";
+  if (score >= 37) return "8.5";
+  if (score >= 35) return "8.0";
+  if (score >= 33) return "7.5";
+  if (score >= 30) return "7.0";
+  if (score >= 27) return "6.5";
+  if (score >= 23) return "6.0";
+  if (score >= 19) return "5.5";
+  if (score >= 15) return "5.0";
+  if (score >= 13) return "4.5";
+  if (score >= 10) return "4.0";
+  if (score >= 8) return "3.5";
+  if (score >= 6) return "3.0";
+  if (score >= 4) return "2.5";
+  return "<2.5";
+}
+
+export function estimateIeltsListeningBand(score: number): string {
+  if (score >= 39) return "9.0";
+  if (score >= 37) return "8.5";
+  if (score >= 35) return "8.0";
+  if (score >= 32) return "7.5";
+  if (score >= 30) return "7.0";
+  if (score >= 26) return "6.5";
+  if (score >= 23) return "6.0";
+  if (score >= 18) return "5.5";
+  if (score >= 16) return "5.0";
+  if (score >= 13) return "4.5";
+  if (score >= 10) return "4.0";
+  if (score >= 8) return "3.5";
+  if (score >= 6) return "3.0";
+  if (score >= 4) return "2.5";
+  return "<2.5";
+}
+
+export interface PairedSlotGrade {
+  userAnswer?: string;
+  effectiveAnswer: string;
+  isCorrect: boolean;
+  isUnanswered: boolean;
+  pointsEarned: number;
+  maxPoints: number;
+}
+
+/**
+ * Unordered IELTS pair grading (e.g. Questions 23-24: Choose TWO letters, A-E).
+ * Each slot is worth 1 point; picking 1 right + 1 wrong awards 1/2 points regardless of order.
+ */
+export function gradePairedChoiceGroup(
+  slotIds: string[],
+  rawAnswers: Record<string, string | undefined>,
+  pairOfficialAnswers: string,
+  maxSelections = 2
+): Record<string, PairedSlotGrade> {
+  const targetLetters = Array.from(
+    new Set(canonicalChoiceAnswer(pairOfficialAnswers).split("").filter(Boolean))
+  );
+  const pickedSet = new Set<string>();
+  for (const sid of slotIds) {
+    const val = canonicalChoiceAnswer(rawAnswers[sid]);
+    for (const ch of val.split("")) {
+      if (ch && pickedSet.size < maxSelections) pickedSet.add(ch);
+    }
+  }
+  const picked = Array.from(pickedSet).sort();
+  const matched = picked.filter((c) => targetLetters.includes(c));
+  const wrong = picked.filter((c) => !targetLetters.includes(c));
+  const missing = targetLetters.filter((c) => !matched.includes(c));
+
+  const out: Record<string, PairedSlotGrade> = {};
+  slotIds.forEach((sid, idx) => {
+    if (idx < matched.length) {
+      out[sid] = {
+        userAnswer: matched[idx],
+        effectiveAnswer: matched[idx],
+        isCorrect: true,
+        isUnanswered: false,
+        pointsEarned: 1,
+        maxPoints: 1,
+      };
+    } else if (idx - matched.length < wrong.length) {
+      const wIdx = idx - matched.length;
+      out[sid] = {
+        userAnswer: wrong[wIdx],
+        effectiveAnswer: missing[wIdx] || targetLetters[idx] || targetLetters.join(""),
+        isCorrect: false,
+        isUnanswered: false,
+        pointsEarned: 0,
+        maxPoints: 1,
+      };
+    } else {
+      const mIdx = idx - matched.length;
+      out[sid] = {
+        userAnswer: undefined,
+        effectiveAnswer: missing[mIdx] || targetLetters[idx] || targetLetters.join(""),
+        isCorrect: false,
+        isUnanswered: true,
+        pointsEarned: 0,
+        maxPoints: 1,
+      };
+    }
+  });
+  return out;
 }
 
 /**

@@ -102,7 +102,7 @@ export default function HomePage() {
       maxYear: 2021,
     },
     gmat: { days: 23, articles: 23, logicQuestions: 115, readingQuestions: 79, questions: 194 },
-    ielts: { books: 7, sets: 28, passages: 84, questions: 1099, minBook: 15, maxBook: 21 },
+    ielts: { books: 7, sets: 28, passages: 84, questions: 1120, listeningSets: 28, listeningQuestions: 1120, minBook: 15, maxBook: 21 },
     politics: { sets: 28 },
   });
   const [toastMsg, setToastMsg] = useState<string | null>(null);
@@ -349,7 +349,9 @@ export default function HomePage() {
             english1: data.english1,
             english2: data.english2,
             gmat: data.gmat,
-            ielts: data.ielts || { books: 7, sets: 28, passages: 84, questions: 1099, minBook: 15, maxBook: 21 },
+            ielts: data.ielts
+              ? { listeningSets: 28, listeningQuestions: 1120, ...data.ielts }
+              : { books: 7, sets: 28, passages: 84, questions: 1120, listeningSets: 28, listeningQuestions: 1120, minBook: 15, maxBook: 21 },
             politics: data.politics ? { sets: data.politics.sets } : { sets: 28 },
           });
         }
@@ -1533,7 +1535,7 @@ export default function HomePage() {
                 <Globe className="w-4 h-4 text-rose-600" />
                 <span>雅思专区</span>
                 <span className="text-[10px] px-1.5 py-0.2 rounded-full bg-rose-600 text-white font-bold">
-                  {catalogSummary.ielts.sets}套
+                  {catalogSummary.ielts.sets + (catalogSummary.ielts.listeningSets || 0)}套
                 </span>
               </Link>
 
@@ -1601,7 +1603,7 @@ export default function HomePage() {
                 className="px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-bold transition cursor-pointer flex items-center gap-1.5 text-rose-700 hover:bg-rose-50"
               >
                 <Globe className="w-3.5 h-3.5 text-rose-600" />
-                <span>雅思专区 ({catalogSummary.ielts.sets}套) →</span>
+                <span>雅思专区 (阅读{catalogSummary.ielts.sets}+听力{catalogSummary.ielts.listeningSets || 28}) →</span>
               </Link>
 
               <button

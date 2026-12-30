@@ -100,25 +100,25 @@ export const IeltsHeader: React.FC<IeltsHeaderProps> = ({
     <header className="w-full bg-slate-900 text-white border-b border-slate-800 select-none shadow-md z-30 flex-shrink-0">
       <div className="max-w-[1920px] mx-auto px-2 sm:px-5 h-14 flex items-center justify-between gap-1.5 sm:gap-3 text-xs">
         {/* Left: Brand & Candidate Info */}
-        <div className="flex items-center gap-2 sm:gap-3 min-w-0 flex-1 overflow-hidden mr-1 sm:mr-2">
-          <div className="flex items-center gap-2 min-w-0 flex-1">
-            <span className="px-1.5 sm:px-2 py-0.5 bg-red-600 text-white font-extrabold text-[11px] sm:text-[12px] tracking-wider rounded font-mono shadow-sm flex-shrink-0 whitespace-nowrap">
-              {title.includes("GMAT")
-                ? "GMAT 英语"
-                : title.includes("英语") || title.includes("English") || title.includes("考研")
-                ? "考研英语"
-                : title.includes("858") || title.includes("材料")
-                ? "材料学858"
-                : title.includes("政治") || title.includes("徐涛")
-                ? "考研政治"
-                : title.includes("数学")
-                ? "考研数学"
-                : "全真机考"}
-            </span>
-            <span className="font-semibold text-slate-200 hidden md:inline text-xs truncate min-w-0 max-w-[140px] lg:max-w-[200px]">
-              {title || "全真机考模拟试卷"}
-            </span>
-          </div>
+        <div className="flex items-center gap-2 sm:gap-3 min-w-0 flex-1 mr-1 sm:mr-2">
+          <span className="px-2 py-0.5 bg-red-600 text-white font-extrabold text-[11px] sm:text-[12px] tracking-wider rounded font-mono shadow-sm flex-shrink-0 whitespace-nowrap">
+            {title.includes("雅思") || title.includes("IELTS")
+              ? "雅思阅读"
+              : title.includes("GMAT")
+              ? "GMAT 英语"
+              : title.includes("英语") || title.includes("English") || title.includes("考研")
+              ? "考研英语"
+              : title.includes("858") || title.includes("材料")
+              ? "材料学858"
+              : title.includes("政治") || title.includes("徐涛")
+              ? "考研政治"
+              : title.includes("数学")
+              ? "考研数学"
+              : "全真机考"}
+          </span>
+          <span className="font-semibold text-slate-200 hidden md:inline text-xs truncate min-w-0 max-w-[140px] lg:max-w-[200px]">
+            {title || "全真机考模拟试卷"}
+          </span>
 
           <div className="hidden xl:flex items-center gap-2 text-slate-400 text-[11px] border-l border-slate-800 pl-3 whitespace-nowrap min-w-0 flex-shrink overflow-hidden">
             <span className="flex-shrink-0">考生: <strong>在线考生</strong></span>

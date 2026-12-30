@@ -1,8 +1,9 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect, useMemo } from "react";
 import { Question, OptionKey } from "@/types/question";
 import MathText from "@/utils/katexRenderer";
+import { parsePassageParagraphs } from "@/utils/ieltsStorage";
 import { ChevronLeft, ChevronRight, Flag, Check, BookOpen, ChevronDown, ChevronUp } from "lucide-react";
 
 interface ExamQuestionCardProps {
@@ -32,29 +33,62 @@ export const ExamQuestionCard: React.FC<ExamQuestionCardProps> = ({
   allowPrev = true,
   allowMark = true,
 }) => {
-  const ALL_OPTION_KEYS: OptionKey[] = ["A", "B", "C", "D", "E", "F", "G", "H"];
+  const ALL_OPTION_KEYS: OptionKey[] = ["A", "B", "C", "D", "E", "F", "G", "H", "I", "J", "K"];
   const optionKeys: OptionKey[] = ALL_OPTION_KEYS.filter((k) => {
     const val = question.options[k];
     return val !== undefined && val !== null && val.trim() !== "";
   });
   const isMulti = question.type === "multiple_choice";
   const isFillBlank = question.type === "fill_in_blank";
+  const isIeltsTextFill =
+    isFillBlank &&
+    (question.subject === "雅思阅读" ||
+      question.id?.startsWith("ielts-") ||
+      Boolean(question.passageId?.startsWith("ielts-")));
+  const maxSelections =
+    question.maxSelections ||
+    question.pairNumbers?.length ||
+    (isMulti && /choose\s+two/i.test(question.content) ? 2 : undefined);
   const [expandPassage, setExpandPassage] = useState(true);
+  const [limitHint, setLimitHint] = useState<string | null>(null);
+
+  useEffect(() => {
+    setLimitHint(null);
+  }, [question.id]);
+
+  const parsedPassage = useMemo(
+    () =>
+      question.passageContent
+        ? parsePassageParagraphs(
+            question.passageContent,
+            question.passageTitle,
+            question.passageId,
+            Boolean(question.isCloze)
+          )
+        : null,
+    [question.passageContent, question.passageTitle, question.passageId, question.isCloze]
+  );
 
   // Selected array for multi-choice: e.g. ["A", "C"]
-  const selectedArray = selectedAnswer ? selectedAnswer.split("") : [];
+  const selectedArray = selectedAnswer ? selectedAnswer.split("").filter(Boolean) : [];
 
   const handleOptionClick = (key: OptionKey) => {
     if (!isMulti) {
       // Single choice
       onSelectAnswer(key);
     } else {
-      // Multiple choice: toggle
+      // Multiple choice: toggle with maxSelections cap
       let nextArray: string[];
       if (selectedArray.includes(key)) {
         nextArray = selectedArray.filter((k) => k !== key);
+        setLimitHint(null);
       } else {
+        if (maxSelections && selectedArray.length >= maxSelections) {
+          setLimitHint(`本题最多只能选择 ${maxSelections} 项，请先取消一个已选项。`);
+          return;
+        }
         nextArray = [...selectedArray, key].sort();
+        setLimitHint(null);
       }
       onSelectAnswer(nextArray.join(""));
     }
@@ -81,18 +115,25 @@ export const ExamQuestionCard: React.FC<ExamQuestionCardProps> = ({
               </button>
             </div>
 
-            {expandPassage && (
+            {expandPassage && parsedPassage && (
               <div className="mt-3 pt-3 border-t border-slate-200 text-xs sm:text-sm text-slate-800 font-serif leading-relaxed max-h-72 sm:max-h-96 overflow-y-auto pr-1 sm:pr-2 bg-white/80 p-3.5 sm:p-5 rounded-2xl border border-slate-200 shadow-inner space-y-3 sm:space-y-4">
-                {question.passageContent.split(/\n\s*\n/).map((para, idx) => (
-                  <div key={idx} className="flex items-start gap-2 sm:gap-2.5">
-                    <span className="inline-block px-1.5 py-0.5 bg-blue-50 text-blue-700 font-sans font-bold text-[10px] sm:text-xs rounded border border-blue-200 flex-shrink-0 select-none mt-0.5 shadow-2xs">
-                      [{String.fromCharCode(65 + idx)}]
-                    </span>
-                    <p className="flex-1 text-justify leading-relaxed">
-                      {para.trim()}
-                    </p>
-                  </div>
-                ))}
+                {parsedPassage.paragraphs.map((para, idx) => {
+                  const badge = para.sectionLabel || para.autoLabel;
+                  return (
+                    <div key={idx} className="flex items-start gap-2 sm:gap-2.5">
+                      {badge ? (
+                        <span className={`inline-flex items-center justify-center min-w-[26px] px-1.5 py-0.5 font-sans font-bold text-[10px] sm:text-xs rounded border flex-shrink-0 select-none mt-0.5 shadow-2xs ${para.sectionLabel ? "bg-rose-50 text-rose-700 border-rose-200" : "bg-blue-50 text-blue-700 border-blue-200"}`}>
+                          {para.sectionLabel ? para.sectionLabel : `[${badge}]`}
+                        </span>
+                      ) : parsedPassage.hasExplicitSections ? (
+                        <span className="min-w-[26px] flex-shrink-0" aria-hidden="true" />
+                      ) : null}
+                      <p className="flex-1 text-justify leading-relaxed">
+                        {para.text}
+                      </p>
+                    </div>
+                  );
+                })}
               </div>
             )}
           </div>
@@ -112,23 +153,23 @@ export const ExamQuestionCard: React.FC<ExamQuestionCardProps> = ({
               </span>
             ) : isFillBlank ? (
               <span className="px-2.5 py-0.5 bg-cyan-100 text-cyan-800 border border-cyan-200 rounded-full text-[11px] sm:text-xs font-bold flex items-center gap-1">
-                <span>填空题</span>
+                <span>{question.questionType || "填空题"}</span>
                 <span className="text-[10px] font-medium text-cyan-700">
-                  ({question.points !== undefined ? question.points : 5}分 · 公式/数值)
+                  ({question.points !== undefined ? question.points : isIeltsTextFill ? 1 : 5}分{isIeltsTextFill ? "" : " · 公式/数值"})
                 </span>
               </span>
             ) : isMulti ? (
               <span className="px-2.5 py-0.5 bg-purple-100 text-purple-800 border border-purple-200 rounded-full text-[11px] sm:text-xs font-bold flex items-center gap-1">
-                <span>多项选择题</span>
+                <span>{maxSelections ? `双选题 (限选${maxSelections}项)` : "多项选择题"}</span>
                 <span className="text-[10px] font-medium text-purple-700">
-                  ({question.points !== undefined ? question.points : 2}分 · 可多选)
+                  ({question.points !== undefined ? question.points : 2}分)
                 </span>
               </span>
             ) : (
               <span className="px-2.5 py-0.5 bg-slate-100 text-slate-700 border border-slate-200 rounded-full text-[11px] sm:text-xs font-medium flex items-center gap-1">
-                <span>单项选择题</span>
+                <span>{question.questionType || "单项选择题"}</span>
                 <span className="text-[10px] text-slate-500">
-                  ({question.points !== undefined ? question.points : 1}分 · 4选1)
+                  ({question.points !== undefined ? question.points : 1}分 · {optionKeys.length}选1)
                 </span>
               </span>
             )}
@@ -168,6 +209,22 @@ export const ExamQuestionCard: React.FC<ExamQuestionCardProps> = ({
 
         {/* Answer Input: Fill in blank vs Choice options */}
         {isFillBlank ? (
+          isIeltsTextFill ? (
+            <div className="space-y-2.5 pt-1">
+              <label className="block text-xs font-semibold text-slate-600">
+                请输入第 {question.number} 题答案（大小写不敏感）：
+              </label>
+              <input
+                type="text"
+                value={selectedAnswer}
+                onChange={(e) => onSelectAnswer(e.target.value)}
+                placeholder={`输入第 ${question.number} 空答案...`}
+                autoComplete="off"
+                spellCheck={false}
+                className="w-full px-4 py-3 rounded-xl border border-slate-300 bg-white text-slate-900 text-sm sm:text-base focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-teal-500 transition"
+              />
+            </div>
+          ) : (
           <div className="space-y-3 pt-1">
             <div>
               <label className="block text-xs font-semibold text-slate-600 mb-1.5">
@@ -218,6 +275,7 @@ export const ExamQuestionCard: React.FC<ExamQuestionCardProps> = ({
               </div>
             )}
           </div>
+          )
         ) : (
           <div className="space-y-2.5 sm:space-y-3 pt-1">
             {optionKeys.map((key) => {
@@ -262,9 +320,21 @@ export const ExamQuestionCard: React.FC<ExamQuestionCardProps> = ({
         )}
 
         {isMulti && (
-          <div className="mt-3 text-xs text-purple-700 bg-purple-50/60 p-2.5 rounded-xl border border-purple-100 flex items-center justify-between">
-            <span>当前已选：<strong>{selectedAnswer || "暂未选择"}</strong></span>
-            <span className="text-[11px] text-purple-500">点击选项可自由勾选或取消</span>
+          <div className="mt-3 space-y-2">
+            <div className="text-xs text-purple-700 bg-purple-50/60 p-2.5 rounded-xl border border-purple-100 flex items-center justify-between gap-2 flex-wrap">
+              <span>
+                当前已选：<strong>{selectedAnswer || "暂未选择"}</strong>
+                {maxSelections ? ` (${selectedArray.length}/${maxSelections})` : ""}
+              </span>
+              <span className="text-[11px] text-purple-500">
+                {maxSelections ? `最多选择 ${maxSelections} 项` : "点击选项可自由勾选或取消"}
+              </span>
+            </div>
+            {limitHint && (
+              <div className="text-xs text-amber-800 bg-amber-50 border border-amber-300 px-3 py-2 rounded-xl font-medium">
+                ⚠️ {limitHint}
+              </div>
+            )}
           </div>
         )}
       </div>

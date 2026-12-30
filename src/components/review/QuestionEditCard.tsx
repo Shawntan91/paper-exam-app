@@ -54,15 +54,23 @@ export const QuestionEditCard: React.FC<QuestionEditCardProps> = ({
       content: draftContent,
       options: draftOptions,
       image: draftImage.trim() || null,
-      officialAnswer: draftOfficialAns.trim() ? draftOfficialAns.trim().toUpperCase() : null,
-      statusWarning: !draftOptions.C || !draftOptions.D ? "⚠️ 可能存在选项识别错误" : null,
+      officialAnswer:
+        draftOfficialAns.trim()
+          ? draftType === "fill_in_blank"
+            ? draftOfficialAns.trim()
+            : draftOfficialAns.trim().toUpperCase()
+          : null,
+      statusWarning:
+        draftType !== "fill_in_blank" && (!draftOptions.C || !draftOptions.D)
+          ? "⚠️ 可能存在选项识别错误"
+          : null,
       passageTitle: draftPassageTitle.trim() || null,
       passageContent: draftPassageContent.trim() || null,
     });
     setIsEditing(false);
   };
 
-  const ALL_OPTION_KEYS: OptionKey[] = ["A", "B", "C", "D", "E", "F", "G", "H"];
+  const ALL_OPTION_KEYS: OptionKey[] = ["A", "B", "C", "D", "E", "F", "G", "H", "I", "J", "K"];
   const optionKeys: OptionKey[] = ALL_OPTION_KEYS.filter((key) => {
     if (isEditing) {
       return (
@@ -74,6 +82,7 @@ export const QuestionEditCard: React.FC<QuestionEditCardProps> = ({
     return val !== undefined && val !== null && val.trim() !== "";
   });
   const isMulti = question.type === "multiple_choice";
+  const isFillBlank = question.type === "fill_in_blank";
 
   return (
     <div className="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm hover:border-slate-300 transition">
@@ -112,14 +121,18 @@ export const QuestionEditCard: React.FC<QuestionEditCardProps> = ({
 
           <span
             className={`text-xs font-bold px-2.5 py-0.5 rounded-full ${
-              isMulti
+              isFillBlank
+                ? "bg-teal-100 text-teal-800 border border-teal-200"
+                : isMulti
                 ? "bg-purple-100 text-purple-800 border border-purple-200"
                 : "bg-slate-100 text-slate-700"
             }`}
           >
-            {isMulti
-              ? `多项选择题 (${question.points ?? 2}分)`
-              : `单项选择题 (${question.points ?? 1}分)`}
+            {isFillBlank
+              ? `${question.questionType || "填空题"} (${question.points ?? 1}分)`
+              : isMulti
+              ? `${question.questionType || "多项选择题"} (${question.points ?? 2}分)`
+              : `${question.questionType || "单项选择题"} (${question.points ?? 1}分)`}
           </span>
 
           {question.sourcePage && (
@@ -217,6 +230,7 @@ export const QuestionEditCard: React.FC<QuestionEditCardProps> = ({
               >
                 <option value="single_choice">单选题</option>
                 <option value="multiple_choice">多选题</option>
+                <option value="fill_in_blank">填空题</option>
               </select>
             </div>
             <div>
@@ -237,10 +251,14 @@ export const QuestionEditCard: React.FC<QuestionEditCardProps> = ({
               </label>
               <input
                 type="text"
-                placeholder={draftType === "multiple_choice" ? "如: ACD" : "如: A"}
+                placeholder={draftType === "fill_in_blank" ? "输入填空标准答案" : draftType === "multiple_choice" ? "如: ACD" : "如: A"}
                 value={draftOfficialAns}
-                onChange={(e) => setDraftOfficialAns(e.target.value.toUpperCase())}
-                className="w-full px-3 py-1.5 border border-slate-300 rounded-lg text-sm uppercase font-bold text-blue-600"
+                onChange={(e) =>
+                  setDraftOfficialAns(
+                    draftType === "fill_in_blank" ? e.target.value : e.target.value.toUpperCase()
+                  )
+                }
+                className={`w-full px-3 py-1.5 border border-slate-300 rounded-lg text-sm font-bold text-blue-600 ${draftType === "fill_in_blank" ? "" : "uppercase"}`}
               />
             </div>
             <div className="col-span-2 sm:col-span-1">
@@ -341,6 +359,14 @@ export const QuestionEditCard: React.FC<QuestionEditCardProps> = ({
             </div>
           )}
 
+          {isFillBlank ? (
+            <div className="px-3.5 py-2.5 rounded-xl bg-teal-50/60 border border-teal-200 text-xs text-teal-900 flex items-center justify-between gap-2">
+              <span className="font-semibold">填空题作答区域（机考时直接输入文本作答）</span>
+              {question.officialAnswer && (
+                <span className="font-mono font-bold text-teal-700">参考答案：{question.officialAnswer}</span>
+              )}
+            </div>
+          ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5 pt-1">
             {optionKeys.map((key) => {
               const val = question.options[key];
@@ -378,6 +404,7 @@ export const QuestionEditCard: React.FC<QuestionEditCardProps> = ({
               );
             })}
           </div>
+          )}
         </div>
       )}
     </div>

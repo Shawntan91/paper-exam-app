@@ -1,6 +1,7 @@
 import { Exam, ExamResult, QuestionDetailResult } from "../types/exam";
 import {
   canonicalChoiceAnswer,
+  gradePairedChoiceGroup,
   isFillBlankAnswerMatch,
   isPoliticsExamIdOrTitle,
 } from "../utils/answerUtils";
@@ -22,7 +23,57 @@ export function calculateExamResult(exam: Exam): ExamResult {
   const isPoliticsExam = isPoliticsExamIdOrTitle(exam.id, exam.title, exam.subject);
   const questionDetails: QuestionDetailResult[] = [];
 
+  // Pre-grade linked unordered choice pairs (e.g. IELTS Choose TWO letters Q23-24)
+  const pairedGrades: Record<string, ReturnType<typeof gradePairedChoiceGroup>[string]> = {};
+  const pairGroups = new Map<string, typeof exam.questions>();
   for (const q of exam.questions) {
+    if (q.pairGroupId && q.pairOfficialAnswers) {
+      const arr = pairGroups.get(q.pairGroupId) || [];
+      arr.push(q);
+      pairGroups.set(q.pairGroupId, arr);
+    }
+  }
+  pairGroups.forEach((groupQs) => {
+    const sorted = [...groupQs].sort((a, b) => a.number - b.number);
+    const officialCombo = sorted[0].pairOfficialAnswers || "";
+    const maxSel = sorted[0].maxSelections || sorted.length;
+    const grades = gradePairedChoiceGroup(
+      sorted.map((sq) => sq.id),
+      exam.answers,
+      officialCombo,
+      maxSel
+    );
+    Object.assign(pairedGrades, grades);
+  });
+
+  for (const q of exam.questions) {
+    if (q.pairGroupId && pairedGrades[q.id] && exam.answerMode !== "practice") {
+      const pg = pairedGrades[q.id];
+      const maxPoints = q.points !== undefined ? q.points : pg.maxPoints;
+      const earned = pg.isCorrect ? maxPoints : 0;
+      if (!pg.isUnanswered) answeredCount++;
+      else unansweredCount++;
+      if (pg.isCorrect) correctCount++;
+      else if (!pg.isUnanswered) wrongCount++;
+
+      totalMaxScore += maxPoints;
+      earnedScore += earned;
+      multipleChoiceTotal += maxPoints;
+      multipleChoiceScore += earned;
+
+      questionDetails.push({
+        question: q,
+        userAnswer: pg.userAnswer,
+        effectiveAnswer: pg.effectiveAnswer,
+        isCorrect: pg.isCorrect,
+        isPartial: false,
+        isUnanswered: pg.isUnanswered,
+        pointsEarned: earned,
+        maxPoints,
+      });
+      continue;
+    }
+
     const userAns = exam.answers[q.id];
     const isAnswered = !!userAns && userAns.trim().length > 0;
 

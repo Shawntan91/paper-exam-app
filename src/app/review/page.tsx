@@ -98,6 +98,8 @@ export default function ReviewPage() {
           apiUrl = `/api/suda858?id=${encodeURIComponent(examId || firstQId.split("-q")[0])}`;
         } else if (examId.startsWith("kaoyan-english-") || firstQId.startsWith("kaoyan-english-")) {
           apiUrl = `/api/english?id=${encodeURIComponent(examId || firstQId.replace(/-q\d+$/, ""))}`;
+        } else if (examId.startsWith("ielts-reading-") || firstQId.startsWith("ielts-r-")) {
+          apiUrl = `/api/ielts-reading?id=${encodeURIComponent(examId)}`;
         }
         if (!apiUrl) return;
         const res = await fetch(apiUrl);
@@ -245,8 +247,9 @@ export default function ReviewPage() {
   const warningCount = questions.filter((q) => !!q.statusWarning).length;
   const isMultiFile = originalFileName.includes("+");
 
-  const singleQuestions = questions.filter((q) => q.type !== "multiple_choice");
+  const singleQuestions = questions.filter((q) => q.type === "single_choice");
   const multiQuestions = questions.filter((q) => q.type === "multiple_choice");
+  const fillQuestions = questions.filter((q) => q.type === "fill_in_blank");
   const singleTotalScore = singleQuestions.reduce(
     (acc, q) => acc + (q.points !== undefined ? q.points : 1),
     0
@@ -255,9 +258,14 @@ export default function ReviewPage() {
     (acc, q) => acc + (q.points !== undefined ? q.points : 2),
     0
   );
-  const totalMaxScore = singleTotalScore + multiTotalScore;
+  const fillTotalScore = fillQuestions.reduce(
+    (acc, q) => acc + (q.points !== undefined ? q.points : 1),
+    0
+  );
+  const totalMaxScore = singleTotalScore + multiTotalScore + fillTotalScore;
   const singlePerPt = singleQuestions.length > 0 ? (singleTotalScore / singleQuestions.length).toString() : "1";
   const multiPerPt = multiQuestions.length > 0 ? (multiTotalScore / multiQuestions.length).toString() : "2";
+  const fillPerPt = fillQuestions.length > 0 ? (fillTotalScore / fillQuestions.length).toString() : "1";
 
   return (
     <div className="flex-1 flex flex-col bg-slate-50">
@@ -323,18 +331,20 @@ export default function ReviewPage() {
                   )}
                 </div>
                 <p className="text-xs text-slate-500 mt-1">
-                  共提取 <strong className="text-blue-600 text-sm">{questions.length}</strong> 道选择题
-                  {multiQuestions.length > 0 ? (
-                    <span className="text-slate-600 ml-1.5 font-medium">
-                      （单选 <strong className="text-blue-600">{singleQuestions.length}</strong> 题/各{singlePerPt}分，
-                      多选 <strong className="text-purple-600">{multiQuestions.length}</strong> 题/各{multiPerPt}分，
-                      总分 <strong className="text-slate-900">{totalMaxScore}</strong> 分）
-                    </span>
-                  ) : (
-                    <span className="text-slate-600 ml-1.5 font-medium">
-                      （单选 {singleQuestions.length} 题/各{singlePerPt}分，总分 {totalMaxScore} 分）
-                    </span>
-                  )}
+                  共提取 <strong className="text-blue-600 text-sm">{questions.length}</strong> 道{fillQuestions.length > 0 ? "题目" : "选择题"}
+                  <span className="text-slate-600 ml-1.5 font-medium">
+                    （
+                    {singleQuestions.length > 0 && (
+                      <>单选/匹配 <strong className="text-blue-600">{singleQuestions.length}</strong> 题/各{singlePerPt}分</>
+                    )}
+                    {multiQuestions.length > 0 && (
+                      <>{singleQuestions.length > 0 ? "，" : ""}多选 <strong className="text-purple-600">{multiQuestions.length}</strong> 题/各{multiPerPt}分</>
+                    )}
+                    {fillQuestions.length > 0 && (
+                      <>{singleQuestions.length > 0 || multiQuestions.length > 0 ? "，" : ""}填空 <strong className="text-teal-600">{fillQuestions.length}</strong> 题/各{fillPerPt}分</>
+                    )}
+                    ，总分 <strong className="text-slate-900">{totalMaxScore}</strong> 分）
+                  </span>
                   {warningCount > 0 && (
                     <span className="text-amber-600 ml-2 font-medium">
                       （{warningCount} 道题需要检查）

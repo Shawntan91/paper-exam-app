@@ -49,7 +49,9 @@ export default function IeltsCenterPage() {
   const [listeningExams, setListeningExams] = useState<any[]>([]);
   const [loadingList, setLoadingList] = useState(true);
   const [bookFilter, setBookFilter] = useState<number | "all">("all");
+  const [listeningBookFilter, setListeningBookFilter] = useState<number | "all">("all");
   const [searchText, setSearchText] = useState("");
+  const [listeningSearchText, setListeningSearchText] = useState("");
   const [loadingExamId, setLoadingExamId] = useState<string | null>(null);
   const [importingAll, setImportingAll] = useState(false);
   const [toastMsg, setToastMsg] = useState<string | null>(null);
@@ -89,6 +91,15 @@ export default function IeltsCenterPage() {
       window.removeEventListener("paper-recents-changed", refresh);
     };
   }, []);
+
+  useEffect(() => {
+    if (!retakeTarget) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setRetakeTarget(null);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [retakeTarget]);
 
   const badgeMap = useMemo(() => {
     void statusTick;
@@ -161,6 +172,28 @@ export default function IeltsCenterPage() {
       );
     });
   }, [exams, bookFilter, searchText]);
+
+  const filteredListeningExams = useMemo(() => {
+    const kw = listeningSearchText.trim().toLowerCase();
+    return listeningExams.filter((item) => {
+      if (listeningBookFilter !== "all" && item.book !== listeningBookFilter) return false;
+      if (!kw) return true;
+      return (
+        String(item.title || "").toLowerCase().includes(kw) ||
+        String(item.subtitle || "").toLowerCase().includes(kw) ||
+        `剑${item.book}`.includes(kw) ||
+        `cambridge ${item.book}`.includes(kw)
+      );
+    });
+  }, [listeningExams, listeningBookFilter, listeningSearchText]);
+
+  const listeningBooks = useMemo(() => {
+    const set = new Set<number>();
+    listeningExams.forEach((e) => {
+      if (typeof e.book === "number") set.add(e.book);
+    });
+    return Array.from(set).sort((a, b) => a - b);
+  }, [listeningExams]);
 
   const handleStartExam = async (
     item: IeltsExamSummary,
@@ -255,10 +288,10 @@ export default function IeltsCenterPage() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-rose-50/40 via-slate-50 to-slate-100/70">
+    <div className="min-h-screen bg-gradient-to-b from-rose-50/40 via-slate-50 to-slate-100/70 pb-24">
       <Header
         title="剑桥雅思真题中心"
-        subtitle="Cambridge IELTS Academic · 剑15–21 分屏机考专区"
+        subtitle="Cambridge IELTS Academic · 剑15–21 阅读分屏 + 听力精听专区"
       />
 
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6">
@@ -269,7 +302,7 @@ export default function IeltsCenterPage() {
             className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-slate-600 hover:text-rose-700 transition"
           >
             <ArrowLeft className="w-4 h-4" />
-            <span>返回考研题库大厅</span>
+            <span>返回题库大厅</span>
           </Link>
           <span className="inline-flex items-center gap-1.5 text-xs font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-3 py-1 rounded-full">
             <Sparkles className="w-3.5 h-3.5" />
@@ -294,14 +327,18 @@ export default function IeltsCenterPage() {
             </div>
 
             {/* Live Stats */}
-            <div className="grid grid-cols-3 gap-2.5 sm:gap-3 shrink-0">
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-3 shrink-0">
               <div className="bg-white/15 backdrop-blur-sm border border-white/20 rounded-2xl px-4 py-3 text-center">
                 <div className="text-2xl font-black">{stats.total || 28}</div>
                 <div className="text-[11px] text-rose-100 mt-0.5">阅读套卷</div>
               </div>
               <div className="bg-white/15 backdrop-blur-sm border border-white/20 rounded-2xl px-4 py-3 text-center">
+                <div className="text-2xl font-black">{listeningExams.length || 28}</div>
+                <div className="text-[11px] text-rose-100 mt-0.5">听力套卷</div>
+              </div>
+              <div className="bg-white/15 backdrop-blur-sm border border-white/20 rounded-2xl px-4 py-3 text-center">
                 <div className="text-2xl font-black">{stats.submitted}</div>
-                <div className="text-[11px] text-rose-100 mt-0.5">已完成</div>
+                <div className="text-[11px] text-rose-100 mt-0.5">阅读已完成</div>
               </div>
               <div className="bg-white/15 backdrop-blur-sm border border-white/20 rounded-2xl px-4 py-3 text-center">
                 <div className="text-2xl font-black">
@@ -315,20 +352,20 @@ export default function IeltsCenterPage() {
 
         {/* Section Tabs: Reading vs Listening */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div className="inline-flex items-center gap-1.5 p-1.5 bg-white border border-slate-200 rounded-2xl shadow-2xs w-fit">
+          <div className="inline-flex items-center gap-1.5 p-1.5 bg-white border border-slate-200 rounded-2xl shadow-2xs max-w-full overflow-x-auto no-scrollbar">
             <button
               type="button"
               onClick={() => setSectionTab("reading")}
-              className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition flex items-center gap-2 cursor-pointer ${
+              className={`px-3.5 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition flex items-center gap-1.5 sm:gap-2 cursor-pointer whitespace-nowrap shrink-0 ${
                 sectionTab === "reading"
                   ? "bg-rose-600 text-white shadow-sm"
                   : "text-slate-600 hover:bg-slate-100"
               }`}
             >
-              <BookOpen className="w-4 h-4" />
-              <span>阅读真题</span>
+              <BookOpen className="w-4 h-4 shrink-0" />
+              <span className="whitespace-nowrap">阅读真题</span>
               <span
-                className={`text-[10px] px-1.5 py-0.5 rounded-full ${
+                className={`text-[10px] px-1.5 py-0.5 rounded-full whitespace-nowrap shrink-0 ${
                   sectionTab === "reading" ? "bg-white/20 text-white" : "bg-rose-50 text-rose-700"
                 }`}
               >
@@ -339,20 +376,22 @@ export default function IeltsCenterPage() {
             <button
               type="button"
               onClick={() => setSectionTab("listening")}
-              className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition flex items-center gap-2 cursor-pointer ${
+              className={`px-3.5 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition flex items-center gap-1.5 sm:gap-2 cursor-pointer whitespace-nowrap shrink-0 ${
                 sectionTab === "listening"
                   ? "bg-amber-600 text-white shadow-sm"
                   : "text-slate-600 hover:bg-slate-100"
               }`}
             >
-              <Headphones className="w-4 h-4" />
-              <span>听力真题</span>
+              <Headphones className="w-4 h-4 shrink-0" />
+              <span className="whitespace-nowrap">听力真题</span>
               <span
-                className={`text-[10px] px-1.5 py-0.5 rounded-full ${
+                className={`text-[10px] px-1.5 py-0.5 rounded-full whitespace-nowrap shrink-0 ${
                   sectionTab === "listening" ? "bg-white/20 text-white" : "bg-amber-50 text-amber-700"
                 }`}
               >
-                剑20 · {listeningExams.length || 4}套
+                {listeningBooks.length > 1
+                  ? `剑${listeningBooks[0]}–${listeningBooks[listeningBooks.length - 1]} · ${listeningExams.length}套`
+                  : `剑15–21 · ${listeningExams.length || 28}套`}
               </span>
             </button>
           </div>
@@ -381,13 +420,13 @@ export default function IeltsCenterPage() {
                 <button
                   type="button"
                   onClick={() => setBookFilter("all")}
-                  className={`px-3 py-1.5 rounded-xl text-xs font-bold transition cursor-pointer ${
+                  className={`px-3 py-1.5 rounded-xl text-xs font-bold transition cursor-pointer whitespace-nowrap ${
                     bookFilter === "all"
                       ? "bg-rose-600 text-white shadow-xs"
                       : "bg-slate-100 text-slate-600 hover:bg-rose-50 hover:text-rose-700"
                   }`}
                 >
-                  全部 {exams.length} 套
+                  {loadingList ? "全部 28 套" : `全部 ${exams.length} 套`}
                 </button>
                 {BOOKS.map((bk) => (
                   <button
@@ -567,13 +606,58 @@ export default function IeltsCenterPage() {
             <div className="bg-gradient-to-r from-amber-50 to-orange-50/70 border border-amber-200 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs sm:text-sm text-amber-900">
               <div className="flex items-center gap-2 font-bold">
                 <Headphones className="w-4 h-4 text-amber-600 shrink-0" />
-                <span>剑桥雅思 20 Academic 听力真题（共 {listeningExams.length || 4} 套 · 16 段原版音频 + 自动判分 + 听力原文）</span>
+                <span>
+                  剑桥雅思 Academic 听力真题（共 {listeningExams.length || 28} 套 · {(listeningExams.length || 28) * 4} 段原版音频 + 自动判分 + 听力原文）
+                </span>
               </div>
               <span className="text-xs text-amber-700">支持倍速 0.75x–1.5x · 快进/快退 10s · 交卷预估 Band</span>
             </div>
 
+            {listeningBooks.length > 1 && (
+              <div className="bg-white border border-slate-200/90 rounded-2xl p-3.5 sm:p-4 shadow-2xs flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+                <div className="flex items-center gap-1.5 flex-wrap">
+                  <button
+                    type="button"
+                    onClick={() => setListeningBookFilter("all")}
+                    className={`px-3 py-1.5 rounded-xl text-xs font-bold transition cursor-pointer whitespace-nowrap ${
+                      listeningBookFilter === "all"
+                        ? "bg-amber-600 text-white shadow-xs"
+                        : "bg-slate-100 text-slate-600 hover:bg-amber-50 hover:text-amber-800"
+                    }`}
+                  >
+                    全部 {listeningExams.length} 套
+                  </button>
+                  {listeningBooks.map((bk) => (
+                    <button
+                      key={bk}
+                      type="button"
+                      onClick={() => setListeningBookFilter(bk)}
+                      className={`px-3 py-1.5 rounded-xl text-xs font-bold transition cursor-pointer whitespace-nowrap ${
+                        listeningBookFilter === bk
+                          ? "bg-amber-600 text-white shadow-xs"
+                          : "bg-slate-100 text-slate-600 hover:bg-amber-50 hover:text-amber-800"
+                      }`}
+                    >
+                      剑 {bk}
+                    </button>
+                  ))}
+                </div>
+
+                <div className="relative w-full lg:w-72">
+                  <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                  <input
+                    type="text"
+                    value={listeningSearchText}
+                    onChange={(e) => setListeningSearchText(e.target.value)}
+                    placeholder="搜索听力主题，如 pottery / museum..."
+                    className="w-full pl-9 pr-3 py-2 text-xs sm:text-sm bg-slate-50 border border-slate-200 rounded-xl outline-none focus:bg-white focus:border-amber-400 focus:ring-2 focus:ring-amber-100 transition"
+                  />
+                </div>
+              </div>
+            )}
+
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-              {listeningExams.map((item) => {
+              {filteredListeningExams.map((item) => {
                 let savedScore: number | null = null;
                 if (typeof window !== "undefined") {
                   try {

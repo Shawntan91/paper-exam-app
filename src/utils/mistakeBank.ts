@@ -36,6 +36,14 @@ const STORAGE_KEY = "paper_mistake_bank";
 export function inferSubject(examTitle?: string, examId?: string): string {
   const str = `${examTitle || ""} ${examId || ""}`.toLowerCase();
   if (
+    str.includes("ielts-reading") ||
+    str.includes("ielts-listening") ||
+    str.includes("剑桥雅思") ||
+    str.includes("雅思")
+  ) {
+    return "雅思阅读";
+  }
+  if (
     str.includes("858") ||
     str.includes("材料学") ||
     str.includes("suda858") ||
@@ -108,7 +116,27 @@ function extractCleanTopic(stem: string): string {
 }
 
 function buildDefaultStructuredExplanation(q: Question, correctAnsStr?: string): string {
-  const ans = (correctAnsStr || q?.officialAnswer || "").toUpperCase().replace(/[^A-G]/g, "");
+  const isIelts =
+    q?.subject === "雅思阅读" ||
+    q?.id?.startsWith("ielts-r-") ||
+    Boolean(q?.passageId?.startsWith("ielts-r-"));
+  const isFill = q?.type === "fill_in_blank";
+
+  if (isFill || isIelts) {
+    const rawAns = (correctAnsStr || q?.officialAnswer || "").trim();
+    const opts = q?.options || {};
+    if (isFill || Object.keys(opts).length === 0) {
+      return `【官方答案】${rawAns || "详见题库"}\n【作答提示】本题为原文定位填空题，请对照原文对应段落核对拼写、词性与单复数。`;
+    }
+    const ansLetters = rawAns.toUpperCase().replace(/[^A-K]/g, "");
+    const ansDesc = ansLetters
+      .split("")
+      .map((ch) => (opts[ch] ? `${ch}（${opts[ch]}）` : ch))
+      .join("、");
+    return `【官方答案】${ansDesc || rawAns}\n【考点提示】请结合题干关键词回原文对应段落核对同义替换与细节定位，点击上方「AI提问」可获取逐项英语精讲。`;
+  }
+
+  const ans = (correctAnsStr || q?.officialAnswer || "").toUpperCase().replace(/[^A-K]/g, "");
   const correctKeys = ans.split("").filter(Boolean);
   const opts = q?.options || {};
   const optKeys = Object.keys(opts);
@@ -176,6 +204,10 @@ const LEGACY_TEMPLATE_PATTERNS = [
   "在篇章语境中存在概念过度外延、褒贬色彩倒置或主谓宾语义搭配不当",
   "符合真题篇章上下文的逻辑顺承关系与地道英文词汇搭配",
   "其余错误选项多存在概念偷换",
+  "从逻辑关联与战略地位角度揭示了",
+  "从基本定位与前提维度准确契合",
+  "从内在机理与实践路径层面精准把握了",
+  "从价值指向与语境搭配维度完全对应",
 ];
 
 function hasLegacyTemplateText(text?: string): boolean {
@@ -354,10 +386,20 @@ export function getMistakeBank(): MistakeItem[] {
         hasCleaned = true;
       }
 
+      // 修正旧缓存中雅思题目被误归入「考研英语」的学科标签
+      const inferredSub = inferSubject(item.examTitle, item.examId);
+      const resolvedSubject =
+        inferredSub === "雅思阅读"
+          ? "雅思阅读"
+          : item.subject || inferredSub;
+      if (resolvedSubject !== item.subject) {
+        hasCleaned = true;
+      }
+
       return {
         ...item,
         id: item.id || `${item.examId || "exam"}_${item.question?.id || idx}`,
-        subject: item.subject || inferSubject(item.examTitle, item.examId),
+        subject: resolvedSubject,
         userAnswer: ans,
         correctAnswer: updatedCorrectAnswer,
         question: updatedQuestion,

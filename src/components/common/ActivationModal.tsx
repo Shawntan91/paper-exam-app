@@ -117,7 +117,11 @@ export const ActivationModal: React.FC<ActivationModalProps> = ({
 
         {/* Error Alert */}
         {errorMsg && (
-          <div className="mb-4 p-3.5 rounded-2xl bg-red-50 border border-red-200 flex items-center gap-2.5 animate-in slide-in-from-top-1 duration-150">
+          <div
+            role="alert"
+            aria-live="assertive"
+            className="mb-4 p-3.5 rounded-2xl bg-red-50 border border-red-200 flex items-center gap-2.5 animate-in slide-in-from-top-1 duration-150"
+          >
             <AlertCircle className="w-4 h-4 text-red-600 flex-shrink-0" />
             <div className="text-xs text-red-800 font-medium">{errorMsg}</div>
           </div>

@@ -40,6 +40,7 @@ export const IeltsHelpModal: React.FC<IeltsHelpModalProps> = ({ isOpen, onClose 
           <button
             type="button"
             onClick={onClose}
+            aria-label="关闭操作指南弹窗"
             className="p-1 rounded-lg hover:bg-slate-800 text-slate-400 hover:text-white transition"
           >
             <X className="w-5 h-5" />

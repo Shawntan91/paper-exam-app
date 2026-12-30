@@ -340,6 +340,21 @@ export default function MistakesBankPage() {
           }
         }
 
+        const hasIeltsReading = current.some(
+          (m) =>
+            m.examId?.startsWith("ielts-reading-") ||
+            m.question?.id?.startsWith("ielts-r-")
+        );
+        if (hasIeltsReading) {
+          const res = await fetch("/api/ielts-reading?all=true");
+          if (res.ok) {
+            const data = await res.json();
+            for (const s of data.exams || []) {
+              for (const q of s.questions || []) qMap.set(q.id, q);
+            }
+          }
+        }
+
         if (qMap.size > 0 || aliasMap.size > 0) {
           let updated = false;
           const removedIds: string[] = [];
@@ -449,6 +464,7 @@ export default function MistakesBankPage() {
   const subjectStats = useMemo(() => {
     const counts: Record<string, number> = {
       all: 0,
+      "雅思阅读": 0,
       "858材料学": 0,
       "考研英语": 0,
       "考研政治": 0,
@@ -500,6 +516,7 @@ export default function MistakesBankPage() {
       // Type filter
       if (selectedType === "multi" && item.question.type !== "multiple_choice") return false;
       if (selectedType === "single" && (item.question.type !== "single_choice" || item.question.isCloze)) return false;
+      if (selectedType === "fill" && item.question.type !== "fill_in_blank") return false;
       if (selectedType === "cloze" && !item.question.isCloze) return false;
       if (selectedType === "part_b" && !(item.question as any).isPartB) return false;
 
@@ -726,13 +743,13 @@ export default function MistakesBankPage() {
   return (
     <div className="flex-1 flex flex-col bg-slate-50 min-h-screen">
       <Header
-        title="我的考研错题库"
+        title="我的错题库"
         subtitle="智能学科分类 · 自动归档 · AI 智能名师深度答疑 · 多格式一键导出"
         rightElement={
           <div className="flex items-center gap-2">
             <ExportMistakesButton
               items={filteredMistakes}
-              title={`考研错题复习本 - ${selectedSubject !== "all" ? selectedSubject : "全科"} (${filteredMistakes.length}题)`}
+              title={`错题复习本 - ${selectedSubject !== "all" ? selectedSubject : "全科"} (${filteredMistakes.length}题)`}
             />
           </div>
         }
@@ -747,9 +764,9 @@ export default function MistakesBankPage() {
                 <GraduationCap className="w-4 h-4 text-amber-400" />
                 <span>靶向查漏补缺 · 分科目攻克薄弱盲区</span>
               </div>
-              <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight">考研错题全景归纳库</h2>
+              <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight">全科错题全景归纳库</h2>
               <p className="text-xs sm:text-sm text-slate-300 mt-2 max-w-xl leading-relaxed">
-                支持按<strong>苏大858材料学、考研英语、考研政治</strong>分科目精准检索。每道错题均支持<strong>🤖 询问 AI 深度解析</strong>、错因笔记归纳与 Word/PDF 原生排版一键导出。
+                支持按<strong>剑桥雅思、苏大858材料学、考研英语、考研政治、考研数学</strong>分科目精准检索。每道错题均支持<strong>🤖 询问 AI 深度解析</strong>、错因笔记归纳与 Word/PDF 原生排版一键导出。
               </p>
             </div>
 
@@ -901,6 +918,7 @@ export default function MistakesBankPage() {
             <div className="flex items-center gap-1.5 sm:gap-2 overflow-x-auto no-scrollbar pb-1 sm:pb-0 flex-nowrap sm:flex-wrap -mx-1 px-1">
               {[
                 { key: "all", label: "全部科目", icon: "📚", count: subjectStats.all },
+                { key: "雅思阅读", label: "剑桥雅思", icon: "🌍", count: subjectStats["雅思阅读"] || 0 },
                 { key: "858材料学", label: "苏大858材料学", icon: "🧪", count: subjectStats["858材料学"] || 0 },
                 { key: "考研英语", label: "考研英语", icon: "🇬🇧", count: subjectStats["考研英语"] || 0 },
                 { key: "考研政治", label: "考研政治", icon: "🚩", count: subjectStats["考研政治"] || 0 },
@@ -1020,6 +1038,7 @@ export default function MistakesBankPage() {
                 <option value="all">全部题型</option>
                 <option value="single">单选题</option>
                 <option value="multi">多选题</option>
+                <option value="fill">填空题</option>
                 <option value="cloze">完形填空</option>
                 <option value="part_b">新题型</option>
               </select>
@@ -1152,6 +1171,11 @@ export default function MistakesBankPage() {
                       {q.type === "multiple_choice" && (
                         <span className="px-1.5 py-0.5 rounded bg-purple-100 text-purple-800 text-[10px] font-bold">
                           多选题
+                        </span>
+                      )}
+                      {q.type === "fill_in_blank" && (
+                        <span className="px-1.5 py-0.5 rounded bg-teal-100 text-teal-800 text-[10px] font-bold">
+                          填空题
                         </span>
                       )}
                       {(q as any).isPartB && (

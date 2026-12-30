@@ -71,8 +71,14 @@ export default function CloudSyncBootstrap() {
         }
       }
       const pref = localStorage.getItem(HIDDEN_KEY);
-      if (pref === '0') setHidden(false);
-      else if (pref === '1') setHidden(true);
+      if (window.innerWidth < 640) {
+        // 移动端默认折叠为小云朵图标，防止遮挡卡片内容
+        setHidden(true);
+      } else if (pref === '0') {
+        setHidden(false);
+      } else if (pref === '1') {
+        setHidden(true);
+      }
     } catch {
       // 本地记录损坏时忽略，用默认位置
     }

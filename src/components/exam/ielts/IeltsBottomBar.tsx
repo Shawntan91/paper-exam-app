@@ -1,6 +1,6 @@
 "use client";
 
-import React from "react";
+import React, { useEffect, useRef } from "react";
 import { IeltsPassageGroup, IeltsTheme } from "@/types/ielts";
 import { ChevronLeft, ChevronRight, Flag, Check } from "lucide-react";
 
@@ -39,6 +39,15 @@ export const IeltsBottomBar: React.FC<IeltsBottomBarProps> = ({
 }) => {
   const answeredCount = Object.keys(answers).length;
   const markedCount = markedQuestions.length;
+  const activeBtnRef = useRef<HTMLButtonElement | null>(null);
+
+  useEffect(() => {
+    activeBtnRef.current?.scrollIntoView({
+      behavior: "smooth",
+      inline: "nearest",
+      block: "nearest",
+    });
+  }, [currentIndex]);
 
   return (
     <footer className="w-full bg-slate-900 text-white border-t border-slate-800 select-none z-30 flex-shrink-0 shadow-lg">
@@ -67,7 +76,7 @@ export const IeltsBottomBar: React.FC<IeltsBottomBarProps> = ({
                     : "bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white border border-slate-700"
                 }`}
               >
-                <span className="max-w-[160px] sm:max-w-[260px] truncate">{group.passageTitle || `篇章 ${gIdx + 1}`}</span>
+                <span className="max-w-[120px] sm:max-w-[170px] lg:max-w-[210px] truncate">{group.passageTitle || `篇章 ${gIdx + 1}`}</span>
                 <span className={`text-[10px] px-1.5 py-0.2 rounded font-mono ${
                   isActive ? "bg-blue-700 text-blue-100" : "bg-slate-900 text-slate-400"
                 }`}>
@@ -94,6 +103,7 @@ export const IeltsBottomBar: React.FC<IeltsBottomBarProps> = ({
               return (
                 <button
                   key={qId}
+                  ref={isCurrent ? activeBtnRef : undefined}
                   type="button"
                   onClick={() => onSelectQuestionIndex(idx)}
                   title={`第 ${qNum} 题 | ${isAnswered ? "已作答" : "未作答"}${isMarked ? " | 已标记复查" : ""}`}

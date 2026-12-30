@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ExamResult } from "@/types/exam";
 import { formatTime } from "@/utils/timer";
+import { estimateIeltsReadingBand } from "@/utils/answerUtils";
 import { CheckCircle, XCircle, AlertCircle, Clock, Award, RotateCcw, BookOpen } from "lucide-react";
 
 interface ScoreOverviewProps {
@@ -25,6 +26,14 @@ export const ScoreOverview: React.FC<ScoreOverviewProps> = ({ result }) => {
   }, [showRetakeChoiceModal]);
   const isPracticeMode = result.answerMode === "practice";
   const isAiMode = result.answerMode === "ai";
+  const isIeltsReading =
+    result.subject === "ielts" ||
+    result.examId?.startsWith("ielts-reading-") ||
+    result.title?.includes("剑桥雅思");
+  const estimatedIeltsBand =
+    isIeltsReading && !isPracticeMode && result.totalScore >= 35
+      ? estimateIeltsReadingBand(result.score)
+      : null;
 
   // 动态计算单/多选题平均分值文案（避免自定义 2分/题 卷仍显示 “1分/题”）
   const singleDetails = (result.questionDetails || []).filter(
@@ -65,8 +74,15 @@ export const ScoreOverview: React.FC<ScoreOverviewProps> = ({ result }) => {
               {result.score}
               <span className="text-base sm:text-lg text-slate-600 font-semibold result-score-denom"> / {result.totalScore}</span>
             </div>
-            <div className="text-[11px] text-blue-500 mt-1 font-medium">
-              得分率 {result.scoreRate !== undefined ? result.scoreRate : (result.totalScore > 0 ? Math.round((result.score / result.totalScore) * 100) : 0)}%
+            <div className="text-[11px] text-blue-500 mt-1 font-medium flex items-center justify-center gap-1.5 flex-wrap">
+              <span>
+                得分率 {result.scoreRate !== undefined ? result.scoreRate : (result.totalScore > 0 ? Math.round((result.score / result.totalScore) * 100) : 0)}%
+              </span>
+              {estimatedIeltsBand && (
+                <span className="px-2 py-0.5 rounded-full bg-rose-600 text-white font-bold text-[10px] shadow-2xs">
+                  预估 Band {estimatedIeltsBand}
+                </span>
+              )}
             </div>
           </div>
 
@@ -179,10 +195,10 @@ export const ScoreOverview: React.FC<ScoreOverviewProps> = ({ result }) => {
         </button>
 
         <Link
-          href="/"
+          href={isIeltsReading ? "/ielts" : "/"}
           className="flex items-center justify-center gap-2 px-6 py-3 border border-slate-300 hover:border-slate-400 text-slate-700 font-semibold rounded-2xl transition text-center"
         >
-          <span>返回首页</span>
+          <span>{isIeltsReading ? "返回雅思真题中心" : "返回首页"}</span>
         </Link>
       </div>
 

@@ -21,7 +21,7 @@ import {
   extractCanonicalPoliticsQuestionNumber,
 } from "@/utils/examDiagnosis";
 import { getBuiltinExamApiUrl, isBuiltinExamId, isLegacyIncomplete2012EnglishOne } from "@/utils/examSubject";
-import { canonicalChoiceAnswer, isFillBlankAnswerMatch, isPoliticsExamIdOrTitle } from "@/utils/answerUtils";
+import { canonicalChoiceAnswer, gradePairedChoiceGroup, isFillBlankAnswerMatch, isPoliticsExamIdOrTitle } from "@/utils/answerUtils";
 import {
   ArrowLeft,
   BookOpen,
@@ -110,6 +110,34 @@ export default function ResultPage() {
                 }
               }
 
+              // Pre-grade linked unordered choice pairs (e.g. IELTS Choose TWO Q23-24) using user's stored answers
+              const rawAnsById: Record<string, string | undefined> = {};
+              const pairFreshMap = new Map<string, Question[]>();
+              dedupedByNum.forEach((qd) => {
+                const fq = (qd.question?.id ? fqMap.get(qd.question.id) : null) || (qd.question?.number ? fqNumMap.get(qd.question.number) : null);
+                if (fq) rawAnsById[fq.id] = qd.userAnswer;
+              });
+              freshQuestions.forEach((fq) => {
+                if (fq.pairGroupId && fq.pairOfficialAnswers) {
+                  const arr = pairFreshMap.get(fq.pairGroupId) || [];
+                  arr.push(fq);
+                  pairFreshMap.set(fq.pairGroupId, arr);
+                }
+              });
+              const hydratedPairGrades: Record<string, ReturnType<typeof gradePairedChoiceGroup>[string]> = {};
+              pairFreshMap.forEach((groupQs) => {
+                const sorted = [...groupQs].sort((a, b) => a.number - b.number);
+                Object.assign(
+                  hydratedPairGrades,
+                  gradePairedChoiceGroup(
+                    sorted.map((sq) => sq.id),
+                    rawAnsById,
+                    sorted[0].pairOfficialAnswers || "",
+                    sorted[0].maxSelections || sorted.length
+                  )
+                );
+              });
+
               const existingNums = new Set<number>();
               const newDetails = Array.from(dedupedByNum.values()).map((qd) => {
                 const num = qd.question?.number;
@@ -119,6 +147,25 @@ export default function ResultPage() {
                   (qd.question?.id ? fqMap.get(qd.question.id) : null) ||
                   (num ? fqNumMap.get(num) : null);
                 if (!freshQ) return qd;
+
+                if (freshQ.pairGroupId && hydratedPairGrades[freshQ.id] && loaded.answerMode !== "practice") {
+                  const pg = hydratedPairGrades[freshQ.id];
+                  const maxPts = freshQ.points !== undefined ? freshQ.points : pg.maxPoints;
+                  return {
+                    ...qd,
+                    userAnswer: pg.userAnswer,
+                    effectiveAnswer: pg.effectiveAnswer,
+                    isCorrect: pg.isCorrect,
+                    isPartial: false,
+                    isUnanswered: pg.isUnanswered,
+                    maxPoints: maxPts,
+                    pointsEarned: pg.isCorrect ? maxPts : 0,
+                    question: {
+                      ...qd.question,
+                      ...freshQ,
+                    },
+                  };
+                }
 
                 // Preserve permuted options & remapped answers if options were shuffled in /settings
                 const origOptVals = Object.values(freshQ.options || {}).filter(Boolean).sort().join("||");

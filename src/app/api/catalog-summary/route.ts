@@ -26,6 +26,8 @@ export interface CatalogSummary {
     sets: number;
     passages: number;
     questions: number;
+    listeningSets: number;
+    listeningQuestions: number;
     minBook: number;
     maxBook: number;
   };
@@ -68,6 +70,7 @@ export async function GET() {
   const predict = loadJsonCached<any[]>("politicsPredictExams.json") || [];
   const suda858 = loadJsonCached<any[]>("suda858Exams.json") || [];
   const ielts = loadJsonCached<any[]>("ieltsReadingExams.json") || [];
+  const ieltsListening = loadJsonCached<any[]>("ieltsListeningExams.json") || [];
   const ieltsBooks = Array.from(new Set(ielts.map((x) => Number(x.book)).filter((b) => b > 0)));
 
   const e1Years = e1.map((x) => Number(x.year)).filter((y) => y > 0);
@@ -122,6 +125,8 @@ export async function GET() {
       sets: ielts.length,
       passages: ielts.length * 3,
       questions: countQs(ielts),
+      listeningSets: ieltsListening.length,
+      listeningQuestions: countQs(ieltsListening),
       minBook: ieltsBooks.length > 0 ? Math.min(...ieltsBooks) : 15,
       maxBook: ieltsBooks.length > 0 ? Math.max(...ieltsBooks) : 21,
     },

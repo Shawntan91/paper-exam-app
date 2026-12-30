@@ -219,6 +219,7 @@ export const DataBackupModal: React.FC<DataBackupModalProps> = ({
           <button
             type="button"
             onClick={onClose}
+            aria-label="关闭数据备份弹窗"
             className="w-8 h-8 rounded-full flex items-center justify-center text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition cursor-pointer"
           >
             <X className="w-5 h-5" />

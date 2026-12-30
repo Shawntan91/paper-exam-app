@@ -4,7 +4,7 @@ import React, { useState, useMemo } from "react";
 import { QuestionDetailResult } from "@/types/exam";
 import { OptionKey } from "@/types/question";
 import MathText from "@/utils/katexRenderer";
-import { loadIeltsHighlights } from "@/utils/ieltsStorage";
+import { loadIeltsHighlights, parsePassageParagraphs } from "@/utils/ieltsStorage";
 import { loadStoredAiConfig } from "@/types/aiConfig";
 import { CheckCircle2, XCircle, AlertCircle, Bot, Sparkles, BookOpen, ChevronDown, ChevronUp, Loader2, ChevronRight } from "lucide-react";
 
@@ -26,7 +26,7 @@ export const QuestionResultItem: React.FC<QuestionResultItemProps> = ({
   onOpenTutor,
 }) => {
   const { question, userAnswer = "", effectiveAnswer = "", isCorrect, isUnanswered } = detail;
-  const ALL_OPTION_KEYS: OptionKey[] = ["A", "B", "C", "D", "E", "F", "G", "H"];
+  const ALL_OPTION_KEYS: OptionKey[] = ["A", "B", "C", "D", "E", "F", "G", "H", "I", "J", "K"];
   const optionKeys: OptionKey[] = ALL_OPTION_KEYS.filter((k) => {
     const val = question.options[k];
     return val !== undefined && val !== null && val.trim() !== "";
@@ -50,9 +50,22 @@ export const QuestionResultItem: React.FC<QuestionResultItemProps> = ({
       return rawAns || "见题目设定";
     }
     const stripped = rawAns.replace(/^[【\[]?.*?[】\]]?[：:\s]*/, "").replace(/^[：:\s]+/, "");
-    const match = stripped.match(/^[A-H]+/i);
+    const match = stripped.match(/^[A-K]+/i);
     return match ? match[0].toUpperCase() : stripped || "见题目设定";
   }, [effectiveAnswer, question, isFillBlank]);
+
+  const parsedPassage = useMemo(
+    () =>
+      question.passageContent
+        ? parsePassageParagraphs(
+            question.passageContent,
+            question.passageTitle,
+            question.passageId,
+            Boolean(question.isCloze)
+          )
+        : null,
+    [question.passageContent, question.passageTitle, question.passageId, question.isCloze]
+  );
 
   const targetLetters = (!isFillBlank && cleanStandardAnswer !== "见题目设定" ? cleanStandardAnswer : "").split("");
 
@@ -130,6 +143,30 @@ export const QuestionResultItem: React.FC<QuestionResultItemProps> = ({
       .split(/\n{2,}/)
       .map((p) => p.trim())
       .filter(Boolean);
+
+    // For IELTS section-matching / heading-matching questions, restrict search pool strictly to the TRUE target section A–H!
+    let sectionSearchPool: string | null = null;
+    if (parsedPassage?.hasExplicitSections) {
+      let targetSectionLetter: string | null = null;
+      if (
+        question.questionType?.includes("段落信息匹配") &&
+        /^[A-H]$/.test(cleanStandardAnswer)
+      ) {
+        targetSectionLetter = cleanStandardAnswer;
+      } else {
+        const secM = stemClean.match(/(?:Section\s*\/\s*Paragraph|Section|Paragraph)\s+([A-H])\b/i);
+        if (secM) targetSectionLetter = secM[1].toUpperCase();
+      }
+      if (targetSectionLetter) {
+        const matchedParas = parsedPassage.paragraphs
+          .filter((p) => p.sectionOf === targetSectionLetter)
+          .map((p) => p.text);
+        if (matchedParas.length > 0) {
+          sectionSearchPool = matchedParas.join(" ");
+        }
+      }
+    }
+
     const paraMatch = `${stemClean} ${expHintText}`.match(
       /(?:paragraph|para\.?)\s*(\d+)|第\s*([一二三四五六七八九\d]+)\s*段/i
     );
@@ -140,9 +177,10 @@ export const QuestionResultItem: React.FC<QuestionResultItemProps> = ({
       targetParaIdx = cnNum[rawP] ? cnNum[rawP] - 1 : Math.max(0, parseInt(rawP, 10) - 1);
     }
     const searchPool =
-      targetParaIdx >= 0 && paragraphs[targetParaIdx]
+      sectionSearchPool ||
+      (targetParaIdx >= 0 && paragraphs[targetParaIdx]
         ? paragraphs[targetParaIdx]
-        : question.passageContent;
+        : question.passageContent);
     const sentences = searchPool
       .replace(/\n+/g, " ")
       .split(/(?<=[.!?])\s+/)
@@ -162,7 +200,7 @@ export const QuestionResultItem: React.FC<QuestionResultItemProps> = ({
       }
     }
     return bestSent || "";
-  }, [question, examId, examTitle]);
+  }, [question, examId, examTitle, parsedPassage, cleanStandardAnswer]);
 
   const tailoredFallbackExplanation = useMemo(() => {
     if (question.explanation && question.explanation.trim().length > 0) {
@@ -390,18 +428,31 @@ export const QuestionResultItem: React.FC<QuestionResultItemProps> = ({
               {showPassage ? <ChevronUp className="w-3 h-3" /> : <ChevronDown className="w-3 h-3" />}
             </button>
           </div>
-          {showPassage && (
+          {showPassage && parsedPassage && (
             <div className="mt-3 pt-3 border-t border-slate-200 font-serif leading-relaxed text-slate-800 max-h-80 overflow-y-auto pr-2 bg-slate-50/80 p-4 rounded-2xl border border-slate-200 space-y-3.5 shadow-inner">
-              {question.passageContent.split(/\n\s*\n/).map((para, idx) => (
-                <div key={idx} className="flex items-start gap-2.5">
-                  <span className="inline-block px-1.5 py-0.5 bg-indigo-50 text-indigo-700 font-sans font-bold text-xs rounded border border-indigo-200 flex-shrink-0 select-none mt-0.5 shadow-2xs">
-                    [{String.fromCharCode(65 + idx)}]
-                  </span>
-                  <div className="flex-1 text-justify leading-relaxed text-sm">
-                    {renderHighlightedPassage(para.trim(), question.passageId)}
+              {parsedPassage.paragraphs.map((para, idx) => {
+                const badge = para.sectionLabel || para.autoLabel;
+                return (
+                  <div key={idx} className="flex items-start gap-2.5">
+                    {badge ? (
+                      <span
+                        className={`inline-flex items-center justify-center min-w-[26px] px-1.5 py-0.5 font-sans font-bold text-xs rounded border flex-shrink-0 select-none mt-0.5 shadow-2xs ${
+                          para.sectionLabel
+                            ? "bg-rose-50 text-rose-700 border-rose-200"
+                            : "bg-indigo-50 text-indigo-700 border-indigo-200"
+                        }`}
+                      >
+                        {para.sectionLabel ? para.sectionLabel : `[${badge}]`}
+                      </span>
+                    ) : parsedPassage.hasExplicitSections ? (
+                      <span className="min-w-[26px] flex-shrink-0" aria-hidden="true" />
+                    ) : null}
+                    <div className="flex-1 text-justify leading-relaxed text-sm">
+                      {renderHighlightedPassage(para.text, question.passageId)}
+                    </div>
                   </div>
-                </div>
-              ))}
+                );
+              })}
             </div>
           )}
         </div>

@@ -1,8 +1,9 @@
 "use client";
 
-import React, { useState, useRef, useEffect, useCallback } from "react";
+import React, { useState, useRef, useEffect, useCallback, useMemo } from "react";
 import { IeltsHighlight, IeltsTheme, IeltsFontSize } from "@/types/ielts";
 import { Question } from "@/types/question";
+import { parsePassageParagraphs } from "@/utils/ieltsStorage";
 import {
   Highlighter,
   FileText,
@@ -155,16 +156,22 @@ export const IeltsPassagePane: React.FC<IeltsPassagePaneProps> = ({
     ? passageContent.trim().split(/\s+/).length
     : 0;
 
-  // Split into paragraphs and add [A], [B], [C] markers if not present
-  const rawParagraphs = passageContent
-    ? passageContent.split(/\n\s*\n/).filter((p) => p.trim().length > 0)
-    : [];
-
-  const hasExistingParagraphMarkers = rawParagraphs.some((p) =>
-    /^(?:\[[A-H]\]|[A-H][\.\)\:]\s+|\bParagraph\s+[A-H]\b)/i.test(p.trim())
+  // Check if this passage contains any Cloze questions
+  const isClozePassage = Boolean(
+    questionsByNumber &&
+    Object.values(questionsByNumber).some(
+      (q) =>
+        q.isCloze &&
+        ((passageId && q.passageId === passageId) ||
+         (passageTitle && q.passageTitle === passageTitle) ||
+         (!q.passageId && !passageId && q.passageTitle === passageTitle))
+    )
   );
-  const isPartAPassage = Boolean(
-    passageTitle && /(?:Part\s*A|Text\s*[1-4])/i.test(passageTitle) && !/Part\s*B|IELTS/i.test(passageTitle)
+
+  // Parse paragraphs with authentic IELTS section detection (A–H) vs non-IELTS auto markers
+  const { hasExplicitSections, paragraphs: parsedParagraphs } = useMemo(
+    () => parsePassageParagraphs(passageContent, passageTitle, passageId, isClozePassage),
+    [passageContent, passageTitle, passageId, isClozePassage]
   );
 
   // Theme styling
@@ -180,18 +187,6 @@ export const IeltsPassagePane: React.FC<IeltsPassagePaneProps> = ({
     large: "text-[17px] leading-[1.85]",
     xlarge: "text-[19px] leading-[1.9]",
   }[fontSize];
-
-  // Check if this passage contains any Cloze questions
-  const isClozePassage = Boolean(
-    questionsByNumber &&
-    Object.values(questionsByNumber).some(
-      (q) =>
-        q.isCloze &&
-        ((passageId && q.passageId === passageId) ||
-         (passageTitle && q.passageTitle === passageTitle) ||
-         (!q.passageId && !passageId && q.passageTitle === passageTitle))
-    )
-  );
 
   // Helper to find question matching a blank number
   const findQuestionForBlank = useCallback(
@@ -434,37 +429,40 @@ export const IeltsPassagePane: React.FC<IeltsPassagePaneProps> = ({
       </div>
 
       {/* Passage Body Area (Independent Scrolling) */}
-      <div className="flex-1 min-h-0 overflow-y-auto px-5 sm:px-8 pt-6 pb-24 space-y-5 font-serif">
-        {rawParagraphs.length === 0 ? (
+      <div className="flex-1 min-h-0 overflow-y-auto px-5 sm:px-8 pt-6 pb-16 space-y-5 font-serif">
+        {parsedParagraphs.length === 0 ? (
           <div className="py-24 text-center text-slate-400 text-sm select-none">
             <BookOpen className="w-10 h-10 mx-auto mb-3 opacity-30 text-slate-500" />
             <p className="font-sans font-medium text-slate-600">本题为独立单题，材料在右侧呈现。</p>
             <p className="text-xs text-slate-400 font-sans mt-1">请阅读右侧题目及选项进行深度逻辑剖析与作答。</p>
           </div>
         ) : (
-          rawParagraphs.map((para, pIdx) => {
-            const letter = String.fromCharCode(65 + pIdx); // A, B, C, D...
-
+          parsedParagraphs.map((para, pIdx) => {
+            const badgeLetter = para.sectionLabel || para.autoLabel;
             return (
               <div key={pIdx} className="flex items-start gap-3 group">
-                {!hasExistingParagraphMarkers && !isClozePassage && !isPartAPassage && rawParagraphs.length > 1 && (
+                {badgeLetter ? (
                   <span
-                    className={`inline-block px-2 py-0.5 font-sans font-bold text-xs rounded border flex-shrink-0 select-none mt-1 shadow-2xs transition-colors ${
+                    className={`inline-flex items-center justify-center min-w-[28px] px-2 py-0.5 font-sans font-bold text-xs rounded border flex-shrink-0 select-none mt-1 shadow-2xs transition-colors ${
                       theme === "inverted"
                         ? "bg-slate-800 text-amber-300 border-slate-700"
                         : theme === "sepia"
                         ? "bg-[#f2e2c4] text-[#6b4c1b] border-[#dec293]"
                         : theme === "yellow-black"
                         ? "bg-black text-yellow-300 border-black"
+                        : para.sectionLabel
+                        ? "bg-rose-50 text-rose-700 border-rose-200 font-extrabold"
                         : "bg-indigo-50/95 text-indigo-700 border-indigo-200 group-hover:bg-indigo-100"
                     }`}
-                    title={`段落 ${pIdx + 1} (${letter})`}
+                    title={para.sectionLabel ? `Section ${para.sectionLabel}` : `段落 ${pIdx + 1} (${badgeLetter})`}
                   >
-                    [{letter}]
+                    {para.sectionLabel ? para.sectionLabel : `[${badgeLetter}]`}
                   </span>
-                )}
+                ) : hasExplicitSections ? (
+                  <span className="min-w-[28px] flex-shrink-0 select-none" aria-hidden="true" />
+                ) : null}
                 <div className={`flex-1 text-justify ${fontSizeClasses}`}>
-                  {renderParagraph(para, pIdx)}
+                  {renderParagraph(para.text, pIdx)}
                 </div>
               </div>
             );
@@ -544,6 +542,7 @@ export const IeltsPassagePane: React.FC<IeltsPassagePaneProps> = ({
               <button
                 type="button"
                 onClick={() => setActiveNoteModal(null)}
+                aria-label="关闭便签弹窗"
                 className="p-1 rounded-lg text-slate-400 hover:text-slate-600"
               >
                 <X className="w-4 h-4" />

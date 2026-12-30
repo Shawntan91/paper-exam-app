@@ -277,6 +277,21 @@ export const IeltsExamLayout: React.FC<IeltsExamLayoutProps> = ({
   const currentQ = exam.questions[currentIndex];
   const questionIds = exam.questions.map((q) => q.id);
 
+  // For linked IELTS pair questions (e.g. Q23-24 Choose TWO), combine sibling letters into one synced selection string
+  const currentSelectedAnswer = React.useMemo(() => {
+    if (!currentQ) return "";
+    if (!currentQ.pairGroupId) return exam.answers[currentQ.id] || "";
+    const siblings = exam.questions.filter((q) => q.pairGroupId === currentQ.pairGroupId);
+    const letters = new Set<string>();
+    for (const sq of siblings) {
+      const val = (exam.answers[sq.id] || "").toUpperCase();
+      for (const ch of val) {
+        if (/[A-K]/.test(ch)) letters.add(ch);
+      }
+    }
+    return Array.from(letters).sort().join("");
+  }, [currentQ, exam.questions, exam.answers]);
+
   // Map questions by their question number for fast blank lookups
   const questionsByNumber = React.useMemo(() => {
     const map: Record<number, Question> = {};
@@ -420,7 +435,7 @@ export const IeltsExamLayout: React.FC<IeltsExamLayoutProps> = ({
               question={currentQ}
               currentIndex={currentIndex}
               totalQuestions={exam.questions.length}
-              selectedAnswer={exam.answers[currentQ.id]}
+              selectedAnswer={currentSelectedAnswer}
               isMarked={exam.markedQuestions.includes(currentQ.id)}
               onSelectAnswer={onSelectAnswer}
               onToggleMark={onToggleMark}

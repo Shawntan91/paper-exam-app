@@ -1,4 +1,4 @@
-export type OptionKey = "A" | "B" | "C" | "D" | "E" | "F" | "G" | "H" | "I" | "J";
+export type OptionKey = "A" | "B" | "C" | "D" | "E" | "F" | "G" | "H" | "I" | "J" | "K";
 export type QuestionType = "single_choice" | "multiple_choice" | "fill_in_blank";
 
 export interface Question {
@@ -8,6 +8,10 @@ export interface Question {
   globalNumber?: number;
   type: QuestionType;
   points?: number; // Score value (single_choice default 1, multiple_choice default 2)
+  maxSelections?: number; // e.g. 2 for IELTS "Choose TWO letters"
+  pairGroupId?: string; // shared group ID for linked unordered multi-letter pairs (e.g. Q23 & Q24)
+  pairNumbers?: number[]; // e.g. [23, 24]
+  pairOfficialAnswers?: string; // e.g. "CD" (either order accepted)
   subject?: string;
   source?: string;
   questionType?: string; // e.g. "逻辑削弱题" | "阅读理解 (RC)" | "填空题"
@@ -21,6 +25,9 @@ export interface Question {
     F?: string;
     G?: string;
     H?: string;
+    I?: string;
+    J?: string;
+    K?: string;
     [key: string]: string | undefined;
   };
   image?: string | null;

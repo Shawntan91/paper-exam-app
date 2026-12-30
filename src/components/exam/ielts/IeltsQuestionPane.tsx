@@ -1,6 +1,6 @@
 "use client";
 
-import React from "react";
+import React, { useState, useEffect } from "react";
 import { Question, OptionKey } from "@/types/question";
 import { IeltsTheme, IeltsFontSize } from "@/types/ielts";
 import MathText from "@/utils/katexRenderer";
@@ -41,14 +41,20 @@ export const IeltsQuestionPane: React.FC<IeltsQuestionPaneProps> = ({
   fontSize,
   passageQuestionRangeText,
 }) => {
-  const ALL_OPTION_KEYS: OptionKey[] = ["A", "B", "C", "D", "E", "F", "G", "H", "I", "J"];
+  const ALL_OPTION_KEYS: OptionKey[] = ["A", "B", "C", "D", "E", "F", "G", "H", "I", "J", "K"];
   const optionKeys: OptionKey[] = ALL_OPTION_KEYS.filter((k) => {
     const val = question.options[k];
     return val !== undefined && val !== null && val.trim() !== "";
   });
   const isMulti = question.type === "multiple_choice";
   const isFillBlank = question.type === "fill_in_blank";
-  const selectedArray = selectedAnswer ? selectedAnswer.split("") : [];
+  const maxSelections = question.maxSelections || (question.pairNumbers?.length) || (isMulti && /choose\s+two/i.test(question.content) ? 2 : undefined);
+  const selectedArray = selectedAnswer ? selectedAnswer.split("").filter(Boolean) : [];
+  const [limitHint, setLimitHint] = useState<string | null>(null);
+
+  useEffect(() => {
+    setLimitHint(null);
+  }, [question.id]);
 
   const handleOptionClick = (key: OptionKey) => {
     if (!isMulti) {
@@ -57,8 +63,14 @@ export const IeltsQuestionPane: React.FC<IeltsQuestionPaneProps> = ({
       let nextArray: string[];
       if (selectedArray.includes(key)) {
         nextArray = selectedArray.filter((k) => k !== key);
+        setLimitHint(null);
       } else {
+        if (maxSelections && selectedArray.length >= maxSelections) {
+          setLimitHint(`本题最多只能选择 ${maxSelections} 项，请先点击取消一个已选项。`);
+          return;
+        }
         nextArray = [...selectedArray, key].sort();
+        setLimitHint(null);
       }
       onSelectAnswer(nextArray.join(""));
     }
@@ -86,8 +98,8 @@ export const IeltsQuestionPane: React.FC<IeltsQuestionPaneProps> = ({
   }[fontSize];
 
   return (
-    <div className={`h-full min-h-0 flex flex-col justify-between overflow-y-auto p-4 sm:p-7 pb-24 sm:pb-24 select-text transition-colors duration-200 ${themeClasses}`}>
-      <div>
+    <div className={`h-full min-h-0 flex flex-col overflow-hidden select-text transition-colors duration-200 ${themeClasses}`}>
+      <div className="flex-1 min-h-0 overflow-y-auto p-4 sm:p-7 pb-6">
         {/* Section Directions Header */}
         <div className="mb-5 pb-3 border-b border-slate-200/80">
           <div className="flex flex-wrap items-center justify-between gap-1.5">
@@ -103,8 +115,12 @@ export const IeltsQuestionPane: React.FC<IeltsQuestionPaneProps> = ({
                 填空题（请根据原文作答）
               </span>
             ) : isMulti ? (
-              <span className="text-[11px] font-bold text-purple-700 bg-purple-100 px-2 py-0.5 rounded-full">
-                多项选择题（请选择两个或多个正确选项）
+              <span className="text-[11px] font-bold text-purple-700 bg-purple-100 px-2.5 py-0.5 rounded-full">
+                {maxSelections
+                  ? question.pairNumbers && question.pairNumbers.length >= 2
+                    ? `双选题 Q${question.pairNumbers[0]}–${question.pairNumbers[question.pairNumbers.length - 1]}（任选 ${maxSelections} 项，联动计分）`
+                    : `多项选择题（限选 ${maxSelections} 项）`
+                  : "多项选择题（请选择两个或多个正确选项）"}
               </span>
             ) : (
               <span className="text-[11px] text-slate-500 font-medium">
@@ -249,16 +265,32 @@ export const IeltsQuestionPane: React.FC<IeltsQuestionPaneProps> = ({
           )}
 
           {isMulti && (
-            <div className="mt-4 text-xs text-purple-700 bg-purple-50/60 p-2.5 rounded-xl border border-purple-200 flex items-center justify-between">
-              <span>当前已选：<strong>{selectedAnswer || "未选择"}</strong></span>
-              <span className="text-[11px] text-purple-500">本题为多选题，可选择多个选项</span>
+            <div className="mt-4 space-y-2">
+              <div className="text-xs text-purple-700 bg-purple-50/60 p-2.5 rounded-xl border border-purple-200 flex items-center justify-between gap-2 flex-wrap">
+                <span>
+                  当前已选：<strong>{selectedAnswer || "未选择"}</strong>
+                  {maxSelections ? ` (${selectedArray.length}/${maxSelections})` : ""}
+                </span>
+                <span className="text-[11px] text-purple-600">
+                  {maxSelections
+                    ? question.pairNumbers && question.pairNumbers.length >= 2
+                      ? `已与 Q${question.pairNumbers.join("–")} 同步，最多选 ${maxSelections} 项（顺序不限，每对 1 项得 1 分）`
+                      : `本题最多选择 ${maxSelections} 项`
+                    : "本题为多选题，可选择多个选项"}
+                </span>
+              </div>
+              {limitHint && (
+                <div className="text-xs text-amber-800 bg-amber-50 border border-amber-300 px-3 py-2 rounded-xl font-medium">
+                  ⚠️ {limitHint}
+                </div>
+              )}
             </div>
           )}
         </div>
       </div>
 
-      {/* Pane Footer: Prev / Next buttons */}
-      <div className="flex items-center justify-between pt-4 border-t border-slate-200/80">
+      {/* Pinned Pane Footer: Prev / Next buttons (never hidden behind IeltsBottomBar) */}
+      <div className={`shrink-0 flex items-center justify-between px-4 sm:px-7 py-3 border-t ${theme === "inverted" ? "bg-[#1c1f21] border-slate-700" : theme === "sepia" ? "bg-[#f5ebd4] border-[#d8c29d]" : theme === "yellow-black" ? "bg-[#ffffcc] border-amber-400" : "bg-white/95 border-slate-200"}`}>
         <button
           type="button"
           onClick={onPrev}
@@ -266,7 +298,7 @@ export const IeltsQuestionPane: React.FC<IeltsQuestionPaneProps> = ({
           className={`flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold transition ${
             !allowPrev || isFirst
               ? "text-slate-300 cursor-not-allowed"
-              : "bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 shadow-xs"
+              : "bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 shadow-xs cursor-pointer"
           }`}
         >
           <ChevronLeft className="w-4 h-4" />
@@ -276,7 +308,7 @@ export const IeltsQuestionPane: React.FC<IeltsQuestionPaneProps> = ({
         <button
           type="button"
           onClick={onNext}
-          className="flex items-center gap-1.5 px-5 py-2 rounded-xl text-xs font-bold bg-slate-900 hover:bg-black text-white transition shadow-sm"
+          className="flex items-center gap-1.5 px-5 py-2 rounded-xl text-xs font-bold bg-slate-900 hover:bg-black text-white transition shadow-sm cursor-pointer"
         >
           <span>{isLast ? "检查并准备交卷" : "下一题"}</span>
           <ChevronRight className="w-4 h-4" />

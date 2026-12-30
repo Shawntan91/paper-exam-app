@@ -142,7 +142,7 @@ export const Header: React.FC<HeaderProps> = ({
                 title="已开通 VIP 学员特权"
               >
                 <Award className="w-3.5 h-3.5 text-amber-600" />
-                <span>👑 VIP 学员</span>
+                <span>VIP 学员</span>
               </button>
             ) : (
               <button
@@ -196,7 +196,7 @@ export const Header: React.FC<HeaderProps> = ({
               title="设置网页背景与外观主题"
             >
               <Palette className="w-3.5 h-3.5 text-indigo-600" />
-              <span>🎨 背景</span>
+              <span>背景</span>
             </button>
 
             {/* Fe-C Phase Diagram Link */}
@@ -205,7 +205,8 @@ export const Header: React.FC<HeaderProps> = ({
               className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-teal-50/90 hover:bg-teal-100 border border-teal-200 text-teal-700 text-xs font-semibold transition cursor-pointer shadow-2xs whitespace-nowrap shrink-0"
               title="铁碳相图与二元相图交互研学实验台"
             >
-              <span>🔬 相图</span>
+              <FlaskConical className="w-3.5 h-3.5 text-teal-600" />
+              <span>相图</span>
             </Link>
 
             {/* Study Report Link */}
@@ -215,7 +216,7 @@ export const Header: React.FC<HeaderProps> = ({
               title="查看备考学习周报与做题正确率趋势"
             >
               <TrendingUp className="w-3.5 h-3.5 text-emerald-600" />
-              <span>📈 周报</span>
+              <span>周报</span>
             </Link>
 
             {/* Standalone Timer Link */}
@@ -236,7 +237,7 @@ export const Header: React.FC<HeaderProps> = ({
               ) : (
                 <>
                   <Clock className="w-3.5 h-3.5 text-sky-600" />
-                  <span>⏱️ 计时</span>
+                  <span>计时</span>
                 </>
               )}
             </Link>
@@ -249,7 +250,7 @@ export const Header: React.FC<HeaderProps> = ({
               title="全站学习数据导出备份与一键还原"
             >
               <Database className="w-3.5 h-3.5 text-blue-600" />
-              <span>💾 备份</span>
+              <span>备份</span>
             </button>
 
             {rightElement}

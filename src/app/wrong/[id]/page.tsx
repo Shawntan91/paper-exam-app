@@ -57,6 +57,12 @@ export default function WrongQuestionsPage() {
               const data = await res.json();
               freshQuestions = data.questions || [];
             }
+          } else if (examId.startsWith("ielts-reading-")) {
+            const res = await fetch(`/api/ielts-reading?id=${encodeURIComponent(examId)}`);
+            if (res.ok) {
+              const data = await res.json();
+              freshQuestions = data.questions || [];
+            }
           } else if (examId.includes("english2")) {
             const res = await fetch(`/api/english2-mutual?id=${examId.replace(/^ielts-/, "")}`);
             if (res.ok) {
