@@ -546,6 +546,50 @@ export function saveMistakesFromExamResult(result: ExamResult): void {
 }
 
 /**
+ * 手动将单道题目（如听力未作答/漏听题）加入全局错题库
+ */
+export function upsertManualMistakeItem(params: {
+  examId: string;
+  examTitle: string;
+  question: Question;
+  userAnswer?: string;
+  correctAnswer?: string;
+}): MistakeItem {
+  const currentBank = getMistakeBank();
+  const bankMap = new Map(currentBank.map((item) => [item.id, item]));
+  const id = `${params.examId}_${params.question.id}`;
+  const existing = bankMap.get(id);
+  const effectiveCorrect =
+    params.correctAnswer ||
+    params.question.verifiedAnswer ||
+    params.question.officialAnswer ||
+    "未指定";
+  const cleanedUa = (params.userAnswer || "").trim() || "未作答（手动收录）";
+
+  const newItem: MistakeItem = {
+    id,
+    examId: params.examId,
+    examTitle: params.examTitle,
+    subject: existing?.subject || inferSubject(params.examTitle, params.examId),
+    question: params.question,
+    userAnswer: cleanedUa,
+    correctAnswer: effectiveCorrect,
+    recordedAt: existing ? existing.recordedAt : Date.now(),
+    mastered: false,
+    consecutiveCorrect: existing?.consecutiveCorrect || 0,
+    notes: existing?.notes || "",
+    aiExplanation: existing?.aiExplanation || "",
+    tags: existing?.tags || [],
+    lastReviewedAt: Date.now(),
+  };
+
+  bankMap.set(id, newItem);
+  saveMistakeBank(Array.from(bankMap.values()));
+  void pushMistakeActionToServer("upsert", { items: [newItem] });
+  return newItem;
+}
+
+/**
  * 切换掌握状态（支持多种 ID 格式容错匹配）
  */
 export function toggleMistakeMastered(id: string): boolean {

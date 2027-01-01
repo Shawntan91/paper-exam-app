@@ -32,6 +32,7 @@ import {
   MapPin,
   Pin,
   PinOff,
+  BookmarkPlus,
 } from "lucide-react";
 import {
   canonicalChoiceAnswer,
@@ -39,7 +40,7 @@ import {
   gradePairedChoiceGroup,
   isQuestionAnswerMatch,
 } from "@/utils/answerUtils";
-import { saveMistakesFromExamResult } from "@/utils/mistakeBank";
+import { saveMistakesFromExamResult, upsertManualMistakeItem } from "@/utils/mistakeBank";
 import { ExamResult, QuestionDetailResult } from "@/types/exam";
 import { Question } from "@/types/question";
 
@@ -133,7 +134,8 @@ function renderInlineMarkdown(text: string, blankCtx?: MarkdownBlankContext): Re
         const qNum = parseInt(m[1], 10);
         const q = blankCtx.questionByNumber.get(qNum);
         if (q && q.type === "fill_in_blank") {
-          const ua = blankCtx.answers[q.id] || "";
+          const rawUa = blankCtx.answers[q.id] || "";
+          const displayUa = blankCtx.submitted ? rawUa.trim() : rawUa;
           const g = blankCtx.gradingPerQuestion[q.id];
           const isCorr = blankCtx.submitted && Boolean(g?.isCorrect);
           const isWrong = blankCtx.submitted && !isCorr;
@@ -151,13 +153,13 @@ function renderInlineMarkdown(text: string, blankCtx?: MarkdownBlankContext): Re
               <input
                 id={`listening-inline-q-${qNum}`}
                 type="text"
-                value={ua}
+                value={displayUa}
                 disabled={blankCtx.submitted}
                 onFocus={() => blankCtx.onFocusQuestion(qNum)}
                 onChange={(e) => blankCtx.onChangeAnswer(q.id, e.target.value, qNum)}
                 aria-label={`第 ${qNum} 题原位填空`}
                 placeholder={`第${qNum}空`}
-                className={`scroll-mt-48 sm:scroll-mt-44 w-28 sm:w-36 px-2 py-0.5 rounded-lg border text-xs sm:text-sm font-semibold outline-none transition ${
+                className={`w-28 sm:w-36 px-2 py-0.5 rounded-lg border text-xs sm:text-sm font-semibold outline-none transition ${
                   blankCtx.submitted
                     ? isCorr
                       ? "bg-emerald-50 border-emerald-400 text-emerald-900"
@@ -360,20 +362,27 @@ export default function ListeningExamClient({ initialExam }: ListeningExamClient
   const [markedNumbers, setMarkedNumbers] = useState<number[]>([]);
   const [submitted, setSubmitted] = useState(false);
   const [syncedMistakeCount, setSyncedMistakeCount] = useState<number>(0);
+  const [manuallyAddedMistakeIds, setManuallyAddedMistakeIds] = useState<Record<string, boolean>>({});
 
-  // Modals & UI panels
+  // Modals & UI panels (Question Navigator defaults to collapsed so first screen focuses directly on content)
   const [showResumeModal, setShowResumeModal] = useState(false);
   const [showScript, setShowScript] = useState(false);
   const [scriptWarningAccepted, setScriptWarningAccepted] = useState(false);
   const [showScriptWarningModal, setShowScriptWarningModal] = useState(false);
   const [showSubmitConfirm, setShowSubmitConfirm] = useState(false);
   const [showResetConfirm, setShowResetConfirm] = useState(false);
-  const [showNavPalette, setShowNavPalette] = useState(true);
+  const [showNavPalette, setShowNavPalette] = useState(false);
   const [pinMapMobile, setPinMapMobile] = useState(true);
   const [showMapInstructions, setShowMapInstructions] = useState(true);
   const [highlightedQNum, setHighlightedQNum] = useState<number | null>(null);
   const [limitHintByKey, setLimitHintByKey] = useState<Record<string, string>>({});
   const [zoomImageUrl, setZoomImageUrl] = useState<string | null>(null);
+
+  // Mobile sticky bar auto-compact state when scrolled down (< 640px)
+  const [isScrolledDown, setIsScrolledDown] = useState(false);
+  const [mobileBarExpanded, setMobileBarExpanded] = useState(false);
+  const stickyBarRef = useRef<HTMLDivElement | null>(null);
+  const contextSectionRef = useRef<HTMLElement | null>(null);
 
   // In-page Listening exam countdown timer (persisted across reloads!)
   const [remainingSeconds, setRemainingSeconds] = useState<number>(defaultDurationSec);
@@ -381,7 +390,7 @@ export default function ListeningExamClient({ initialExam }: ListeningExamClient
   const timerAutoStartedRef = useRef<boolean>(false);
   const resumeTimerAfterModalRef = useRef<boolean>(false);
 
-  // Persistent per-part audio refs & state (prevents ERR_ABORTED and restores exact playback position)
+  // Persistent per-part audio refs & state (fixed preload="metadata" + fixed src avoids ERR_ABORTED)
   const audioRefs = useRef<Record<number, HTMLAudioElement | null>>({});
   const pendingAudioSeekRef = useRef<Record<number, number>>({});
   const lastAudioPersistAtRef = useRef<number>(0);
@@ -398,7 +407,7 @@ export default function ListeningExamClient({ initialExam }: ListeningExamClient
   const [volume, setVolume] = useState(1);
   const [isMuted, setIsMuted] = useState(false);
 
-  const pendingJumpRef = useRef<number | null>(null);
+  const pendingJumpRef = useRef<{ qNum: number; focusInput: boolean } | null>(null);
 
   // Snapshot ref for guaranteed synchronous persistence (timer ticks, audio updates, beforeunload/pagehide)
   const snapshotRef = useRef({
@@ -425,6 +434,32 @@ export default function ListeningExamClient({ initialExam }: ListeningExamClient
     playbackRate,
     syncedMistakeCount,
   };
+
+  // Dynamic sticky offset calculation (measures live <header> + sticky audio bar height)
+  const getStickyOffset = useCallback(() => {
+    if (typeof window === "undefined") return 180;
+    const headerEl = document.querySelector("header");
+    const headerH = headerEl ? headerEl.getBoundingClientRect().height : 60;
+    const barH = stickyBarRef.current ? stickyBarRef.current.getBoundingClientRect().height : 120;
+    return Math.ceil(headerH + barH + 16);
+  }, []);
+
+  // Track vertical scroll for mobile compact sticky mini-player
+  useEffect(() => {
+    const onScroll = () => {
+      const scrolled = window.scrollY > 130;
+      setIsScrolledDown((prev) => {
+        if (prev !== scrolled) {
+          if (!scrolled) setMobileBarExpanded(false);
+          return scrolled;
+        }
+        return prev;
+      });
+    };
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
 
   // Collect most up-to-date audio positions (respecting any unapplied pending seek)
   const collectLiveAudioTimes = useCallback(
@@ -769,7 +804,7 @@ export default function ListeningExamClient({ initialExam }: ListeningExamClient
     [questionByNumber, persistSnapshot]
   );
 
-  // Switch active Part: pause other parts, persist new activePart & audio progress, optionally scroll to top
+  // Switch active Part: pause other parts, persist new activePart & audio progress, reliably snap to y=0
   const switchPart = useCallback(
     (nextPart: number, opts?: { scrollToTop?: boolean; targetQNum?: number }) => {
       if (nextPart !== activePart) {
@@ -789,25 +824,44 @@ export default function ListeningExamClient({ initialExam }: ListeningExamClient
         });
       }
       if (opts?.scrollToTop !== false && typeof window !== "undefined") {
-        window.scrollTo({ top: 0, behavior: "smooth" });
+        setMobileBarExpanded(false);
+        window.scrollTo({ top: 0, behavior: "instant" as ScrollBehavior });
+        requestAnimationFrame(() => {
+          window.scrollTo({ top: 0, behavior: "instant" as ScrollBehavior });
+        });
       }
     },
     [activePart, exam.questions, persistSnapshot]
   );
 
-  // Jump directly to inline blank in table/notes when present; otherwise jump to question card
+  // Precisely scroll to inline blank (keeping table header / section heading visible) or question card below live sticky offset
   const scrollToQuestionTarget = useCallback(
     (qNum: number, opts?: { focusInput?: boolean }) => {
+      if (typeof window === "undefined") return;
       const shouldFocus = opts?.focusInput !== false && !snapshotRef.current.submitted;
+      const offset = getStickyOffset();
+
       const inlineInput = document.getElementById(`listening-inline-q-${qNum}`) as HTMLInputElement | null;
       if (inlineInput) {
-        inlineInput.scrollIntoView({ behavior: "smooth", block: "center" });
+        const inputTop = window.scrollY + inlineInput.getBoundingClientRect().top;
+        let targetTop = Math.max(0, inputTop - offset - 48);
+
+        // If blank is near the top of the table/notes card, align the card's top (table header / heading) cleanly below sticky bar
+        const ctxEl = contextSectionRef.current;
+        if (ctxEl) {
+          const ctxTop = window.scrollY + ctxEl.getBoundingClientRect().top;
+          if (inputTop - ctxTop <= 240) {
+            targetTop = Math.max(0, ctxTop - offset);
+          }
+        }
+
+        window.scrollTo({ top: targetTop, behavior: "smooth" });
         if (shouldFocus && !inlineInput.disabled) {
           setTimeout(() => {
             try {
               inlineInput.focus({ preventScroll: true });
             } catch {}
-          }, 120);
+          }, 160);
         }
         setHighlightedQNum(qNum);
         setTimeout(() => {
@@ -818,7 +872,8 @@ export default function ListeningExamClient({ initialExam }: ListeningExamClient
 
       const cardEl = document.getElementById(`listening-q-${qNum}`);
       if (cardEl) {
-        cardEl.scrollIntoView({ behavior: "smooth", block: "center" });
+        const cardTop = window.scrollY + cardEl.getBoundingClientRect().top;
+        window.scrollTo({ top: Math.max(0, cardTop - offset), behavior: "smooth" });
         if (shouldFocus) {
           const cardInput = cardEl.querySelector("input[type='text']") as HTMLInputElement | null;
           if (cardInput && !cardInput.disabled) {
@@ -826,7 +881,7 @@ export default function ListeningExamClient({ initialExam }: ListeningExamClient
               try {
                 cardInput.focus({ preventScroll: true });
               } catch {}
-            }, 120);
+            }, 160);
           }
         }
         setHighlightedQNum(qNum);
@@ -835,7 +890,20 @@ export default function ListeningExamClient({ initialExam }: ListeningExamClient
         }, 1600);
       }
     },
-    []
+    [getStickyOffset]
+  );
+
+  // Schedule deferred scroll on double-RAF so palette collapse & Part render settle completely before measuring rects
+  const scheduleDeferredScroll = useCallback(
+    (qNum: number, focusInput = true) => {
+      pendingJumpRef.current = null;
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          scrollToQuestionTarget(qNum, { focusInput });
+        });
+      });
+    },
+    [scrollToQuestionTarget]
   );
 
   const jumpToQuestion = useCallback(
@@ -843,27 +911,33 @@ export default function ListeningExamClient({ initialExam }: ListeningExamClient
       const q = questionByNumber.get(qNum);
       if (!q) return;
       setLastQuestionNumber(qNum);
+
+      // On narrow screens (< 768px), collapse nav palette BEFORE computing scroll coordinates so height collapse doesn't shift target off-screen
+      const collapsePaletteFirst =
+        showNavPalette && typeof window !== "undefined" && window.innerWidth < 768;
+      if (collapsePaletteFirst) {
+        setShowNavPalette(false);
+      }
+      setMobileBarExpanded(false);
+
       if (q.part !== activePart) {
-        pendingJumpRef.current = qNum;
+        pendingJumpRef.current = { qNum, focusInput: true };
         switchPart(q.part, { scrollToTop: false, targetQNum: qNum });
       } else {
         persistSnapshot({ activePart: q.part, lastQuestionNumber: qNum });
-        scrollToQuestionTarget(qNum);
+        scheduleDeferredScroll(qNum, true);
       }
     },
-    [questionByNumber, activePart, switchPart, persistSnapshot, scrollToQuestionTarget]
+    [questionByNumber, showNavPalette, activePart, switchPart, persistSnapshot, scheduleDeferredScroll]
   );
 
-  // Execute deferred scroll after part switch renders target question/inline blank
+  // Execute deferred scroll after Part switch commits DOM
   useEffect(() => {
-    if (pendingJumpRef.current == null) return;
-    const targetNum = pendingJumpRef.current;
+    if (!pendingJumpRef.current) return;
+    const { qNum, focusInput } = pendingJumpRef.current;
     pendingJumpRef.current = null;
-    const raf = requestAnimationFrame(() => {
-      scrollToQuestionTarget(targetNum);
-    });
-    return () => cancelAnimationFrame(raf);
-  }, [activePart, scrollToQuestionTarget]);
+    scheduleDeferredScroll(qNum, focusInput);
+  }, [activePart, scheduleDeferredScroll]);
 
   const handleResumeSession = useCallback(() => {
     setShowResumeModal(false);
@@ -877,11 +951,9 @@ export default function ListeningExamClient({ initialExam }: ListeningExamClient
     }
     const targetQ = snapshotRef.current.lastQuestionNumber;
     if (targetQ) {
-      requestAnimationFrame(() => {
-        scrollToQuestionTarget(targetQ, { focusInput: false });
-      });
+      scheduleDeferredScroll(targetQ, false);
     }
-  }, [exam.parts, applyPendingSeek, persistSnapshot, scrollToQuestionTarget]);
+  }, [exam.parts, applyPendingSeek, persistSnapshot, scheduleDeferredScroll]);
 
   const setAnswer = useCallback(
     (qId: string, val: string, qNum?: number) => {
@@ -1068,23 +1140,81 @@ export default function ListeningExamClient({ initialExam }: ListeningExamClient
     };
   }, [exam, answers]);
 
+  // Build normalized Question object for Mistake Bank (shared by auto-submit & manual one-click add)
+  const buildMistakeQuestionPayload = useCallback(
+    (q: ListeningQuestion, opts?: { isPair?: boolean; pairMax?: number }): Question => {
+      const partObj = exam.parts.find((p) => p.part === q.part);
+      const partCleanTitle = (partObj?.title || `第 ${q.part} 部分`).replace(/^Part\s+\d+\s*[:：]\s*/i, "");
+      const effectiveAnswer = (opts?.isPair && q.pairOfficialAnswers) || q.officialAnswer;
+      return {
+        id: opts?.isPair && q.pairGroupId ? q.pairGroupId : q.id,
+        number: q.number,
+        type: opts?.isPair ? "multiple_choice" : q.type,
+        points: opts?.isPair ? opts.pairMax || 2 : q.points || 1,
+        maxSelections: opts?.isPair ? q.maxSelections || 2 : q.maxSelections,
+        pairGroupId: opts?.isPair ? q.pairGroupId : undefined,
+        pairNumbers: opts?.isPair ? q.pairNumbers : undefined,
+        pairOfficialAnswers: opts?.isPair ? effectiveAnswer : undefined,
+        subject: "雅思阅读",
+        source: exam.title,
+        questionType:
+          q.questionType ||
+          (opts?.isPair ? "双选题" : q.type === "fill_in_blank" ? "听力填空" : "听力选择"),
+        content: q.content,
+        options: q.options || {},
+        officialAnswer: effectiveAnswer,
+        explanation: opts?.isPair
+          ? `【官方答案】${effectiveAnswer}（任一顺序均可）\n【所属部分】第 ${q.part} 部分 · ${partCleanTitle}\n【精听提示】本题为雅思听力双选题，请展开上方「听力原文」核对两个正确选项的同义替换与干扰项排除依据。`
+          : q.type === "fill_in_blank"
+          ? `【官方答案】${effectiveAnswer}\n【所属部分】第 ${q.part} 部分 · ${partCleanTitle}\n【精听提示】本题为雅思听力填空题，请展开上方「听力原文」核对定位句、单词拼写与单复数。`
+          : `【官方答案】${effectiveAnswer}\n【所属部分】第 ${q.part} 部分 · ${partCleanTitle}\n【精听提示】请展开上方「听力原文」对照说话人的同义替换与干扰项排除依据，点击「AI提问」可获取逐项精讲。`,
+        passageId: `${exam.id}-part-${q.part}`,
+        passageTitle: `${exam.title} · 第 ${q.part} 部分（${partCleanTitle}）`,
+        passageContent: partObj?.script || partObj?.contextMarkdown || "",
+      };
+    },
+    [exam.id, exam.parts, exam.title]
+  );
+
+  const handleManualAddMistake = useCallback(
+    (q: ListeningQuestion, opts?: { isPair?: boolean; pairMax?: number; userAnswer?: string }) => {
+      const mappedQ = buildMistakeQuestionPayload(q, { isPair: opts?.isPair, pairMax: opts?.pairMax });
+      try {
+        upsertManualMistakeItem({
+          examId: exam.id,
+          examTitle: exam.title,
+          question: mappedQ,
+          userAnswer: opts?.userAnswer,
+          correctAnswer: mappedQ.officialAnswer || undefined,
+        });
+        setManuallyAddedMistakeIds((prev) => ({ ...prev, [mappedQ.id]: true }));
+      } catch (e) {
+        console.error("Failed to manually add listening mistake:", e);
+      }
+    },
+    [buildMistakeQuestionPayload, exam.id, exam.title]
+  );
+
   const confirmAndSubmit = () => {
     setShowSubmitConfirm(false);
     setSubmitted(true);
     setTimerRunning(false);
 
+    // Cleanly trim all stored answers so disabled inputs never show leading/trailing spaces
+    const trimmedAnswers: Record<string, string> = {};
+    Object.entries(answers).forEach(([k, v]) => {
+      const t = (v || "").trim();
+      if (t) trimmedAnswers[k] = t;
+    });
+    setAnswers(trimmedAnswers);
+
     // Sync wrong (answered) questions to global Mistake Bank (`📕 错题`)
-    // Deduplicate linked pair questions (e.g. Q17-18) into one clean mistake entry showing combined selection (e.g. "AC" vs "CE")
-    const partMap = new Map(exam.parts.map((p) => [p.part, p]));
     let wrongCount = 0;
     let correctCount = 0;
     const seenPairMistakes = new Set<string>();
     const questionDetails: QuestionDetailResult[] = [];
 
     for (const q of exam.questions) {
-      const partObj = partMap.get(q.part);
-      const partCleanTitle = (partObj?.title || `第 ${q.part} 部分`).replace(/^Part\s+\d+\s*[:：]\s*/i, "");
-
       if (q.pairGroupId && q.pairOfficialAnswers) {
         if (seenPairMistakes.has(q.pairGroupId)) continue;
         seenPairMistakes.add(q.pairGroupId);
@@ -1096,31 +1226,11 @@ export default function ListeningExamClient({ initialExam }: ListeningExamClient
           if (isAllCorrect) correctCount += 1;
           else wrongCount += 1;
         }
-        const effectiveAnswer = q.pairOfficialAnswers;
-        const mappedQ: Question = {
-          id: q.pairGroupId,
-          number: q.number,
-          type: "multiple_choice",
-          points: pg?.max || 2,
-          maxSelections: q.maxSelections || 2,
-          pairGroupId: q.pairGroupId,
-          pairNumbers: q.pairNumbers,
-          pairOfficialAnswers: effectiveAnswer,
-          subject: "雅思阅读",
-          source: exam.title,
-          questionType: q.questionType || "双选题",
-          content: q.content,
-          options: q.options || {},
-          officialAnswer: effectiveAnswer,
-          explanation: `【官方答案】${effectiveAnswer}（任一顺序均可）\n【所属部分】第 ${q.part} 部分 · ${partCleanTitle}\n【精听提示】本题为雅思听力双选题，请展开上方「听力原文」核对两个正确选项的同义替换与干扰项排除依据。`,
-          passageId: `${exam.id}-part-${q.part}`,
-          passageTitle: `${exam.title} · 第 ${q.part} 部分（${partCleanTitle}）`,
-          passageContent: partObj?.script || partObj?.contextMarkdown || "",
-        };
+        const mappedQ = buildMistakeQuestionPayload(q, { isPair: true, pairMax: pg?.max || 2 });
         questionDetails.push({
           question: mappedQ,
           userAnswer: pickedStr || undefined,
-          effectiveAnswer,
+          effectiveAnswer: q.pairOfficialAnswers,
           isCorrect: isAllCorrect,
           isPartial: Boolean(pg && pg.earned > 0 && pg.earned < pg.max),
           isUnanswered,
@@ -1130,38 +1240,18 @@ export default function ListeningExamClient({ initialExam }: ListeningExamClient
         continue;
       }
 
-      const trimmedUa = (answers[q.id] || "").trim();
+      const trimmedUa = trimmedAnswers[q.id] || "";
       const g = grading.perQuestion[q.id] || { isCorrect: false, earned: 0, max: q.points || 1 };
       const isUnanswered = trimmedUa.length === 0;
       if (!isUnanswered) {
         if (g.isCorrect) correctCount += 1;
         else wrongCount += 1;
       }
-      const effectiveAnswer = q.officialAnswer;
-      const mappedQ: Question = {
-        id: q.id,
-        number: q.number,
-        type: q.type,
-        points: q.points || 1,
-        maxSelections: q.maxSelections,
-        subject: "雅思阅读",
-        source: exam.title,
-        questionType: q.questionType || (q.type === "fill_in_blank" ? "听力填空" : "听力选择"),
-        content: q.content,
-        options: q.options || {},
-        officialAnswer: effectiveAnswer,
-        explanation:
-          q.type === "fill_in_blank"
-            ? `【官方答案】${effectiveAnswer}\n【所属部分】第 ${q.part} 部分 · ${partCleanTitle}\n【精听提示】本题为雅思听力填空题，请展开上方「听力原文」核对定位句、单词拼写与单复数。`
-            : `【官方答案】${effectiveAnswer}\n【所属部分】第 ${q.part} 部分 · ${partCleanTitle}\n【精听提示】请展开上方「听力原文」对照说话人的同义替换与干扰项排除依据，点击「AI提问」可获取逐项精讲。`,
-        passageId: `${exam.id}-part-${q.part}`,
-        passageTitle: `${exam.title} · 第 ${q.part} 部分（${partCleanTitle}）`,
-        passageContent: partObj?.script || partObj?.contextMarkdown || "",
-      };
+      const mappedQ = buildMistakeQuestionPayload(q);
       questionDetails.push({
         question: mappedQ,
         userAnswer: trimmedUa || undefined,
-        effectiveAnswer,
+        effectiveAnswer: q.officialAnswer,
         isCorrect: g.isCorrect,
         isUnanswered,
         pointsEarned: g.earned,
@@ -1201,6 +1291,7 @@ export default function ListeningExamClient({ initialExam }: ListeningExamClient
     setSyncedMistakeCount(wrongCount);
     persistSnapshot(
       {
+        answers: trimmedAnswers,
         submitted: true,
         timerRunning: false,
         score: grading.score,
@@ -1214,7 +1305,7 @@ export default function ListeningExamClient({ initialExam }: ListeningExamClient
       window.dispatchEvent(new Event("paper-recents-changed"));
     } catch {}
     if (typeof window !== "undefined") {
-      window.scrollTo({ top: 0, behavior: "smooth" });
+      window.scrollTo({ top: 0, behavior: "instant" as ScrollBehavior });
     }
   };
 
@@ -1244,17 +1335,19 @@ export default function ListeningExamClient({ initialExam }: ListeningExamClient
     setMarkedNumbers([]);
     setSubmitted(false);
     setSyncedMistakeCount(0);
+    setManuallyAddedMistakeIds({});
     setShowScript(false);
     setScriptWarningAccepted(false);
     setLimitHintByKey({});
     setRemainingSeconds(defaultDurationSec);
     setTimerRunning(false);
+    setMobileBarExpanded(false);
     try {
       localStorage.removeItem(storageKey);
       window.dispatchEvent(new Event("paper-recents-changed"));
     } catch {}
     if (typeof window !== "undefined") {
-      window.scrollTo({ top: 0, behavior: "smooth" });
+      window.scrollTo({ top: 0, behavior: "instant" as ScrollBehavior });
     }
   };
 
@@ -1275,6 +1368,7 @@ export default function ListeningExamClient({ initialExam }: ListeningExamClient
   const activeDuration = durationsByPart[activePart] || 0;
   const activeLoading = loadingByPart[activePart] !== false && activeDuration <= 0;
   const activeError = Boolean(errorByPart[activePart]);
+  const showCompactMobileBar = isScrolledDown && !mobileBarExpanded;
 
   const togglePlay = () => {
     const a = audioRefs.current[activePart];
@@ -1291,7 +1385,6 @@ export default function ListeningExamClient({ initialExam }: ListeningExamClient
       a.playbackRate = playbackRate;
       a.volume = volume;
       a.muted = isMuted;
-      // Ensure saved seek position is applied before starting playback
       applyPendingSeek(activePart, a);
       const savedSec = snapshotRef.current.currentTimesByPart[activePart] || 0;
       if (
@@ -1416,6 +1509,9 @@ export default function ListeningExamClient({ initialExam }: ListeningExamClient
           const allCorrect = submitted && pairGrade && pairGrade.earned === pairGrade.max;
           const partialCorrect =
             submitted && pairGrade && pairGrade.earned > 0 && pairGrade.earned < pairGrade.max;
+          const pairMistakeKey = q.pairGroupId || q.id;
+          const pairAutoSynced = submitted && !allCorrect && pickedLetters.length > 0;
+          const pairManuallyAdded = Boolean(manuallyAddedMistakeIds[pairMistakeKey]);
           const hint = limitHintByKey[unit.key];
           const qLabel = `第 ${groupQs[0].number}–${groupQs[groupQs.length - 1].number} 题`;
 
@@ -1424,7 +1520,7 @@ export default function ListeningExamClient({ initialExam }: ListeningExamClient
               key={unit.key}
               id={`listening-q-${groupQs[0].number}`}
               onClick={() => rememberQuestionPosition(groupQs[0].number, q.part)}
-              className={`scroll-mt-48 sm:scroll-mt-44 bg-white rounded-2xl border p-4 sm:p-5 transition ${
+              className={`bg-white rounded-2xl border p-4 sm:p-5 transition ${
                 isHighlighted ? "ring-2 ring-amber-400" : ""
               } ${
                 submitted
@@ -1438,7 +1534,7 @@ export default function ListeningExamClient({ initialExam }: ListeningExamClient
             >
               {/* Secondary anchors so jumping to the second question number in a pair works */}
               {groupQs.slice(1).map((sq) => (
-                <span key={sq.id} id={`listening-q-${sq.number}`} className="scroll-mt-48 sm:scroll-mt-44" />
+                <span key={sq.id} id={`listening-q-${sq.number}`} />
               ))}
 
               <div className="flex items-start justify-between gap-2 mb-3">
@@ -1453,7 +1549,10 @@ export default function ListeningExamClient({ initialExam }: ListeningExamClient
                 <div className="flex items-center gap-2 shrink-0">
                   <button
                     type="button"
-                    onClick={() => toggleMark(groupNums)}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      toggleMark(groupNums);
+                    }}
                     className={`inline-flex items-center gap-1 px-2 py-1 rounded-lg text-[11px] font-bold border transition cursor-pointer ${
                       isMarked
                         ? "bg-orange-50 border-orange-300 text-orange-700"
@@ -1542,13 +1641,39 @@ export default function ListeningExamClient({ initialExam }: ListeningExamClient
               )}
 
               {submitted && (
-                <div className="mt-3 pt-2.5 border-t border-slate-200/70 text-xs flex items-center gap-3 flex-wrap">
-                  <span className="text-slate-500">
-                    你的作答：<strong className="font-mono text-slate-800">{pickedLetters.join("") || "未作答"}</strong>
-                  </span>
-                  <span className="text-emerald-700">
-                    官方答案：<strong className="font-mono">{q.pairOfficialAnswers}</strong>（任一顺序均可）
-                  </span>
+                <div className="mt-3 pt-2.5 border-t border-slate-200/70 text-xs flex items-center justify-between gap-3 flex-wrap">
+                  <div className="flex items-center gap-3 flex-wrap">
+                    <span className="text-slate-500">
+                      你的作答：<strong className="font-mono text-slate-800">{pickedLetters.join("") || "未作答"}</strong>
+                    </span>
+                    <span className="text-emerald-700">
+                      官方答案：<strong className="font-mono">{q.pairOfficialAnswers}</strong>（任一顺序均可）
+                    </span>
+                  </div>
+                  {!allCorrect && (
+                    pairAutoSynced || pairManuallyAdded ? (
+                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-700 text-[11px] font-bold">
+                        <Check className="w-3 h-3" />
+                        <span>已收录至错题本</span>
+                      </span>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          handleManualAddMistake(q, {
+                            isPair: true,
+                            pairMax: groupQs.length,
+                            userAnswer: pickedLetters.join("") || undefined,
+                          });
+                        }}
+                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-700 text-[11px] font-bold transition cursor-pointer"
+                      >
+                        <BookmarkPlus className="w-3.5 h-3.5" />
+                        <span>加入错题本</span>
+                      </button>
+                    )
+                  )}
                 </div>
               )}
             </div>
@@ -1558,7 +1683,10 @@ export default function ListeningExamClient({ initialExam }: ListeningExamClient
         const q = unit.primary;
         const ua = answers[q.id] || "";
         const trimmedUa = ua.trim();
+        const displayInputVal = submitted ? trimmedUa : ua;
         const isCorrect = submitted && Boolean(grading.perQuestion[q.id]?.isCorrect);
+        const isAutoSyncedMistake = submitted && !isCorrect && trimmedUa.length > 0;
+        const isManuallyAddedMistake = Boolean(manuallyAddedMistakeIds[q.id]);
         const isHighlighted = highlightedQNum === q.number;
         const isMarked = markedSet.has(q.number);
         const optionKeys = Object.keys(q.options || {}).sort();
@@ -1616,7 +1744,7 @@ export default function ListeningExamClient({ initialExam }: ListeningExamClient
             key={q.id}
             id={`listening-q-${q.number}`}
             onClick={() => rememberQuestionPosition(q.number, q.part)}
-            className={`scroll-mt-48 sm:scroll-mt-44 bg-white rounded-2xl border p-4 sm:p-5 transition ${
+            className={`bg-white rounded-2xl border p-4 sm:p-5 transition ${
               isHighlighted ? "ring-2 ring-amber-400" : ""
             } ${
               submitted
@@ -1645,7 +1773,10 @@ export default function ListeningExamClient({ initialExam }: ListeningExamClient
               <div className="flex items-center gap-2 shrink-0">
                 <button
                   type="button"
-                  onClick={() => toggleMark([q.number])}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    toggleMark([q.number]);
+                  }}
                   className={`inline-flex items-center gap-1 px-2 py-1 rounded-lg text-[11px] font-bold border transition cursor-pointer ${
                     isMarked
                       ? "bg-orange-50 border-orange-300 text-orange-700"
@@ -1676,8 +1807,9 @@ export default function ListeningExamClient({ initialExam }: ListeningExamClient
             {q.type === "fill_in_blank" ? (
               <input
                 type="text"
-                value={ua}
+                value={displayInputVal}
                 disabled={submitted}
+                aria-label={`第 ${q.number} 题填空答案`}
                 onFocus={() => rememberQuestionPosition(q.number)}
                 onChange={(e) => setAnswer(q.id, e.target.value, q.number)}
                 placeholder={`输入第 ${q.number} 空答案...`}
@@ -1742,13 +1874,35 @@ export default function ListeningExamClient({ initialExam }: ListeningExamClient
             )}
 
             {submitted && (
-              <div className="mt-3 pt-2.5 border-t border-slate-200/70 text-xs flex items-center gap-3 flex-wrap">
-                <span className="text-slate-500">
-                  你的作答：<strong className="font-mono text-slate-800">{trimmedUa || "未作答"}</strong>
-                </span>
-                <span className="text-emerald-700">
-                  官方答案：<strong className="font-mono">{q.officialAnswer}</strong>
-                </span>
+              <div className="mt-3 pt-2.5 border-t border-slate-200/70 text-xs flex items-center justify-between gap-3 flex-wrap">
+                <div className="flex items-center gap-3 flex-wrap">
+                  <span className="text-slate-500">
+                    你的作答：<strong className="font-mono text-slate-800">{trimmedUa || "未作答"}</strong>
+                  </span>
+                  <span className="text-emerald-700">
+                    官方答案：<strong className="font-mono">{q.officialAnswer}</strong>
+                  </span>
+                </div>
+                {!isCorrect && (
+                  isAutoSyncedMistake || isManuallyAddedMistake ? (
+                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-700 text-[11px] font-bold">
+                      <Check className="w-3 h-3" />
+                      <span>已收录至错题本</span>
+                    </span>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        handleManualAddMistake(q, { userAnswer: trimmedUa || undefined });
+                      }}
+                      className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-700 text-[11px] font-bold transition cursor-pointer"
+                    >
+                      <BookmarkPlus className="w-3.5 h-3.5" />
+                      <span>加入错题本</span>
+                    </button>
+                  )
+                )}
               </div>
             )}
           </div>
@@ -1765,7 +1919,7 @@ export default function ListeningExamClient({ initialExam }: ListeningExamClient
         openNavInNewTab
       />
 
-      {/* Persistent per-part HTML5 Audio elements: preloads all 4 parts' metadata cleanly without aborting requests */}
+      {/* Persistent per-part HTML5 Audio elements with stable src & preload="metadata" (avoids speculative range abort / ERR_ABORTED) */}
       {exam.parts.map((p) => (
         <audio
           key={`${p.part}-${p.audioUrl}-${reloadNonceByPart[p.part] || 0}`}
@@ -1773,7 +1927,7 @@ export default function ListeningExamClient({ initialExam }: ListeningExamClient
             audioRefs.current[p.part] = el;
           }}
           src={p.audioUrl}
-          preload={p.part === activePart ? "auto" : "metadata"}
+          preload="metadata"
           onPlay={() => {
             if (p.part === activePart) setIsPlaying(true);
           }}
@@ -1844,9 +1998,9 @@ export default function ListeningExamClient({ initialExam }: ListeningExamClient
         />
       ))}
 
-      <main className={`${isMapSplitPart ? "max-w-7xl" : "max-w-5xl"} mx-auto px-4 sm:px-6 py-5 space-y-5 transition-all`}>
+      <main className={`${isMapSplitPart ? "max-w-7xl" : "max-w-5xl"} mx-auto px-4 sm:px-6 py-4 sm:py-5 space-y-4 sm:space-y-5 transition-all`}>
         {/* Top Nav + Actions */}
-        <div className="flex items-center justify-between gap-3 flex-wrap">
+        <div className="flex items-center justify-between gap-2.5 flex-wrap">
           <Link
             href="/ielts"
             className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-slate-600 hover:text-amber-700"
@@ -1945,11 +2099,11 @@ export default function ListeningExamClient({ initialExam }: ListeningExamClient
             </div>
             <div className="text-xs text-emerald-50 space-y-1.5 sm:text-right">
               <div>已展示每题官方答案；点击上方「查看听力原文」可边听边精听复盘。</div>
-              {syncedMistakeCount > 0 && (
-                <div className="flex items-center sm:justify-end gap-2">
+              {syncedMistakeCount > 0 ? (
+                <div className="flex items-center sm:justify-end gap-2 flex-wrap">
                   <span className="inline-flex items-center gap-1 bg-white/15 px-2.5 py-1 rounded-lg font-semibold">
                     <BookX className="w-3.5 h-3.5" />
-                    已同步 {syncedMistakeCount} 道错题至错题本
+                    已同步 {syncedMistakeCount} 道错题至错题本（未作答题不自动收录，可手动加入）
                   </span>
                   <Link
                     href="/mistakes"
@@ -1960,171 +2114,290 @@ export default function ListeningExamClient({ initialExam }: ListeningExamClient
                     去错题本复盘 →
                   </Link>
                 </div>
-              )}
+              ) : grading.score < grading.total ? (
+                <div className="text-emerald-100/90">
+                  未作答题不自动收录至错题本，可在下方题卡点击「加入错题本」手动收录。
+                </div>
+              ) : null}
             </div>
           </div>
         )}
 
-        {/* Sticky Part Switcher + Audio Player */}
-        <div className="sticky top-14 sm:top-16 z-20 bg-white/95 backdrop-blur-md border border-amber-200 rounded-3xl p-3.5 sm:p-4 shadow-md space-y-3">
-          {/* Row 1: Part Tabs + Current Part Title + Navigator Toggle */}
-          <div className="flex items-center justify-between gap-2 flex-wrap">
-            <div className="flex items-center gap-1.5 flex-wrap min-w-0">
-              {exam.parts.map((p) => (
-                <button
-                  key={p.part}
-                  type="button"
-                  onClick={() => switchPart(p.part)}
-                  className={`min-w-[74px] text-center px-3 py-1.5 rounded-xl text-xs font-bold transition cursor-pointer whitespace-nowrap ${
-                    activePart === p.part
-                      ? "bg-amber-600 text-white shadow-xs"
-                      : "bg-slate-100 text-slate-600 hover:bg-amber-50 hover:text-amber-800"
-                  }`}
-                >
-                  第 {p.part} 部分
-                </button>
-              ))}
-              <span className="ml-1.5 text-xs font-semibold text-slate-500 truncate max-w-[200px] sm:max-w-xs">
-                {currentPartObj.title.replace(/^Part\s+\d+\s*[:：]\s*/i, "")}
+        {/* Sticky Part Switcher + Audio Player (Auto-compacts to a sleek 1-row mini bar on mobile scroll!) */}
+        <div
+          ref={stickyBarRef}
+          className={`sticky top-14 sm:top-16 z-20 bg-white/95 backdrop-blur-md border border-amber-200 shadow-md transition-all ${
+            showCompactMobileBar
+              ? "rounded-2xl sm:rounded-3xl px-3 py-2 sm:p-4 sm:space-y-3"
+              : "rounded-2xl sm:rounded-3xl p-3 sm:p-4 space-y-2.5 sm:space-y-3"
+          }`}
+        >
+          {/* Mobile Scrolled Compact Mini Bar (< sm only) */}
+          {showCompactMobileBar && (
+            <div className="flex sm:hidden items-center gap-2">
+              <span className="px-2 py-1 rounded-lg bg-amber-600 text-white text-[11px] font-bold shrink-0">
+                P{activePart}
               </span>
-            </div>
-
-            <button
-              type="button"
-              onClick={() => setShowNavPalette((v) => !v)}
-              className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-amber-50 text-slate-700 hover:text-amber-800 text-xs font-bold transition cursor-pointer shrink-0"
-              aria-expanded={showNavPalette}
-            >
-              <LayoutGrid className="w-3.5 h-3.5 text-amber-600" />
-              <span>
-                题号盘 ({grading.answered}/{grading.totalQuestions})
-              </span>
-              {markedNumbers.length > 0 && (
-                <span className="px-1.5 py-0.2 rounded-full bg-orange-100 text-orange-700 text-[10px] font-bold">
-                  🚩{markedNumbers.length}
-                </span>
-              )}
-              {showNavPalette ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
-            </button>
-          </div>
-
-          {/* Row 2: Audio Controls (Play/Seek + Progress + Volume/Mute + Speed) */}
-          <div className="flex flex-col md:flex-row md:items-center gap-2.5 sm:gap-3">
-            <div className="flex items-center gap-2 shrink-0">
               <button
                 type="button"
                 onClick={() => seekBy(-10)}
                 disabled={activeDuration <= 0}
-                className="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 disabled:opacity-40 cursor-pointer disabled:cursor-not-allowed"
-                title="后退 10 秒"
+                className="p-1.5 rounded-lg bg-slate-100 text-slate-700 disabled:opacity-40 cursor-pointer shrink-0"
                 aria-label="后退 10 秒"
               >
-                <RotateCcw className="w-4 h-4" />
+                <RotateCcw className="w-3.5 h-3.5" />
               </button>
               <button
                 type="button"
                 onClick={togglePlay}
-                className="w-10 h-10 rounded-full bg-amber-600 hover:bg-amber-700 text-white flex items-center justify-center shadow-sm cursor-pointer"
-                title={isPlaying ? "暂停" : "播放"}
+                className="w-8 h-8 rounded-full bg-amber-600 text-white flex items-center justify-center shadow-xs cursor-pointer shrink-0"
                 aria-label={isPlaying ? "暂停音频" : "播放音频"}
               >
                 {activeLoading && !activeError ? (
-                  <Loader2 className="w-4 h-4 animate-spin" />
+                  <Loader2 className="w-3.5 h-3.5 animate-spin" />
                 ) : isPlaying ? (
-                  <Pause className="w-4 h-4" />
+                  <Pause className="w-3.5 h-3.5" />
                 ) : (
-                  <Play className="w-4 h-4 ml-0.5" />
+                  <Play className="w-3.5 h-3.5 ml-0.5" />
                 )}
               </button>
               <button
                 type="button"
                 onClick={() => seekBy(10)}
                 disabled={activeDuration <= 0}
-                className="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 disabled:opacity-40 cursor-pointer disabled:cursor-not-allowed"
-                title="前进 10 秒"
+                className="p-1.5 rounded-lg bg-slate-100 text-slate-700 disabled:opacity-40 cursor-pointer shrink-0"
                 aria-label="前进 10 秒"
               >
-                <RotateCw className="w-4 h-4" />
+                <RotateCw className="w-3.5 h-3.5" />
               </button>
-            </div>
-
-            <div className="flex-1 flex items-center gap-2.5 min-w-0">
-              <span className="text-[11px] font-mono tabular-nums text-slate-600 w-10 text-right shrink-0">
-                {formatTime(activeCurrentTime)}
-              </span>
-              <input
-                type="range"
-                min={0}
-                max={activeDuration > 0 ? activeDuration : 1}
-                step={0.1}
-                disabled={activeDuration <= 0}
-                value={activeDuration > 0 ? Math.min(activeCurrentTime, activeDuration) : 0}
-                aria-label="音频播放进度条"
-                onChange={(e) => {
-                  const val = parseFloat(e.target.value);
-                  if (activeAudioEl && activeDuration > 0) {
-                    delete pendingAudioSeekRef.current[activePart];
-                    activeAudioEl.currentTime = val;
-                    const rounded = Math.round(val * 10) / 10;
-                    setCurrentTimesByPart((prev) => {
-                      const updated = { ...prev, [activePart]: rounded };
-                      persistSnapshot({ currentTimesByPart: updated });
-                      return updated;
-                    });
-                  }
-                }}
-                className="flex-1 accent-amber-600 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
-              />
-              <span className="text-[11px] font-mono tabular-nums text-slate-500 w-11 shrink-0">
-                {activeDuration > 0 ? formatTime(activeDuration) : "--:--"}
-              </span>
-            </div>
-
-            {/* Volume + Speed Controls */}
-            <div className="flex items-center justify-between md:justify-end gap-2.5 shrink-0 flex-wrap">
-              {/* Volume & Mute */}
-              <div className="inline-flex items-center gap-1.5 bg-slate-100/90 px-2 py-1 rounded-xl">
-                <button
-                  type="button"
-                  onClick={handleToggleMute}
-                  className="text-slate-600 hover:text-amber-700 cursor-pointer"
-                  aria-label={isMuted || volume === 0 ? "取消静音" : "静音"}
-                  title={isMuted || volume === 0 ? "取消静音" : "静音"}
-                >
-                  {isMuted || volume === 0 ? (
-                    <VolumeX className="w-3.5 h-3.5 text-rose-600" />
-                  ) : (
-                    <Volume2 className="w-3.5 h-3.5" />
-                  )}
-                </button>
+              <div className="flex-1 min-w-0 flex items-center gap-1.5">
                 <input
                   type="range"
                   min={0}
-                  max={1}
-                  step={0.05}
-                  value={isMuted ? 0 : volume}
-                  onChange={(e) => handleVolumeChange(parseFloat(e.target.value))}
-                  aria-label="音量调节"
-                  className="w-16 accent-amber-600 cursor-pointer"
+                  max={activeDuration > 0 ? activeDuration : 1}
+                  step={0.1}
+                  disabled={activeDuration <= 0}
+                  value={activeDuration > 0 ? Math.min(activeCurrentTime, activeDuration) : 0}
+                  aria-label="音频播放进度条"
+                  onChange={(e) => {
+                    const val = parseFloat(e.target.value);
+                    if (activeAudioEl && activeDuration > 0) {
+                      delete pendingAudioSeekRef.current[activePart];
+                      activeAudioEl.currentTime = val;
+                      const rounded = Math.round(val * 10) / 10;
+                      setCurrentTimesByPart((prev) => {
+                        const updated = { ...prev, [activePart]: rounded };
+                        persistSnapshot({ currentTimesByPart: updated });
+                        return updated;
+                      });
+                    }
+                  }}
+                  className="flex-1 min-w-0 accent-amber-600 cursor-pointer disabled:opacity-40"
                 />
+                <span className="text-[10px] font-mono tabular-nums text-slate-500 shrink-0">
+                  {formatTime(activeCurrentTime)}
+                </span>
               </div>
+              <button
+                type="button"
+                onClick={() => setMobileBarExpanded(true)}
+                className="inline-flex items-center gap-0.5 px-2 py-1 rounded-lg bg-slate-100 text-slate-700 text-[11px] font-bold shrink-0 cursor-pointer"
+                aria-label="展开完整音频控制栏"
+              >
+                <span>展开</span>
+                <ChevronDown className="w-3 h-3" />
+              </button>
+            </div>
+          )}
 
-              {/* Speed */}
-              <div className="flex items-center gap-1">
-                {VALID_RATES.map((spd) => (
+          {/* Full Controls (Always visible on >= sm, and on < sm when at top or manually expanded) */}
+          <div className={showCompactMobileBar ? "hidden sm:block sm:space-y-3" : "space-y-2.5 sm:space-y-3"}>
+            {/* Row 1: Part Tabs + Current Part Title + Navigator Toggle */}
+            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+              <div className="grid grid-cols-4 sm:flex sm:items-center gap-1.5 min-w-0">
+                {exam.parts.map((p) => (
                   <button
-                    key={spd}
+                    key={p.part}
                     type="button"
-                    onClick={() => handleChangeSpeed(spd)}
-                    className={`min-w-[44px] text-center px-2 py-1 rounded-lg text-[11px] font-bold cursor-pointer transition ${
-                      playbackRate === spd
-                        ? "bg-slate-900 text-white"
-                        : "bg-slate-100 text-slate-600 hover:bg-slate-200"
+                    onClick={() => switchPart(p.part)}
+                    className={`sm:min-w-[74px] text-center px-2 sm:px-3 py-1.5 rounded-xl text-xs font-bold transition cursor-pointer whitespace-nowrap ${
+                      activePart === p.part
+                        ? "bg-amber-600 text-white shadow-xs"
+                        : "bg-slate-100 text-slate-600 hover:bg-amber-50 hover:text-amber-800"
                     }`}
                   >
-                    {spd}x
+                    第 {p.part} 部分
                   </button>
                 ))}
+                <span className="hidden sm:inline ml-1.5 text-xs font-semibold text-slate-500 truncate max-w-[200px] md:max-w-xs">
+                  {currentPartObj.title.replace(/^Part\s+\d+\s*[:：]\s*/i, "")}
+                </span>
+              </div>
+
+              <div className="flex items-center justify-between sm:justify-end gap-2">
+                <span className="sm:hidden text-[11px] font-semibold text-slate-500 truncate">
+                  {currentPartObj.title.replace(/^Part\s+\d+\s*[:：]\s*/i, "")}
+                </span>
+                <div className="flex items-center gap-1.5 shrink-0">
+                  <button
+                    type="button"
+                    onClick={() => setShowNavPalette((v) => !v)}
+                    className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs font-bold transition cursor-pointer shrink-0 ${
+                      submitted
+                        ? "bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200"
+                        : "bg-slate-100 hover:bg-amber-50 text-slate-700 hover:text-amber-800"
+                    }`}
+                    aria-expanded={showNavPalette}
+                  >
+                    <LayoutGrid className={`w-3.5 h-3.5 ${submitted ? "text-emerald-600" : "text-amber-600"}`} />
+                    <span>
+                      {submitted
+                        ? `得分 ${grading.score}/${grading.total}`
+                        : `题号盘 (${grading.answered}/${grading.totalQuestions})`}
+                    </span>
+                    {!submitted && markedNumbers.length > 0 && (
+                      <span className="px-1.5 py-0.2 rounded-full bg-orange-100 text-orange-700 text-[10px] font-bold">
+                        🚩{markedNumbers.length}
+                      </span>
+                    )}
+                    {showNavPalette ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
+                  </button>
+
+                  {isScrolledDown && (
+                    <button
+                      type="button"
+                      onClick={() => setMobileBarExpanded(false)}
+                      className="sm:hidden inline-flex items-center gap-0.5 px-2 py-1.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-[11px] font-bold cursor-pointer"
+                      aria-label="收起为精简音频条"
+                    >
+                      <span>精简</span>
+                      <ChevronUp className="w-3 h-3" />
+                    </button>
+                  )}
+                </div>
+              </div>
+            </div>
+
+            {/* Row 2: Audio Controls (Play/Seek + Progress + Volume/Mute + Speed) */}
+            <div className="flex flex-col md:flex-row md:items-center gap-2 sm:gap-3">
+              <div className="flex items-center gap-2 min-w-0 flex-1">
+                <div className="flex items-center gap-1.5 shrink-0">
+                  <button
+                    type="button"
+                    onClick={() => seekBy(-10)}
+                    disabled={activeDuration <= 0}
+                    className="p-1.5 sm:p-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 disabled:opacity-40 cursor-pointer disabled:cursor-not-allowed"
+                    title="后退 10 秒"
+                    aria-label="后退 10 秒"
+                  >
+                    <RotateCcw className="w-4 h-4" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={togglePlay}
+                    className="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-amber-600 hover:bg-amber-700 text-white flex items-center justify-center shadow-sm cursor-pointer"
+                    title={isPlaying ? "暂停" : "播放"}
+                    aria-label={isPlaying ? "暂停音频" : "播放音频"}
+                  >
+                    {activeLoading && !activeError ? (
+                      <Loader2 className="w-4 h-4 animate-spin" />
+                    ) : isPlaying ? (
+                      <Pause className="w-4 h-4" />
+                    ) : (
+                      <Play className="w-4 h-4 ml-0.5" />
+                    )}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => seekBy(10)}
+                    disabled={activeDuration <= 0}
+                    className="p-1.5 sm:p-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 disabled:opacity-40 cursor-pointer disabled:cursor-not-allowed"
+                    title="前进 10 秒"
+                    aria-label="前进 10 秒"
+                  >
+                    <RotateCw className="w-4 h-4" />
+                  </button>
+                </div>
+
+                <div className="flex-1 flex items-center gap-2 min-w-0">
+                  <span className="text-[11px] font-mono tabular-nums text-slate-600 w-9 sm:w-10 text-right shrink-0">
+                    {formatTime(activeCurrentTime)}
+                  </span>
+                  <input
+                    type="range"
+                    min={0}
+                    max={activeDuration > 0 ? activeDuration : 1}
+                    step={0.1}
+                    disabled={activeDuration <= 0}
+                    value={activeDuration > 0 ? Math.min(activeCurrentTime, activeDuration) : 0}
+                    aria-label="音频播放进度条"
+                    onChange={(e) => {
+                      const val = parseFloat(e.target.value);
+                      if (activeAudioEl && activeDuration > 0) {
+                        delete pendingAudioSeekRef.current[activePart];
+                        activeAudioEl.currentTime = val;
+                        const rounded = Math.round(val * 10) / 10;
+                        setCurrentTimesByPart((prev) => {
+                          const updated = { ...prev, [activePart]: rounded };
+                          persistSnapshot({ currentTimesByPart: updated });
+                          return updated;
+                        });
+                      }
+                    }}
+                    className="flex-1 min-w-0 accent-amber-600 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+                  />
+                  <span className="text-[11px] font-mono tabular-nums text-slate-500 w-10 sm:w-11 shrink-0">
+                    {activeDuration > 0 ? formatTime(activeDuration) : "--:--"}
+                  </span>
+                </div>
+              </div>
+
+              {/* Volume + Speed Controls */}
+              <div className="flex items-center justify-between md:justify-end gap-2 shrink-0">
+                {/* Volume & Mute (slider shown on >= sm, compact mute toggle on mobile) */}
+                <div className="inline-flex items-center gap-1.5 bg-slate-100/90 px-2 py-1 rounded-xl">
+                  <button
+                    type="button"
+                    onClick={handleToggleMute}
+                    className="text-slate-600 hover:text-amber-700 cursor-pointer"
+                    aria-label={isMuted || volume === 0 ? "取消静音" : "静音"}
+                    title={isMuted || volume === 0 ? "取消静音" : "静音"}
+                  >
+                    {isMuted || volume === 0 ? (
+                      <VolumeX className="w-3.5 h-3.5 text-rose-600" />
+                    ) : (
+                      <Volume2 className="w-3.5 h-3.5" />
+                    )}
+                  </button>
+                  <input
+                    type="range"
+                    min={0}
+                    max={1}
+                    step={0.05}
+                    value={isMuted ? 0 : volume}
+                    onChange={(e) => handleVolumeChange(parseFloat(e.target.value))}
+                    aria-label="音量调节"
+                    className="hidden sm:block w-16 accent-amber-600 cursor-pointer"
+                  />
+                </div>
+
+                {/* Speed */}
+                <div className="flex items-center gap-1">
+                  {VALID_RATES.map((spd) => (
+                    <button
+                      key={spd}
+                      type="button"
+                      onClick={() => handleChangeSpeed(spd)}
+                      className={`min-w-[42px] text-center px-2 py-1 rounded-lg text-[11px] font-bold cursor-pointer transition ${
+                        playbackRate === spd
+                          ? "bg-slate-900 text-white"
+                          : "bg-slate-100 text-slate-600 hover:bg-slate-200"
+                      }`}
+                    >
+                      {spd}x
+                    </button>
+                  ))}
+                </div>
               </div>
             </div>
           </div>
@@ -2157,13 +2430,17 @@ export default function ListeningExamClient({ initialExam }: ListeningExamClient
           )}
         </div>
 
-        {/* 1-40 Question Navigator Palette */}
+        {/* 1-40 Question Navigator Palette (Collapsed by default; shows real Part scores after submission!) */}
         {showNavPalette && (
           <section className="bg-white border border-slate-200 rounded-3xl p-4 shadow-2xs space-y-3">
             <div className="flex items-center justify-between gap-2 flex-wrap">
               <div className="text-xs font-extrabold text-slate-800 flex items-center gap-1.5">
-                <LayoutGrid className="w-3.5 h-3.5 text-amber-600" />
-                <span>全卷题号导航（1–{grading.totalQuestions} 题 · 点击直达原位填空框或对应题卡）</span>
+                <LayoutGrid className={`w-3.5 h-3.5 ${submitted ? "text-emerald-600" : "text-amber-600"}`} />
+                <span>
+                  {submitted
+                    ? `全卷判分总览（共得 ${grading.score}/${grading.total} 分 · 已答 ${grading.answered}/${grading.totalQuestions} 题 · 点击定位复盘）`
+                    : `全卷题号导航（1–${grading.totalQuestions} 题 · 点击直达原位填空框或对应题卡）`}
+                </span>
               </div>
               <div className="flex items-center gap-3 text-[11px] text-slate-500 flex-wrap">
                 {submitted ? (
@@ -2200,6 +2477,9 @@ export default function ListeningExamClient({ initialExam }: ListeningExamClient
                   .filter((q) => q.part === p.part)
                   .sort((a, b) => a.number - b.number);
                 const isActive = p.part === activePart;
+                const partAnswered = pQs.filter((q) => (answers[q.id] || "").trim().length > 0).length;
+                const partEarned = pQs.reduce((sum, q) => sum + (grading.perQuestion[q.id]?.earned || 0), 0);
+                const partMax = pQs.reduce((sum, q) => sum + (grading.perQuestion[q.id]?.max || q.points || 1), 0);
                 return (
                   <div
                     key={p.part}
@@ -2217,9 +2497,19 @@ export default function ListeningExamClient({ initialExam }: ListeningExamClient
                       >
                         第 {p.part} 部分
                       </button>
-                      <span className="text-[10px] font-mono text-slate-400">
-                        {pQs.filter((q) => (answers[q.id] || "").trim().length > 0).length}/{pQs.length}
-                      </span>
+                      {submitted ? (
+                        <span
+                          className={`text-[11px] font-mono font-bold ${
+                            partEarned === partMax ? "text-emerald-700" : "text-slate-600"
+                          }`}
+                        >
+                          得 {partEarned}/{partMax} 分
+                        </span>
+                      ) : (
+                        <span className="text-[10px] font-mono text-slate-400">
+                          {partAnswered}/{pQs.length}
+                        </span>
+                      )}
                     </div>
                     <div className="grid grid-cols-5 gap-1">
                       {pQs.map((q) => {
@@ -2244,7 +2534,9 @@ export default function ListeningExamClient({ initialExam }: ListeningExamClient
                             className={`relative h-7 rounded-lg border text-[11px] font-mono font-bold transition cursor-pointer ${cls} ${
                               isLastPos ? "ring-2 ring-slate-900/40" : ""
                             }`}
-                            title={`第 ${q.number} 题${hasAns ? `（已答：${ua}）` : "（未答）"}${isMarked ? " · 已标记" : ""}`}
+                            title={`第 ${q.number} 题${hasAns ? `（已答：${ua}）` : "（未答）"}${
+                              submitted ? (g?.isCorrect ? " · 正确" : " · 未得分") : ""
+                            }${isMarked ? " · 已标记" : ""}`}
                           >
                             {q.number}
                             {isMarked && (
@@ -2291,10 +2583,17 @@ export default function ListeningExamClient({ initialExam }: ListeningExamClient
             {/* Left / Sticky Map & Instructions Column */}
             <aside
               className={`lg:col-span-6 lg:sticky lg:top-[184px] lg:max-h-[calc(100vh-204px)] lg:overflow-y-auto space-y-3 ${
-                pinMapMobile ? "sticky top-[198px] z-10 lg:z-auto" : ""
+                pinMapMobile
+                  ? showCompactMobileBar
+                    ? "sticky top-[114px] z-10 lg:z-auto"
+                    : "sticky top-[188px] z-10 lg:z-auto"
+                  : ""
               }`}
             >
-              <section className="bg-white border border-amber-200/90 rounded-3xl p-3.5 sm:p-5 shadow-sm space-y-3">
+              <section
+                ref={contextSectionRef}
+                className="bg-white border border-amber-200/90 rounded-3xl p-3.5 sm:p-5 shadow-sm space-y-3"
+              >
                 <div className="flex items-center justify-between gap-2 flex-wrap">
                   <div className="inline-flex items-center gap-1.5 text-xs font-extrabold text-amber-900">
                     <MapPin className="w-4 h-4 text-amber-600 shrink-0" />
@@ -2370,7 +2669,10 @@ export default function ListeningExamClient({ initialExam }: ListeningExamClient
           <>
             {/* Context Notes / Table (with interactive inline blank inputs!) */}
             {currentPartObj.contextMarkdown && (
-              <section className="bg-white border border-slate-200 rounded-3xl p-5 sm:p-6 shadow-2xs space-y-4">
+              <section
+                ref={contextSectionRef}
+                className="bg-white border border-slate-200 rounded-3xl p-5 sm:p-6 shadow-2xs space-y-4"
+              >
                 {hasInlineBlanksInContext && !submitted && (
                   <div className="text-[11px] text-amber-800 bg-amber-50/80 border border-amber-200/80 rounded-xl px-3 py-1.5 flex items-center gap-1.5">
                     <CheckCircle2 className="w-3.5 h-3.5 text-amber-600 shrink-0" />
@@ -2385,7 +2687,7 @@ export default function ListeningExamClient({ initialExam }: ListeningExamClient
           </>
         )}
 
-        {/* Bottom Part Navigation (auto-scrolls to top on Part change) */}
+        {/* Bottom Part Navigation (reliably snaps cleanly to y=0 on Part change) */}
         <div className="flex items-center justify-between pt-4">
           <button
             type="button"
@@ -2599,7 +2901,7 @@ export default function ListeningExamClient({ initialExam }: ListeningExamClient
               </div>
               {unansweredCount > 0 ? (
                 <div className="text-amber-700 font-semibold">
-                  还有 {unansweredCount} 题尚未作答，交卷后将立即核对官方答案、换算雅思预估分数并将错题同步至错题本。
+                  还有 {unansweredCount} 题尚未作答，交卷后将核对官方答案、换算雅思预估分数并同步已作答的错题至错题本（未作答题支持交卷后手动收录）。
                 </div>
               ) : (
                 <div className="text-emerald-700 font-semibold">
