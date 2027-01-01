@@ -29,6 +29,9 @@ import {
   ChevronUp,
   Eye,
   BookX,
+  MapPin,
+  Pin,
+  PinOff,
 } from "lucide-react";
 import {
   canonicalChoiceAnswer,
@@ -78,14 +81,35 @@ export interface ListeningExam {
   questions: ListeningQuestion[];
 }
 
+interface PersistedListeningState {
+  answers: Record<string, string>;
+  markedNumbers: number[];
+  submitted: boolean;
+  activePart: number;
+  lastQuestionNumber?: number;
+  remainingSeconds: number;
+  timerRunning: boolean;
+  currentTimesByPart: Record<number, number>;
+  playbackRate: number;
+  updatedAt: number;
+  score?: number;
+  totalPoints?: number;
+  submittedAt?: number;
+  syncedMistakeCount?: number;
+}
+
 interface MarkdownBlankContext {
   questionByNumber: Map<number, ListeningQuestion>;
   answers: Record<string, string>;
   submitted: boolean;
+  highlightedQNum: number | null;
   gradingPerQuestion: Record<string, { isCorrect: boolean; earned: number; max: number }>;
-  onChangeAnswer: (qId: string, val: string) => void;
+  onChangeAnswer: (qId: string, val: string, qNum?: number) => void;
+  onFocusQuestion: (qNum: number) => void;
   onJumpToQuestion: (qNumber: number) => void;
 }
+
+const VALID_RATES = [0.75, 1, 1.25, 1.5];
 
 function formatTime(sec: number): string {
   if (!Number.isFinite(sec) || sec < 0) return "00:00";
@@ -113,22 +137,27 @@ function renderInlineMarkdown(text: string, blankCtx?: MarkdownBlankContext): Re
           const g = blankCtx.gradingPerQuestion[q.id];
           const isCorr = blankCtx.submitted && Boolean(g?.isCorrect);
           const isWrong = blankCtx.submitted && !isCorr;
+          const isHighlighted = blankCtx.highlightedQNum === qNum;
           return (
             <span
               key={`blk-${sIdx}-${qNum}`}
-              className="inline-flex items-center gap-1 align-middle my-0.5 mx-0.5 flex-wrap"
+              className={`inline-flex items-center gap-1 align-middle my-0.5 mx-0.5 flex-wrap rounded-lg transition ${
+                isHighlighted ? "ring-2 ring-amber-400 bg-amber-50/70 px-1 py-0.5" : ""
+              }`}
             >
               <span className="inline-flex items-center justify-center min-w-[20px] h-5 px-1 rounded bg-slate-800 text-white font-mono text-[10px] font-bold">
                 {qNum}
               </span>
               <input
+                id={`listening-inline-q-${qNum}`}
                 type="text"
                 value={ua}
                 disabled={blankCtx.submitted}
-                onChange={(e) => blankCtx.onChangeAnswer(q.id, e.target.value)}
+                onFocus={() => blankCtx.onFocusQuestion(qNum)}
+                onChange={(e) => blankCtx.onChangeAnswer(q.id, e.target.value, qNum)}
                 aria-label={`第 ${qNum} 题原位填空`}
                 placeholder={`第${qNum}空`}
-                className={`w-28 sm:w-36 px-2 py-0.5 rounded-lg border text-xs sm:text-sm font-semibold outline-none transition ${
+                className={`scroll-mt-48 sm:scroll-mt-44 w-28 sm:w-36 px-2 py-0.5 rounded-lg border text-xs sm:text-sm font-semibold outline-none transition ${
                   blankCtx.submitted
                     ? isCorr
                       ? "bg-emerald-50 border-emerald-400 text-emerald-900"
@@ -322,32 +351,43 @@ interface ListeningExamClientProps {
 export default function ListeningExamClient({ initialExam }: ListeningExamClientProps) {
   const exam = initialExam;
   const examId = exam.id;
+  const storageKey = `ielts_listening_${examId}`;
   const defaultDurationSec = exam.duration || 2100;
 
   const [activePart, setActivePart] = useState<number>(1);
+  const [lastQuestionNumber, setLastQuestionNumber] = useState<number | null>(null);
   const [answers, setAnswers] = useState<Record<string, string>>({});
   const [markedNumbers, setMarkedNumbers] = useState<number[]>([]);
   const [submitted, setSubmitted] = useState(false);
   const [syncedMistakeCount, setSyncedMistakeCount] = useState<number>(0);
 
   // Modals & UI panels
+  const [showResumeModal, setShowResumeModal] = useState(false);
   const [showScript, setShowScript] = useState(false);
   const [scriptWarningAccepted, setScriptWarningAccepted] = useState(false);
   const [showScriptWarningModal, setShowScriptWarningModal] = useState(false);
   const [showSubmitConfirm, setShowSubmitConfirm] = useState(false);
   const [showResetConfirm, setShowResetConfirm] = useState(false);
   const [showNavPalette, setShowNavPalette] = useState(true);
+  const [pinMapMobile, setPinMapMobile] = useState(true);
+  const [showMapInstructions, setShowMapInstructions] = useState(true);
   const [highlightedQNum, setHighlightedQNum] = useState<number | null>(null);
   const [limitHintByKey, setLimitHintByKey] = useState<Record<string, string>>({});
   const [zoomImageUrl, setZoomImageUrl] = useState<string | null>(null);
 
-  // In-page Listening exam countdown timer
+  // In-page Listening exam countdown timer (persisted across reloads!)
   const [remainingSeconds, setRemainingSeconds] = useState<number>(defaultDurationSec);
   const [timerRunning, setTimerRunning] = useState<boolean>(false);
   const timerAutoStartedRef = useRef<boolean>(false);
+  const resumeTimerAfterModalRef = useRef<boolean>(false);
 
-  // Persistent per-part audio refs & state (prevents ERR_ABORTED and preloads all 4 durations)
+  // Persistent per-part audio refs & state (prevents ERR_ABORTED and restores exact playback position)
   const audioRefs = useRef<Record<number, HTMLAudioElement | null>>({});
+  const pendingAudioSeekRef = useRef<Record<number, number>>({});
+  const lastAudioPersistAtRef = useRef<number>(0);
+  const hydratedRef = useRef<boolean>(false);
+  const dirtyProgressRef = useRef<boolean>(false);
+
   const [reloadNonceByPart, setReloadNonceByPart] = useState<Record<number, number>>({});
   const [isPlaying, setIsPlaying] = useState(false);
   const [currentTimesByPart, setCurrentTimesByPart] = useState<Record<number, number>>({});
@@ -360,23 +400,233 @@ export default function ListeningExamClient({ initialExam }: ListeningExamClient
 
   const pendingJumpRef = useRef<number | null>(null);
 
-  // Hydrate saved answers, marks, and submission status from localStorage
+  // Snapshot ref for guaranteed synchronous persistence (timer ticks, audio updates, beforeunload/pagehide)
+  const snapshotRef = useRef({
+    answers,
+    markedNumbers,
+    submitted,
+    activePart,
+    lastQuestionNumber,
+    remainingSeconds,
+    timerRunning,
+    currentTimesByPart,
+    playbackRate,
+    syncedMistakeCount,
+  });
+  snapshotRef.current = {
+    answers,
+    markedNumbers,
+    submitted,
+    activePart,
+    lastQuestionNumber,
+    remainingSeconds,
+    timerRunning,
+    currentTimesByPart,
+    playbackRate,
+    syncedMistakeCount,
+  };
+
+  // Collect most up-to-date audio positions (respecting any unapplied pending seek)
+  const collectLiveAudioTimes = useCallback(
+    (baseTimes?: Record<number, number>): Record<number, number> => {
+      const merged: Record<number, number> = { ...(baseTimes || snapshotRef.current.currentTimesByPart) };
+      for (const p of exam.parts) {
+        const pending = pendingAudioSeekRef.current[p.part];
+        if (typeof pending === "number" && pending > 0) {
+          merged[p.part] = Math.round(pending * 10) / 10;
+          continue;
+        }
+        const el = audioRefs.current[p.part];
+        if (el && Number.isFinite(el.currentTime) && el.currentTime > 0) {
+          merged[p.part] = Math.round(el.currentTime * 10) / 10;
+        }
+      }
+      return merged;
+    },
+    [exam.parts]
+  );
+
+  // Unified save helper: persists answers, marks, remaining time, activePart, lastQuestionNumber, audio times, rate
+  const persistSnapshot = useCallback(
+    (
+      overrides?: Partial<PersistedListeningState>,
+      opts?: { force?: boolean }
+    ) => {
+      if (!hydratedRef.current && !opts?.force) return;
+      const snap = snapshotRef.current;
+      const mergedAnswers = overrides?.answers ?? snap.answers;
+      const mergedMarked = overrides?.markedNumbers ?? snap.markedNumbers;
+      const mergedSubmitted = overrides?.submitted ?? snap.submitted;
+      const mergedPart = overrides?.activePart ?? snap.activePart;
+      const mergedLastQ =
+        overrides && "lastQuestionNumber" in overrides
+          ? overrides.lastQuestionNumber
+          : snap.lastQuestionNumber ?? undefined;
+      const mergedRemaining = overrides?.remainingSeconds ?? snap.remainingSeconds;
+      const mergedTimerRunning = overrides?.timerRunning ?? snap.timerRunning;
+      const mergedRate = overrides?.playbackRate ?? snap.playbackRate;
+      const mergedAudioTimes = collectLiveAudioTimes(overrides?.currentTimesByPart ?? snap.currentTimesByPart);
+
+      const hasAnyProgress =
+        mergedSubmitted ||
+        dirtyProgressRef.current ||
+        Object.values(mergedAnswers).some((v) => (v || "").trim().length > 0) ||
+        mergedMarked.length > 0 ||
+        mergedRemaining < defaultDurationSec ||
+        mergedPart > 1 ||
+        Object.values(mergedAudioTimes).some((t) => t > 0);
+
+      if (!hasAnyProgress && !opts?.force) return;
+      dirtyProgressRef.current = true;
+
+      const payload: PersistedListeningState = {
+        answers: mergedAnswers,
+        markedNumbers: mergedMarked,
+        submitted: mergedSubmitted,
+        activePart: mergedPart,
+        lastQuestionNumber: mergedLastQ,
+        remainingSeconds: Math.max(0, Math.min(defaultDurationSec, Math.round(mergedRemaining))),
+        timerRunning: mergedTimerRunning,
+        currentTimesByPart: mergedAudioTimes,
+        playbackRate: mergedRate,
+        updatedAt: Date.now(),
+        syncedMistakeCount: overrides?.syncedMistakeCount ?? snap.syncedMistakeCount,
+        score: overrides?.score,
+        totalPoints: overrides?.totalPoints,
+        submittedAt: overrides?.submittedAt,
+      };
+      try {
+        localStorage.setItem(storageKey, JSON.stringify(payload));
+      } catch {}
+    },
+    [storageKey, defaultDurationSec, collectLiveAudioTimes]
+  );
+
+  // Apply pending audio seek to a loaded <audio> element safely
+  const applyPendingSeek = useCallback((partNum: number, el: HTMLAudioElement | null) => {
+    if (!el) return;
+    const pending = pendingAudioSeekRef.current[partNum];
+    if (typeof pending !== "number" || pending <= 0) return;
+    if (el.readyState >= 1 && Number.isFinite(el.duration) && el.duration > 0) {
+      const safeTarget = Math.min(pending, Math.max(0, el.duration - 0.5));
+      delete pendingAudioSeekRef.current[partNum];
+      try {
+        el.currentTime = safeTarget;
+      } catch {}
+      setCurrentTimesByPart((prev) => ({ ...prev, [partNum]: safeTarget }));
+    }
+  }, []);
+
+  // Hydrate FULL saved Listening session on mount (answers, marks, timer, part, question, audio progress, speed)
   useEffect(() => {
+    hydratedRef.current = false;
+    dirtyProgressRef.current = false;
     try {
-      const saved = localStorage.getItem(`ielts_listening_${examId}`);
-      if (saved) {
-        const parsed = JSON.parse(saved);
-        if (parsed.answers && typeof parsed.answers === "object") setAnswers(parsed.answers);
-        if (Array.isArray(parsed.markedNumbers)) setMarkedNumbers(parsed.markedNumbers);
-        if (parsed.submitted) setSubmitted(true);
+      const raw = localStorage.getItem(storageKey);
+      if (raw) {
+        const parsed = JSON.parse(raw) as Partial<PersistedListeningState>;
+        const restoredAnswers =
+          parsed.answers && typeof parsed.answers === "object" ? parsed.answers : {};
+        const restoredMarked = Array.isArray(parsed.markedNumbers)
+          ? parsed.markedNumbers.filter((n): n is number => typeof n === "number")
+          : [];
+        const restoredSubmitted = Boolean(parsed.submitted);
+        const restoredPart =
+          typeof parsed.activePart === "number" && parsed.activePart >= 1 && parsed.activePart <= 4
+            ? parsed.activePart
+            : 1;
+        const restoredLastQ =
+          typeof parsed.lastQuestionNumber === "number" &&
+          parsed.lastQuestionNumber >= 1 &&
+          parsed.lastQuestionNumber <= 40
+            ? parsed.lastQuestionNumber
+            : null;
+        const restoredRemaining =
+          typeof parsed.remainingSeconds === "number" && Number.isFinite(parsed.remainingSeconds)
+            ? Math.max(0, Math.min(defaultDurationSec, Math.round(parsed.remainingSeconds)))
+            : defaultDurationSec;
+        const restoredRate =
+          typeof parsed.playbackRate === "number" && VALID_RATES.includes(parsed.playbackRate)
+            ? parsed.playbackRate
+            : 1;
+
+        const restoredAudioTimes: Record<number, number> = {};
+        if (parsed.currentTimesByPart && typeof parsed.currentTimesByPart === "object") {
+          Object.entries(parsed.currentTimesByPart).forEach(([k, v]) => {
+            const pNum = Number(k);
+            const sec = Number(v);
+            if (pNum >= 1 && pNum <= 4 && Number.isFinite(sec) && sec > 0) {
+              restoredAudioTimes[pNum] = Math.round(sec * 10) / 10;
+            }
+          });
+        }
+
+        setAnswers(restoredAnswers);
+        setMarkedNumbers(restoredMarked);
+        setSubmitted(restoredSubmitted);
+        setActivePart(restoredPart);
+        setLastQuestionNumber(restoredLastQ);
+        setRemainingSeconds(restoredRemaining);
+        setPlaybackRate(restoredRate);
+        setCurrentTimesByPart(restoredAudioTimes);
         if (typeof parsed.syncedMistakeCount === "number") {
           setSyncedMistakeCount(parsed.syncedMistakeCount);
         }
+
+        // Queue audio seeks for every part with saved playback progress
+        pendingAudioSeekRef.current = { ...restoredAudioTimes };
+        Object.entries(restoredAudioTimes).forEach(([k]) => {
+          const pNum = Number(k);
+          applyPendingSeek(pNum, audioRefs.current[pNum] || null);
+        });
+
+        const answeredCnt = Object.values(restoredAnswers).filter((v) => (v || "").trim().length > 0).length;
+        const hasAudioProg = Object.values(restoredAudioTimes).some((t) => t >= 1);
+        const hasProgress =
+          answeredCnt > 0 ||
+          restoredMarked.length > 0 ||
+          restoredRemaining < defaultDurationSec ||
+          hasAudioProg ||
+          restoredPart > 1;
+
+        if (hasProgress || restoredSubmitted) {
+          dirtyProgressRef.current = true;
+        }
+
+        if (!restoredSubmitted && hasProgress) {
+          // Match Reading's unfinished exam recovery modal: freeze timer until user clicks「继续答题」
+          resumeTimerAfterModalRef.current = Boolean(parsed.timerRunning || restoredRemaining < defaultDurationSec);
+          timerAutoStartedRef.current = true;
+          setTimerRunning(false);
+          setShowResumeModal(true);
+        }
       }
     } catch {}
-  }, [examId]);
+    hydratedRef.current = true;
+  }, [storageKey, defaultDurationSec, applyPendingSeek]);
 
-  // Sync metadata from already-ready <audio> elements (handles cached fast loads cleanly)
+  // Flush exact live state (including exact currentTime from <audio>) on reload / close / tab hide
+  useEffect(() => {
+    const flushOnLeave = () => {
+      if (!hydratedRef.current) return;
+      persistSnapshot({
+        timerRunning: snapshotRef.current.timerRunning || resumeTimerAfterModalRef.current,
+      });
+    };
+    const onVisChange = () => {
+      if (document.visibilityState === "hidden") flushOnLeave();
+    };
+    window.addEventListener("beforeunload", flushOnLeave);
+    window.addEventListener("pagehide", flushOnLeave);
+    document.addEventListener("visibilitychange", onVisChange);
+    return () => {
+      window.removeEventListener("beforeunload", flushOnLeave);
+      window.removeEventListener("pagehide", flushOnLeave);
+      document.removeEventListener("visibilitychange", onVisChange);
+    };
+  }, [persistSnapshot]);
+
+  // Sync metadata, playbackRate, volume, muted & pending audio seeks onto mounted <audio> elements
   useEffect(() => {
     for (const p of exam.parts) {
       const el = audioRefs.current[p.part];
@@ -389,24 +639,41 @@ export default function ListeningExamClient({ initialExam }: ListeningExamClient
           prev[p.part] === el.duration ? prev : { ...prev, [p.part]: el.duration }
         );
         setLoadingByPart((prev) => (prev[p.part] === false ? prev : { ...prev, [p.part]: false }));
+        applyPendingSeek(p.part, el);
       }
     }
-  }, [exam.parts, reloadNonceByPart, playbackRate, volume, isMuted]);
+  }, [exam.parts, reloadNonceByPart, playbackRate, volume, isMuted, applyPendingSeek]);
 
-  // In-page countdown timer tick
+  // In-page countdown timer tick (persists remainingSeconds every second so reload never resets timer!)
   useEffect(() => {
-    if (!timerRunning || submitted) return;
+    if (!timerRunning || submitted || showResumeModal) return;
     const id = setInterval(() => {
-      setRemainingSeconds((prev) => (prev > 0 ? prev - 1 : 0));
+      setRemainingSeconds((prev) => {
+        const next = prev > 0 ? prev - 1 : 0;
+        persistSnapshot({ remainingSeconds: next, timerRunning: next > 0 });
+        return next;
+      });
     }, 1000);
     return () => clearInterval(id);
-  }, [timerRunning, submitted]);
+  }, [timerRunning, submitted, showResumeModal, persistSnapshot]);
 
-  // ESC closes open modals
+  // ESC closes open modals (for Resume modal, ESC resumes just like Reading)
   useEffect(() => {
-    if (!showSubmitConfirm && !showResetConfirm && !showScriptWarningModal && !zoomImageUrl) return;
+    if (
+      !showSubmitConfirm &&
+      !showResetConfirm &&
+      !showScriptWarningModal &&
+      !zoomImageUrl &&
+      !showResumeModal
+    ) {
+      return;
+    }
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
+        if (showResumeModal) {
+          handleResumeSession();
+          return;
+        }
         setShowSubmitConfirm(false);
         setShowResetConfirm(false);
         setShowScriptWarningModal(false);
@@ -415,7 +682,8 @@ export default function ListeningExamClient({ initialExam }: ListeningExamClient
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [showSubmitConfirm, showResetConfirm, showScriptWarningModal, zoomImageUrl]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [showSubmitConfirm, showResetConfirm, showScriptWarningModal, zoomImageUrl, showResumeModal]);
 
   const currentPartObj = useMemo(
     () => exam.parts.find((p) => p.part === activePart) || exam.parts[0],
@@ -433,6 +701,8 @@ export default function ListeningExamClient({ initialExam }: ListeningExamClient
     }
     return list;
   }, [currentPartObj]);
+
+  const isMapSplitPart = partImages.length > 0;
 
   const partQuestions = useMemo(
     () => exam.questions.filter((q) => q.part === activePart),
@@ -486,9 +756,22 @@ export default function ListeningExamClient({ initialExam }: ListeningExamClient
     return units;
   }, [partQuestions]);
 
-  // Switch active Part: pause other parts, optionally scroll cleanly to top
+  // Track last focused / active question number for accurate reload restoration
+  const rememberQuestionPosition = useCallback(
+    (qNum: number, partOverride?: number) => {
+      const qPart = partOverride ?? questionByNumber.get(qNum)?.part ?? snapshotRef.current.activePart;
+      if (snapshotRef.current.lastQuestionNumber === qNum && snapshotRef.current.activePart === qPart) {
+        return;
+      }
+      setLastQuestionNumber(qNum);
+      persistSnapshot({ activePart: qPart, lastQuestionNumber: qNum });
+    },
+    [questionByNumber, persistSnapshot]
+  );
+
+  // Switch active Part: pause other parts, persist new activePart & audio progress, optionally scroll to top
   const switchPart = useCallback(
-    (nextPart: number, opts?: { scrollToTop?: boolean }) => {
+    (nextPart: number, opts?: { scrollToTop?: boolean; targetQNum?: number }) => {
       if (nextPart !== activePart) {
         Object.entries(audioRefs.current).forEach(([partKey, el]) => {
           if (el && Number(partKey) !== nextPart) {
@@ -497,78 +780,124 @@ export default function ListeningExamClient({ initialExam }: ListeningExamClient
         });
         setIsPlaying(false);
         setActivePart(nextPart);
+        const firstQInPart = exam.questions.find((q) => q.part === nextPart)?.number;
+        const nextQNum = opts?.targetQNum ?? firstQInPart ?? null;
+        if (nextQNum !== null) setLastQuestionNumber(nextQNum);
+        persistSnapshot({
+          activePart: nextPart,
+          lastQuestionNumber: nextQNum ?? undefined,
+        });
       }
       if (opts?.scrollToTop !== false && typeof window !== "undefined") {
         window.scrollTo({ top: 0, behavior: "smooth" });
       }
     },
-    [activePart]
+    [activePart, exam.questions, persistSnapshot]
   );
 
-  const scrollToQuestionCard = useCallback((qNum: number) => {
-    const el = document.getElementById(`listening-q-${qNum}`);
-    if (el) {
-      el.scrollIntoView({ behavior: "smooth", block: "center" });
-      setHighlightedQNum(qNum);
-      setTimeout(() => {
-        setHighlightedQNum((prev) => (prev === qNum ? null : prev));
-      }, 1600);
-    }
-  }, []);
+  // Jump directly to inline blank in table/notes when present; otherwise jump to question card
+  const scrollToQuestionTarget = useCallback(
+    (qNum: number, opts?: { focusInput?: boolean }) => {
+      const shouldFocus = opts?.focusInput !== false && !snapshotRef.current.submitted;
+      const inlineInput = document.getElementById(`listening-inline-q-${qNum}`) as HTMLInputElement | null;
+      if (inlineInput) {
+        inlineInput.scrollIntoView({ behavior: "smooth", block: "center" });
+        if (shouldFocus && !inlineInput.disabled) {
+          setTimeout(() => {
+            try {
+              inlineInput.focus({ preventScroll: true });
+            } catch {}
+          }, 120);
+        }
+        setHighlightedQNum(qNum);
+        setTimeout(() => {
+          setHighlightedQNum((prev) => (prev === qNum ? null : prev));
+        }, 1600);
+        return;
+      }
+
+      const cardEl = document.getElementById(`listening-q-${qNum}`);
+      if (cardEl) {
+        cardEl.scrollIntoView({ behavior: "smooth", block: "center" });
+        if (shouldFocus) {
+          const cardInput = cardEl.querySelector("input[type='text']") as HTMLInputElement | null;
+          if (cardInput && !cardInput.disabled) {
+            setTimeout(() => {
+              try {
+                cardInput.focus({ preventScroll: true });
+              } catch {}
+            }, 120);
+          }
+        }
+        setHighlightedQNum(qNum);
+        setTimeout(() => {
+          setHighlightedQNum((prev) => (prev === qNum ? null : prev));
+        }, 1600);
+      }
+    },
+    []
+  );
 
   const jumpToQuestion = useCallback(
     (qNum: number) => {
       const q = questionByNumber.get(qNum);
       if (!q) return;
+      setLastQuestionNumber(qNum);
       if (q.part !== activePart) {
         pendingJumpRef.current = qNum;
-        switchPart(q.part, { scrollToTop: false });
+        switchPart(q.part, { scrollToTop: false, targetQNum: qNum });
       } else {
-        scrollToQuestionCard(qNum);
+        persistSnapshot({ activePart: q.part, lastQuestionNumber: qNum });
+        scrollToQuestionTarget(qNum);
       }
     },
-    [questionByNumber, activePart, switchPart, scrollToQuestionCard]
+    [questionByNumber, activePart, switchPart, persistSnapshot, scrollToQuestionTarget]
   );
 
-  // Execute deferred scroll after part switch renders target question card
+  // Execute deferred scroll after part switch renders target question/inline blank
   useEffect(() => {
     if (pendingJumpRef.current == null) return;
     const targetNum = pendingJumpRef.current;
     pendingJumpRef.current = null;
     const raf = requestAnimationFrame(() => {
-      scrollToQuestionCard(targetNum);
+      scrollToQuestionTarget(targetNum);
     });
     return () => cancelAnimationFrame(raf);
-  }, [activePart, scrollToQuestionCard]);
+  }, [activePart, scrollToQuestionTarget]);
 
-  const persistState = useCallback(
-    (nextAnswers: Record<string, string>, nextMarked: number[], isSub = false, extra?: Record<string, unknown>) => {
-      try {
-        localStorage.setItem(
-          `ielts_listening_${examId}`,
-          JSON.stringify({
-            answers: nextAnswers,
-            markedNumbers: nextMarked,
-            submitted: isSub,
-            ...extra,
-          })
-        );
-      } catch {}
-    },
-    [examId]
-  );
+  const handleResumeSession = useCallback(() => {
+    setShowResumeModal(false);
+    // Apply any pending seeks cleanly
+    for (const p of exam.parts) {
+      applyPendingSeek(p.part, audioRefs.current[p.part] || null);
+    }
+    if (resumeTimerAfterModalRef.current && snapshotRef.current.remainingSeconds > 0) {
+      setTimerRunning(true);
+      persistSnapshot({ timerRunning: true });
+    }
+    const targetQ = snapshotRef.current.lastQuestionNumber;
+    if (targetQ) {
+      requestAnimationFrame(() => {
+        scrollToQuestionTarget(targetQ, { focusInput: false });
+      });
+    }
+  }, [exam.parts, applyPendingSeek, persistSnapshot, scrollToQuestionTarget]);
 
   const setAnswer = useCallback(
-    (qId: string, val: string) => {
+    (qId: string, val: string, qNum?: number) => {
       if (submitted) return;
       setAnswers((prev) => {
         const next = { ...prev, [qId]: val };
         if (!val.trim()) delete next[qId];
-        persistState(next, markedNumbers, false);
+        if (typeof qNum === "number") setLastQuestionNumber(qNum);
+        persistSnapshot({
+          answers: next,
+          ...(typeof qNum === "number" ? { lastQuestionNumber: qNum } : {}),
+        });
         return next;
       });
     },
-    [submitted, markedNumbers, persistState]
+    [submitted, persistSnapshot]
   );
 
   const toggleMark = useCallback(
@@ -578,11 +907,16 @@ export default function ListeningExamClient({ initialExam }: ListeningExamClient
         const next = allMarked
           ? prev.filter((n) => !nums.includes(n))
           : Array.from(new Set([...prev, ...nums])).sort((a, b) => a - b);
-        persistState(answers, next, submitted);
+        const targetQ = nums[0];
+        if (typeof targetQ === "number") setLastQuestionNumber(targetQ);
+        persistSnapshot({
+          markedNumbers: next,
+          ...(typeof targetQ === "number" ? { lastQuestionNumber: targetQ } : {}),
+        });
         return next;
       });
     },
-    [answers, submitted, persistState]
+    [persistSnapshot]
   );
 
   const togglePairOption = (groupQs: ListeningQuestion[], optKey: string, maxSel: number) => {
@@ -620,13 +954,15 @@ export default function ListeningExamClient({ initialExam }: ListeningExamClient
       });
     }
 
+    const qNum = groupQs[0].number;
+    setLastQuestionNumber(qNum);
     setAnswers((prev) => {
       const next = { ...prev };
       groupQs.forEach((sq, idx) => {
         if (nextLetters[idx]) next[sq.id] = nextLetters[idx];
         else delete next[sq.id];
       });
-      persistState(next, markedNumbers, false);
+      persistSnapshot({ answers: next, lastQuestionNumber: qNum });
       return next;
     });
   };
@@ -641,7 +977,7 @@ export default function ListeningExamClient({ initialExam }: ListeningExamClient
         delete copy[q.id];
         return copy;
       });
-      setAnswer(q.id, cur.filter((k) => k !== optKey).join(""));
+      setAnswer(q.id, cur.filter((k) => k !== optKey).join(""), q.number);
     } else {
       if (maxSel && cur.length >= maxSel) {
         setLimitHintByKey((prev) => ({
@@ -655,7 +991,7 @@ export default function ListeningExamClient({ initialExam }: ListeningExamClient
         delete copy[q.id];
         return copy;
       });
-      setAnswer(q.id, [...cur, optKey].sort().join(""));
+      setAnswer(q.id, [...cur, optKey].sort().join(""), q.number);
     }
   };
 
@@ -863,12 +1199,17 @@ export default function ListeningExamClient({ initialExam }: ListeningExamClient
     }
 
     setSyncedMistakeCount(wrongCount);
-    persistState(answers, markedNumbers, true, {
-      score: grading.score,
-      totalPoints: grading.total,
-      submittedAt: Date.now(),
-      syncedMistakeCount: wrongCount,
-    });
+    persistSnapshot(
+      {
+        submitted: true,
+        timerRunning: false,
+        score: grading.score,
+        totalPoints: grading.total,
+        submittedAt: Date.now(),
+        syncedMistakeCount: wrongCount,
+      },
+      { force: true }
+    );
     try {
       window.dispatchEvent(new Event("paper-recents-changed"));
     } catch {}
@@ -879,6 +1220,12 @@ export default function ListeningExamClient({ initialExam }: ListeningExamClient
 
   const confirmAndReset = () => {
     setShowResetConfirm(false);
+    setShowResumeModal(false);
+    pendingAudioSeekRef.current = {};
+    dirtyProgressRef.current = false;
+    resumeTimerAfterModalRef.current = false;
+    timerAutoStartedRef.current = false;
+
     // Stop and rewind all 4 audio elements cleanly
     Object.values(audioRefs.current).forEach((el) => {
       if (!el) return;
@@ -892,6 +1239,7 @@ export default function ListeningExamClient({ initialExam }: ListeningExamClient
     setCurrentTimesByPart({});
     setPlaybackRate(1);
     setActivePart(1);
+    setLastQuestionNumber(null);
     setAnswers({});
     setMarkedNumbers([]);
     setSubmitted(false);
@@ -901,9 +1249,8 @@ export default function ListeningExamClient({ initialExam }: ListeningExamClient
     setLimitHintByKey({});
     setRemainingSeconds(defaultDurationSec);
     setTimerRunning(false);
-    timerAutoStartedRef.current = false;
     try {
-      localStorage.removeItem(`ielts_listening_${examId}`);
+      localStorage.removeItem(storageKey);
       window.dispatchEvent(new Event("paper-recents-changed"));
     } catch {}
     if (typeof window !== "undefined") {
@@ -934,13 +1281,34 @@ export default function ListeningExamClient({ initialExam }: ListeningExamClient
     if (!a) return;
     if (isPlaying) {
       a.pause();
+      persistSnapshot({
+        currentTimesByPart: {
+          ...snapshotRef.current.currentTimesByPart,
+          [activePart]: Math.round(a.currentTime * 10) / 10,
+        },
+      });
     } else {
       a.playbackRate = playbackRate;
       a.volume = volume;
       a.muted = isMuted;
+      // Ensure saved seek position is applied before starting playback
+      applyPendingSeek(activePart, a);
+      const savedSec = snapshotRef.current.currentTimesByPart[activePart] || 0;
+      if (
+        a.currentTime < 0.5 &&
+        savedSec > 1 &&
+        a.readyState >= 1 &&
+        Number.isFinite(a.duration) &&
+        a.duration > 0
+      ) {
+        try {
+          a.currentTime = Math.min(savedSec, Math.max(0, a.duration - 0.5));
+        } catch {}
+      }
       if (!timerAutoStartedRef.current && !submitted) {
         timerAutoStartedRef.current = true;
         setTimerRunning(true);
+        persistSnapshot({ timerRunning: true });
       }
       a.play().catch(() => {
         setErrorByPart((prev) => ({ ...prev, [activePart]: true }));
@@ -952,9 +1320,20 @@ export default function ListeningExamClient({ initialExam }: ListeningExamClient
   const seekBy = (delta: number) => {
     const a = audioRefs.current[activePart];
     if (!a || !Number.isFinite(a.duration) || a.duration <= 0) return;
+    delete pendingAudioSeekRef.current[activePart];
     const next = Math.max(0, Math.min(a.duration, a.currentTime + delta));
     a.currentTime = next;
-    setCurrentTimesByPart((prev) => ({ ...prev, [activePart]: next }));
+    const rounded = Math.round(next * 10) / 10;
+    setCurrentTimesByPart((prev) => {
+      const updated = { ...prev, [activePart]: rounded };
+      persistSnapshot({ currentTimesByPart: updated });
+      return updated;
+    });
+  };
+
+  const handleChangeSpeed = (spd: number) => {
+    setPlaybackRate(spd);
+    persistSnapshot({ playbackRate: spd });
   };
 
   const handleToggleMute = () => {
@@ -972,15 +1351,411 @@ export default function ListeningExamClient({ initialExam }: ListeningExamClient
       questionByNumber,
       answers,
       submitted,
+      highlightedQNum,
       gradingPerQuestion: grading.perQuestion,
       onChangeAnswer: setAnswer,
+      onFocusQuestion: rememberQuestionPosition,
       onJumpToQuestion: jumpToQuestion,
     }),
-    [questionByNumber, answers, submitted, grading.perQuestion, setAnswer, jumpToQuestion]
+    [
+      questionByNumber,
+      answers,
+      submitted,
+      highlightedQNum,
+      grading.perQuestion,
+      setAnswer,
+      rememberQuestionPosition,
+      jumpToQuestion,
+    ]
   );
 
   const unansweredCount = Math.max(0, grading.totalQuestions - grading.answered);
   const markedSet = useMemo(() => new Set(markedNumbers), [markedNumbers]);
+
+  // Saved audio progress summary for the Resume Modal
+  const savedAudioSummary = useMemo(() => {
+    return exam.parts
+      .map((p) => ({ part: p.part, sec: currentTimesByPart[p.part] || 0 }))
+      .filter((item) => item.sec >= 1);
+  }, [exam.parts, currentTimesByPart]);
+
+  // Reusable Questions section JSX (used in both normal layout and split-view map layout)
+  const renderQuestionsList = () => (
+    <section className="space-y-3.5">
+      {displayUnits.map((unit) => {
+        if (unit.isPair) {
+          const q = unit.primary;
+          const groupQs = unit.questions;
+          const groupNums = groupQs.map((sq) => sq.number);
+          const isHighlighted = groupNums.some((n) => n === highlightedQNum);
+          const isMarked = groupNums.some((n) => markedSet.has(n));
+          const maxSel = q.maxSelections || groupQs.length;
+          const optionKeys = Object.keys(q.options || {}).sort();
+          const pairMaxLen = optionKeys.reduce(
+            (mx, k) => Math.max(mx, (q.options[k] || "").trim().length),
+            0
+          );
+          const pairUseTwoCol =
+            !isMapSplitPart && optionKeys.length >= 6 && optionKeys.length % 2 === 0 && pairMaxLen <= 24;
+          const pairGridCls = pairUseTwoCol
+            ? "grid grid-cols-1 sm:grid-cols-2 auto-rows-fr gap-2.5"
+            : "grid grid-cols-1 auto-rows-fr gap-2.5";
+          const pairBtnHeightCls = pairUseTwoCol
+            ? "min-h-[50px] h-full px-4 py-3 items-center"
+            : pairMaxLen > 56
+            ? "min-h-[60px] h-full px-4 py-3 items-center"
+            : "min-h-[52px] h-full px-4 py-3 items-center";
+          const pickedLetters = Array.from(
+            new Set(
+              groupQs
+                .flatMap((sq) => (answers[sq.id] || "").toUpperCase().split(""))
+                .filter((c) => /[A-K]/.test(c))
+            )
+          ).sort();
+          const pairGrade = q.pairGroupId ? grading.perPair[q.pairGroupId] : undefined;
+          const allCorrect = submitted && pairGrade && pairGrade.earned === pairGrade.max;
+          const partialCorrect =
+            submitted && pairGrade && pairGrade.earned > 0 && pairGrade.earned < pairGrade.max;
+          const hint = limitHintByKey[unit.key];
+          const qLabel = `第 ${groupQs[0].number}–${groupQs[groupQs.length - 1].number} 题`;
+
+          return (
+            <div
+              key={unit.key}
+              id={`listening-q-${groupQs[0].number}`}
+              onClick={() => rememberQuestionPosition(groupQs[0].number, q.part)}
+              className={`scroll-mt-48 sm:scroll-mt-44 bg-white rounded-2xl border p-4 sm:p-5 transition ${
+                isHighlighted ? "ring-2 ring-amber-400" : ""
+              } ${
+                submitted
+                  ? allCorrect
+                    ? "border-emerald-300 bg-emerald-50/30"
+                    : partialCorrect
+                    ? "border-amber-300 bg-amber-50/30"
+                    : "border-rose-300 bg-rose-50/25"
+                  : "border-slate-200 shadow-2xs"
+              }`}
+            >
+              {/* Secondary anchors so jumping to the second question number in a pair works */}
+              {groupQs.slice(1).map((sq) => (
+                <span key={sq.id} id={`listening-q-${sq.number}`} className="scroll-mt-48 sm:scroll-mt-44" />
+              ))}
+
+              <div className="flex items-start justify-between gap-2 mb-3">
+                <div className="flex items-center gap-2 flex-wrap">
+                  <span className="px-2.5 py-0.5 rounded-lg bg-slate-900 text-white font-mono text-xs font-bold whitespace-nowrap">
+                    {qLabel}
+                  </span>
+                  <span className="px-2 py-0.5 rounded-md bg-purple-50 border border-purple-200 text-purple-700 text-[11px] font-bold">
+                    双选题 · 限选 {maxSel} 项（共 {groupQs.length} 分）
+                  </span>
+                </div>
+                <div className="flex items-center gap-2 shrink-0">
+                  <button
+                    type="button"
+                    onClick={() => toggleMark(groupNums)}
+                    className={`inline-flex items-center gap-1 px-2 py-1 rounded-lg text-[11px] font-bold border transition cursor-pointer ${
+                      isMarked
+                        ? "bg-orange-50 border-orange-300 text-orange-700"
+                        : "bg-slate-50 border-slate-200 text-slate-500 hover:text-orange-600"
+                    }`}
+                    title="标记以便复查"
+                  >
+                    <Flag className="w-3 h-3" />
+                    <span>{isMarked ? "已标记" : "标记"}</span>
+                  </button>
+                  {submitted && pairGrade && (
+                    <span
+                      className={`inline-flex items-center gap-1 text-xs font-bold ${
+                        allCorrect
+                          ? "text-emerald-700"
+                          : partialCorrect
+                          ? "text-amber-700"
+                          : "text-rose-700"
+                      }`}
+                    >
+                      {allCorrect ? (
+                        <CheckCircle2 className="w-4 h-4" />
+                      ) : partialCorrect ? (
+                        <AlertCircle className="w-4 h-4" />
+                      ) : (
+                        <XCircle className="w-4 h-4" />
+                      )}
+                      得 {pairGrade.earned}/{pairGrade.max} 分
+                    </span>
+                  )}
+                </div>
+              </div>
+
+              <p className="text-sm sm:text-base font-semibold text-slate-900 leading-relaxed mb-3.5">
+                {renderInlineMarkdown(q.content)}
+              </p>
+
+              <div className={pairGridCls}>
+                {optionKeys.map((k) => {
+                  const selected = pickedLetters.includes(k);
+                  const isTarget = submitted && (q.pairOfficialAnswers || "").includes(k);
+                  return (
+                    <button
+                      key={k}
+                      type="button"
+                      disabled={submitted}
+                      onClick={() => togglePairOption(groupQs, k, maxSel)}
+                      className={`w-full text-left rounded-xl border text-sm flex gap-3 transition cursor-pointer disabled:cursor-default ${pairBtnHeightCls} ${
+                        submitted && isTarget
+                          ? "bg-emerald-50 border-emerald-400 text-emerald-950 font-semibold"
+                          : selected
+                          ? "bg-purple-50 border-purple-500 text-purple-950 font-semibold"
+                          : "bg-white border-slate-200 hover:bg-slate-50 text-slate-700"
+                      }`}
+                    >
+                      <span
+                        className={`w-6 h-6 rounded-md flex items-center justify-center text-xs font-bold shrink-0 ${
+                          submitted && isTarget
+                            ? "bg-emerald-600 text-white"
+                            : selected
+                            ? "bg-purple-600 text-white"
+                            : "bg-slate-100 text-slate-600"
+                        }`}
+                      >
+                        {k}
+                      </span>
+                      <span className="flex-1 min-w-0 leading-relaxed">{q.options[k]}</span>
+                    </button>
+                  );
+                })}
+              </div>
+
+              <div className="mt-3 text-xs text-purple-700 bg-purple-50/60 px-3 py-2 rounded-xl border border-purple-200 flex items-center justify-between gap-2 flex-wrap">
+                <span>
+                  当前已选：<strong>{pickedLetters.join("") || "未选择"}</strong> ({pickedLetters.length}/{maxSel})
+                </span>
+                <span className="text-[11px] text-purple-600">
+                  顺序不限，每选对 1 项得 1 分
+                </span>
+              </div>
+
+              {hint && (
+                <div className="mt-2 text-xs text-amber-800 bg-amber-50 border border-amber-300 px-3 py-2 rounded-xl font-medium">
+                  ⚠️ {hint}
+                </div>
+              )}
+
+              {submitted && (
+                <div className="mt-3 pt-2.5 border-t border-slate-200/70 text-xs flex items-center gap-3 flex-wrap">
+                  <span className="text-slate-500">
+                    你的作答：<strong className="font-mono text-slate-800">{pickedLetters.join("") || "未作答"}</strong>
+                  </span>
+                  <span className="text-emerald-700">
+                    官方答案：<strong className="font-mono">{q.pairOfficialAnswers}</strong>（任一顺序均可）
+                  </span>
+                </div>
+              )}
+            </div>
+          );
+        }
+
+        const q = unit.primary;
+        const ua = answers[q.id] || "";
+        const trimmedUa = ua.trim();
+        const isCorrect = submitted && Boolean(grading.perQuestion[q.id]?.isCorrect);
+        const isHighlighted = highlightedQNum === q.number;
+        const isMarked = markedSet.has(q.number);
+        const optionKeys = Object.keys(q.options || {}).sort();
+        const isMulti = q.type === "multiple_choice";
+        const maxSel = q.maxSelections || (isMulti && /choose\s+two/i.test(q.content) ? 2 : undefined);
+        const hint = limitHintByKey[q.id];
+        const optMaxLen = optionKeys.reduce(
+          (mx, k) => Math.max(mx, (q.options[k] || "").trim().length),
+          0
+        );
+        const isMapOptions =
+          optionKeys.length >= 4 &&
+          (q.questionType === "地图标注" ||
+            optionKeys.every((k) => /^Location\s+[A-K]$/i.test((q.options[k] || "").trim())));
+        const isShortTriple = !isMapOptions && optionKeys.length === 3 && optMaxLen <= 16;
+        const isShortWordsGrid = !isMapOptions && optionKeys.length >= 6 && optMaxLen <= 18;
+        const isMediumGrid =
+          !isMapOptions &&
+          !isShortWordsGrid &&
+          !isMapSplitPart &&
+          optionKeys.length >= 6 &&
+          optionKeys.length % 2 === 0 &&
+          optMaxLen <= 28;
+        const mapGridCls =
+          optionKeys.length === 9
+            ? "grid grid-cols-3 auto-rows-fr gap-2"
+            : optionKeys.length === 10
+            ? "grid grid-cols-2 sm:grid-cols-5 auto-rows-fr gap-2"
+            : "grid grid-cols-2 sm:grid-cols-4 auto-rows-fr gap-2";
+        const shortWordsGridCls =
+          optionKeys.length % 4 === 0
+            ? "grid grid-cols-2 sm:grid-cols-4 auto-rows-fr gap-2.5"
+            : "grid grid-cols-2 sm:grid-cols-3 auto-rows-fr gap-2.5";
+        const singleGridCls = isMapOptions
+          ? mapGridCls
+          : isShortTriple
+          ? "grid grid-cols-3 auto-rows-fr gap-2.5"
+          : isShortWordsGrid
+          ? shortWordsGridCls
+          : isMediumGrid
+          ? "grid grid-cols-1 sm:grid-cols-2 auto-rows-fr gap-2.5"
+          : "grid grid-cols-1 auto-rows-fr gap-2.5";
+        const singleBtnHeightCls = isMapOptions
+          ? "min-h-[44px] h-full px-2.5 py-2 items-center justify-center"
+          : isShortTriple || isShortWordsGrid
+          ? "min-h-[48px] h-full px-3.5 py-2.5 items-center"
+          : isMediumGrid
+          ? "min-h-[52px] h-full px-4 py-3 items-center"
+          : optMaxLen > 56
+          ? "min-h-[60px] h-full px-4 py-3 items-center"
+          : "min-h-[52px] h-full px-4 py-3 items-center";
+
+        return (
+          <div
+            key={q.id}
+            id={`listening-q-${q.number}`}
+            onClick={() => rememberQuestionPosition(q.number, q.part)}
+            className={`scroll-mt-48 sm:scroll-mt-44 bg-white rounded-2xl border p-4 sm:p-5 transition ${
+              isHighlighted ? "ring-2 ring-amber-400" : ""
+            } ${
+              submitted
+                ? isCorrect
+                  ? "border-emerald-300 bg-emerald-50/30"
+                  : "border-rose-300 bg-rose-50/25"
+                : "border-slate-200 shadow-2xs"
+            }`}
+          >
+            <div className="flex items-start justify-between gap-2 mb-3">
+              <div className="flex items-center gap-2 flex-wrap">
+                <span className="px-2.5 py-0.5 rounded-lg bg-slate-900 text-white font-mono text-xs font-bold whitespace-nowrap">
+                  第 {q.number} 题
+                </span>
+                {q.questionType && (
+                  <span className="px-2 py-0.5 rounded-md bg-amber-50 border border-amber-200 text-amber-800 text-[11px] font-bold">
+                    {q.questionType}
+                  </span>
+                )}
+                {q.points > 1 && (
+                  <span className="px-2 py-0.5 rounded-md bg-purple-50 border border-purple-200 text-purple-700 text-[11px] font-bold">
+                    {q.points}分
+                  </span>
+                )}
+              </div>
+              <div className="flex items-center gap-2 shrink-0">
+                <button
+                  type="button"
+                  onClick={() => toggleMark([q.number])}
+                  className={`inline-flex items-center gap-1 px-2 py-1 rounded-lg text-[11px] font-bold border transition cursor-pointer ${
+                    isMarked
+                      ? "bg-orange-50 border-orange-300 text-orange-700"
+                      : "bg-slate-50 border-slate-200 text-slate-500 hover:text-orange-600"
+                  }`}
+                  title="标记以便复查"
+                >
+                  <Flag className="w-3 h-3" />
+                  <span>{isMarked ? "已标记" : "标记"}</span>
+                </button>
+                {submitted &&
+                  (isCorrect ? (
+                    <span className="inline-flex items-center gap-1 text-xs font-bold text-emerald-700">
+                      <CheckCircle2 className="w-4 h-4" /> 正确
+                    </span>
+                  ) : (
+                    <span className="inline-flex items-center gap-1 text-xs font-bold text-rose-700">
+                      <XCircle className="w-4 h-4" /> 错误
+                    </span>
+                  ))}
+              </div>
+            </div>
+
+            <p className="text-sm sm:text-base font-semibold text-slate-900 leading-relaxed mb-3.5">
+              {renderInlineMarkdown(q.content)}
+            </p>
+
+            {q.type === "fill_in_blank" ? (
+              <input
+                type="text"
+                value={ua}
+                disabled={submitted}
+                onFocus={() => rememberQuestionPosition(q.number)}
+                onChange={(e) => setAnswer(q.id, e.target.value, q.number)}
+                placeholder={`输入第 ${q.number} 空答案...`}
+                className="w-full sm:w-80 px-3.5 py-2.5 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:border-amber-500 focus:ring-2 focus:ring-amber-100 outline-none text-sm font-medium disabled:opacity-75"
+              />
+            ) : (
+              <div className={singleGridCls}>
+                {optionKeys.map((k) => {
+                  const selected = isMulti ? ua.split("").includes(k) : ua === k;
+                  return (
+                    <button
+                      key={k}
+                      type="button"
+                      disabled={submitted}
+                      onClick={() => (isMulti ? toggleMultiOption(q, k) : setAnswer(q.id, k, q.number))}
+                      className={`w-full text-left rounded-xl border text-sm flex gap-2.5 transition cursor-pointer disabled:cursor-default ${singleBtnHeightCls} ${
+                        selected
+                          ? isMulti
+                            ? "bg-purple-50 border-purple-500 text-purple-950 font-semibold"
+                            : "bg-amber-50 border-amber-500 text-amber-950 font-semibold"
+                          : "bg-white border-slate-200 hover:bg-slate-50 text-slate-700"
+                      }`}
+                    >
+                      <span
+                        className={`w-6 h-6 flex items-center justify-center text-xs font-bold shrink-0 ${
+                          isMulti ? "rounded-md" : "rounded-full"
+                        } ${
+                          selected
+                            ? isMulti
+                              ? "bg-purple-600 text-white"
+                              : "bg-amber-600 text-white"
+                            : "bg-slate-100 text-slate-600"
+                        }`}
+                      >
+                        {k}
+                      </span>
+                      <span
+                        className={
+                          isMapOptions
+                            ? "font-semibold whitespace-nowrap text-xs sm:text-sm"
+                            : "flex-1 min-w-0 leading-relaxed"
+                        }
+                      >
+                        {q.options[k]}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+
+            {isMulti && maxSel && (
+              <div className="mt-2.5 text-xs text-purple-700">
+                已选 <strong>{ua.length}/{maxSel}</strong> 项
+              </div>
+            )}
+
+            {hint && (
+              <div className="mt-2 text-xs text-amber-800 bg-amber-50 border border-amber-300 px-3 py-2 rounded-xl font-medium">
+                ⚠️ {hint}
+              </div>
+            )}
+
+            {submitted && (
+              <div className="mt-3 pt-2.5 border-t border-slate-200/70 text-xs flex items-center gap-3 flex-wrap">
+                <span className="text-slate-500">
+                  你的作答：<strong className="font-mono text-slate-800">{trimmedUa || "未作答"}</strong>
+                </span>
+                <span className="text-emerald-700">
+                  官方答案：<strong className="font-mono">{q.officialAnswer}</strong>
+                </span>
+              </div>
+            )}
+          </div>
+        );
+      })}
+    </section>
+  );
 
   return (
     <div className="min-h-screen bg-gradient-to-b from-amber-50/40 via-slate-50 to-slate-100/70 pb-24">
@@ -1002,15 +1777,43 @@ export default function ListeningExamClient({ initialExam }: ListeningExamClient
           onPlay={() => {
             if (p.part === activePart) setIsPlaying(true);
           }}
-          onPause={() => {
+          onPause={(e) => {
             if (p.part === activePart) setIsPlaying(false);
+            const t = e.currentTarget.currentTime;
+            if (Number.isFinite(t) && t > 0 && pendingAudioSeekRef.current[p.part] === undefined) {
+              const rounded = Math.round(t * 10) / 10;
+              setCurrentTimesByPart((prev) => ({ ...prev, [p.part]: rounded }));
+              persistSnapshot({
+                currentTimesByPart: { ...snapshotRef.current.currentTimesByPart, [p.part]: rounded },
+              });
+            }
           }}
           onEnded={() => {
             if (p.part === activePart) setIsPlaying(false);
           }}
           onTimeUpdate={(e) => {
-            const t = e.currentTarget.currentTime;
+            const el = e.currentTarget;
+            const pendingSeek = pendingAudioSeekRef.current[p.part];
+            if (
+              typeof pendingSeek === "number" &&
+              pendingSeek > 0 &&
+              el.paused &&
+              Math.abs(el.currentTime - pendingSeek) > 1.5
+            ) {
+              return;
+            }
+            const t = el.currentTime;
             setCurrentTimesByPart((prev) => ({ ...prev, [p.part]: t }));
+            const now = Date.now();
+            if (t >= 1 && now - lastAudioPersistAtRef.current >= 1000) {
+              lastAudioPersistAtRef.current = now;
+              persistSnapshot({
+                currentTimesByPart: {
+                  ...snapshotRef.current.currentTimesByPart,
+                  [p.part]: Math.round(t * 10) / 10,
+                },
+              });
+            }
           }}
           onLoadedMetadata={(e) => {
             const dur = e.currentTarget.duration;
@@ -1019,6 +1822,7 @@ export default function ListeningExamClient({ initialExam }: ListeningExamClient
             }
             setLoadingByPart((prev) => ({ ...prev, [p.part]: false }));
             setErrorByPart((prev) => ({ ...prev, [p.part]: false }));
+            applyPendingSeek(p.part, e.currentTarget);
           }}
           onDurationChange={(e) => {
             const dur = e.currentTarget.duration;
@@ -1027,9 +1831,10 @@ export default function ListeningExamClient({ initialExam }: ListeningExamClient
               setLoadingByPart((prev) => ({ ...prev, [p.part]: false }));
             }
           }}
-          onCanPlay={() => {
+          onCanPlay={(e) => {
             setLoadingByPart((prev) => ({ ...prev, [p.part]: false }));
             setErrorByPart((prev) => ({ ...prev, [p.part]: false }));
+            applyPendingSeek(p.part, e.currentTarget);
           }}
           onError={() => {
             setLoadingByPart((prev) => ({ ...prev, [p.part]: false }));
@@ -1039,7 +1844,7 @@ export default function ListeningExamClient({ initialExam }: ListeningExamClient
         />
       ))}
 
-      <main className="max-w-5xl mx-auto px-4 sm:px-6 py-5 space-y-5">
+      <main className={`${isMapSplitPart ? "max-w-7xl" : "max-w-5xl"} mx-auto px-4 sm:px-6 py-5 space-y-5 transition-all`}>
         {/* Top Nav + Actions */}
         <div className="flex items-center justify-between gap-3 flex-wrap">
           <Link
@@ -1051,7 +1856,7 @@ export default function ListeningExamClient({ initialExam }: ListeningExamClient
           </Link>
 
           <div className="flex items-center gap-2 flex-wrap">
-            {/* In-page Countdown Timer */}
+            {/* In-page Countdown Timer (persisted across reloads; cannot be reset mid-exam) */}
             <div
               className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border text-xs font-bold ${
                 remainingSeconds <= 60
@@ -1060,35 +1865,25 @@ export default function ListeningExamClient({ initialExam }: ListeningExamClient
                   ? "bg-amber-50 border-amber-300 text-amber-800"
                   : "bg-white border-slate-200 text-slate-700"
               }`}
-              title="页内听力计时器（点击播放音频时自动启动）"
+              title="页内听力倒计时（刷新自动保持真实剩余时间，播放音频时自动启动）"
             >
               <Clock className="w-3.5 h-3.5 text-amber-600 shrink-0" />
               <span className="font-mono tabular-nums">{formatTime(remainingSeconds)}</span>
               {!submitted && (
-                <>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      timerAutoStartedRef.current = true;
-                      setTimerRunning((r) => !r);
-                    }}
-                    className="ml-0.5 px-1.5 py-0.5 rounded-md bg-slate-100 hover:bg-slate-200 text-[10px] font-bold text-slate-700 cursor-pointer"
-                  >
-                    {timerRunning ? "暂停" : "开始"}
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setTimerRunning(false);
-                      setRemainingSeconds(defaultDurationSec);
-                    }}
-                    aria-label="重置计时器"
-                    title="重置计时器"
-                    className="p-0.5 rounded hover:bg-slate-100 text-slate-400 hover:text-slate-700 cursor-pointer"
-                  >
-                    <RotateCcw className="w-3 h-3" />
-                  </button>
-                </>
+                <button
+                  type="button"
+                  onClick={() => {
+                    timerAutoStartedRef.current = true;
+                    setTimerRunning((r) => {
+                      const next = !r;
+                      persistSnapshot({ timerRunning: next });
+                      return next;
+                    });
+                  }}
+                  className="ml-0.5 px-1.5 py-0.5 rounded-md bg-slate-100 hover:bg-slate-200 text-[10px] font-bold text-slate-700 cursor-pointer"
+                >
+                  {timerRunning ? "暂停" : "开始"}
+                </button>
               )}
             </div>
 
@@ -1268,8 +2063,14 @@ export default function ListeningExamClient({ initialExam }: ListeningExamClient
                 onChange={(e) => {
                   const val = parseFloat(e.target.value);
                   if (activeAudioEl && activeDuration > 0) {
+                    delete pendingAudioSeekRef.current[activePart];
                     activeAudioEl.currentTime = val;
-                    setCurrentTimesByPart((prev) => ({ ...prev, [activePart]: val }));
+                    const rounded = Math.round(val * 10) / 10;
+                    setCurrentTimesByPart((prev) => {
+                      const updated = { ...prev, [activePart]: rounded };
+                      persistSnapshot({ currentTimesByPart: updated });
+                      return updated;
+                    });
                   }
                 }}
                 className="flex-1 accent-amber-600 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
@@ -1310,11 +2111,11 @@ export default function ListeningExamClient({ initialExam }: ListeningExamClient
 
               {/* Speed */}
               <div className="flex items-center gap-1">
-                {[0.75, 1, 1.25, 1.5].map((spd) => (
+                {VALID_RATES.map((spd) => (
                   <button
                     key={spd}
                     type="button"
-                    onClick={() => setPlaybackRate(spd)}
+                    onClick={() => handleChangeSpeed(spd)}
                     className={`min-w-[44px] text-center px-2 py-1 rounded-lg text-[11px] font-bold cursor-pointer transition ${
                       playbackRate === spd
                         ? "bg-slate-900 text-white"
@@ -1362,7 +2163,7 @@ export default function ListeningExamClient({ initialExam }: ListeningExamClient
             <div className="flex items-center justify-between gap-2 flex-wrap">
               <div className="text-xs font-extrabold text-slate-800 flex items-center gap-1.5">
                 <LayoutGrid className="w-3.5 h-3.5 text-amber-600" />
-                <span>全卷题号导航（1–{grading.totalQuestions} 题 · 点击快速定位）</span>
+                <span>全卷题号导航（1–{grading.totalQuestions} 题 · 点击直达原位填空框或对应题卡）</span>
               </div>
               <div className="flex items-center gap-3 text-[11px] text-slate-500 flex-wrap">
                 {submitted ? (
@@ -1425,6 +2226,7 @@ export default function ListeningExamClient({ initialExam }: ListeningExamClient
                         const ua = (answers[q.id] || "").trim();
                         const hasAns = ua.length > 0;
                         const isMarked = markedSet.has(q.number);
+                        const isLastPos = lastQuestionNumber === q.number;
                         const g = grading.perQuestion[q.id];
                         let cls = "bg-white border-slate-200 text-slate-600 hover:border-amber-400";
                         if (submitted) {
@@ -1439,7 +2241,9 @@ export default function ListeningExamClient({ initialExam }: ListeningExamClient
                             key={q.id}
                             type="button"
                             onClick={() => jumpToQuestion(q.number)}
-                            className={`relative h-7 rounded-lg border text-[11px] font-mono font-bold transition cursor-pointer ${cls}`}
+                            className={`relative h-7 rounded-lg border text-[11px] font-mono font-bold transition cursor-pointer ${cls} ${
+                              isLastPos ? "ring-2 ring-slate-900/40" : ""
+                            }`}
                             title={`第 ${q.number} 题${hasAns ? `（已答：${ua}）` : "（未答）"}${isMarked ? " · 已标记" : ""}`}
                           >
                             {q.number}
@@ -1457,50 +2261,6 @@ export default function ListeningExamClient({ initialExam }: ListeningExamClient
                 );
               })}
             </div>
-          </section>
-        )}
-
-        {/* Context Notes / Table / Map Images (with interactive inline blank inputs!) */}
-        {(currentPartObj.contextMarkdown || partImages.length > 0) && (
-          <section className="bg-white border border-slate-200 rounded-3xl p-5 sm:p-6 shadow-2xs space-y-4">
-            {hasInlineBlanksInContext && !submitted && (
-              <div className="text-[11px] text-amber-800 bg-amber-50/80 border border-amber-200/80 rounded-xl px-3 py-1.5 flex items-center gap-1.5">
-                <CheckCircle2 className="w-3.5 h-3.5 text-amber-600 shrink-0" />
-                <span>支持原位作答：可直接在下方表格/笔记的输入框中填写，与下方分题卡片实时双向同步。</span>
-              </div>
-            )}
-            {currentPartObj.contextMarkdown && (
-              <div>{renderSimpleMarkdown(currentPartObj.contextMarkdown, blankCtx)}</div>
-            )}
-            {partImages.length > 0 && (
-              <div className="pt-2 space-y-3">
-                {partImages.map((imgUrl, idx) => (
-                  <div
-                    key={imgUrl}
-                    className="w-full max-w-2xl mx-auto rounded-2xl border border-slate-200 bg-slate-50/70 p-2 sm:p-3 overflow-hidden"
-                  >
-                    <img
-                      src={imgUrl}
-                      alt={`${currentPartObj.title} 图表 ${idx + 1}`}
-                      loading="eager"
-                      decoding="async"
-                      onClick={() => setZoomImageUrl(imgUrl)}
-                      className="block w-full h-auto min-h-[240px] max-h-[540px] rounded-xl object-contain bg-white cursor-zoom-in mx-auto"
-                    />
-                    <div className="mt-2 flex items-center justify-end">
-                      <button
-                        type="button"
-                        onClick={() => setZoomImageUrl(imgUrl)}
-                        className="inline-flex items-center gap-1 text-[11px] font-semibold text-slate-500 hover:text-amber-700 cursor-pointer"
-                      >
-                        <ZoomIn className="w-3.5 h-3.5" />
-                        <span>点击查看大图</span>
-                      </button>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            )}
           </section>
         )}
 
@@ -1525,374 +2285,105 @@ export default function ListeningExamClient({ initialExam }: ListeningExamClient
           </section>
         )}
 
-        {/* Questions for Active Part */}
-        <section className="space-y-3.5">
-          {displayUnits.map((unit) => {
-            if (unit.isPair) {
-              const q = unit.primary;
-              const groupQs = unit.questions;
-              const groupNums = groupQs.map((sq) => sq.number);
-              const isHighlighted = groupNums.some((n) => n === highlightedQNum);
-              const isMarked = groupNums.some((n) => markedSet.has(n));
-              const maxSel = q.maxSelections || groupQs.length;
-              const optionKeys = Object.keys(q.options || {}).sort();
-              const pairMaxLen = optionKeys.reduce(
-                (mx, k) => Math.max(mx, (q.options[k] || "").trim().length),
-                0
-              );
-              const pairUseTwoCol = optionKeys.length >= 6 && optionKeys.length % 2 === 0 && pairMaxLen <= 24;
-              const pairGridCls = pairUseTwoCol
-                ? "grid grid-cols-1 sm:grid-cols-2 auto-rows-fr gap-2.5"
-                : "grid grid-cols-1 auto-rows-fr gap-2.5";
-              const pairBtnHeightCls = pairUseTwoCol
-                ? "min-h-[50px] h-full px-4 py-3 items-center"
-                : pairMaxLen > 56
-                ? "min-h-[60px] h-full px-4 py-3 items-center"
-                : "min-h-[52px] h-full px-4 py-3 items-center";
-              const pickedLetters = Array.from(
-                new Set(
-                  groupQs
-                    .flatMap((sq) => (answers[sq.id] || "").toUpperCase().split(""))
-                    .filter((c) => /[A-K]/.test(c))
-                )
-              ).sort();
-              const pairGrade = q.pairGroupId ? grading.perPair[q.pairGroupId] : undefined;
-              const allCorrect = submitted && pairGrade && pairGrade.earned === pairGrade.max;
-              const partialCorrect =
-                submitted && pairGrade && pairGrade.earned > 0 && pairGrade.earned < pairGrade.max;
-              const hint = limitHintByKey[unit.key];
-              const qLabel = `第 ${groupQs[0].number}–${groupQs[groupQs.length - 1].number} 题`;
-
-              return (
-                <div
-                  key={unit.key}
-                  id={`listening-q-${groupQs[0].number}`}
-                  className={`scroll-mt-44 sm:scroll-mt-40 bg-white rounded-2xl border p-4 sm:p-5 transition ${
-                    isHighlighted ? "ring-2 ring-amber-400" : ""
-                  } ${
-                    submitted
-                      ? allCorrect
-                        ? "border-emerald-300 bg-emerald-50/30"
-                        : partialCorrect
-                        ? "border-amber-300 bg-amber-50/30"
-                        : "border-rose-300 bg-rose-50/25"
-                      : "border-slate-200 shadow-2xs"
-                  }`}
-                >
-                  {/* Secondary anchors so jumping to the second question number in a pair works */}
-                  {groupQs.slice(1).map((sq) => (
-                    <span key={sq.id} id={`listening-q-${sq.number}`} className="scroll-mt-44 sm:scroll-mt-40" />
-                  ))}
-
-                  <div className="flex items-start justify-between gap-2 mb-3">
-                    <div className="flex items-center gap-2 flex-wrap">
-                      <span className="px-2.5 py-0.5 rounded-lg bg-slate-900 text-white font-mono text-xs font-bold whitespace-nowrap">
-                        {qLabel}
-                      </span>
-                      <span className="px-2 py-0.5 rounded-md bg-purple-50 border border-purple-200 text-purple-700 text-[11px] font-bold">
-                        双选题 · 限选 {maxSel} 项（共 {groupQs.length} 分）
-                      </span>
-                    </div>
-                    <div className="flex items-center gap-2 shrink-0">
-                      <button
-                        type="button"
-                        onClick={() => toggleMark(groupNums)}
-                        className={`inline-flex items-center gap-1 px-2 py-1 rounded-lg text-[11px] font-bold border transition cursor-pointer ${
-                          isMarked
-                            ? "bg-orange-50 border-orange-300 text-orange-700"
-                            : "bg-slate-50 border-slate-200 text-slate-500 hover:text-orange-600"
-                        }`}
-                        title="标记以便复查"
-                      >
-                        <Flag className="w-3 h-3" />
-                        <span>{isMarked ? "已标记" : "标记"}</span>
-                      </button>
-                      {submitted && pairGrade && (
-                        <span
-                          className={`inline-flex items-center gap-1 text-xs font-bold ${
-                            allCorrect
-                              ? "text-emerald-700"
-                              : partialCorrect
-                              ? "text-amber-700"
-                              : "text-rose-700"
-                          }`}
-                        >
-                          {allCorrect ? (
-                            <CheckCircle2 className="w-4 h-4" />
-                          ) : partialCorrect ? (
-                            <AlertCircle className="w-4 h-4" />
-                          ) : (
-                            <XCircle className="w-4 h-4" />
-                          )}
-                          得 {pairGrade.earned}/{pairGrade.max} 分
-                        </span>
-                      )}
-                    </div>
+        {/* Main Question Area: Side-by-side Split Layout for Map/Diagram Parts, Standard Stack for Text/Table Parts */}
+        {isMapSplitPart ? (
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+            {/* Left / Sticky Map & Instructions Column */}
+            <aside
+              className={`lg:col-span-6 lg:sticky lg:top-[184px] lg:max-h-[calc(100vh-204px)] lg:overflow-y-auto space-y-3 ${
+                pinMapMobile ? "sticky top-[198px] z-10 lg:z-auto" : ""
+              }`}
+            >
+              <section className="bg-white border border-amber-200/90 rounded-3xl p-3.5 sm:p-5 shadow-sm space-y-3">
+                <div className="flex items-center justify-between gap-2 flex-wrap">
+                  <div className="inline-flex items-center gap-1.5 text-xs font-extrabold text-amber-900">
+                    <MapPin className="w-4 h-4 text-amber-600 shrink-0" />
+                    <span>地图 / 图表对照区（边看边答）</span>
                   </div>
-
-                  <p className="text-sm sm:text-base font-semibold text-slate-900 leading-relaxed mb-3.5">
-                    {renderInlineMarkdown(q.content)}
-                  </p>
-
-                  <div className={pairGridCls}>
-                    {optionKeys.map((k) => {
-                      const selected = pickedLetters.includes(k);
-                      const isTarget = submitted && (q.pairOfficialAnswers || "").includes(k);
-                      return (
-                        <button
-                          key={k}
-                          type="button"
-                          disabled={submitted}
-                          onClick={() => togglePairOption(groupQs, k, maxSel)}
-                          className={`w-full text-left rounded-xl border text-sm flex gap-3 transition cursor-pointer disabled:cursor-default ${pairBtnHeightCls} ${
-                            submitted && isTarget
-                              ? "bg-emerald-50 border-emerald-400 text-emerald-950 font-semibold"
-                              : selected
-                              ? "bg-purple-50 border-purple-500 text-purple-950 font-semibold"
-                              : "bg-white border-slate-200 hover:bg-slate-50 text-slate-700"
-                          }`}
-                        >
-                          <span
-                            className={`w-6 h-6 rounded-md flex items-center justify-center text-xs font-bold shrink-0 ${
-                              submitted && isTarget
-                                ? "bg-emerald-600 text-white"
-                                : selected
-                                ? "bg-purple-600 text-white"
-                                : "bg-slate-100 text-slate-600"
-                            }`}
-                          >
-                            {k}
-                          </span>
-                          <span className="flex-1 min-w-0 leading-relaxed">{q.options[k]}</span>
-                        </button>
-                      );
-                    })}
-                  </div>
-
-                  <div className="mt-3 text-xs text-purple-700 bg-purple-50/60 px-3 py-2 rounded-xl border border-purple-200 flex items-center justify-between gap-2 flex-wrap">
-                    <span>
-                      当前已选：<strong>{pickedLetters.join("") || "未选择"}</strong> ({pickedLetters.length}/{maxSel})
-                    </span>
-                    <span className="text-[11px] text-purple-600">
-                      顺序不限，每选对 1 项得 1 分
-                    </span>
-                  </div>
-
-                  {hint && (
-                    <div className="mt-2 text-xs text-amber-800 bg-amber-50 border border-amber-300 px-3 py-2 rounded-xl font-medium">
-                      ⚠️ {hint}
-                    </div>
-                  )}
-
-                  {submitted && (
-                    <div className="mt-3 pt-2.5 border-t border-slate-200/70 text-xs flex items-center gap-3 flex-wrap">
-                      <span className="text-slate-500">
-                        你的作答：<strong className="font-mono text-slate-800">{pickedLetters.join("") || "未作答"}</strong>
-                      </span>
-                      <span className="text-emerald-700">
-                        官方答案：<strong className="font-mono">{q.pairOfficialAnswers}</strong>（任一顺序均可）
-                      </span>
-                    </div>
-                  )}
-                </div>
-              );
-            }
-
-            const q = unit.primary;
-            const ua = answers[q.id] || "";
-            const trimmedUa = ua.trim();
-            const isCorrect = submitted && Boolean(grading.perQuestion[q.id]?.isCorrect);
-            const isHighlighted = highlightedQNum === q.number;
-            const isMarked = markedSet.has(q.number);
-            const optionKeys = Object.keys(q.options || {}).sort();
-            const isMulti = q.type === "multiple_choice";
-            const maxSel = q.maxSelections || (isMulti && /choose\s+two/i.test(q.content) ? 2 : undefined);
-            const hint = limitHintByKey[q.id];
-            const optMaxLen = optionKeys.reduce(
-              (mx, k) => Math.max(mx, (q.options[k] || "").trim().length),
-              0
-            );
-            const isMapOptions =
-              optionKeys.length >= 4 &&
-              (q.questionType === "地图标注" ||
-                optionKeys.every((k) => /^Location\s+[A-K]$/i.test((q.options[k] || "").trim())));
-            const isShortTriple = !isMapOptions && optionKeys.length === 3 && optMaxLen <= 16;
-            const isShortWordsGrid = !isMapOptions && optionKeys.length >= 6 && optMaxLen <= 18;
-            const isMediumGrid =
-              !isMapOptions &&
-              !isShortWordsGrid &&
-              optionKeys.length >= 6 &&
-              optionKeys.length % 2 === 0 &&
-              optMaxLen <= 28;
-            const mapGridCls =
-              optionKeys.length === 9
-                ? "grid grid-cols-3 auto-rows-fr gap-2"
-                : optionKeys.length === 10
-                ? "grid grid-cols-2 sm:grid-cols-5 auto-rows-fr gap-2"
-                : "grid grid-cols-2 sm:grid-cols-4 auto-rows-fr gap-2";
-            const shortWordsGridCls =
-              optionKeys.length % 4 === 0
-                ? "grid grid-cols-2 sm:grid-cols-4 auto-rows-fr gap-2.5"
-                : "grid grid-cols-2 sm:grid-cols-3 auto-rows-fr gap-2.5";
-            const singleGridCls = isMapOptions
-              ? mapGridCls
-              : isShortTriple
-              ? "grid grid-cols-3 auto-rows-fr gap-2.5"
-              : isShortWordsGrid
-              ? shortWordsGridCls
-              : isMediumGrid
-              ? "grid grid-cols-1 sm:grid-cols-2 auto-rows-fr gap-2.5"
-              : "grid grid-cols-1 auto-rows-fr gap-2.5";
-            const singleBtnHeightCls = isMapOptions
-              ? "min-h-[46px] h-full px-3 py-2.5 items-center justify-center"
-              : isShortTriple || isShortWordsGrid
-              ? "min-h-[48px] h-full px-3.5 py-2.5 items-center"
-              : isMediumGrid
-              ? "min-h-[52px] h-full px-4 py-3 items-center"
-              : optMaxLen > 56
-              ? "min-h-[60px] h-full px-4 py-3 items-center"
-              : "min-h-[52px] h-full px-4 py-3 items-center";
-
-            return (
-              <div
-                key={q.id}
-                id={`listening-q-${q.number}`}
-                className={`scroll-mt-44 sm:scroll-mt-40 bg-white rounded-2xl border p-4 sm:p-5 transition ${
-                  isHighlighted ? "ring-2 ring-amber-400" : ""
-                } ${
-                  submitted
-                    ? isCorrect
-                      ? "border-emerald-300 bg-emerald-50/30"
-                      : "border-rose-300 bg-rose-50/25"
-                    : "border-slate-200 shadow-2xs"
-                }`}
-              >
-                <div className="flex items-start justify-between gap-2 mb-3">
-                  <div className="flex items-center gap-2 flex-wrap">
-                    <span className="px-2.5 py-0.5 rounded-lg bg-slate-900 text-white font-mono text-xs font-bold whitespace-nowrap">
-                      第 {q.number} 题
-                    </span>
-                    {q.questionType && (
-                      <span className="px-2 py-0.5 rounded-md bg-amber-50 border border-amber-200 text-amber-800 text-[11px] font-bold">
-                        {q.questionType}
-                      </span>
-                    )}
-                    {q.points > 1 && (
-                      <span className="px-2 py-0.5 rounded-md bg-purple-50 border border-purple-200 text-purple-700 text-[11px] font-bold">
-                        {q.points}分
-                      </span>
-                    )}
-                  </div>
-                  <div className="flex items-center gap-2 shrink-0">
+                  <div className="flex items-center gap-1.5">
                     <button
                       type="button"
-                      onClick={() => toggleMark([q.number])}
-                      className={`inline-flex items-center gap-1 px-2 py-1 rounded-lg text-[11px] font-bold border transition cursor-pointer ${
-                        isMarked
-                          ? "bg-orange-50 border-orange-300 text-orange-700"
-                          : "bg-slate-50 border-slate-200 text-slate-500 hover:text-orange-600"
-                      }`}
-                      title="标记以便复查"
+                      onClick={() => setPinMapMobile((v) => !v)}
+                      className="lg:hidden inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-amber-50 border border-amber-200 text-amber-800 text-[11px] font-bold cursor-pointer"
                     >
-                      <Flag className="w-3 h-3" />
-                      <span>{isMarked ? "已标记" : "标记"}</span>
+                      {pinMapMobile ? <PinOff className="w-3 h-3" /> : <Pin className="w-3 h-3" />}
+                      <span>{pinMapMobile ? "取消吸顶" : "固定地图"}</span>
                     </button>
-                    {submitted &&
-                      (isCorrect ? (
-                        <span className="inline-flex items-center gap-1 text-xs font-bold text-emerald-700">
-                          <CheckCircle2 className="w-4 h-4" /> 正确
-                        </span>
-                      ) : (
-                        <span className="inline-flex items-center gap-1 text-xs font-bold text-rose-700">
-                          <XCircle className="w-4 h-4" /> 错误
-                        </span>
-                      ))}
+                    {currentPartObj.contextMarkdown && (
+                      <button
+                        type="button"
+                        onClick={() => setShowMapInstructions((v) => !v)}
+                        className="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 text-[11px] font-bold cursor-pointer"
+                      >
+                        <span>{showMapInstructions ? "收起题干说明" : "展开题干说明"}</span>
+                      </button>
+                    )}
                   </div>
                 </div>
 
-                <p className="text-sm sm:text-base font-semibold text-slate-900 leading-relaxed mb-3.5">
-                  {renderInlineMarkdown(q.content)}
-                </p>
-
-                {q.type === "fill_in_blank" ? (
-                  <input
-                    type="text"
-                    value={ua}
-                    disabled={submitted}
-                    onChange={(e) => setAnswer(q.id, e.target.value)}
-                    placeholder={`输入第 ${q.number} 空答案...`}
-                    className="w-full sm:w-80 px-3.5 py-2.5 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:border-amber-500 focus:ring-2 focus:ring-amber-100 outline-none text-sm font-medium disabled:opacity-75"
-                  />
-                ) : (
-                  <div className={singleGridCls}>
-                    {optionKeys.map((k) => {
-                      const selected = isMulti ? ua.split("").includes(k) : ua === k;
-                      return (
+                {/* Map / Diagram Images always placed first so the map stays fully in view alongside Q15-20 */}
+                <div className="space-y-2.5">
+                  {partImages.map((imgUrl, idx) => (
+                    <div
+                      key={imgUrl}
+                      className="w-full rounded-2xl border border-slate-200 bg-slate-50/70 p-2 overflow-hidden"
+                    >
+                      <img
+                        src={imgUrl}
+                        alt={`${currentPartObj.title} 图表 ${idx + 1}`}
+                        loading="eager"
+                        decoding="async"
+                        onClick={() => setZoomImageUrl(imgUrl)}
+                        className={`block w-full h-auto rounded-xl object-contain bg-white cursor-zoom-in mx-auto ${
+                          pinMapMobile
+                            ? "max-h-[30vh] lg:max-h-[calc(100vh-330px)]"
+                            : "max-h-[480px] lg:max-h-[calc(100vh-330px)]"
+                        }`}
+                      />
+                      <div className="mt-1.5 flex items-center justify-between text-[11px] text-slate-500">
+                        <span className="hidden lg:inline">右侧滚动答题时地图始终固定在视野内</span>
                         <button
-                          key={k}
                           type="button"
-                          disabled={submitted}
-                          onClick={() => (isMulti ? toggleMultiOption(q, k) : setAnswer(q.id, k))}
-                          className={`w-full text-left rounded-xl border text-sm flex gap-3 transition cursor-pointer disabled:cursor-default ${singleBtnHeightCls} ${
-                            selected
-                              ? isMulti
-                                ? "bg-purple-50 border-purple-500 text-purple-950 font-semibold"
-                                : "bg-amber-50 border-amber-500 text-amber-950 font-semibold"
-                              : "bg-white border-slate-200 hover:bg-slate-50 text-slate-700"
-                          }`}
+                          onClick={() => setZoomImageUrl(imgUrl)}
+                          className="ml-auto inline-flex items-center gap-1 font-semibold text-slate-600 hover:text-amber-700 cursor-pointer"
                         >
-                          <span
-                            className={`w-6 h-6 flex items-center justify-center text-xs font-bold shrink-0 ${
-                              isMulti ? "rounded-md" : "rounded-full"
-                            } ${
-                              selected
-                                ? isMulti
-                                  ? "bg-purple-600 text-white"
-                                  : "bg-amber-600 text-white"
-                                : "bg-slate-100 text-slate-600"
-                            }`}
-                          >
-                            {k}
-                          </span>
-                          <span
-                            className={
-                              isMapOptions ? "font-semibold whitespace-nowrap" : "flex-1 min-w-0 leading-relaxed"
-                            }
-                          >
-                            {q.options[k]}
-                          </span>
+                          <ZoomIn className="w-3.5 h-3.5" />
+                          <span>点击放大查看</span>
                         </button>
-                      );
-                    })}
-                  </div>
-                )}
+                      </div>
+                    </div>
+                  ))}
+                </div>
 
-                {isMulti && maxSel && (
-                  <div className="mt-2.5 text-xs text-purple-700">
-                    已选 <strong>{ua.length}/{maxSel}</strong> 项
+                {showMapInstructions && currentPartObj.contextMarkdown && (
+                  <div className="pt-1 border-t border-slate-100 max-h-48 lg:max-h-none overflow-y-auto">
+                    {renderSimpleMarkdown(currentPartObj.contextMarkdown, blankCtx)}
                   </div>
                 )}
+              </section>
+            </aside>
 
-                {hint && (
-                  <div className="mt-2 text-xs text-amber-800 bg-amber-50 border border-amber-300 px-3 py-2 rounded-xl font-medium">
-                    ⚠️ {hint}
+            {/* Right Questions Column */}
+            <div className="lg:col-span-6">{renderQuestionsList()}</div>
+          </div>
+        ) : (
+          <>
+            {/* Context Notes / Table (with interactive inline blank inputs!) */}
+            {currentPartObj.contextMarkdown && (
+              <section className="bg-white border border-slate-200 rounded-3xl p-5 sm:p-6 shadow-2xs space-y-4">
+                {hasInlineBlanksInContext && !submitted && (
+                  <div className="text-[11px] text-amber-800 bg-amber-50/80 border border-amber-200/80 rounded-xl px-3 py-1.5 flex items-center gap-1.5">
+                    <CheckCircle2 className="w-3.5 h-3.5 text-amber-600 shrink-0" />
+                    <span>支持原位作答：可直接在下方表格/笔记的输入框中填写（Tab 键连续切换），与下方分题卡片实时双向同步。</span>
                   </div>
                 )}
+                <div>{renderSimpleMarkdown(currentPartObj.contextMarkdown, blankCtx)}</div>
+              </section>
+            )}
 
-                {submitted && (
-                  <div className="mt-3 pt-2.5 border-t border-slate-200/70 text-xs flex items-center gap-3 flex-wrap">
-                    <span className="text-slate-500">
-                      你的作答：<strong className="font-mono text-slate-800">{trimmedUa || "未作答"}</strong>
-                    </span>
-                    <span className="text-emerald-700">
-                      官方答案：<strong className="font-mono">{q.officialAnswer}</strong>
-                    </span>
-                  </div>
-                )}
-              </div>
-            );
-          })}
-        </section>
+            {renderQuestionsList()}
+          </>
+        )}
 
         {/* Bottom Part Navigation (auto-scrolls to top on Part change) */}
         <div className="flex items-center justify-between pt-4">
@@ -1923,6 +2414,90 @@ export default function ListeningExamClient({ initialExam }: ListeningExamClient
           ) : null}
         </div>
       </main>
+
+      {/* Unfinished Listening Exam Recovery Modal (matches Reading's ResumeExamModal UX) */}
+      {showResumeModal && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="listening-resume-modal-title"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/55 backdrop-blur-sm p-4"
+        >
+          <div className="bg-white rounded-3xl shadow-2xl max-w-md w-full p-6 border border-slate-200 space-y-4">
+            <div className="flex items-center gap-3">
+              <div className="w-11 h-11 rounded-2xl bg-amber-100 text-amber-700 flex items-center justify-center shrink-0">
+                <Headphones className="w-6 h-6" />
+              </div>
+              <div>
+                <h3 id="listening-resume-modal-title" className="text-lg font-black text-slate-900">
+                  发现未完成听力考试
+                </h3>
+                <p className="text-xs text-slate-500 mt-0.5">{exam.title}</p>
+              </div>
+            </div>
+
+            <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
+              系统检测到您此前有一场正在进行的听力作答记录，已完整保留您的答案、标记、剩余时间、所在部分与音频播放进度（弹窗期间倒计时已暂停）。
+            </p>
+
+            <div className="bg-slate-50 rounded-2xl p-4 border border-slate-200 space-y-2 text-xs sm:text-sm">
+              <div className="flex justify-between gap-2">
+                <span className="text-slate-500">当前位置：</span>
+                <span className="font-bold text-slate-900">
+                  第 {activePart} 部分
+                  {lastQuestionNumber ? ` · 第 ${lastQuestionNumber} 题` : ""}
+                </span>
+              </div>
+              <div className="flex justify-between gap-2">
+                <span className="text-slate-500">已答进度：</span>
+                <span className="font-bold text-slate-900">
+                  {grading.answered} / {grading.totalQuestions} 题
+                  {markedNumbers.length > 0 ? `（标记 ${markedNumbers.length} 题）` : ""}
+                </span>
+              </div>
+              <div className="flex justify-between gap-2">
+                <span className="text-slate-500">真实剩余时间：</span>
+                <span className="font-mono font-bold text-amber-700">
+                  {formatTime(remainingSeconds)}
+                </span>
+              </div>
+              {savedAudioSummary.length > 0 && (
+                <div className="flex justify-between gap-2 items-start pt-1 border-t border-slate-200/70">
+                  <span className="text-slate-500 shrink-0">音频进度：</span>
+                  <div className="flex flex-wrap justify-end gap-1.5">
+                    {savedAudioSummary.map((item) => (
+                      <span
+                        key={item.part}
+                        className="px-2 py-0.5 rounded-md bg-amber-100/80 text-amber-900 font-mono text-[11px] font-bold"
+                      >
+                        P{item.part} {formatTime(item.sec)}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
+
+            <div className="flex items-center justify-end gap-2.5 pt-1">
+              <button
+                type="button"
+                onClick={confirmAndReset}
+                className="px-4 py-2 text-xs font-bold text-slate-500 hover:text-rose-700 hover:bg-rose-50 rounded-xl transition cursor-pointer"
+              >
+                放弃并重考
+              </button>
+              <button
+                type="button"
+                onClick={handleResumeSession}
+                className="inline-flex items-center gap-1.5 px-5 py-2.5 bg-amber-600 hover:bg-amber-700 text-white rounded-xl text-xs sm:text-sm font-bold shadow-sm transition cursor-pointer"
+              >
+                <Play className="w-3.5 h-3.5 fill-white" />
+                <span>继续答题</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Audioscript Spoiler Warning Modal (before submit) */}
       {showScriptWarningModal && (
@@ -2085,7 +2660,7 @@ export default function ListeningExamClient({ initialExam }: ListeningExamClient
               </div>
             </div>
             <div className="text-xs sm:text-sm text-slate-600 bg-slate-50 border border-slate-200/80 rounded-2xl p-3.5 leading-relaxed">
-              重做将清空当前 40 题的全部作答、标记和得分记录，回到第 1 部分并将倍速与计时器恢复为初始状态（已同步至错题本的错题不会被删除）。
+              重做将清空当前 40 题的全部作答、标记和得分记录，回到第 1 部分并将倍速、音频进度与计时器恢复为初始状态（已同步至错题本的错题不会被删除）。
             </div>
             <div className="flex items-center justify-end gap-2 pt-1">
               <button

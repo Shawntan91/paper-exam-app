@@ -32,6 +32,7 @@ interface IeltsExamLayoutProps {
   onToggleStandardLayout: () => void;
   onAdjustDuration?: (additionalMinutes: number) => void;
   onSetDuration?: (newMinutes: number) => void;
+  strictTiming?: boolean;
   timerPaused?: boolean;
 }
 
@@ -48,6 +49,7 @@ export const IeltsExamLayout: React.FC<IeltsExamLayoutProps> = ({
   onToggleStandardLayout,
   onAdjustDuration,
   onSetDuration,
+  strictTiming = false,
   timerPaused = false,
 }) => {
   // Mobile view switcher (passage vs question)
@@ -334,8 +336,9 @@ export const IeltsExamLayout: React.FC<IeltsExamLayoutProps> = ({
         onChangeFontSize={handleChangeFontSize}
         onToggleLayout={onToggleStandardLayout}
         activePassageTitle={activeGroup.passageTitle}
-        onAdjustDuration={onAdjustDuration}
-        onSetDuration={onSetDuration}
+        onAdjustDuration={strictTiming ? undefined : onAdjustDuration}
+        onSetDuration={strictTiming ? undefined : onSetDuration}
+        strictTiming={strictTiming}
         paused={timerPaused}
       />
 

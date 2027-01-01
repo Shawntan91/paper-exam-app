@@ -15,7 +15,8 @@ import {
   Send,
   SlidersHorizontal,
   ChevronDown,
-  Clock
+  Clock,
+  Lock,
 } from "lucide-react";
 
 interface IeltsHeaderProps {
@@ -33,6 +34,7 @@ interface IeltsHeaderProps {
   activePassageTitle?: string;
   onAdjustDuration?: (additionalMinutes: number) => void;
   onSetDuration?: (newMinutes: number) => void;
+  strictTiming?: boolean;
   paused?: boolean;
 }
 
@@ -51,6 +53,7 @@ export const IeltsHeader: React.FC<IeltsHeaderProps> = ({
   activePassageTitle,
   onAdjustDuration,
   onSetDuration,
+  strictTiming = false,
   paused = false,
 }) => {
   const [remaining, setRemaining] = useState<number>(() =>
@@ -60,7 +63,9 @@ export const IeltsHeader: React.FC<IeltsHeaderProps> = ({
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [showThemeMenu, setShowThemeMenu] = useState(false);
   const [showTimeAdjust, setShowTimeAdjust] = useState(false);
+  const [showStrictInfo, setShowStrictInfo] = useState(false);
   const [customInputMins, setCustomInputMins] = useState("");
+  const canAdjustDuration = Boolean(onAdjustDuration) && !strictTiming;
 
   useEffect(() => {
     setRemaining(getRemainingSeconds(startTime, durationSeconds));
@@ -150,15 +155,24 @@ export const IeltsHeader: React.FC<IeltsHeaderProps> = ({
           ) : (
             <button
               type="button"
-              onClick={() => onAdjustDuration && setShowTimeAdjust(!showTimeAdjust)}
-              title={onAdjustDuration ? "点击调整考试时长" : undefined}
+              onClick={() => {
+                if (canAdjustDuration) setShowTimeAdjust(!showTimeAdjust);
+                else if (strictTiming) setShowStrictInfo(!showStrictInfo);
+              }}
+              title={
+                canAdjustDuration
+                  ? "点击调整考试时长"
+                  : strictTiming
+                  ? "严格模考计时已锁定，作答期间不可修改考试时长"
+                  : undefined
+              }
               className={`font-mono text-sm font-extrabold tracking-wider transition ${
                 isDanger
                   ? "text-red-400 animate-pulse"
                   : isWarning
                   ? "text-amber-400"
                   : "text-white"
-              } ${onAdjustDuration ? "hover:underline cursor-pointer" : ""}`}
+              } ${canAdjustDuration || strictTiming ? "hover:underline cursor-pointer" : ""}`}
             >
               {formatCountdown(remaining)}
             </button>
@@ -174,7 +188,17 @@ export const IeltsHeader: React.FC<IeltsHeaderProps> = ({
             <span className="hidden lg:inline">{hideTimer ? "显示" : "隐藏"}</span>
           </button>
 
-          {onAdjustDuration && (
+          {strictTiming ? (
+            <button
+              type="button"
+              onClick={() => setShowStrictInfo(!showStrictInfo)}
+              title="严格模考计时已锁定"
+              className="text-[11px] text-amber-300/95 hover:text-amber-200 px-1.5 py-0.5 rounded hover:bg-slate-700 transition flex items-center gap-1 cursor-pointer"
+            >
+              <Lock className="w-3 h-3 text-amber-400" />
+              <span className="hidden lg:inline">严格计时</span>
+            </button>
+          ) : canAdjustDuration ? (
             <button
               type="button"
               onClick={() => setShowTimeAdjust(!showTimeAdjust)}
@@ -184,10 +208,39 @@ export const IeltsHeader: React.FC<IeltsHeaderProps> = ({
               <Clock className="w-3.5 h-3.5 text-blue-400" />
               <span className="hidden lg:inline">调整时间</span>
             </button>
+          ) : null}
+
+          {/* Strict Mock Timing Info Popover */}
+          {showStrictInfo && strictTiming && (
+            <>
+              <div
+                className="fixed inset-0 z-40"
+                onClick={() => setShowStrictInfo(false)}
+                aria-hidden="true"
+              />
+              <div className="absolute top-full mt-2 left-1/2 -translate-x-1/2 w-64 bg-slate-900 border border-slate-700 rounded-2xl shadow-2xl p-3.5 z-50 text-slate-200 animate-in fade-in zoom-in-95 duration-150 space-y-2">
+                <div className="text-xs font-bold text-amber-300 flex items-center justify-between">
+                  <span className="inline-flex items-center gap-1.5">
+                    <Lock className="w-3.5 h-3.5" />
+                    严格模考计时已锁定
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => setShowStrictInfo(false)}
+                    className="text-slate-500 hover:text-slate-300 text-xs cursor-pointer"
+                  >
+                    ✕
+                  </button>
+                </div>
+                <p className="text-[11px] text-slate-300 leading-relaxed">
+                  当前为雅思阅读标准计时模考（{Math.round(durationSeconds / 60)} 分钟），作答期间不可增加时长或设为不限时，以真实还原考场节奏。
+                </p>
+              </div>
+            </>
           )}
 
-          {/* Time Adjust Popover */}
-          {showTimeAdjust && onAdjustDuration && (
+          {/* Time Adjust Popover (Practice / Non-strict exams only) */}
+          {showTimeAdjust && canAdjustDuration && onAdjustDuration && (
             <div className="absolute top-full mt-2 left-1/2 -translate-x-1/2 w-64 bg-slate-900 border border-slate-700 rounded-2xl shadow-2xl p-3 z-50 text-slate-200 animate-in fade-in zoom-in-95 duration-150">
               <div className="text-xs font-bold text-slate-300 mb-2 pb-1.5 border-b border-slate-800 flex items-center justify-between">
                 <span>⏱️ 调整考试倒计时</span>
