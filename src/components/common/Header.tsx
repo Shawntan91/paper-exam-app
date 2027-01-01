@@ -34,13 +34,18 @@ interface HeaderProps {
   title?: string;
   subtitle?: string;
   rightElement?: React.ReactNode;
+  openNavInNewTab?: boolean;
 }
 
 export const Header: React.FC<HeaderProps> = ({
   title = "在线选择题考试系统",
   subtitle,
   rightElement,
+  openNavInNewTab = false,
 }) => {
+  const navTabProps = openNavInNewTab
+    ? { target: "_blank" as const, rel: "noopener noreferrer" }
+    : {};
   const [vipStatus, setVipStatus] = useState<VipStatus>({ isVip: false });
   const [showModal, setShowModal] = useState(false);
   const [showBgModal, setShowBgModal] = useState(false);
@@ -168,8 +173,9 @@ export const Header: React.FC<HeaderProps> = ({
             {/* 考研词库 Link */}
             <Link
               href="/vocab"
+              {...navTabProps}
               className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-blue-50 hover:bg-blue-100 border border-blue-200 text-blue-700 text-xs font-semibold transition whitespace-nowrap shrink-0"
-              title="考研英语真题核心词库 & 熟词僻义"
+              title={openNavInNewTab ? "在新标签页打开考研核心词库（不中断听力播放）" : "考研英语真题核心词库 & 熟词僻义"}
             >
               <span>📖 词汇</span>
             </Link>
@@ -177,8 +183,9 @@ export const Header: React.FC<HeaderProps> = ({
             {/* Mistake Bank Link */}
             <Link
               href="/mistakes"
+              {...navTabProps}
               className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-700 text-xs font-semibold transition whitespace-nowrap shrink-0"
-              title="查看我的错题库与一键导出"
+              title={openNavInNewTab ? "在新标签页查看我的错题库（不中断听力播放）" : "查看我的错题库与一键导出"}
             >
               <span>📕 错题</span>
               {unmasteredCount > 0 && (
@@ -202,6 +209,7 @@ export const Header: React.FC<HeaderProps> = ({
             {/* Fe-C Phase Diagram Link */}
             <Link
               href="/fec"
+              {...navTabProps}
               className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-teal-50/90 hover:bg-teal-100 border border-teal-200 text-teal-700 text-xs font-semibold transition cursor-pointer shadow-2xs whitespace-nowrap shrink-0"
               title="铁碳相图与二元相图交互研学实验台"
             >
@@ -212,6 +220,7 @@ export const Header: React.FC<HeaderProps> = ({
             {/* Study Report Link */}
             <Link
               href="/report"
+              {...navTabProps}
               className="inline-flex items-center gap-1.5 px-2.5 xl:px-3 py-1.5 rounded-full bg-emerald-50/90 hover:bg-emerald-100 border border-emerald-200 text-emerald-700 text-xs font-semibold transition cursor-pointer shadow-2xs whitespace-nowrap shrink-0"
               title="查看备考学习周报与做题正确率趋势"
             >
@@ -222,12 +231,13 @@ export const Header: React.FC<HeaderProps> = ({
             {/* Standalone Timer Link */}
             <Link
               href="/timer"
+              {...navTabProps}
               className={`inline-flex items-center gap-1.5 px-2.5 xl:px-3 py-1.5 rounded-full border text-xs font-semibold transition cursor-pointer shadow-2xs whitespace-nowrap shrink-0 ${
                 runningTimerLabel
                   ? "bg-orange-50 hover:bg-orange-100 border-orange-300 text-orange-800"
                   : "bg-sky-50/90 hover:bg-sky-100 border-sky-200 text-sky-700"
               }`}
-              title="独立专注计时器：倒计时 · 正计时秒表 · 番茄专注钟"
+              title={openNavInNewTab ? "在新标签页打开独立计时器（不中断听力播放）" : "独立专注计时器：倒计时 · 正计时秒表 · 番茄专注钟"}
             >
               {runningTimerLabel ? (
                 <>
@@ -290,6 +300,7 @@ export const Header: React.FC<HeaderProps> = ({
             {/* 考研词库 Link */}
             <Link
               href="/vocab"
+              {...navTabProps}
               className="inline-flex items-center px-2 py-1 rounded-full bg-blue-50 border border-blue-200 text-blue-700 text-[11px] font-semibold whitespace-nowrap shrink-0"
             >
               词汇
@@ -298,6 +309,7 @@ export const Header: React.FC<HeaderProps> = ({
             {/* 错题 Link with Badge */}
             <Link
               href="/mistakes"
+              {...navTabProps}
               className="relative inline-flex items-center gap-1 px-2 py-1 rounded-full bg-rose-50 border border-rose-200 text-rose-700 text-[11px] font-semibold whitespace-nowrap shrink-0"
             >
               <span>错题</span>
@@ -350,6 +362,7 @@ export const Header: React.FC<HeaderProps> = ({
 
               <Link
                 href="/vocab"
+                {...navTabProps}
                 onClick={() => setMobileMenuOpen(false)}
                 className="flex items-center gap-2.5 p-3 rounded-2xl bg-slate-50 hover:bg-slate-100 text-slate-800 font-semibold border border-slate-100"
               >
@@ -361,6 +374,7 @@ export const Header: React.FC<HeaderProps> = ({
 
               <Link
                 href="/mistakes"
+                {...navTabProps}
                 onClick={() => setMobileMenuOpen(false)}
                 className="flex items-center gap-2.5 p-3 rounded-2xl bg-slate-50 hover:bg-slate-100 text-slate-800 font-semibold border border-slate-100"
               >
@@ -379,6 +393,7 @@ export const Header: React.FC<HeaderProps> = ({
 
               <Link
                 href="/report"
+                {...navTabProps}
                 onClick={() => setMobileMenuOpen(false)}
                 className="flex items-center gap-2.5 p-3 rounded-2xl bg-slate-50 hover:bg-slate-100 text-slate-800 font-semibold border border-slate-100"
               >
@@ -390,6 +405,7 @@ export const Header: React.FC<HeaderProps> = ({
 
               <Link
                 href="/timer"
+                {...navTabProps}
                 onClick={() => setMobileMenuOpen(false)}
                 className="flex items-center gap-2.5 p-3 rounded-2xl bg-slate-50 hover:bg-slate-100 text-slate-800 font-semibold border border-slate-100"
               >
@@ -408,6 +424,7 @@ export const Header: React.FC<HeaderProps> = ({
 
               <Link
                 href="/fec"
+                {...navTabProps}
                 onClick={() => setMobileMenuOpen(false)}
                 className="flex items-center gap-2.5 p-3 rounded-2xl bg-slate-50 hover:bg-slate-100 text-slate-800 font-semibold border border-slate-100"
               >

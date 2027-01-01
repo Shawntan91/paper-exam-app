@@ -116,7 +116,10 @@ function extractCleanTopic(stem: string): string {
 }
 
 function buildDefaultStructuredExplanation(q: Question, correctAnsStr?: string): string {
+  const isIeltsListening =
+    q?.id?.startsWith("ielts-l-") || Boolean(q?.passageId?.startsWith("ielts-l-"));
   const isIelts =
+    isIeltsListening ||
     q?.subject === "雅思阅读" ||
     q?.id?.startsWith("ielts-r-") ||
     Boolean(q?.passageId?.startsWith("ielts-r-"));
@@ -126,14 +129,18 @@ function buildDefaultStructuredExplanation(q: Question, correctAnsStr?: string):
     const rawAns = (correctAnsStr || q?.officialAnswer || "").trim();
     const opts = q?.options || {};
     if (isFill || Object.keys(opts).length === 0) {
-      return `【官方答案】${rawAns || "详见题库"}\n【作答提示】本题为原文定位填空题，请对照原文对应段落核对拼写、词性与单复数。`;
+      return isIeltsListening
+        ? `【官方答案】${rawAns || "详见题库"}\n【精听提示】本题为雅思听力填空题，请对照听力原文定位关键信息，核对单词拼写、单复数及字数限制。`
+        : `【官方答案】${rawAns || "详见题库"}\n【作答提示】本题为原文定位填空题，请对照原文对应段落核对拼写、词性与单复数。`;
     }
     const ansLetters = rawAns.toUpperCase().replace(/[^A-K]/g, "");
     const ansDesc = ansLetters
       .split("")
       .map((ch) => (opts[ch] ? `${ch}（${opts[ch]}）` : ch))
       .join("、");
-    return `【官方答案】${ansDesc || rawAns}\n【考点提示】请结合题干关键词回原文对应段落核对同义替换与细节定位，点击上方「AI提问」可获取逐项英语精讲。`;
+    return isIeltsListening
+      ? `【官方答案】${ansDesc || rawAns}\n【精听提示】本题为雅思听力选择题/配对题，请对照听力原文核对说话人的同义替换与态度转折，点击上方「AI提问」可获取逐项英语精讲。`
+      : `【官方答案】${ansDesc || rawAns}\n【考点提示】请结合题干关键词回原文对应段落核对同义替换与细节定位，点击上方「AI提问」可获取逐项英语精讲。`;
   }
 
   const ans = (correctAnsStr || q?.officialAnswer || "").toUpperCase().replace(/[^A-K]/g, "");
