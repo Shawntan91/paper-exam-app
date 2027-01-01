@@ -480,10 +480,13 @@ export default function ExamRoomPage() {
         ...exam.answers,
       };
 
-      if (currentQ.pairGroupId) {
-        const siblings = exam.questions
-          .filter((q) => q.pairGroupId === currentQ.pairGroupId)
-          .sort((a, b) => a.number - b.number);
+      const siblings = currentQ.pairGroupId
+        ? exam.questions
+            .filter((q) => q.pairGroupId === currentQ.pairGroupId)
+            .sort((a, b) => a.number - b.number)
+        : [];
+
+      if (siblings.length >= 2) {
         const maxSel = currentQ.maxSelections || siblings.length;
         const letters = Array.from(
           new Set(

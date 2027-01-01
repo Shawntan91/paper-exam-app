@@ -6,6 +6,7 @@ export async function GET(req: NextRequest) {
     const { searchParams } = new URL(req.url);
     const idParam = searchParams.get("id");
     const listOnly = searchParams.get("list") === "true";
+    const includeAll = searchParams.get("all") === "true";
 
     const allSets = loadJsonCached<any[]>("ieltsListeningExams.json");
     if (!allSets) {
@@ -24,6 +25,10 @@ export async function GET(req: NextRequest) {
         );
       }
       return NextResponse.json(target);
+    }
+
+    if (includeAll && !listOnly) {
+      return NextResponse.json({ exams: allSets });
     }
 
     if (listOnly || !idParam) {

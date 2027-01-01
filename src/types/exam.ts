@@ -90,5 +90,7 @@ export interface ExamResult {
   singleChoiceTotal?: number;
   multipleChoiceScore?: number;
   multipleChoiceTotal?: number;
+  fillBlankScore?: number;
+  fillBlankTotal?: number;
   questionDetails: QuestionDetailResult[];
 }

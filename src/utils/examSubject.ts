@@ -41,7 +41,14 @@ export function classifyExamSubject(
     return nsMatch[1].toLowerCase() as ExamSubject;
   }
 
-  if (s.includes("ielts-reading") || s.includes("剑桥雅思") || s.includes("雅思阅读")) {
+  if (
+    s.includes("ielts-reading") ||
+    s.includes("ielts-listening") ||
+    s.includes("剑桥雅思") ||
+    s.includes("雅思阅读") ||
+    s.includes("雅思听力") ||
+    s.includes("雅思")
+  ) {
     return "ielts";
   }
 

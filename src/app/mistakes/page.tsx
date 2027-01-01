@@ -38,6 +38,7 @@ import {
 import { setIdbCache } from "@/utils/examIndexedDb";
 import { Exam } from "@/types/exam";
 import { isQuestionAnswerMatch } from "@/utils/answerUtils";
+import { inferIeltsListeningAudioUrl, isIeltsListeningPassage } from "@/utils/ieltsStorage";
 import {
   BookX,
   CheckCircle2,
@@ -49,6 +50,7 @@ import {
   RotateCcw,
   Sparkles,
   BookOpen,
+  Headphones,
   ArrowRight,
   Edit3,
   Check,
@@ -355,11 +357,68 @@ export default function MistakesBankPage() {
           }
         }
 
-        if (qMap.size > 0 || aliasMap.size > 0) {
+        const hasIeltsListening = current.some(
+          (m) =>
+            m.examId?.startsWith("ielts-listening-") ||
+            m.question?.id?.startsWith("ielts-l-")
+        );
+        const listeningPartMap = new Map<string, { title: string; audioUrl?: string; script?: string }>();
+        if (hasIeltsListening) {
+          const res = await fetch("/api/ielts-listening?all=true");
+          if (res.ok) {
+            const data = await res.json();
+            for (const s of data.exams || []) {
+              for (const p of s.parts || []) {
+                const cleanPartTitle = String(p.title || `第 ${p.part} 部分`).replace(/^Part\s+\d+\s*[:：]\s*/i, "");
+                listeningPartMap.set(`${s.id}-part-${p.part}`, {
+                  title: `${s.title} · 第 ${p.part} 部分（${cleanPartTitle}）`,
+                  audioUrl: p.audioUrl,
+                  script: p.script || p.contextMarkdown || "",
+                });
+              }
+            }
+          }
+        }
+
+        if (qMap.size > 0 || aliasMap.size > 0 || listeningPartMap.size > 0) {
           let updated = false;
           const removedIds: string[] = [];
           const cnMap: Record<string, string> = { 一: "1", 二: "2", 三: "3", 四: "4", 五: "5", 六: "6" };
           const syncedRaw = current.map((item) => {
+            // Hydrate missing transcript / audioUrl on historical IELTS Listening mistake items
+            if (
+              listeningPartMap.size > 0 &&
+              (item.examId?.startsWith("ielts-listening-") || item.question?.id?.startsWith("ielts-l-"))
+            ) {
+              const pMatch = `${item.question?.passageId || ""} ${item.question?.passageTitle || ""} ${item.question?.explanation || ""}`.match(
+                /part-([1-4])|第\s*([1-4])\s*部分/i
+              );
+              const partNum = pMatch ? pMatch[1] || pMatch[2] : "";
+              const pKey = item.question?.passageId || (partNum ? `${item.examId}-part-${partNum}` : "");
+              const partMeta = pKey ? listeningPartMap.get(pKey) : undefined;
+              if (
+                partMeta &&
+                (!item.question?.passageContent ||
+                  !item.question?.passageTitle ||
+                  !item.question?.audioUrl ||
+                  item.subject !== "雅思听力")
+              ) {
+                updated = true;
+                return {
+                  ...item,
+                  subject: "雅思听力",
+                  question: {
+                    ...item.question,
+                    subject: "雅思听力",
+                    passageId: item.question.passageId || pKey,
+                    passageTitle: item.question.passageTitle || partMeta.title,
+                    passageContent: item.question.passageContent || partMeta.script || "",
+                    audioUrl: item.question.audioUrl || partMeta.audioUrl || null,
+                  },
+                };
+              }
+            }
+
             let authQ = qMap.get(item.question?.id);
             if (!authQ && item.question?.number) {
               const titleOrId = `${item.examTitle || ""} ${item.examId || ""}`;
@@ -464,6 +523,7 @@ export default function MistakesBankPage() {
   const subjectStats = useMemo(() => {
     const counts: Record<string, number> = {
       all: 0,
+      "雅思听力": 0,
       "雅思阅读": 0,
       "858材料学": 0,
       "考研英语": 0,
@@ -697,19 +757,33 @@ export default function MistakesBankPage() {
     if (filteredMistakes.length === 0) return;
 
     const { classifyExamSubject, createNamespacedExamId } = require("@/utils/examSubject");
+    const uniqueSubs = Array.from(
+      new Set(filteredMistakes.map((m) => m.subject || inferSubject(m.examTitle, m.examId)))
+    );
+    const effectiveDisplaySub =
+      selectedSubject !== "all"
+        ? selectedSubject
+        : uniqueSubs.length === 1
+        ? uniqueSubs[0]
+        : "";
     const retestSubject = classifyExamSubject(
       selectedSubject === "all" ? filteredMistakes[0]?.examId : selectedSubject,
-      selectedSubject === "all" ? filteredMistakes[0]?.examTitle : selectedSubject
+      effectiveDisplaySub || filteredMistakes[0]?.examTitle
     );
     const retestExamId = createNamespacedExamId(retestSubject, "retest");
     const questions = filteredMistakes.map((m, idx) => ({
       ...m.question,
       number: idx + 1,
+      officialAnswer: m.question.officialAnswer || m.correctAnswer || m.question.pairOfficialAnswers,
+      // Single merged 2-point listening double-choice questions must not carry pairGroupId into standalone retest papers
+      ...(m.question.type === "multiple_choice" && m.question.id?.includes("-pair-")
+        ? { pairGroupId: undefined }
+        : {}),
     }));
 
     const durationMinutes = Math.max(10, Math.ceil(questions.length * 2));
 
-    const subjectLabel = selectedSubject !== "all" ? `【${selectedSubject}】` : "";
+    const subjectLabel = effectiveDisplaySub ? `【${effectiveDisplaySub}】` : "";
     const exam: Exam = {
       id: retestExamId,
       subject: retestSubject,
@@ -918,7 +992,8 @@ export default function MistakesBankPage() {
             <div className="flex items-center gap-1.5 sm:gap-2 overflow-x-auto no-scrollbar pb-1 sm:pb-0 flex-nowrap sm:flex-wrap -mx-1 px-1">
               {[
                 { key: "all", label: "全部科目", icon: "📚", count: subjectStats.all },
-                { key: "雅思阅读", label: "剑桥雅思", icon: "🌍", count: subjectStats["雅思阅读"] || 0 },
+                { key: "雅思听力", label: "雅思听力", icon: "🎧", count: subjectStats["雅思听力"] || 0 },
+                { key: "雅思阅读", label: "雅思阅读", icon: "🌍", count: subjectStats["雅思阅读"] || 0 },
                 { key: "858材料学", label: "苏大858材料学", icon: "🧪", count: subjectStats["858材料学"] || 0 },
                 { key: "考研英语", label: "考研英语", icon: "🇬🇧", count: subjectStats["考研英语"] || 0 },
                 { key: "考研政治", label: "考研政治", icon: "🚩", count: subjectStats["考研政治"] || 0 },
@@ -1168,6 +1243,11 @@ export default function MistakesBankPage() {
                           完形填空
                         </span>
                       )}
+                      {q.type === "single_choice" && !q.isCloze && !(q as any).isPartB && (
+                        <span className="px-1.5 py-0.5 rounded bg-sky-100 text-sky-800 text-[10px] font-bold">
+                          单选题
+                        </span>
+                      )}
                       {q.type === "multiple_choice" && (
                         <span className="px-1.5 py-0.5 rounded bg-purple-100 text-purple-800 text-[10px] font-bold">
                           多选题
@@ -1230,26 +1310,63 @@ export default function MistakesBankPage() {
                     </div>
                   </div>
 
-                  {/* Passage Toggle if exists */}
-                  {hasPassage && (
-                    <div className="mb-3">
-                      <button
-                        type="button"
-                        onClick={() => setExpandedPassageId(isPassageExpanded ? null : item.id)}
-                        className="inline-flex items-center gap-1.5 text-xs font-semibold text-blue-600 hover:text-blue-700 bg-blue-50 px-2.5 py-1 rounded-lg transition cursor-pointer"
-                      >
-                        <BookOpen className="w-3.5 h-3.5" />
-                        <span>{q.passageTitle || "查看对应长文篇章"}</span>
-                        <ChevronDown className={`w-3.5 h-3.5 transition-transform ${isPassageExpanded ? "rotate-180" : ""}`} />
-                      </button>
-
-                      {isPassageExpanded && (
-                        <div className="mt-2 p-4 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-700 leading-relaxed max-h-80 overflow-y-auto whitespace-pre-wrap font-serif">
-                          {q.passageContent}
+                  {/* Passage / Listening Audio & Transcript Toggle if exists */}
+                  {(() => {
+                    const cardAudioUrl = inferIeltsListeningAudioUrl({
+                      audioUrl: q.audioUrl,
+                      passageId: q.passageId,
+                      passageTitle: q.passageTitle,
+                      questionId: q.id,
+                      examId: item.examId,
+                      explanation: q.explanation,
+                    });
+                    const isListeningCard =
+                      currentSub === "雅思听力" ||
+                      isIeltsListeningPassage(q.passageId, q.passageTitle, cardAudioUrl);
+                    if (!hasPassage && !cardAudioUrl) return null;
+                    return (
+                      <div className="mb-3 space-y-2">
+                        <div className="flex items-center gap-2 flex-wrap">
+                          {hasPassage && (
+                            <button
+                              type="button"
+                              onClick={() => setExpandedPassageId(isPassageExpanded ? null : item.id)}
+                              className="inline-flex items-center gap-1.5 text-xs font-semibold text-blue-600 hover:text-blue-700 bg-blue-50 px-2.5 py-1 rounded-lg transition cursor-pointer"
+                            >
+                              {isListeningCard ? (
+                                <Headphones className="w-3.5 h-3.5 text-amber-600" />
+                              ) : (
+                                <BookOpen className="w-3.5 h-3.5" />
+                              )}
+                              <span>
+                                {isListeningCard
+                                  ? `${q.passageTitle || "听力原文"} · 点击展开听力原文`
+                                  : q.passageTitle || "查看对应长文篇章"}
+                              </span>
+                              <ChevronDown
+                                className={`w-3.5 h-3.5 transition-transform ${
+                                  isPassageExpanded ? "rotate-180" : ""
+                                }`}
+                              />
+                            </button>
+                          )}
                         </div>
-                      )}
-                    </div>
-                  )}
+                        {cardAudioUrl && (
+                          <audio
+                            controls
+                            preload="none"
+                            src={cardAudioUrl}
+                            className="w-full max-w-md h-9 rounded-lg"
+                          />
+                        )}
+                        {hasPassage && isPassageExpanded && (
+                          <div className="mt-2 p-4 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-700 leading-relaxed max-h-80 overflow-y-auto whitespace-pre-wrap font-serif">
+                            {q.passageContent}
+                          </div>
+                        )}
+                      </div>
+                    );
+                  })()}
 
                   {/* Local Cloze / Part B Context Snippet + Question Stem */}
                   {(() => {

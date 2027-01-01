@@ -378,10 +378,13 @@ export default function ListeningExamClient({ initialExam }: ListeningExamClient
   const [limitHintByKey, setLimitHintByKey] = useState<Record<string, string>>({});
   const [zoomImageUrl, setZoomImageUrl] = useState<string | null>(null);
 
-  // Mobile sticky bar auto-compact state when scrolled down (< 640px)
+  // Mobile sticky bar auto-compact state when scrolled down (< 640px), with zero-jump height compensation
   const [isScrolledDown, setIsScrolledDown] = useState(false);
   const [mobileBarExpanded, setMobileBarExpanded] = useState(false);
+  const [mobileHeightDelta, setMobileHeightDelta] = useState(0);
+  const stickyAnchorRef = useRef<HTMLDivElement | null>(null);
   const stickyBarRef = useRef<HTMLDivElement | null>(null);
+  const fullMobileHeightRef = useRef<number>(176);
   const contextSectionRef = useRef<HTMLElement | null>(null);
 
   // In-page Listening exam countdown timer (persisted across reloads!)
@@ -444,22 +447,62 @@ export default function ListeningExamClient({ initialExam }: ListeningExamClient
     return Math.ceil(headerH + barH + 16);
   }, []);
 
-  // Track vertical scroll for mobile compact sticky mini-player
+  // Track vertical scroll for mobile compact sticky mini-player with hysteresis & zero-jump spacer compensation
   useEffect(() => {
+    const COMPACT_BAR_EST_H = 48;
+    const STICKY_TOP_PX = 56;
+
+    const measureFullMobileBar = () => {
+      if (typeof window === "undefined" || window.innerWidth >= 640) return;
+      const barEl = stickyBarRef.current;
+      if (barEl && (!isScrolledDown || mobileBarExpanded)) {
+        const h = barEl.offsetHeight;
+        if (h > COMPACT_BAR_EST_H + 24) {
+          fullMobileHeightRef.current = h;
+          const nextDelta = Math.max(0, h - COMPACT_BAR_EST_H);
+          setMobileHeightDelta((prev) => (Math.abs(prev - nextDelta) >= 2 ? nextDelta : prev));
+        }
+      }
+    };
+
     const onScroll = () => {
-      const scrolled = window.scrollY > 130;
+      if (typeof window === "undefined") return;
+      if (window.innerWidth >= 640) {
+        setIsScrolledDown((prev) => (prev ? false : prev));
+        return;
+      }
+      measureFullMobileBar();
+      const anchorEl = stickyAnchorRef.current;
+      const anchorDocTop = anchorEl
+        ? window.scrollY + anchorEl.getBoundingClientRect().top
+        : 120;
+      const delta = Math.max(0, fullMobileHeightRef.current - COMPACT_BAR_EST_H);
+      // Only collapse once scrollY passes anchorDocTop + delta - stickyTop so inserting the spacer above keeps the bar pinned at top-14 with 0px shift below
+      const collapseAt = Math.max(180, Math.ceil(anchorDocTop + delta - STICKY_TOP_PX + 8));
+      const expandAt = Math.max(72, Math.floor(anchorDocTop - STICKY_TOP_PX));
+
+      const y = window.scrollY;
       setIsScrolledDown((prev) => {
-        if (prev !== scrolled) {
-          if (!scrolled) setMobileBarExpanded(false);
-          return scrolled;
+        if (!prev && y >= collapseAt) {
+          return true;
+        }
+        if (prev && y <= expandAt) {
+          setMobileBarExpanded(false);
+          return false;
         }
         return prev;
       });
     };
+
+    measureFullMobileBar();
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
+    window.addEventListener("resize", measureFullMobileBar);
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", measureFullMobileBar);
+    };
+  }, [isScrolledDown, mobileBarExpanded]);
 
   // Collect most up-to-date audio positions (respecting any unapplied pending seek)
   const collectLiveAudioTimes = useCallback(
@@ -846,13 +889,28 @@ export default function ListeningExamClient({ initialExam }: ListeningExamClient
         const inputTop = window.scrollY + inlineInput.getBoundingClientRect().top;
         let targetTop = Math.max(0, inputTop - offset - 48);
 
-        // If blank is near the top of the table/notes card, align the card's top (table header / heading) cleanly below sticky bar
+        // Keep table header / notes heading visible below sticky bar whenever both heading and input fit in viewport
         const ctxEl = contextSectionRef.current;
         if (ctxEl) {
           const ctxTop = window.scrollY + ctxEl.getBoundingClientRect().top;
-          if (inputTop - ctxTop <= 240) {
+          const distFromCtxTop = inputTop - ctxTop;
+          const availableViewport = Math.max(260, window.innerHeight - offset - 48);
+          if (distFromCtxTop <= Math.min(380, availableViewport)) {
             targetTop = Math.max(0, ctxTop - offset);
           }
+        }
+
+        // Horizontally center inline input inside wide scrollable tables on narrow screens (e.g. 375x812 Q1)
+        const horizScroller = inlineInput.closest(".overflow-x-auto") as HTMLElement | null;
+        if (horizScroller && horizScroller.scrollWidth > horizScroller.clientWidth + 4) {
+          const cRect = horizScroller.getBoundingClientRect();
+          const iRect = inlineInput.getBoundingClientRect();
+          const desiredLeft =
+            horizScroller.scrollLeft + (iRect.left - cRect.left) - (cRect.width - iRect.width) / 2;
+          horizScroller.scrollTo({
+            left: Math.max(0, desiredLeft),
+            behavior: "smooth",
+          });
         }
 
         window.scrollTo({ top: targetTop, behavior: "smooth" });
@@ -1152,10 +1210,11 @@ export default function ListeningExamClient({ initialExam }: ListeningExamClient
         type: opts?.isPair ? "multiple_choice" : q.type,
         points: opts?.isPair ? opts.pairMax || 2 : q.points || 1,
         maxSelections: opts?.isPair ? q.maxSelections || 2 : q.maxSelections,
-        pairGroupId: opts?.isPair ? q.pairGroupId : undefined,
+        // Single merged 2-point mistake card must NOT set pairGroupId (prevents 1-slot truncation in standalone retests)
+        pairGroupId: undefined,
         pairNumbers: opts?.isPair ? q.pairNumbers : undefined,
         pairOfficialAnswers: opts?.isPair ? effectiveAnswer : undefined,
-        subject: "雅思阅读",
+        subject: "雅思听力",
         source: exam.title,
         questionType:
           q.questionType ||
@@ -1171,6 +1230,7 @@ export default function ListeningExamClient({ initialExam }: ListeningExamClient
         passageId: `${exam.id}-part-${q.part}`,
         passageTitle: `${exam.title} · 第 ${q.part} 部分（${partCleanTitle}）`,
         passageContent: partObj?.script || partObj?.contextMarkdown || "",
+        audioUrl: partObj?.audioUrl || null,
       };
     },
     [exam.id, exam.parts, exam.title]
@@ -2122,6 +2182,14 @@ export default function ListeningExamClient({ initialExam }: ListeningExamClient
             </div>
           </div>
         )}
+
+        {/* Zero-jump mobile height compensation spacer when sticky audio bar switches to compact mini-player */}
+        <div
+          ref={stickyAnchorRef}
+          aria-hidden="true"
+          className="sm:hidden !mt-0 pointer-events-none"
+          style={{ height: showCompactMobileBar ? `${mobileHeightDelta}px` : "0px" }}
+        />
 
         {/* Sticky Part Switcher + Audio Player (Auto-compacts to a sleek 1-row mini bar on mobile scroll!) */}
         <div

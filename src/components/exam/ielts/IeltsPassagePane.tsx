@@ -3,7 +3,11 @@
 import React, { useState, useRef, useEffect, useCallback, useMemo } from "react";
 import { IeltsHighlight, IeltsTheme, IeltsFontSize } from "@/types/ielts";
 import { Question } from "@/types/question";
-import { parsePassageParagraphs } from "@/utils/ieltsStorage";
+import {
+  inferIeltsListeningAudioUrl,
+  isIeltsListeningPassage,
+  parsePassageParagraphs,
+} from "@/utils/ieltsStorage";
 import {
   Highlighter,
   FileText,
@@ -13,13 +17,23 @@ import {
   Plus,
   BookOpen,
   Sparkles,
-  Check
+  Check,
+  Headphones,
+  Play,
+  Pause,
+  RotateCcw,
+  RotateCw,
+  Volume2,
+  VolumeX,
+  Eye,
+  EyeOff,
 } from "lucide-react";
 
 interface IeltsPassagePaneProps {
   passageId: string;
   passageTitle: string;
   passageContent: string;
+  audioUrl?: string | null;
   highlights: IeltsHighlight[];
   onAddHighlight: (highlight: Omit<IeltsHighlight, "id" | "createdAt">) => void;
   onRemoveHighlight: (highlightId: string) => void;
@@ -33,10 +47,18 @@ interface IeltsPassagePaneProps {
   questionsByNumber?: Record<number, Question>;
 }
 
+function formatAudioClock(sec: number): string {
+  if (!Number.isFinite(sec) || sec < 0) return "00:00";
+  const m = Math.floor(sec / 60);
+  const s = Math.floor(sec % 60);
+  return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+}
+
 export const IeltsPassagePane: React.FC<IeltsPassagePaneProps> = ({
   passageId,
   passageTitle,
   passageContent,
+  audioUrl,
   highlights,
   onAddHighlight,
   onRemoveHighlight,
@@ -50,6 +72,73 @@ export const IeltsPassagePane: React.FC<IeltsPassagePaneProps> = ({
   questionsByNumber,
 }) => {
   const containerRef = useRef<HTMLDivElement>(null);
+  const audioElRef = useRef<HTMLAudioElement | null>(null);
+
+  const resolvedAudioUrl = useMemo(
+    () => inferIeltsListeningAudioUrl({ audioUrl, passageId, passageTitle }),
+    [audioUrl, passageId, passageTitle]
+  );
+  const isListeningPane = useMemo(
+    () => isIeltsListeningPassage(passageId, passageTitle, resolvedAudioUrl),
+    [passageId, passageTitle, resolvedAudioUrl]
+  );
+
+  // Listening retest audio player & spoiler-guarded transcript state
+  const [audioPlaying, setAudioPlaying] = useState(false);
+  const [audioTime, setAudioTime] = useState(0);
+  const [audioDuration, setAudioDuration] = useState(0);
+  const [audioRate, setAudioRate] = useState(1);
+  const [audioMuted, setAudioMuted] = useState(false);
+  const [audioVolume, setAudioVolume] = useState(1);
+  const [showListeningScript, setShowListeningScript] = useState(false);
+
+  // Reset playback state & spoiler toggle when switching to another listening part
+  useEffect(() => {
+    setAudioPlaying(false);
+    setAudioTime(0);
+    setAudioDuration(0);
+    setShowListeningScript(false);
+    const el = audioElRef.current;
+    if (el) {
+      el.pause();
+      try {
+        el.currentTime = 0;
+        el.playbackRate = audioRate;
+        el.muted = audioMuted;
+        el.volume = audioVolume;
+      } catch {}
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [resolvedAudioUrl, passageId]);
+
+  useEffect(() => {
+    const el = audioElRef.current;
+    if (!el) return;
+    el.playbackRate = audioRate;
+    el.muted = audioMuted;
+    el.volume = audioVolume;
+  }, [audioRate, audioMuted, audioVolume]);
+
+  const toggleRetestAudio = () => {
+    const el = audioElRef.current;
+    if (!el) return;
+    if (audioPlaying) {
+      el.pause();
+    } else {
+      el.playbackRate = audioRate;
+      el.muted = audioMuted;
+      el.volume = audioVolume;
+      el.play().catch(() => {});
+    }
+  };
+
+  const seekRetestAudioBy = (delta: number) => {
+    const el = audioElRef.current;
+    if (!el || !Number.isFinite(el.duration) || el.duration <= 0) return;
+    const next = Math.max(0, Math.min(el.duration, el.currentTime + delta));
+    el.currentTime = next;
+    setAudioTime(next);
+  };
 
   // Floating toolbar for text selection
   const [selectionPopover, setSelectionPopover] = useState<{
@@ -397,21 +486,46 @@ export const IeltsPassagePane: React.FC<IeltsPassagePaneProps> = ({
       {/* Passage Header Bar */}
       <div className="px-4 sm:px-5 py-2.5 sm:py-3 border-b flex flex-wrap items-center justify-between gap-2 flex-shrink-0 bg-slate-50/70 border-slate-200/70">
         <div className="flex items-center flex-wrap gap-2 min-w-0 flex-1">
-          <BookOpen className="w-4 h-4 text-red-600 flex-shrink-0" />
-          <h2 className="font-bold text-sm min-w-0 break-words leading-snug">
-            {passageTitle || "阅读原文"}
+          {isListeningPane ? (
+            <Headphones className="w-4 h-4 text-amber-600 flex-shrink-0" />
+          ) : (
+            <BookOpen className="w-4 h-4 text-red-600 flex-shrink-0" />
+          )}
+          <h2 className="font-bold text-sm min-w-0 break-words leading-snug text-slate-900">
+            {passageTitle || (isListeningPane ? "雅思听力音频与原文" : "阅读原文")}
           </h2>
+          {isListeningPane && (
+            <span className="px-2 py-0.5 bg-amber-100 text-amber-900 text-[10px] font-bold rounded-full border border-amber-200 whitespace-nowrap">
+              听力错题精听重练
+            </span>
+          )}
           {isClozePassage && (
             <span className="px-2 py-0.5 bg-amber-100 text-amber-800 text-[10px] font-bold rounded-full border border-amber-200 whitespace-normal leading-tight max-w-full">
               完形填空模式 · 点击空格直达试题
             </span>
           )}
-          <span className="text-[11px] text-slate-400 font-mono hidden sm:inline whitespace-nowrap">
-            (约 {wordCount} 词)
-          </span>
+          {(!isListeningPane || showListeningScript) && wordCount > 0 && (
+            <span className="text-[11px] text-slate-400 font-mono hidden sm:inline whitespace-nowrap">
+              (约 {wordCount} 词)
+            </span>
+          )}
         </div>
 
         <div className="flex items-center gap-2 flex-shrink-0">
+          {isListeningPane && passageContent && (
+            <button
+              type="button"
+              onClick={() => setShowListeningScript((v) => !v)}
+              className={`text-[11px] font-bold px-2.5 py-1 rounded-lg border transition flex items-center gap-1 cursor-pointer whitespace-nowrap ${
+                showListeningScript
+                  ? "bg-slate-900 text-white border-slate-900"
+                  : "bg-white text-slate-700 border-slate-300 hover:bg-amber-50 hover:border-amber-300 hover:text-amber-800"
+              }`}
+            >
+              {showListeningScript ? <EyeOff className="w-3 h-3" /> : <Eye className="w-3 h-3" />}
+              <span>{showListeningScript ? "隐藏听力原文" : "展开听力原文"}</span>
+            </button>
+          )}
           {currentPassageHighlights.length > 0 && (
             <button
               type="button"
@@ -422,15 +536,168 @@ export const IeltsPassagePane: React.FC<IeltsPassagePaneProps> = ({
               <span>清除高亮 ({currentPassageHighlights.length})</span>
             </button>
           )}
-          <span className="text-[11px] text-slate-400 hidden lg:inline whitespace-nowrap">
-            选词即可高亮 / 做笔记
-          </span>
+          {(!isListeningPane || showListeningScript) && (
+            <span className="text-[11px] text-slate-400 hidden lg:inline whitespace-nowrap">
+              选词即可高亮 / 做笔记
+            </span>
+          )}
         </div>
       </div>
 
+      {/* Built-in IELTS Listening Audio Player Bar (when retesting listening mistakes) */}
+      {resolvedAudioUrl && (
+        <div className="px-4 sm:px-5 py-3 border-b border-amber-200/80 bg-amber-50/70 flex-shrink-0 space-y-2 select-none font-sans">
+          <audio
+            ref={audioElRef}
+            src={resolvedAudioUrl}
+            preload="metadata"
+            onPlay={() => setAudioPlaying(true)}
+            onPause={() => setAudioPlaying(false)}
+            onEnded={() => setAudioPlaying(false)}
+            onTimeUpdate={(e) => setAudioTime(e.currentTarget.currentTime)}
+            onLoadedMetadata={(e) => {
+              const d = e.currentTarget.duration;
+              if (Number.isFinite(d) && d > 0) setAudioDuration(d);
+            }}
+            onDurationChange={(e) => {
+              const d = e.currentTarget.duration;
+              if (Number.isFinite(d) && d > 0) setAudioDuration(d);
+            }}
+          />
+          <div className="flex items-center gap-2 flex-wrap">
+            <div className="flex items-center gap-1.5 shrink-0">
+              <button
+                type="button"
+                onClick={() => seekRetestAudioBy(-10)}
+                disabled={audioDuration <= 0}
+                aria-label="后退 10 秒"
+                title="后退 10 秒"
+                className="p-1.5 rounded-lg bg-white border border-amber-200 text-slate-700 hover:bg-amber-100 disabled:opacity-40 cursor-pointer"
+              >
+                <RotateCcw className="w-3.5 h-3.5" />
+              </button>
+              <button
+                type="button"
+                onClick={toggleRetestAudio}
+                aria-label={audioPlaying ? "暂停音频" : "播放音频"}
+                title={audioPlaying ? "暂停音频" : "播放音频"}
+                className="w-9 h-9 rounded-full bg-amber-600 hover:bg-amber-700 text-white flex items-center justify-center shadow-xs cursor-pointer"
+              >
+                {audioPlaying ? <Pause className="w-4 h-4" /> : <Play className="w-4 h-4 ml-0.5" />}
+              </button>
+              <button
+                type="button"
+                onClick={() => seekRetestAudioBy(10)}
+                disabled={audioDuration <= 0}
+                aria-label="前进 10 秒"
+                title="前进 10 秒"
+                className="p-1.5 rounded-lg bg-white border border-amber-200 text-slate-700 hover:bg-amber-100 disabled:opacity-40 cursor-pointer"
+              >
+                <RotateCw className="w-3.5 h-3.5" />
+              </button>
+            </div>
+
+            <div className="flex-1 min-w-[140px] flex items-center gap-2">
+              <span className="text-[11px] font-mono tabular-nums text-slate-700 shrink-0">
+                {formatAudioClock(audioTime)}
+              </span>
+              <input
+                type="range"
+                min={0}
+                max={audioDuration > 0 ? audioDuration : 1}
+                step={0.1}
+                disabled={audioDuration <= 0}
+                value={audioDuration > 0 ? Math.min(audioTime, audioDuration) : 0}
+                aria-label="音频播放进度条"
+                onChange={(e) => {
+                  const v = parseFloat(e.target.value);
+                  if (audioElRef.current && audioDuration > 0) {
+                    audioElRef.current.currentTime = v;
+                    setAudioTime(v);
+                  }
+                }}
+                className="flex-1 min-w-0 accent-amber-600 cursor-pointer disabled:opacity-40"
+              />
+              <span className="text-[11px] font-mono tabular-nums text-slate-500 shrink-0">
+                {audioDuration > 0 ? formatAudioClock(audioDuration) : "--:--"}
+              </span>
+            </div>
+          </div>
+
+          <div className="flex items-center justify-between gap-2 flex-wrap">
+            <div className="inline-flex items-center gap-1.5 bg-white/90 border border-amber-200/80 px-2 py-1 rounded-lg">
+              <button
+                type="button"
+                onClick={() => setAudioMuted((m) => !m)}
+                aria-label={audioMuted || audioVolume === 0 ? "取消静音" : "静音"}
+                className="text-slate-600 hover:text-amber-700 cursor-pointer"
+              >
+                {audioMuted || audioVolume === 0 ? (
+                  <VolumeX className="w-3.5 h-3.5 text-rose-600" />
+                ) : (
+                  <Volume2 className="w-3.5 h-3.5" />
+                )}
+              </button>
+              <input
+                type="range"
+                min={0}
+                max={1}
+                step={0.05}
+                value={audioMuted ? 0 : audioVolume}
+                aria-label="音量调节"
+                onChange={(e) => {
+                  const val = parseFloat(e.target.value);
+                  setAudioVolume(val);
+                  if (val > 0 && audioMuted) setAudioMuted(false);
+                  if (val === 0 && !audioMuted) setAudioMuted(true);
+                }}
+                className="w-16 accent-amber-600 cursor-pointer"
+              />
+            </div>
+
+            <div className="flex items-center gap-1">
+              {[0.75, 1, 1.25, 1.5].map((spd) => (
+                <button
+                  key={spd}
+                  type="button"
+                  onClick={() => setAudioRate(spd)}
+                  className={`px-2 py-0.5 rounded-md text-[11px] font-bold cursor-pointer transition ${
+                    audioRate === spd
+                      ? "bg-slate-900 text-white"
+                      : "bg-white border border-amber-200/80 text-slate-600 hover:bg-amber-100"
+                  }`}
+                >
+                  {spd}x
+                </button>
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
+
       {/* Passage Body Area (Independent Scrolling) */}
       <div className="flex-1 min-h-0 overflow-y-auto px-5 sm:px-8 pt-6 pb-16 space-y-5 font-serif">
-        {parsedParagraphs.length === 0 ? (
+        {isListeningPane && !showListeningScript && parsedParagraphs.length > 0 ? (
+          <div className="py-14 px-6 text-center rounded-2xl border border-dashed border-amber-300/90 bg-amber-50/40 font-sans space-y-3 select-none">
+            <div className="w-12 h-12 rounded-2xl bg-amber-100 text-amber-700 flex items-center justify-center mx-auto">
+              <Headphones className="w-6 h-6" />
+            </div>
+            <div className="text-sm font-extrabold text-slate-800">
+              听力闭卷重练保护（原文已默认折叠）
+            </div>
+            <p className="text-xs text-slate-600 max-w-sm mx-auto leading-relaxed">
+              请先点击上方音频播放器盲听重做右侧错题，还原真实听力考场体验；如需对照精听或划词做笔记，可随时展开原文。
+            </p>
+            <button
+              type="button"
+              onClick={() => setShowListeningScript(true)}
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-white hover:bg-amber-50 text-amber-800 border border-amber-300 text-xs font-bold shadow-2xs transition cursor-pointer"
+            >
+              <Eye className="w-3.5 h-3.5" />
+              <span>展开听力原文对照</span>
+            </button>
+          </div>
+        ) : parsedParagraphs.length === 0 ? (
           <div className="py-24 text-center text-slate-400 text-sm select-none">
             <BookOpen className="w-10 h-10 mx-auto mb-3 opacity-30 text-slate-500" />
             <p className="font-sans font-medium text-slate-600">本题为独立单题，材料在右侧呈现。</p>

@@ -3,6 +3,7 @@
 import React, { useState, useEffect } from "react";
 import { Question, OptionKey } from "@/types/question";
 import { IeltsTheme, IeltsFontSize } from "@/types/ielts";
+import { isIeltsListeningPassage } from "@/utils/ieltsStorage";
 import MathText from "@/utils/katexRenderer";
 import { ChevronLeft, ChevronRight, Flag, Check, HelpCircle } from "lucide-react";
 
@@ -22,6 +23,7 @@ interface IeltsQuestionPaneProps {
   theme: IeltsTheme;
   fontSize: IeltsFontSize;
   passageQuestionRangeText?: string;
+  hasPairedSiblings?: boolean;
 }
 
 export const IeltsQuestionPane: React.FC<IeltsQuestionPaneProps> = ({
@@ -40,6 +42,7 @@ export const IeltsQuestionPane: React.FC<IeltsQuestionPaneProps> = ({
   theme,
   fontSize,
   passageQuestionRangeText,
+  hasPairedSiblings = false,
 }) => {
   const ALL_OPTION_KEYS: OptionKey[] = ["A", "B", "C", "D", "E", "F", "G", "H", "I", "J", "K"];
   const optionKeys: OptionKey[] = ALL_OPTION_KEYS.filter((k) => {
@@ -48,6 +51,10 @@ export const IeltsQuestionPane: React.FC<IeltsQuestionPaneProps> = ({
   });
   const isMulti = question.type === "multiple_choice";
   const isFillBlank = question.type === "fill_in_blank";
+  const isListeningQuestion =
+    question.subject === "雅思听力" ||
+    Boolean(question.id && question.id.startsWith("ielts-l-")) ||
+    isIeltsListeningPassage(question.passageId, question.passageTitle, question.audioUrl);
   const maxSelections = question.maxSelections || (question.pairNumbers?.length) || (isMulti && /choose\s+two/i.test(question.content) ? 2 : undefined);
   const selectedArray = selectedAnswer ? selectedAnswer.split("").filter(Boolean) : [];
   const [limitHint, setLimitHint] = useState<string | null>(null);
@@ -148,13 +155,15 @@ export const IeltsQuestionPane: React.FC<IeltsQuestionPaneProps> = ({
               </span>
             ) : isFillBlank ? (
               <span className="text-[11px] font-bold text-teal-700 bg-teal-100/80 border border-teal-300 px-2 py-0.5 rounded-md">
-                填空题（请根据原文作答）
+                {isListeningQuestion ? "听力填空（请听左侧音频作答）" : "填空题（请根据原文作答）"}
               </span>
             ) : isMulti ? (
               <span className="text-[11px] font-bold text-purple-700 bg-purple-100 px-2.5 py-0.5 rounded-full">
                 {maxSelections
                   ? question.pairNumbers && question.pairNumbers.length >= 2
-                    ? `双选题 · 第 ${question.pairNumbers[0]}–${question.pairNumbers[question.pairNumbers.length - 1]} 题（任选 ${maxSelections} 项，联动计分）`
+                    ? hasPairedSiblings
+                      ? `双选题 · 第 ${question.pairNumbers[0]}–${question.pairNumbers[question.pairNumbers.length - 1]} 题（任选 ${maxSelections} 项，联动计分）`
+                      : `双选题 · 限选 ${maxSelections} 项（共 ${question.points ?? 2} 分）`
                     : `多项选择题（限选 ${maxSelections} 项）`
                   : "多项选择题（请选择两个或多个正确选项）"}
               </span>
@@ -312,7 +321,9 @@ export const IeltsQuestionPane: React.FC<IeltsQuestionPaneProps> = ({
                 <span className="text-[11px] text-purple-600">
                   {maxSelections
                     ? question.pairNumbers && question.pairNumbers.length >= 2
-                      ? `已与第 ${question.pairNumbers.join("–")} 题同步，最多选 ${maxSelections} 项（顺序不限，每对 1 项得 1 分）`
+                      ? hasPairedSiblings
+                        ? `已与第 ${question.pairNumbers.join("–")} 题同步，最多选 ${maxSelections} 项（顺序不限，每对 1 项得 1 分）`
+                        : `原卷第 ${question.pairNumbers.join("–")} 题 · 最多选 ${maxSelections} 项（顺序不限，每选对 1 项得 1 分）`
                       : `本题最多选择 ${maxSelections} 项`
                     : "本题为多选题，可选择多个选项"}
                 </span>

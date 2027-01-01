@@ -35,14 +35,57 @@ export const ScoreOverview: React.FC<ScoreOverviewProps> = ({ result }) => {
       ? estimateIeltsReadingBand(result.score)
       : null;
 
-  // 动态计算单/多选题平均分值文案（避免自定义 2分/题 卷仍显示 “1分/题”）
-  const singleDetails = (result.questionDetails || []).filter(
-    (d) => d.question?.type !== "multiple_choice" && !d.question?.isCloze
-  );
-  const singlePointsEach =
-    singleDetails.length > 0 && singleDetails.every((d) => (d.maxPoints || d.question?.points || 1) === (singleDetails[0].maxPoints || singleDetails[0].question?.points || 1))
-      ? singleDetails[0].maxPoints || singleDetails[0].question?.points || 1
-      : null;
+  // 动态按题型精确拆分分值统计（单选 / 多选 / 填空 / 完形），不再把填空题混入单选题统计
+  const typeBreakdown = React.useMemo(() => {
+    const details = result.questionDetails || [];
+    if (details.length === 0) {
+      return {
+        single: { score: result.singleChoiceScore || 0, total: result.singleChoiceTotal || 0, each: 1 as number | null },
+        multi: { score: result.multipleChoiceScore || 0, total: result.multipleChoiceTotal || 0, each: 2 as number | null },
+        fill: { score: result.fillBlankScore || 0, total: result.fillBlankTotal || 0, each: null as number | null },
+        cloze: { score: 0, total: 0, each: 0.5 as number | null },
+      };
+    }
+
+    const calcBucket = (items: typeof details, fallbackPts: number) => {
+      let score = 0;
+      let total = 0;
+      const ptsSet = new Set<number>();
+      for (const d of items) {
+        const mp = d.maxPoints ?? d.question?.points ?? fallbackPts;
+        const ep = d.pointsEarned ?? (d.isCorrect ? mp : 0);
+        total += mp;
+        score += ep;
+        ptsSet.add(mp);
+      }
+      return {
+        score: Math.round(score * 10) / 10,
+        total: Math.round(total * 10) / 10,
+        each: ptsSet.size === 1 ? Array.from(ptsSet)[0] : null,
+      };
+    };
+
+    const singleItems = details.filter(
+      (d) => d.question?.type !== "multiple_choice" && d.question?.type !== "fill_in_blank" && !d.question?.isCloze
+    );
+    const multiItems = details.filter((d) => d.question?.type === "multiple_choice");
+    const fillItems = details.filter((d) => d.question?.type === "fill_in_blank");
+    const clozeItems = details.filter((d) => Boolean(d.question?.isCloze));
+
+    return {
+      single: calcBucket(singleItems, 1),
+      multi: calcBucket(multiItems, 2),
+      fill: calcBucket(fillItems, 1),
+      cloze: calcBucket(clozeItems, 0.5),
+    };
+  }, [result]);
+
+  const activeTypeBucketCount = [
+    typeBreakdown.single.total > 0,
+    typeBreakdown.multi.total > 0,
+    typeBreakdown.fill.total > 0,
+    typeBreakdown.cloze.total > 0,
+  ].filter(Boolean).length;
 
   return (
     <div className="bg-white rounded-3xl border border-slate-200 p-5 sm:p-8 shadow-sm mb-8">
@@ -116,21 +159,49 @@ export const ScoreOverview: React.FC<ScoreOverviewProps> = ({ result }) => {
         </div>
       )}
 
-      {/* Single vs Multiple Choice Points Breakdown */}
-      {!isPracticeMode && result.singleChoiceTotal !== undefined && result.multipleChoiceTotal !== undefined && result.multipleChoiceTotal > 0 && (
+      {/* Question Type Points Breakdown */}
+      {!isPracticeMode && activeTypeBucketCount >= 2 && (
         <div className="flex flex-wrap items-center justify-center gap-3 -mt-3 mb-8 text-xs">
-          <div className="px-4 py-2 bg-blue-50/80 border border-blue-200/60 rounded-xl text-slate-700 flex items-center gap-2 shadow-xs">
-            <span className="w-2 h-2 rounded-full bg-blue-500"></span>
-            <span>{singlePointsEach ? `单选题（${singlePointsEach}分/题）：` : "单选题："}</span>
-            <strong className="text-blue-700 font-mono text-sm">{result.singleChoiceScore}</strong>
-            <span className="text-slate-500">/ {result.singleChoiceTotal} 分</span>
-          </div>
-          <div className="px-4 py-2 bg-purple-50/80 border border-purple-200/60 rounded-xl text-slate-700 flex items-center gap-2 shadow-xs">
-            <span className="w-2 h-2 rounded-full bg-purple-500"></span>
-            <span>多选题（2分/题）：</span>
-            <strong className="text-purple-700 font-mono text-sm">{result.multipleChoiceScore}</strong>
-            <span className="text-slate-400">/ {result.multipleChoiceTotal} 分</span>
-          </div>
+          {typeBreakdown.single.total > 0 && (
+            <div className="px-4 py-2 bg-blue-50/80 border border-blue-200/60 rounded-xl text-slate-700 flex items-center gap-2 shadow-xs">
+              <span className="w-2 h-2 rounded-full bg-blue-500"></span>
+              <span>
+                {typeBreakdown.single.each ? `单选题（${typeBreakdown.single.each}分/题）：` : "单选题："}
+              </span>
+              <strong className="text-blue-700 font-mono text-sm">{typeBreakdown.single.score}</strong>
+              <span className="text-slate-500">/ {typeBreakdown.single.total} 分</span>
+            </div>
+          )}
+          {typeBreakdown.multi.total > 0 && (
+            <div className="px-4 py-2 bg-purple-50/80 border border-purple-200/60 rounded-xl text-slate-700 flex items-center gap-2 shadow-xs">
+              <span className="w-2 h-2 rounded-full bg-purple-500"></span>
+              <span>
+                {typeBreakdown.multi.each ? `多选题（${typeBreakdown.multi.each}分/题）：` : "多选题："}
+              </span>
+              <strong className="text-purple-700 font-mono text-sm">{typeBreakdown.multi.score}</strong>
+              <span className="text-slate-500">/ {typeBreakdown.multi.total} 分</span>
+            </div>
+          )}
+          {typeBreakdown.fill.total > 0 && (
+            <div className="px-4 py-2 bg-teal-50/80 border border-teal-200/60 rounded-xl text-slate-700 flex items-center gap-2 shadow-xs">
+              <span className="w-2 h-2 rounded-full bg-teal-500"></span>
+              <span>
+                {typeBreakdown.fill.each ? `填空题（${typeBreakdown.fill.each}分/题）：` : "填空题："}
+              </span>
+              <strong className="text-teal-700 font-mono text-sm">{typeBreakdown.fill.score}</strong>
+              <span className="text-slate-500">/ {typeBreakdown.fill.total} 分</span>
+            </div>
+          )}
+          {typeBreakdown.cloze.total > 0 && (
+            <div className="px-4 py-2 bg-amber-50/80 border border-amber-200/60 rounded-xl text-slate-700 flex items-center gap-2 shadow-xs">
+              <span className="w-2 h-2 rounded-full bg-amber-500"></span>
+              <span>
+                {typeBreakdown.cloze.each ? `完形填空（${typeBreakdown.cloze.each}分/题）：` : "完形填空："}
+              </span>
+              <strong className="text-amber-700 font-mono text-sm">{typeBreakdown.cloze.score}</strong>
+              <span className="text-slate-500">/ {typeBreakdown.cloze.total} 分</span>
+            </div>
+          )}
         </div>
       )}
 

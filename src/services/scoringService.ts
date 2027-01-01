@@ -19,11 +19,14 @@ export function calculateExamResult(exam: Exam): ExamResult {
   let singleChoiceTotal = 0;
   let multipleChoiceScore = 0;
   let multipleChoiceTotal = 0;
+  let fillBlankScore = 0;
+  let fillBlankTotal = 0;
 
   const isPoliticsExam = isPoliticsExamIdOrTitle(exam.id, exam.title, exam.subject);
   const questionDetails: QuestionDetailResult[] = [];
 
-  // Pre-grade linked unordered choice pairs (e.g. IELTS Choose TWO letters Q23-24)
+  // Pre-grade linked unordered choice pairs ONLY when at least 2 sibling slot questions exist in this paper
+  // (Single combined 2-point IELTS double-choice cards in mistake retests have groupQs.length === 1 and must NOT be truncated to 1 slot)
   const pairedGrades: Record<string, ReturnType<typeof gradePairedChoiceGroup>[string]> = {};
   const pairGroups = new Map<string, typeof exam.questions>();
   for (const q of exam.questions) {
@@ -34,6 +37,7 @@ export function calculateExamResult(exam: Exam): ExamResult {
     }
   }
   pairGroups.forEach((groupQs) => {
+    if (groupQs.length < 2) return;
     const sorted = [...groupQs].sort((a, b) => a.number - b.number);
     const officialCombo = sorted[0].pairOfficialAnswers || "";
     const maxSel = sorted[0].maxSelections || sorted.length;
@@ -83,17 +87,24 @@ export function calculateExamResult(exam: Exam): ExamResult {
     let effectiveAnswer: string | undefined;
 
     if (exam.answerMode === "official") {
-      effectiveAnswer = (q.verifiedAnswer || q.officialAnswer) || undefined;
+      effectiveAnswer =
+        (q.verifiedAnswer || q.officialAnswer || (q.type === "multiple_choice" ? q.pairOfficialAnswers : undefined)) ||
+        undefined;
     } else if (exam.answerMode === "ai") {
       effectiveAnswer = (q.verifiedAnswer || q.aiAnswer) || undefined;
     }
 
     // Question points:
-    // Cloze defaults to 0.5, fill_in_blank defaults to 5, single choice to 1, multiple choice to 2
+    // Cloze defaults to 0.5, IELTS fill_in_blank defaults to 1 (math fill_in_blank to 5), single choice to 1, multiple choice to 2
     const isMulti = q.type === "multiple_choice";
     const isFillBlank = q.type === "fill_in_blank";
     const isCloze = Boolean(q.isCloze || (exam.title && exam.title.includes("完形")));
-    const defaultPoints = isCloze ? 0.5 : isFillBlank ? 5 : isMulti ? 2 : 1;
+    const isIeltsItem =
+      exam.subject === "ielts" ||
+      Boolean(q.subject && q.subject.includes("雅思")) ||
+      Boolean(q.id && q.id.startsWith("ielts-")) ||
+      Boolean(q.passageId && q.passageId.startsWith("ielts-"));
+    const defaultPoints = isCloze ? 0.5 : isFillBlank ? (isIeltsItem ? 1 : 5) : isMulti ? 2 : 1;
     const maxPoints = q.points !== undefined ? q.points : defaultPoints;
 
     let isCorrect = false;
@@ -118,8 +129,23 @@ export function calculateExamResult(exam: Exam): ExamResult {
           correctCount++;
           pointsEarned = maxPoints;
         } else if (isAnswered) {
-          // 漏选部分分规则仅适用于非政治类的多选题（政治多选严格全对得分）
-          if (!isPoliticsExam && isMulti && canonUser.length > 0 && canonTarget.length > 0) {
+          const isIeltsUnorderedPair =
+            isMulti &&
+            (Boolean(q.pairOfficialAnswers) ||
+              (isIeltsItem && typeof q.maxSelections === "number" && q.maxSelections >= 2));
+
+          if (isIeltsUnorderedPair && canonUser.length > 0 && canonTarget.length > 0) {
+            // IELTS Choose TWO/THREE letters: 1 point per matched letter (capped at maxSelections)
+            const maxAllowed = q.maxSelections || canonTarget.length;
+            const userLetters = canonUser.split("").slice(0, maxAllowed);
+            const targetLetters = canonTarget.split("");
+            const matchedCount = userLetters.filter((c) => targetLetters.includes(c)).length;
+            if (matchedCount > 0 && matchedCount < targetLetters.length) {
+              isPartial = true;
+              pointsEarned = Math.round(((maxPoints * matchedCount) / targetLetters.length) * 10) / 10;
+            }
+          } else if (!isPoliticsExam && isMulti && canonUser.length > 0 && canonTarget.length > 0) {
+            // 漏选部分分规则仅适用于非政治类的普通多选题（政治多选严格全对得分）
             const userLetters = canonUser.split("");
             const targetLetters = canonTarget.split("");
             const hasNoWrong = userLetters.every((c) => targetLetters.includes(c));
@@ -136,7 +162,10 @@ export function calculateExamResult(exam: Exam): ExamResult {
     totalMaxScore += maxPoints;
     earnedScore += pointsEarned;
 
-    if (isMulti) {
+    if (isFillBlank) {
+      fillBlankTotal += maxPoints;
+      fillBlankScore += pointsEarned;
+    } else if (isMulti) {
       multipleChoiceTotal += maxPoints;
       multipleChoiceScore += pointsEarned;
     } else {
@@ -211,6 +240,8 @@ export function calculateExamResult(exam: Exam): ExamResult {
     singleChoiceTotal,
     multipleChoiceScore,
     multipleChoiceTotal,
+    fillBlankScore,
+    fillBlankTotal,
     questionDetails,
   };
 }

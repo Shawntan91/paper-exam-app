@@ -1,6 +1,7 @@
 import { ExamResult } from "../types/exam";
 import { Question } from "../types/question";
 import { isQuestionAnswerMatch } from "./answerUtils";
+import { inferIeltsListeningAudioUrl } from "./ieltsStorage";
 import { safeSetLocalStorage } from "./storage";
 import {
   FULL_MISTAKES_IDB_KEY,
@@ -36,8 +37,17 @@ const STORAGE_KEY = "paper_mistake_bank";
 export function inferSubject(examTitle?: string, examId?: string): string {
   const str = `${examTitle || ""} ${examId || ""}`.toLowerCase();
   if (
-    str.includes("ielts-reading") ||
     str.includes("ielts-listening") ||
+    str.includes("ielts-l-") ||
+    str.includes("雅思听力") ||
+    ((str.includes("剑桥雅思") || str.includes("雅思") || str.includes("ielts")) &&
+      (str.includes("听力") || str.includes("listening")))
+  ) {
+    return "雅思听力";
+  }
+  if (
+    str.includes("ielts-reading") ||
+    str.includes("ielts-r-") ||
     str.includes("剑桥雅思") ||
     str.includes("雅思")
   ) {
@@ -393,14 +403,46 @@ export function getMistakeBank(): MistakeItem[] {
         hasCleaned = true;
       }
 
-      // 修正旧缓存中雅思题目被误归入「考研英语」的学科标签
+      // 修正旧缓存中雅思听力/雅思阅读题目被误归类的学科标签，并补齐听力音频 URL 与双选题完整答案
       const inferredSub = inferSubject(item.examTitle, item.examId);
-      const resolvedSubject =
-        inferredSub === "雅思阅读"
-          ? "雅思阅读"
-          : item.subject || inferredSub;
+      const isListeningQuestion =
+        inferredSub === "雅思听力" ||
+        Boolean(updatedQuestion?.id?.startsWith("ielts-l-")) ||
+        Boolean(updatedQuestion?.passageId?.startsWith("ielts-listening-"));
+      const resolvedSubject = isListeningQuestion
+        ? "雅思听力"
+        : inferredSub === "雅思阅读"
+        ? "雅思阅读"
+        : item.subject || inferredSub;
       if (resolvedSubject !== item.subject) {
         hasCleaned = true;
+      }
+
+      if (updatedQuestion && isListeningQuestion) {
+        if (updatedQuestion.subject !== "雅思听力") {
+          updatedQuestion.subject = "雅思听力";
+          hasCleaned = true;
+        }
+        const derivedAudio = inferIeltsListeningAudioUrl({
+          audioUrl: updatedQuestion.audioUrl,
+          passageId: updatedQuestion.passageId,
+          passageTitle: updatedQuestion.passageTitle,
+          questionId: updatedQuestion.id,
+          examId: item.examId,
+          explanation: updatedQuestion.explanation,
+        });
+        if (derivedAudio && updatedQuestion.audioUrl !== derivedAudio) {
+          updatedQuestion.audioUrl = derivedAudio;
+          hasCleaned = true;
+        }
+        // Single merged 2-point listening double-choice cards must not retain pairGroupId (prevents 1-slot truncation)
+        if (updatedQuestion.type === "multiple_choice" && updatedQuestion.pairGroupId) {
+          if (!updatedQuestion.officialAnswer && updatedQuestion.pairOfficialAnswers) {
+            updatedQuestion.officialAnswer = updatedQuestion.pairOfficialAnswers;
+          }
+          delete updatedQuestion.pairGroupId;
+          hasCleaned = true;
+        }
       }
 
       return {
@@ -520,7 +562,9 @@ export function saveMistakesFromExamResult(result: ExamResult): void {
         id,
         examId: result.examId,
         examTitle: result.title,
-        subject: existing?.subject || inferSubject(result.title, result.examId),
+        subject: inferSubject(result.title, result.examId) !== "综合与其他"
+          ? inferSubject(result.title, result.examId)
+          : existing?.subject || "综合与其他",
         question: detail.question,
         userAnswer: detail.userAnswer || "未作答",
         correctAnswer: effectiveCorrect,

@@ -12,6 +12,8 @@ import {
   loadIeltsFontSize,
   saveIeltsFontSize,
   groupQuestionsByPassage,
+  formatQuestionNumberSpan,
+  isIeltsListeningPassage,
 } from "@/utils/ieltsStorage";
 import IeltsHeader from "./IeltsHeader";
 import IeltsPassagePane from "./IeltsPassagePane";
@@ -315,10 +317,17 @@ export const IeltsExamLayout: React.FC<IeltsExamLayoutProps> = ({
     [exam.questions, onSelectQuestionIndex]
   );
 
-  // Compute text for questions range in this passage, e.g. "第 1 – 13 题"
-  const startNum = activeGroup.questionNumbers[0] || 1;
-  const endNum = activeGroup.questionNumbers[activeGroup.questionNumbers.length - 1] || exam.questions.length;
-  const passageQuestionRangeText = `第 ${startNum} – ${endNum} 题`;
+  // Compute text for questions range in this passage, e.g. "第 1 – 13 题" or non-contiguous "第 1、6 题"
+  const passageQuestionRangeText = formatQuestionNumberSpan(activeGroup.questionNumbers, true);
+  const isListeningGroup = isIeltsListeningPassage(
+    activeGroup.passageId,
+    activeGroup.passageTitle,
+    activeGroup.audioUrl
+  );
+  const currentHasPairedSiblings = Boolean(
+    currentQ?.pairGroupId &&
+      exam.questions.filter((q) => q.pairGroupId === currentQ.pairGroupId).length >= 2
+  );
 
   return (
     <div className="ielts-exam-root fixed inset-0 z-20 flex flex-col bg-slate-100 overflow-hidden select-none font-sans">
@@ -353,7 +362,7 @@ export const IeltsExamLayout: React.FC<IeltsExamLayoutProps> = ({
               : "text-slate-600 hover:text-slate-900"
           }`}
         >
-          📄 查看英文原文
+          {isListeningGroup ? "🎧 听力音频与原文" : "📄 查看英文原文"}
         </button>
         <button
           type="button"
@@ -394,6 +403,7 @@ export const IeltsExamLayout: React.FC<IeltsExamLayoutProps> = ({
             passageId={activeGroup.passageId}
             passageTitle={activeGroup.passageTitle}
             passageContent={activeGroup.passageContent}
+            audioUrl={activeGroup.audioUrl}
             highlights={highlights}
             onAddHighlight={handleAddHighlight}
             onRemoveHighlight={handleRemoveHighlight}
@@ -450,6 +460,7 @@ export const IeltsExamLayout: React.FC<IeltsExamLayoutProps> = ({
               theme={theme}
               fontSize={fontSize}
               passageQuestionRangeText={passageQuestionRangeText}
+              hasPairedSiblings={currentHasPairedSiblings}
             />
           ) : (
             <div className="p-10 text-center text-slate-400">

@@ -41,7 +41,7 @@ import {
 export type MistakePaperSource = "selected" | "filtered" | "rule";
 export type { MistakePaperStrategy };
 export type MistakePaperMastery = "unmastered" | "mastered" | "all";
-export type MistakePaperTypeFilter = "all" | "single" | "multi" | "cloze" | "part_b";
+export type MistakePaperTypeFilter = "all" | "single" | "multi" | "fill" | "cloze" | "part_b";
 export type PoliticsPaperMode = "full_paper" | "custom";
 
 interface MistakePaperBuilderModalProps {
@@ -57,6 +57,8 @@ interface MistakePaperBuilderModalProps {
 
 const SUBJECT_OPTIONS = [
   { key: "all", label: "全部科目" },
+  { key: "雅思听力", label: "雅思听力" },
+  { key: "雅思阅读", label: "雅思阅读" },
   { key: "858材料学", label: "苏大858材料学" },
   { key: "考研英语", label: "考研英语" },
   { key: "考研政治", label: "考研政治" },
@@ -88,6 +90,7 @@ function matchesQuestionType(q: Question, typeFilter: MistakePaperTypeFilter): b
   if (typeFilter === "all") return true;
   if (typeFilter === "multi") return q.type === "multiple_choice";
   if (typeFilter === "single") return q.type === "single_choice" && !q.isCloze;
+  if (typeFilter === "fill") return q.type === "fill_in_blank";
   if (typeFilter === "cloze") return Boolean(q.isCloze);
   if (typeFilter === "part_b") return Boolean((q as { isPartB?: boolean }).isPartB);
   return true;
@@ -623,6 +626,7 @@ export default function MistakePaperBuilderModal({
                       <option value="all">全部题型</option>
                       <option value="single">仅单选题</option>
                       <option value="multi">仅多选题</option>
+                      <option value="fill">仅填空题</option>
                       <option value="cloze">仅完形填空</option>
                       <option value="part_b">仅新题型</option>
                     </select>

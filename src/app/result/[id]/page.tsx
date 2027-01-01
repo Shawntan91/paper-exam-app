@@ -53,6 +53,116 @@ export default function ResultPage() {
 
     const processLoadedResult = (loaded: ExamResult) => {
       if (!active) return;
+
+      // Auto-heal any stored retest/custom result where a single combined 2-point IELTS multi-select question
+      // previously had its effectiveAnswer truncated to 1 letter and awarded full 2/2 points on a 1-letter answer
+      const hasTruncatedMultiPair = loaded.questionDetails?.some((qd) => {
+        const q = qd.question;
+        if (!q || q.type !== "multiple_choice") return false;
+        const fullAns = canonicalChoiceAnswer(q.verifiedAnswer || q.officialAnswer || q.pairOfficialAnswers);
+        const storedEff = canonicalChoiceAnswer(qd.effectiveAnswer);
+        return fullAns.length >= 2 && storedEff.length === 1;
+      });
+
+      if (hasTruncatedMultiPair && loaded.answerMode !== "practice") {
+        const isPol = isPoliticsExamIdOrTitle(loaded.examId, loaded.title, loaded.subject);
+        const pairCounts = new Map<string, number>();
+        for (const qd of loaded.questionDetails) {
+          const gid = qd.question?.pairGroupId;
+          if (gid) pairCounts.set(gid, (pairCounts.get(gid) || 0) + 1);
+        }
+        const fixedDetails = loaded.questionDetails.map((qd) => {
+          const q = qd.question;
+          if (!q || q.type !== "multiple_choice") return qd;
+          if (q.pairGroupId && (pairCounts.get(q.pairGroupId) || 0) >= 2) return qd;
+          const fullAns = canonicalChoiceAnswer(q.verifiedAnswer || q.officialAnswer || q.pairOfficialAnswers);
+          if (fullAns.length < 2) return qd;
+
+          const maxPts = qd.maxPoints ?? q.points ?? 2;
+          const canonUser = canonicalChoiceAnswer(qd.userAnswer);
+          const isUnans = canonUser.length === 0;
+          let isCorr = false;
+          let isPart = false;
+          let earned = 0;
+
+          if (!isUnans) {
+            if (canonUser === fullAns) {
+              isCorr = true;
+              earned = maxPts;
+            } else {
+              const isIeltsPair =
+                Boolean(q.pairOfficialAnswers) ||
+                ((loaded.subject === "ielts" || q.id?.startsWith("ielts-") || q.subject?.includes("雅思")) &&
+                  (q.maxSelections || 0) >= 2);
+              const uLetters = canonUser.split("").slice(0, q.maxSelections || fullAns.length);
+              const tLetters = fullAns.split("");
+              if (isIeltsPair) {
+                const matchedCount = uLetters.filter((c) => tLetters.includes(c)).length;
+                if (matchedCount > 0 && matchedCount < tLetters.length) {
+                  isPart = true;
+                  earned = Math.round(((maxPts * matchedCount) / tLetters.length) * 10) / 10;
+                }
+              } else if (!isPol && uLetters.every((c) => tLetters.includes(c)) && uLetters.length < tLetters.length) {
+                isPart = true;
+                earned = Math.round((maxPts / 2) * 10) / 10;
+              }
+            }
+          }
+
+          return {
+            ...qd,
+            effectiveAnswer: fullAns,
+            isCorrect: isCorr,
+            isPartial: isPart,
+            isUnanswered: isUnans,
+            pointsEarned: earned,
+            maxPoints: maxPts,
+          };
+        });
+
+        let scScore = 0, scTotal = 0, mcScore = 0, mcTotal = 0, fbScore = 0, fbTotal = 0;
+        for (const d of fixedDetails) {
+          const mp = d.maxPoints ?? d.question?.points ?? 1;
+          const ep = d.pointsEarned ?? (d.isCorrect ? mp : 0);
+          if (d.question?.type === "fill_in_blank") {
+            fbTotal += mp;
+            fbScore += ep;
+          } else if (d.question?.type === "multiple_choice") {
+            mcTotal += mp;
+            mcScore += ep;
+          } else {
+            scTotal += mp;
+            scScore += ep;
+          }
+        }
+        const newScore = Math.round((scScore + mcScore + fbScore) * 10) / 10;
+        const newTotal = Math.round((scTotal + mcTotal + fbTotal) * 10) / 10;
+        const newCorr = fixedDetails.filter((d) => d.isCorrect).length;
+        const newUnans = fixedDetails.filter((d) => d.isUnanswered).length;
+        const newAns = fixedDetails.length - newUnans;
+        const newWrong = fixedDetails.filter((d) => !d.isCorrect && !d.isUnanswered).length;
+        loaded = {
+          ...loaded,
+          score: newScore,
+          totalScore: newTotal,
+          scoreRate: newTotal > 0 ? Math.round((newScore / newTotal) * 100) : 0,
+          accuracyRate: newAns > 0 ? Math.round((newCorr / newAns) * 100) : 0,
+          answeredAccuracyRate: newAns > 0 ? Math.round((newCorr / newAns) * 100) : 0,
+          answeredCount: newAns,
+          correctCount: newCorr,
+          wrongCount: newWrong,
+          unansweredCount: newUnans,
+          singleChoiceScore: scScore,
+          singleChoiceTotal: scTotal,
+          multipleChoiceScore: mcScore,
+          multipleChoiceTotal: mcTotal,
+          fillBlankScore: fbScore,
+          fillBlankTotal: fbTotal,
+          questionDetails: fixedDetails,
+        };
+        updateStoredExamResultSilent(loaded);
+      }
+
       setResult(loaded);
 
       // 自动补齐缺失题目、真实选项与逐题深度解析（确保旧成绩单或本地缓存与最新权威真题题库 100% 对齐）
@@ -126,6 +236,7 @@ export default function ResultPage() {
               });
               const hydratedPairGrades: Record<string, ReturnType<typeof gradePairedChoiceGroup>[string]> = {};
               pairFreshMap.forEach((groupQs) => {
+                if (groupQs.length < 2) return;
                 const sorted = [...groupQs].sort((a, b) => a.number - b.number);
                 Object.assign(
                   hydratedPairGrades,

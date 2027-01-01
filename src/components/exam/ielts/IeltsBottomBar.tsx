@@ -2,6 +2,7 @@
 
 import React, { useEffect, useRef } from "react";
 import { IeltsPassageGroup, IeltsTheme } from "@/types/ielts";
+import { formatQuestionNumberSpan } from "@/utils/ieltsStorage";
 import { ChevronLeft, ChevronRight, Flag, Check } from "lucide-react";
 
 interface IeltsBottomBarProps {
@@ -56,8 +57,7 @@ export const IeltsBottomBar: React.FC<IeltsBottomBarProps> = ({
         <div className="flex items-center gap-1.5 overflow-x-auto min-w-0 max-w-full md:max-w-[42%] lg:max-w-[44%] pb-1 md:pb-0 scrollbar-none shrink-0">
           {passageGroups.map((group, gIdx) => {
             const isActive = gIdx === activePassageIndex;
-            const startNum = group.questionNumbers[0] || 1;
-            const endNum = group.questionNumbers[group.questionNumbers.length - 1] || totalQuestions;
+            const spanLabel = formatQuestionNumberSpan(group.questionNumbers, false);
 
             // Count answered in this group
             const groupAnswered = group.questionIndices.filter((idx) => {
@@ -67,14 +67,25 @@ export const IeltsBottomBar: React.FC<IeltsBottomBarProps> = ({
 
             const rawTitle = group.passageTitle || `第 ${gIdx + 1} 篇`;
             const ieltsMatch = rawTitle.match(/^Passage\s+(\d+)\s*[:：]\s*(.+)$/i);
-            const shortLabel = ieltsMatch ? `第 ${ieltsMatch[1]} 篇` : rawTitle;
-            const subTitle = ieltsMatch ? ieltsMatch[2] : "";
+            const listeningMatch = rawTitle.match(
+              /^(?:.*·\s*)?第\s*([1-4])\s*部分(?:[（(]([^）)]+)[）)]|\s*[:：·]\s*(.+))?$/
+            );
+            const shortLabel = ieltsMatch
+              ? `第 ${ieltsMatch[1]} 篇`
+              : listeningMatch
+              ? `第 ${listeningMatch[1]} 部分`
+              : rawTitle;
+            const subTitle = ieltsMatch
+              ? ieltsMatch[2]
+              : listeningMatch
+              ? listeningMatch[2] || listeningMatch[3] || ""
+              : "";
 
             return (
               <button
                 key={group.passageId || gIdx}
                 type="button"
-                title={`${rawTitle} (${startNum}-${endNum})`}
+                title={`${rawTitle} (${spanLabel})`}
                 onClick={() => onSelectPassage(gIdx)}
                 className={`px-2.5 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1.5 flex-shrink-0 whitespace-nowrap ${
                   isActive
@@ -91,7 +102,7 @@ export const IeltsBottomBar: React.FC<IeltsBottomBarProps> = ({
                 <span className={`text-[10px] px-1.5 py-0.2 rounded font-mono shrink-0 ${
                   isActive ? "bg-blue-700 text-blue-100" : "bg-slate-900 text-slate-400"
                 }`}>
-                  {startNum}-{endNum}
+                  {spanLabel}
                 </span>
                 {groupAnswered === group.questionIndices.length && group.questionIndices.length > 0 && (
                   <span className="w-2 h-2 rounded-full bg-emerald-400 shrink-0" title="该篇题目已全答" />

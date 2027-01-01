@@ -42,10 +42,11 @@ export interface Question {
   explanation?: string;
   statusWarning?: string | null;
 
-  // English reading comprehension & passage support
+  // English reading comprehension, passage & IELTS listening audio support
   passageId?: string | null;
   passageTitle?: string | null;
   passageContent?: string | null;
+  audioUrl?: string | null;
 
   // Cloze test (完形填空) support
   isCloze?: boolean;

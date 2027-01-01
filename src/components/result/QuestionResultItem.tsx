@@ -4,9 +4,14 @@ import React, { useState, useMemo } from "react";
 import { QuestionDetailResult } from "@/types/exam";
 import { OptionKey } from "@/types/question";
 import MathText from "@/utils/katexRenderer";
-import { loadIeltsHighlights, parsePassageParagraphs } from "@/utils/ieltsStorage";
+import {
+  inferIeltsListeningAudioUrl,
+  isIeltsListeningPassage,
+  loadIeltsHighlights,
+  parsePassageParagraphs,
+} from "@/utils/ieltsStorage";
 import { loadStoredAiConfig } from "@/types/aiConfig";
-import { CheckCircle2, XCircle, AlertCircle, Bot, Sparkles, BookOpen, ChevronDown, ChevronUp, Loader2, ChevronRight } from "lucide-react";
+import { CheckCircle2, XCircle, AlertCircle, Bot, Sparkles, BookOpen, ChevronDown, ChevronUp, Loader2, ChevronRight, Headphones } from "lucide-react";
 
 interface QuestionResultItemProps {
   detail: QuestionDetailResult;
@@ -65,6 +70,24 @@ export const QuestionResultItem: React.FC<QuestionResultItemProps> = ({
           )
         : null,
     [question.passageContent, question.passageTitle, question.passageId, question.isCloze]
+  );
+
+  const listeningAudioUrl = useMemo(
+    () =>
+      inferIeltsListeningAudioUrl({
+        audioUrl: question.audioUrl,
+        passageId: question.passageId,
+        passageTitle: question.passageTitle,
+        questionId: question.id,
+        examId,
+        explanation: question.explanation,
+      }),
+    [question.audioUrl, question.passageId, question.passageTitle, question.id, examId, question.explanation]
+  );
+  const isListeningQuestion = isIeltsListeningPassage(
+    question.passageId,
+    question.passageTitle,
+    listeningAudioUrl
   );
 
   const targetLetters = (!isFillBlank && cleanStandardAnswer !== "见题目设定" ? cleanStandardAnswer : "").split("");
@@ -131,11 +154,33 @@ export const QuestionResultItem: React.FC<QuestionResultItemProps> = ({
       "the", "and", "that", "this", "with", "from", "have", "what", "which",
       "according", "paragraph", "author", "text", "following", "true", "best",
       "most", "likely", "often", "can", "are", "was", "were", "for", "into",
+      "they", "their", "them", "been", "more", "some", "only", "also", "very",
+      "when", "where", "there", "these", "those", "about", "choose", "letters",
+      "questions", "part", "restaurant", "name", "location",
     ]);
-    const stemClean = String(question.content || "").replace(/\s+/g, " ").trim();
+    // Strip Restaurant 1/2/3 card prefix & metadata lines so section titles don't drown out answer keywords
+    const stemClean = String(question.content || "")
+      .replace(/^Restaurant\s*\d+(?:\s*\([^)]*\))?\s*[—\-:]\s*/i, "")
+      .replace(/\[Questions\s+\d+[–\-]\d+[^\]]*\]/gi, "")
+      .replace(/\s+/g, " ")
+      .trim();
+    const correctOptionText = !isFillBlank
+      ? targetLetters.map((k) => question.options[k] || "").join(" ")
+      : "";
     const allOptionsText = Object.values(question.options || {}).join(" ");
-    const expHintText = String(question.explanation || "");
-    const queryWords = `${stemClean} ${allOptionsText} ${expHintText}`
+    const expHintText = String(question.explanation || "")
+      .replace(/【所属部分】[^\n]*/g, "")
+      .replace(/【精听提示】[^\n]*/g, "");
+
+    const answerTokens = (isFillBlank ? cleanStandardAnswer : correctOptionText)
+      .toLowerCase()
+      .split(/[^a-z0-9]+/)
+      .filter((w) => w.length >= 3 && !stopWords.has(w));
+    const stemTokens = stemClean
+      .toLowerCase()
+      .split(/[^a-z0-9]+/)
+      .filter((w) => w.length >= 4 && !stopWords.has(w));
+    const queryWords = `${allOptionsText} ${expHintText}`
       .toLowerCase()
       .split(/[^a-z0-9]+/)
       .filter((w) => w.length >= 4 && !stopWords.has(w));
@@ -182,18 +227,30 @@ export const QuestionResultItem: React.FC<QuestionResultItemProps> = ({
       (targetParaIdx >= 0 && paragraphs[targetParaIdx]
         ? paragraphs[targetParaIdx]
         : question.passageContent);
+    // Keep speaker turns separate when splitting sentences so opening lines don't merge with dialogue
     const sentences = searchPool
-      .replace(/\n+/g, " ")
-      .split(/(?<=[.!?])\s+/)
+      .replace(/^Part\s+\d+\s*\n+/i, "")
+      .split(/\n+|(?<=[.!?])\s+/)
       .map((s) => s.trim())
-      .filter((s) => s.length >= 20);
+      .filter((s) => s.length >= 16);
     let bestScore = 0;
     let bestSent = "";
+    const escapeRe = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
     for (const sent of sentences) {
       const lowerSent = sent.toLowerCase();
       let score = 0;
+      for (const aw of answerTokens) {
+        if (new RegExp(`\\b${escapeRe(aw)}s?\\b`, "i").test(lowerSent)) {
+          score += isFillBlank ? 8 : 4;
+        } else if (lowerSent.includes(aw)) {
+          score += isFillBlank ? 5 : 2;
+        }
+      }
+      for (const sw of stemTokens) {
+        if (lowerSent.includes(sw)) score += 2;
+      }
       for (const w of queryWords) {
-        if (lowerSent.includes(w)) score += 1;
+        if (lowerSent.includes(w)) score += 0.5;
       }
       if (score > bestScore) {
         bestScore = score;
@@ -415,28 +472,51 @@ export const QuestionResultItem: React.FC<QuestionResultItemProps> = ({
           : "border-red-200"
       }`}
     >
-      {/* Passage reference if any */}
-      {question.passageContent && (
-        <div className="mb-4 bg-slate-50 border border-slate-200 rounded-xl p-3 text-xs">
-          <div className="flex items-center justify-between">
+      {/* Passage / Listening Transcript & Audio reference if any */}
+      {(question.passageContent || listeningAudioUrl) && (
+        <div className="mb-4 bg-slate-50 border border-slate-200 rounded-xl p-3 text-xs space-y-2.5">
+          <div className="flex items-center justify-between gap-2 flex-wrap">
             <div className="flex items-center gap-1.5 font-bold text-slate-700">
-              <BookOpen className="w-3.5 h-3.5 text-red-600" />
-              <span>真题篇章对应原文：{question.passageTitle || "篇章阅读"}</span>
+              {isListeningQuestion ? (
+                <Headphones className="w-3.5 h-3.5 text-amber-600" />
+              ) : (
+                <BookOpen className="w-3.5 h-3.5 text-red-600" />
+              )}
+              <span>
+                {isListeningQuestion ? "听力对应部分：" : "真题篇章对应原文："}
+                {question.passageTitle || (isListeningQuestion ? "雅思听力音频与原文" : "篇章阅读")}
+              </span>
               {highlights.length > 0 && (
                 <span className="text-[10px] px-1.5 py-0.2 bg-amber-100 text-amber-800 rounded-full font-normal">
                   含做题高亮
                 </span>
               )}
             </div>
-            <button
-              type="button"
-              onClick={() => setShowPassage(!showPassage)}
-              className="text-blue-600 hover:text-blue-700 font-medium flex items-center gap-1"
-            >
-              <span>{showPassage ? "收起原文" : "展开原文与做题标记"}</span>
-              {showPassage ? <ChevronUp className="w-3 h-3" /> : <ChevronDown className="w-3 h-3" />}
-            </button>
+            {question.passageContent && (
+              <button
+                type="button"
+                onClick={() => setShowPassage(!showPassage)}
+                className="text-blue-600 hover:text-blue-700 font-medium flex items-center gap-1 cursor-pointer"
+              >
+                <span>
+                  {showPassage
+                    ? "收起原文"
+                    : isListeningQuestion
+                    ? "展开听力原文"
+                    : "展开原文与做题标记"}
+                </span>
+                {showPassage ? <ChevronUp className="w-3 h-3" /> : <ChevronDown className="w-3 h-3" />}
+              </button>
+            )}
           </div>
+          {listeningAudioUrl && (
+            <audio
+              controls
+              preload="none"
+              src={listeningAudioUrl}
+              className="w-full h-9 rounded-lg"
+            />
+          )}
           {showPassage && parsedPassage && (
             <div className="mt-3 pt-3 border-t border-slate-200 font-serif leading-relaxed text-slate-800 max-h-80 overflow-y-auto pr-2 bg-slate-50/80 p-4 rounded-2xl border border-slate-200 space-y-3.5 shadow-inner">
               {parsedPassage.paragraphs.map((para, idx) => {
@@ -508,7 +588,11 @@ export const QuestionResultItem: React.FC<QuestionResultItemProps> = ({
           ) : detail.isPartial || (detail.pointsEarned !== undefined && detail.pointsEarned > 0) ? (
             <span className="flex items-center gap-1.5 text-xs font-bold text-amber-800 bg-amber-50 px-3 py-1 rounded-full border border-amber-300">
               <AlertCircle className="w-4 h-4 text-amber-600" />
-              <span>多选漏选 (得部分分)</span>
+              <span>
+                {userLetters.some((c) => !targetLetters.includes(c))
+                  ? "部分选对 (得部分分)"
+                  : "多选漏选 (得部分分)"}
+              </span>
               <span className="text-amber-900 bg-amber-100 px-1.5 py-0.2 rounded font-mono text-[11px]">
                 +{detail.pointsEarned}分
               </span>
