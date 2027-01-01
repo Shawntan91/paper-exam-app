@@ -366,8 +366,26 @@ export const QuestionEditCard: React.FC<QuestionEditCardProps> = ({
                 <span className="font-mono font-bold text-teal-700">参考答案：{question.officialAnswer}</span>
               )}
             </div>
-          ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5 pt-1">
+          ) : (() => {
+            const editMaxLen = optionKeys.reduce(
+              (mx, k) => Math.max(mx, (question.options[k] || "").trim().length),
+              0
+            );
+            const editCompactTriple = optionKeys.length === 3 && editMaxLen <= 16;
+            const editCompactGrid = !editCompactTriple && optionKeys.length >= 4 && editMaxLen <= 28;
+            const editGridCls = editCompactTriple
+              ? "grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-1"
+              : editCompactGrid
+              ? "grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 pt-1"
+              : "grid grid-cols-1 gap-2.5 pt-1";
+            const editHeightCls = editCompactTriple || editCompactGrid
+              ? "min-h-[48px] h-full items-center"
+              : editMaxLen > 52
+              ? "min-h-[56px] items-center"
+              : "min-h-[48px] items-center";
+
+            return (
+          <div className={editGridCls}>
             {optionKeys.map((key) => {
               const val = question.options[key];
               const isMissing = !val;
@@ -375,7 +393,7 @@ export const QuestionEditCard: React.FC<QuestionEditCardProps> = ({
               return (
                 <div
                   key={key}
-                  className={`flex items-start gap-3 p-3 rounded-xl border text-sm transition ${
+                  className={`flex gap-3 p-3 rounded-xl border text-sm transition ${editHeightCls} ${
                     isMissing
                       ? "border-amber-200 bg-amber-50/50 text-amber-800"
                       : "border-slate-200 bg-slate-50/50 text-slate-800"
@@ -390,7 +408,7 @@ export const QuestionEditCard: React.FC<QuestionEditCardProps> = ({
                   >
                     {key}
                   </span>
-                  <div className="flex-1 min-w-0 pt-0.5">
+                  <div className="flex-1 min-w-0 leading-relaxed">
                     {isMissing ? (
                       <span className="text-amber-600 text-xs italic flex items-center gap-1">
                         <AlertTriangle className="w-3 h-3" />
@@ -404,7 +422,8 @@ export const QuestionEditCard: React.FC<QuestionEditCardProps> = ({
               );
             })}
           </div>
-          )}
+            );
+          })()}
         </div>
       )}
     </div>

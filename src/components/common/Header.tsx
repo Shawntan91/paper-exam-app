@@ -160,7 +160,7 @@ export const Header: React.FC<HeaderProps> = ({
             <Link
               href="/ielts"
               className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-700 text-xs font-semibold transition whitespace-nowrap shrink-0"
-              title="剑桥雅思真题中心（剑15–21 阅读分屏 + 剑20 听力）"
+              title="剑桥雅思真题中心（剑15–21 阅读分屏 + 听力精听）"
             >
               <span>🌍 雅思</span>
             </Link>

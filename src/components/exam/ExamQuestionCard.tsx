@@ -276,8 +276,24 @@ export const ExamQuestionCard: React.FC<ExamQuestionCardProps> = ({
             )}
           </div>
           )
-        ) : (
-          <div className="space-y-2.5 sm:space-y-3 pt-1">
+        ) : (() => {
+          const optVals = optionKeys.map((k) => (question.options[k] || "").trim());
+          const maxOptLen = optVals.reduce((mx, v) => Math.max(mx, v.length), 0);
+          const isCompactTriple = optionKeys.length === 3 && maxOptLen <= 16;
+          const isCompactGrid = !isCompactTriple && optionKeys.length >= 4 && maxOptLen <= 28;
+          const containerCls = isCompactTriple
+            ? "grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-1"
+            : isCompactGrid
+            ? "grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1"
+            : "grid grid-cols-1 gap-2.5 sm:gap-3 pt-1";
+          const btnHeightCls = isCompactTriple || isCompactGrid
+            ? "min-h-[52px] h-full px-3.5 py-3 items-center"
+            : maxOptLen > 52
+            ? "min-h-[64px] px-3.5 sm:px-4 py-3 sm:py-3.5 items-center"
+            : "min-h-[54px] px-3.5 sm:px-4 py-3 items-center";
+
+          return (
+          <div className={containerCls}>
             {optionKeys.map((key) => {
               const optText = question.options[key];
               if (!optText && key !== "A" && key !== "B") return null;
@@ -289,7 +305,7 @@ export const ExamQuestionCard: React.FC<ExamQuestionCardProps> = ({
                   key={key}
                   type="button"
                   onClick={() => handleOptionClick(key)}
-                  className={`w-full text-left p-3 sm:p-4 rounded-xl border flex items-start gap-3 sm:gap-4 transition group ${
+                  className={`w-full text-left rounded-xl border flex gap-3 sm:gap-4 transition group cursor-pointer ${btnHeightCls} ${
                     isSelected
                       ? isMulti
                         ? "border-purple-600 bg-purple-50/70 text-purple-900 shadow-sm"
@@ -310,14 +326,15 @@ export const ExamQuestionCard: React.FC<ExamQuestionCardProps> = ({
                   >
                     {isSelected && isMulti ? <Check className="w-3.5 h-3.5 stroke-[3]" /> : key}
                   </div>
-                  <div className="flex-1 pt-0.5 text-sm sm:text-base leading-relaxed">
+                  <div className="flex-1 min-w-0 text-sm sm:text-base leading-relaxed">
                     <MathText content={optText || "(无内容)"} />
                   </div>
                 </button>
               );
             })}
           </div>
-        )}
+          );
+        })()}
 
         {isMulti && (
           <div className="mt-3 space-y-2">

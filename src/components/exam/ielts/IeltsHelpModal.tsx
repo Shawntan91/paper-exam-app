@@ -55,9 +55,9 @@ export const IeltsHelpModal: React.FC<IeltsHelpModalProps> = ({ isOpen, onClose 
               1
             </div>
             <div>
-              <h4 className="text-sm font-bold text-slate-900 mb-1">左右分屏与拖拽调宽（Split Screen & Resizer）</h4>
+              <h4 className="text-sm font-bold text-slate-900 mb-1">左右分屏与拖拽调宽</h4>
               <p className="text-slate-600 text-xs leading-relaxed">
-                左侧为阅读文章（Reading Passage），右侧为对应题目与选项。两屏支持独立顺畅滚动。拖拽两屏中间的分割线可自由调节文章或题目的宽度，双击分割线可瞬时恢复 50%:50% 默认比例。
+                左侧为阅读原文，右侧为对应题目与选项。两屏支持独立顺畅滚动。拖拽两屏中间的分割线可自由调节文章或题目的宽度，双击分割线可瞬时恢复 50%:50% 默认比例。
               </p>
             </div>
           </div>
@@ -68,7 +68,7 @@ export const IeltsHelpModal: React.FC<IeltsHelpModalProps> = ({ isOpen, onClose 
               <Highlighter className="w-5 h-5" />
             </div>
             <div>
-              <h4 className="text-sm font-bold text-slate-900 mb-1">划线高亮与便签笔记（Highlight & Notes）</h4>
+              <h4 className="text-sm font-bold text-slate-900 mb-1">划线高亮与便签笔记</h4>
               <p className="text-slate-600 text-xs leading-relaxed">
                 在左侧文章中使用鼠标选中文本，会立即弹出黄色高亮（🟡）、蓝色高亮（🔵）、便签笔记（📝）和清除（❌）工具栏。带有便签的文本会显示笔记图标，点击可随时查阅、修改或删除。所有高亮与笔记在交卷与错题本复盘中均会完整保留。
               </p>
@@ -81,9 +81,9 @@ export const IeltsHelpModal: React.FC<IeltsHelpModalProps> = ({ isOpen, onClose 
               <Flag className="w-5 h-5" />
             </div>
             <div>
-              <h4 className="text-sm font-bold text-slate-900 mb-1">底部导航栏与 Review 复查标记</h4>
+              <h4 className="text-sm font-bold text-slate-900 mb-1">底部导航栏与复查标记</h4>
               <p className="text-slate-600 text-xs leading-relaxed">
-                底部栏包含各个 <strong>Passage 篇章切换卡</strong> 及方块题号矩阵：
+                底部栏包含各<strong>篇章切换卡</strong>及方块题号矩阵：
                 <br />
                 - <strong>粗边框高亮</strong>：当前正在作答的题目
                 <br />

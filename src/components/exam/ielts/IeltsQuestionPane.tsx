@@ -97,6 +97,40 @@ export const IeltsQuestionPane: React.FC<IeltsQuestionPaneProps> = ({
     xlarge: "text-xl",
   }[fontSize];
 
+  const optionFontSize = {
+    standard: "text-sm",
+    large: "text-base",
+    xlarge: "text-lg",
+  }[fontSize];
+
+  const optionBadgeSize = {
+    standard: "w-6 h-6 text-xs",
+    large: "w-7 h-7 text-xs",
+    xlarge: "w-8 h-8 text-sm",
+  }[fontSize];
+
+  const unselectedOptionTheme = {
+    standard: "border-slate-300 bg-white hover:border-slate-400 hover:bg-slate-50/70 text-slate-800",
+    inverted: "border-slate-600 bg-[#1c2022] hover:border-slate-500 hover:bg-[#272c2f] text-slate-100",
+    "yellow-black": "border-black/60 bg-[#fffff0] hover:border-black hover:bg-[#ffffcc] text-black",
+    sepia: "border-[#d8c29d] bg-[#fdf6e7] hover:border-[#b99b6b] hover:bg-[#f7ebd1] text-[#433422]",
+  }[theme];
+
+  const optionValues = optionKeys.map((k) => (question.options[k] || "").trim());
+  const maxOptionLen = optionValues.reduce((mx, v) => Math.max(mx, v.length), 0);
+  const isCompactTriple = optionKeys.length === 3 && maxOptionLen <= 16;
+  const isCompactGrid = !isCompactTriple && optionKeys.length >= 4 && maxOptionLen <= 28;
+  const optionContainerClass = isCompactTriple
+    ? "grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-2"
+    : isCompactGrid
+    ? "grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-2"
+    : "grid grid-cols-1 gap-3 pt-2";
+  const optionHeightClass = isCompactTriple || isCompactGrid
+    ? "min-h-[52px] h-full px-3.5 py-3 items-center"
+    : maxOptionLen > 52
+    ? "min-h-[68px] px-4 py-3.5 items-center"
+    : "min-h-[56px] px-4 py-3 items-center";
+
   return (
     <div className={`h-full min-h-0 flex flex-col overflow-hidden select-text transition-colors duration-200 ${themeClasses}`}>
       <div className="flex-1 min-h-0 overflow-y-auto p-4 sm:p-7 pb-6">
@@ -118,7 +152,7 @@ export const IeltsQuestionPane: React.FC<IeltsQuestionPaneProps> = ({
               <span className="text-[11px] font-bold text-purple-700 bg-purple-100 px-2.5 py-0.5 rounded-full">
                 {maxSelections
                   ? question.pairNumbers && question.pairNumbers.length >= 2
-                    ? `双选题 Q${question.pairNumbers[0]}–${question.pairNumbers[question.pairNumbers.length - 1]}（任选 ${maxSelections} 项，联动计分）`
+                    ? `双选题 · 第 ${question.pairNumbers[0]}–${question.pairNumbers[question.pairNumbers.length - 1]} 题（任选 ${maxSelections} 项，联动计分）`
                     : `多项选择题（限选 ${maxSelections} 项）`
                   : "多项选择题（请选择两个或多个正确选项）"}
               </span>
@@ -220,7 +254,7 @@ export const IeltsQuestionPane: React.FC<IeltsQuestionPaneProps> = ({
               )}
             </div>
           ) : (
-          <div className="space-y-3 pt-2">
+          <div className={optionContainerClass}>
             {optionKeys.map((key) => {
               const optText = question.options[key];
               if (!optText && key !== "A" && key !== "B") return null;
@@ -232,30 +266,32 @@ export const IeltsQuestionPane: React.FC<IeltsQuestionPaneProps> = ({
                   key={key}
                   type="button"
                   onClick={() => handleOptionClick(key)}
-                  className={`w-full text-left p-4 rounded-xl border flex items-start gap-4 transition group ${
+                  className={`w-full text-left rounded-xl border flex gap-3.5 transition group cursor-pointer ${optionHeightClass} ${
                     isSelected
                       ? isMulti
                         ? "border-purple-600 bg-purple-50/80 text-purple-950 font-medium ring-1 ring-purple-600"
                         : "border-blue-600 bg-blue-50/80 text-blue-950 font-medium ring-1 ring-blue-600"
-                      : "border-slate-300 hover:border-slate-400 hover:bg-slate-50/60 text-slate-800"
+                      : unselectedOptionTheme
                   }`}
                 >
                   {/* Option Badge */}
                   <div
-                    className={`w-6 h-6 flex items-center justify-center font-bold text-xs flex-shrink-0 transition ${
-                      isMulti ? "rounded" : "rounded-full"
+                    className={`${optionBadgeSize} flex items-center justify-center font-bold flex-shrink-0 transition ${
+                      isMulti ? "rounded-md" : "rounded-full"
                     } ${
                       isSelected
                         ? isMulti
                           ? "bg-purple-600 text-white shadow-sm"
                           : "bg-blue-600 text-white shadow-sm"
+                        : theme === "inverted"
+                        ? "bg-slate-800 border border-slate-500 text-slate-200 group-hover:border-blue-400"
                         : "bg-white border border-slate-400 text-slate-700 group-hover:border-blue-500"
                     }`}
                   >
                     {isSelected && isMulti ? <Check className="w-3.5 h-3.5 stroke-[3]" /> : key}
                   </div>
 
-                  <div className="flex-1 text-sm pt-0.5 leading-relaxed">
+                  <div className={`flex-1 min-w-0 leading-relaxed ${optionFontSize}`}>
                     <MathText content={optText || "(暂无选项内容)"} />
                   </div>
                 </button>
@@ -274,7 +310,7 @@ export const IeltsQuestionPane: React.FC<IeltsQuestionPaneProps> = ({
                 <span className="text-[11px] text-purple-600">
                   {maxSelections
                     ? question.pairNumbers && question.pairNumbers.length >= 2
-                      ? `已与 Q${question.pairNumbers.join("–")} 同步，最多选 ${maxSelections} 项（顺序不限，每对 1 项得 1 分）`
+                      ? `已与第 ${question.pairNumbers.join("–")} 题同步，最多选 ${maxSelections} 项（顺序不限，每对 1 项得 1 分）`
                       : `本题最多选择 ${maxSelections} 项`
                     : "本题为多选题，可选择多个选项"}
                 </span>

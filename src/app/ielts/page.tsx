@@ -168,6 +168,8 @@ export default function IeltsCenterPage() {
         item.title.toLowerCase().includes(kw) ||
         item.subtitle.toLowerCase().includes(kw) ||
         `剑${item.book}`.includes(kw) ||
+        `第${item.testNumber}套`.includes(kw) ||
+        `test ${item.testNumber}`.includes(kw) ||
         `cambridge ${item.book}`.includes(kw)
       );
     });
@@ -182,6 +184,8 @@ export default function IeltsCenterPage() {
         String(item.title || "").toLowerCase().includes(kw) ||
         String(item.subtitle || "").toLowerCase().includes(kw) ||
         `剑${item.book}`.includes(kw) ||
+        `第${item.testNumber}套`.includes(kw) ||
+        `test ${item.testNumber}`.includes(kw) ||
         `cambridge ${item.book}`.includes(kw)
       );
     });
@@ -291,7 +295,7 @@ export default function IeltsCenterPage() {
     <div className="min-h-screen bg-gradient-to-b from-rose-50/40 via-slate-50 to-slate-100/70 pb-24">
       <Header
         title="剑桥雅思真题中心"
-        subtitle="Cambridge IELTS Academic · 剑15–21 阅读分屏 + 听力精听专区"
+        subtitle="剑桥雅思学术类真题 · 剑 15–21 阅读分屏机考 + 听力精听训练"
       />
 
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6">
@@ -316,13 +320,13 @@ export default function IeltsCenterPage() {
             <div className="space-y-2 max-w-2xl">
               <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/15 backdrop-blur-sm border border-white/25 text-xs font-bold">
                 <Globe className="w-3.5 h-3.5" />
-                <span>IELTS Academic Practice Tests · 剑15–21</span>
+                <span>剑桥雅思学术类真题 · 剑 15–21</span>
               </div>
               <h2 className="text-2xl sm:text-3xl font-black tracking-tight">
                 剑桥雅思真题分屏机考专区
               </h2>
               <p className="text-sm text-rose-50/95 leading-relaxed">
-                还原官方双栏机考体验：左栏原文支持划词高亮与批注、字体与护眼主题切换；右栏完整覆盖单选、多选（选两项）、T/F/NG、Y/N/NG、段落/标题/人物匹配、选词填空与笔记/表格/摘要填空，交卷即判分并自动沉淀错题。
+                还原官方双栏机考体验：左栏原文支持划词高亮与批注、字体与护眼主题切换；右栏完整覆盖单选、双选（选两项）、判断题、观点题、段落/标题/人物匹配、选词填空与笔记/表格/摘要填空，交卷即判分并自动沉淀错题。
               </p>
             </div>
 
@@ -433,7 +437,7 @@ export default function IeltsCenterPage() {
                     key={bk}
                     type="button"
                     onClick={() => setBookFilter(bk)}
-                    className={`px-3 py-1.5 rounded-xl text-xs font-bold transition cursor-pointer ${
+                    className={`min-w-[58px] text-center px-3 py-1.5 rounded-xl text-xs font-bold transition cursor-pointer whitespace-nowrap ${
                       bookFilter === bk
                         ? "bg-rose-600 text-white shadow-xs"
                         : "bg-slate-100 text-slate-600 hover:bg-rose-50 hover:text-rose-700"
@@ -492,8 +496,8 @@ export default function IeltsCenterPage() {
                     >
                       <div>
                         <div className="flex items-center justify-between gap-2 mb-2.5">
-                          <span className="px-2.5 py-0.5 rounded-lg text-[11px] font-black bg-rose-50 text-rose-800 border border-rose-200">
-                            剑 {item.book} · Test {item.testNumber}
+                          <span className="px-2.5 py-0.5 rounded-lg text-[11px] font-black bg-rose-50 text-rose-800 border border-rose-200 whitespace-nowrap">
+                            剑 {item.book} · 第 {item.testNumber} 套
                           </span>
                           {isSubmitted ? (
                             <span className="text-[10px] font-bold text-emerald-800 bg-emerald-100 px-2 py-0.5 rounded-full border border-emerald-300 flex items-center gap-1">
@@ -506,9 +510,9 @@ export default function IeltsCenterPage() {
                               <span>{badge.label}</span>
                             </span>
                           ) : (
-                            <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-slate-500">
+                            <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-slate-500 whitespace-nowrap">
                               <Clock className="w-3 h-3" />
-                              60分钟 · 40分
+                              60 分钟 · 40 题
                             </span>
                           )}
                         </div>
@@ -520,7 +524,7 @@ export default function IeltsCenterPage() {
                               className="text-[11px] text-slate-600 flex items-start gap-1.5 leading-snug"
                             >
                               <span className="text-[10px] font-bold text-rose-500 shrink-0 mt-0.5">
-                                P{idx + 1}
+                                篇{idx + 1}
                               </span>
                               <span className="line-clamp-1">{pName}</span>
                             </li>
@@ -607,10 +611,10 @@ export default function IeltsCenterPage() {
               <div className="flex items-center gap-2 font-bold">
                 <Headphones className="w-4 h-4 text-amber-600 shrink-0" />
                 <span>
-                  剑桥雅思 Academic 听力真题（共 {listeningExams.length || 28} 套 · {(listeningExams.length || 28) * 4} 段原版音频 + 自动判分 + 听力原文）
+                  剑桥雅思学术类听力真题（共 {listeningExams.length || 28} 套 · {(listeningExams.length || 28) * 4} 段原版音频 + 自动判分 + 听力原文）
                 </span>
               </div>
-              <span className="text-xs text-amber-700">支持倍速 0.75x–1.5x · 快进/快退 10s · 交卷预估 Band</span>
+              <span className="text-xs text-amber-700">支持 0.75–1.5 倍速 · 快进/快退 10 秒 · 交卷自动换算雅思分数</span>
             </div>
 
             {listeningBooks.length > 1 && (
@@ -632,7 +636,7 @@ export default function IeltsCenterPage() {
                       key={bk}
                       type="button"
                       onClick={() => setListeningBookFilter(bk)}
-                      className={`px-3 py-1.5 rounded-xl text-xs font-bold transition cursor-pointer whitespace-nowrap ${
+                      className={`min-w-[58px] text-center px-3 py-1.5 rounded-xl text-xs font-bold transition cursor-pointer whitespace-nowrap ${
                         listeningBookFilter === bk
                           ? "bg-amber-600 text-white shadow-xs"
                           : "bg-slate-100 text-slate-600 hover:bg-amber-50 hover:text-amber-800"
@@ -680,16 +684,16 @@ export default function IeltsCenterPage() {
                   >
                     <div>
                       <div className="flex items-center justify-between gap-2 mb-2.5">
-                        <span className="px-2.5 py-0.5 rounded-lg text-[11px] font-black bg-amber-50 text-amber-800 border border-amber-200">
-                          剑 {item.book} · Test {item.testNumber}
+                        <span className="px-2.5 py-0.5 rounded-lg text-[11px] font-black bg-amber-50 text-amber-800 border border-amber-200 whitespace-nowrap">
+                          剑 {item.book} · 第 {item.testNumber} 套
                         </span>
                         {savedScore !== null ? (
                           <span className="text-[10px] font-bold text-emerald-800 bg-emerald-100 px-2 py-0.5 rounded-full border border-emerald-300">
                             {savedScore}/{item.totalPoints}分
                           </span>
                         ) : (
-                          <span className="text-[10px] font-semibold text-slate-500">
-                            4 Parts · 40分
+                          <span className="text-[10px] font-semibold text-slate-500 whitespace-nowrap">
+                            4 部分 · 40 题
                           </span>
                         )}
                       </div>

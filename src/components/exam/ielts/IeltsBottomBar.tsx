@@ -65,9 +65,9 @@ export const IeltsBottomBar: React.FC<IeltsBottomBarProps> = ({
               return qId && answers[qId];
             }).length;
 
-            const rawTitle = group.passageTitle || `篇章 ${gIdx + 1}`;
-            const ieltsMatch = rawTitle.match(/^(Passage\s+\d+)\s*[:：]\s*(.+)$/i);
-            const shortLabel = ieltsMatch ? ieltsMatch[1] : rawTitle;
+            const rawTitle = group.passageTitle || `第 ${gIdx + 1} 篇`;
+            const ieltsMatch = rawTitle.match(/^Passage\s+(\d+)\s*[:：]\s*(.+)$/i);
+            const shortLabel = ieltsMatch ? `第 ${ieltsMatch[1]} 篇` : rawTitle;
             const subTitle = ieltsMatch ? ieltsMatch[2] : "";
 
             return (

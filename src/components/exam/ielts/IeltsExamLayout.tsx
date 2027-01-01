@@ -313,10 +313,10 @@ export const IeltsExamLayout: React.FC<IeltsExamLayoutProps> = ({
     [exam.questions, onSelectQuestionIndex]
   );
 
-  // Compute text for questions range in this passage, e.g. "Questions 21 - 25"
+  // Compute text for questions range in this passage, e.g. "第 1 – 13 题"
   const startNum = activeGroup.questionNumbers[0] || 1;
   const endNum = activeGroup.questionNumbers[activeGroup.questionNumbers.length - 1] || exam.questions.length;
-  const passageQuestionRangeText = `Questions ${startNum} – ${endNum}`;
+  const passageQuestionRangeText = `第 ${startNum} – ${endNum} 题`;
 
   return (
     <div className="ielts-exam-root fixed inset-0 z-20 flex flex-col bg-slate-100 overflow-hidden select-none font-sans">
@@ -450,7 +450,7 @@ export const IeltsExamLayout: React.FC<IeltsExamLayoutProps> = ({
             />
           ) : (
             <div className="p-10 text-center text-slate-400">
-              No question found
+              未找到题目
             </div>
           )}
         </div>

@@ -596,7 +596,7 @@ export default function IeltsListeningPage() {
     <div className="min-h-screen bg-gradient-to-b from-amber-50/40 via-slate-50 to-slate-100/70 pb-24">
       <Header
         title={exam.title}
-        subtitle={`Cambridge IELTS ${exam.book} Listening · 音频播放 + 自动判分 + 原文对照`}
+        subtitle={`剑桥雅思 ${exam.book} 听力真题 · 原版音频播放 · 自动判分 · 原文对照`}
       />
 
       {/* HTML5 Audio Element (keyed per audioUrl for clean reload and consistent error detection across parts) */}
@@ -690,7 +690,7 @@ export default function IeltsListeningPage() {
                 <div className="text-2xl font-black">
                   {grading.score} / {grading.total} 分
                   <span className="ml-2 text-sm font-bold bg-white/20 px-2.5 py-0.5 rounded-full">
-                    预估 Band {estimateIeltsListeningBand(grading.score)}
+                    预估雅思 {estimateIeltsListeningBand(grading.score)} 分
                   </span>
                 </div>
               </div>
@@ -710,17 +710,17 @@ export default function IeltsListeningPage() {
                 key={p.part}
                 type="button"
                 onClick={() => setActivePart(p.part)}
-                className={`px-3 py-1.5 rounded-xl text-xs font-bold transition cursor-pointer whitespace-nowrap ${
+                className={`min-w-[74px] text-center px-3 py-1.5 rounded-xl text-xs font-bold transition cursor-pointer whitespace-nowrap ${
                   activePart === p.part
                     ? "bg-amber-600 text-white shadow-xs"
                     : "bg-slate-100 text-slate-600 hover:bg-amber-50 hover:text-amber-800"
                 }`}
               >
-                Part {p.part}
+                第 {p.part} 部分
               </button>
             ))}
             <span className="ml-2 text-xs font-semibold text-slate-500 truncate">
-              {currentPartObj.title}
+              {currentPartObj.title.replace(/^Part\s+\d+\s*[:：]\s*/i, "")}
             </span>
           </div>
 
@@ -791,7 +791,7 @@ export default function IeltsListeningPage() {
                   key={spd}
                   type="button"
                   onClick={() => setPlaybackRate(spd)}
-                  className={`px-2 py-1 rounded-lg text-[11px] font-bold cursor-pointer transition ${
+                  className={`min-w-[46px] text-center px-2 py-1 rounded-lg text-[11px] font-bold cursor-pointer transition ${
                     playbackRate === spd
                       ? "bg-slate-900 text-white"
                       : "bg-slate-100 text-slate-600 hover:bg-slate-200"
@@ -865,8 +865,8 @@ export default function IeltsListeningPage() {
         {/* Audioscript Panel (toggleable) */}
         {showScript && currentPartObj.script && (
           <section className="bg-slate-900 text-slate-100 rounded-3xl p-5 sm:p-6 shadow-md space-y-2">
-            <div className="text-xs font-bold uppercase tracking-wider text-amber-400">
-              Audioscript · {currentPartObj.title}
+            <div className="text-xs font-bold tracking-wider text-amber-400">
+              听力原文 · 第 {currentPartObj.part} 部分 · {currentPartObj.title.replace(/^Part\s+\d+\s*[:：]\s*/i, "")}
             </div>
             <div className="text-xs sm:text-sm leading-relaxed whitespace-pre-wrap text-slate-200 max-h-96 overflow-y-auto pr-2">
               {currentPartObj.script}
@@ -882,6 +882,19 @@ export default function IeltsListeningPage() {
               const groupQs = unit.questions;
               const maxSel = q.maxSelections || groupQs.length;
               const optionKeys = Object.keys(q.options || {}).sort();
+              const pairMaxLen = optionKeys.reduce(
+                (mx, k) => Math.max(mx, (q.options[k] || "").trim().length),
+                0
+              );
+              const pairUseTwoCol = optionKeys.length >= 4 && pairMaxLen <= 28;
+              const pairGridCls = pairUseTwoCol
+                ? "grid grid-cols-1 sm:grid-cols-2 gap-2.5"
+                : "grid grid-cols-1 gap-2.5";
+              const pairBtnHeightCls = pairUseTwoCol
+                ? "min-h-[50px] h-full px-4 py-3 items-center"
+                : pairMaxLen > 56
+                ? "min-h-[60px] px-4 py-3 items-center"
+                : "min-h-[52px] px-4 py-3 items-center";
               const pickedLetters = Array.from(
                 new Set(
                   groupQs
@@ -894,7 +907,7 @@ export default function IeltsListeningPage() {
               const partialCorrect =
                 submitted && pairGrade && pairGrade.earned > 0 && pairGrade.earned < pairGrade.max;
               const hint = limitHintByKey[unit.key];
-              const qLabel = `Q${groupQs[0].number}–${groupQs[groupQs.length - 1].number}`;
+              const qLabel = `第 ${groupQs[0].number}–${groupQs[groupQs.length - 1].number} 题`;
 
               return (
                 <div
@@ -911,10 +924,10 @@ export default function IeltsListeningPage() {
                 >
                   <div className="flex items-start justify-between gap-2 mb-3">
                     <div className="flex items-center gap-2 flex-wrap">
-                      <span className="px-2.5 py-0.5 rounded-lg bg-slate-900 text-white font-mono text-xs font-bold">
+                      <span className="px-2.5 py-0.5 rounded-lg bg-slate-900 text-white font-mono text-xs font-bold whitespace-nowrap">
                         {qLabel}
                       </span>
-                      <span className="px-2 py-0.5 rounded-md bg-purple-50 border border-purple-200 text-purple-700 text-[10px] font-bold">
+                      <span className="px-2 py-0.5 rounded-md bg-purple-50 border border-purple-200 text-purple-700 text-[11px] font-bold">
                         双选题 · 限选 {maxSel} 项（共 {groupQs.length} 分）
                       </span>
                     </div>
@@ -940,11 +953,11 @@ export default function IeltsListeningPage() {
                     )}
                   </div>
 
-                  <p className="text-sm font-semibold text-slate-900 leading-relaxed mb-3">
+                  <p className="text-sm sm:text-base font-semibold text-slate-900 leading-relaxed mb-3.5">
                     {renderInlineMarkdown(q.content)}
                   </p>
 
-                  <div className="grid grid-cols-1 gap-2">
+                  <div className={pairGridCls}>
                     {optionKeys.map((k) => {
                       const selected = pickedLetters.includes(k);
                       const isTarget = submitted && (q.pairOfficialAnswers || "").includes(k);
@@ -954,7 +967,7 @@ export default function IeltsListeningPage() {
                           type="button"
                           disabled={submitted}
                           onClick={() => togglePairOption(groupQs, k, maxSel)}
-                          className={`text-left px-3.5 py-2.5 rounded-xl border text-xs sm:text-sm flex items-start gap-3 transition cursor-pointer disabled:cursor-default ${
+                          className={`w-full text-left rounded-xl border text-sm flex gap-3 transition cursor-pointer disabled:cursor-default ${pairBtnHeightCls} ${
                             submitted && isTarget
                               ? "bg-emerald-50 border-emerald-400 text-emerald-950 font-semibold"
                               : selected
@@ -963,7 +976,7 @@ export default function IeltsListeningPage() {
                           }`}
                         >
                           <span
-                            className={`w-5 h-5 rounded flex items-center justify-center text-[11px] font-bold shrink-0 ${
+                            className={`w-6 h-6 rounded-md flex items-center justify-center text-xs font-bold shrink-0 ${
                               submitted && isTarget
                                 ? "bg-emerald-600 text-white"
                                 : selected
@@ -973,7 +986,7 @@ export default function IeltsListeningPage() {
                           >
                             {k}
                           </span>
-                          <span className="leading-relaxed">{q.options[k]}</span>
+                          <span className="flex-1 min-w-0 leading-relaxed">{q.options[k]}</span>
                         </button>
                       );
                     })}
@@ -1015,6 +1028,35 @@ export default function IeltsListeningPage() {
             const isMulti = q.type === "multiple_choice";
             const maxSel = q.maxSelections || (isMulti && /choose\s+two/i.test(q.content) ? 2 : undefined);
             const hint = limitHintByKey[q.id];
+            const optMaxLen = optionKeys.reduce(
+              (mx, k) => Math.max(mx, (q.options[k] || "").trim().length),
+              0
+            );
+            const isMapOptions =
+              optionKeys.length >= 4 &&
+              (q.questionType === "地图标注" ||
+                optionKeys.every((k) => /^Location\s+[A-K]$/i.test((q.options[k] || "").trim())));
+            const isShortTriple = !isMapOptions && optionKeys.length === 3 && optMaxLen <= 16;
+            const isShortWordsGrid = !isMapOptions && optionKeys.length >= 4 && optMaxLen <= 22;
+            const isMediumGrid = !isMapOptions && !isShortWordsGrid && optionKeys.length >= 4 && optMaxLen <= 34;
+            const singleGridCls = isMapOptions
+              ? "grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-2"
+              : isShortTriple
+              ? "grid grid-cols-3 gap-2.5"
+              : isShortWordsGrid
+              ? "grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2.5"
+              : isMediumGrid
+              ? "grid grid-cols-1 sm:grid-cols-2 gap-2.5"
+              : "grid grid-cols-1 gap-2.5";
+            const singleBtnHeightCls = isMapOptions
+              ? "min-h-[46px] h-full px-3 py-2.5 items-center justify-center"
+              : isShortTriple || isShortWordsGrid
+              ? "min-h-[48px] h-full px-3.5 py-2.5 items-center"
+              : isMediumGrid
+              ? "min-h-[52px] h-full px-4 py-3 items-center"
+              : optMaxLen > 56
+              ? "min-h-[60px] px-4 py-3 items-center"
+              : "min-h-[52px] px-4 py-3 items-center";
 
             return (
               <div
@@ -1029,16 +1071,16 @@ export default function IeltsListeningPage() {
               >
                 <div className="flex items-start justify-between gap-2 mb-3">
                   <div className="flex items-center gap-2 flex-wrap">
-                    <span className="px-2.5 py-0.5 rounded-lg bg-slate-900 text-white font-mono text-xs font-bold">
-                      Q{q.number}
+                    <span className="px-2.5 py-0.5 rounded-lg bg-slate-900 text-white font-mono text-xs font-bold whitespace-nowrap">
+                      第 {q.number} 题
                     </span>
                     {q.questionType && (
-                      <span className="px-2 py-0.5 rounded-md bg-amber-50 border border-amber-200 text-amber-800 text-[10px] font-bold">
+                      <span className="px-2 py-0.5 rounded-md bg-amber-50 border border-amber-200 text-amber-800 text-[11px] font-bold">
                         {q.questionType}
                       </span>
                     )}
                     {q.points > 1 && (
-                      <span className="px-2 py-0.5 rounded-md bg-purple-50 border border-purple-200 text-purple-700 text-[10px] font-bold">
+                      <span className="px-2 py-0.5 rounded-md bg-purple-50 border border-purple-200 text-purple-700 text-[11px] font-bold">
                         {q.points}分
                       </span>
                     )}
@@ -1055,7 +1097,7 @@ export default function IeltsListeningPage() {
                     ))}
                 </div>
 
-                <p className="text-sm font-semibold text-slate-900 leading-relaxed mb-3">
+                <p className="text-sm sm:text-base font-semibold text-slate-900 leading-relaxed mb-3.5">
                   {renderInlineMarkdown(q.content)}
                 </p>
 
@@ -1069,7 +1111,7 @@ export default function IeltsListeningPage() {
                     className="w-full sm:w-80 px-3.5 py-2.5 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:border-amber-500 focus:ring-2 focus:ring-amber-100 outline-none text-sm font-medium disabled:opacity-75"
                   />
                 ) : (
-                  <div className="grid grid-cols-1 gap-2">
+                  <div className={singleGridCls}>
                     {optionKeys.map((k) => {
                       const selected = isMulti ? ua.split("").includes(k) : ua === k;
                       return (
@@ -1078,7 +1120,7 @@ export default function IeltsListeningPage() {
                           type="button"
                           disabled={submitted}
                           onClick={() => (isMulti ? toggleMultiOption(q, k) : setAnswer(q.id, k))}
-                          className={`text-left px-3.5 py-2.5 rounded-xl border text-xs sm:text-sm flex items-start gap-3 transition cursor-pointer disabled:cursor-default ${
+                          className={`w-full text-left rounded-xl border text-sm flex gap-3 transition cursor-pointer disabled:cursor-default ${singleBtnHeightCls} ${
                             selected
                               ? isMulti
                                 ? "bg-purple-50 border-purple-500 text-purple-950 font-semibold"
@@ -1087,8 +1129,8 @@ export default function IeltsListeningPage() {
                           }`}
                         >
                           <span
-                            className={`w-5 h-5 flex items-center justify-center text-[11px] font-bold shrink-0 ${
-                              isMulti ? "rounded" : "rounded-full"
+                            className={`w-6 h-6 flex items-center justify-center text-xs font-bold shrink-0 ${
+                              isMulti ? "rounded-md" : "rounded-full"
                             } ${
                               selected
                                 ? isMulti
@@ -1099,7 +1141,9 @@ export default function IeltsListeningPage() {
                           >
                             {k}
                           </span>
-                          <span className="leading-relaxed">{q.options[k]}</span>
+                          <span className={isMapOptions ? "font-semibold whitespace-nowrap" : "flex-1 min-w-0 leading-relaxed"}>
+                            {q.options[k]}
+                          </span>
                         </button>
                       );
                     })}
@@ -1149,7 +1193,7 @@ export default function IeltsListeningPage() {
               onClick={() => setActivePart((p) => Math.min(4, p + 1))}
               className="px-4 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold cursor-pointer"
             >
-              下一部分 (Part {activePart + 1}) →
+              下一部分（第 {activePart + 1} 部分）→
             </button>
           ) : !submitted ? (
             <button
@@ -1201,7 +1245,7 @@ export default function IeltsListeningPage() {
               </div>
               {unansweredCount > 0 ? (
                 <div className="text-amber-700 font-semibold">
-                  还有 {unansweredCount} 题尚未作答，交卷后将立即核对官方答案并估算 Band 分数。
+                  还有 {unansweredCount} 题尚未作答，交卷后将立即核对官方答案并换算雅思预估分数。
                 </div>
               ) : (
                 <div className="text-emerald-700 font-semibold">

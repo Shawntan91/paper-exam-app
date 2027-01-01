@@ -206,7 +206,7 @@ export const QuestionResultItem: React.FC<QuestionResultItemProps> = ({
       bestSent = sentences[0];
     }
     if (bestSent && sectionSearchPool && targetSectionLetter) {
-      return `[Section ${targetSectionLetter}] ${bestSent}`;
+      return `【第 ${targetSectionLetter} 段】${bestSent}`;
     }
     return bestSent || "";
   }, [question, examId, examTitle, parsedPassage, cleanStandardAnswer]);
@@ -550,8 +550,26 @@ export const QuestionResultItem: React.FC<QuestionResultItemProps> = ({
       )}
 
       {/* Options (Choice questions only) */}
-      {!isFillBlank && (
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5 mb-5">
+      {!isFillBlank && (() => {
+        const resOptMaxLen = optionKeys.reduce(
+          (mx, k) => Math.max(mx, (question.options[k] || "").trim().length),
+          0
+        );
+        const resCompactTriple = optionKeys.length === 3 && resOptMaxLen <= 16;
+        const resCompactGrid = !resCompactTriple && optionKeys.length >= 4 && resOptMaxLen <= 28;
+        const resGridCls = resCompactTriple
+          ? "grid grid-cols-1 sm:grid-cols-3 gap-2.5 mb-5"
+          : resCompactGrid
+          ? "grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 mb-5"
+          : "grid grid-cols-1 gap-2.5 mb-5";
+        const resItemHeightCls = resCompactTriple || resCompactGrid
+          ? "min-h-[48px] h-full items-center"
+          : resOptMaxLen > 52
+          ? "min-h-[58px] items-center"
+          : "min-h-[50px] items-center";
+
+        return (
+        <div className={resGridCls}>
           {optionKeys.map((key) => {
             const optText = question.options[key];
             if (!optText && key !== "A" && key !== "B") return null;
@@ -571,7 +589,7 @@ export const QuestionResultItem: React.FC<QuestionResultItemProps> = ({
             return (
               <div
                 key={key}
-                className={`flex items-start gap-3 p-3 rounded-xl border text-sm transition ${badgeClass}`}
+                className={`flex gap-3 p-3 rounded-xl border text-sm transition ${resItemHeightCls} ${badgeClass}`}
               >
                 <div
                   className={`w-6 h-6 flex items-center justify-center font-bold text-xs flex-shrink-0 ${
@@ -586,11 +604,11 @@ export const QuestionResultItem: React.FC<QuestionResultItemProps> = ({
                 >
                   {key}
                 </div>
-                <div className="flex-1 pt-0.5 min-w-0">
+                <div className="flex-1 min-w-0 leading-relaxed">
                   <MathText content={optText} />
                 </div>
                 {isUserChoice && (
-                  <span className="text-[10px] uppercase font-bold px-1.5 py-0.5 rounded bg-slate-200 text-slate-700">
+                  <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-slate-200 text-slate-700 shrink-0 whitespace-nowrap">
                     你的选择
                   </span>
                 )}
@@ -598,7 +616,8 @@ export const QuestionResultItem: React.FC<QuestionResultItemProps> = ({
             );
           })}
         </div>
-      )}
+        );
+      })()}
 
       {/* Answer Comparison Box */}
       <div className="bg-slate-50 rounded-xl p-4 border border-slate-200 text-xs space-y-3">

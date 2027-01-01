@@ -2096,7 +2096,7 @@ export default function HomePage() {
                     <div className="flex items-center gap-2 mb-2 flex-wrap">
                       <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-rose-600 text-white text-[11px] font-bold tracking-wide shadow-sm">
                         <Globe className="w-3.5 h-3.5" />
-                        Cambridge IELTS Academic Reading
+                        剑桥雅思学术类阅读真题
                       </span>
                       <span className="text-xs font-bold text-rose-800 bg-rose-100/80 px-2.5 py-0.5 rounded-md border border-rose-200">
                         剑{catalogSummary.ielts.minBook}–{catalogSummary.ielts.maxBook} 共 {catalogSummary.ielts.books} 本 · {catalogSummary.ielts.sets} 套 · {catalogSummary.ielts.passages} 篇（全部免费开放）
@@ -2107,7 +2107,7 @@ export default function HomePage() {
                       <span>剑桥雅思真题阅读分屏机考库（剑15–21）</span>
                     </h3>
                     <p className="text-xs sm:text-sm text-slate-600 mt-1.5 leading-relaxed">
-                      完整收录剑 15–21 全部 Academic 阅读真题（每套 3 篇 · 满分 40 分 · 60 分钟），涵盖单选、多选（选两项）、T/F/NG、Y/N/NG、段落/标题/人物匹配、选词填空与笔记/表格/摘要填空，默认以雅思双栏分屏界面开考并支持高亮划词与错题沉淀。
+                      完整收录剑 15–21 全部学术类阅读真题（每套 3 篇 · 满分 40 分 · 60 分钟），涵盖单选、双选（选两项）、判断题、观点题、段落/标题/人物匹配、选词填空与笔记/表格/摘要填空，默认以雅思双栏分屏界面开考并支持高亮划词与错题沉淀。
                     </p>
                   </div>
 
@@ -2176,8 +2176,8 @@ export default function HomePage() {
                         >
                           <div>
                             <div className="flex items-center justify-between gap-1 mb-2">
-                              <span className="px-2 py-0.5 rounded text-[10px] font-black bg-rose-100 text-rose-800 border border-rose-200">
-                                剑 {item.book} · Test {item.testNumber}
+                              <span className="px-2 py-0.5 rounded text-[10px] font-black bg-rose-100 text-rose-800 border border-rose-200 whitespace-nowrap">
+                                剑 {item.book} · 第 {item.testNumber} 套
                               </span>
                               {isSubmitted ? (
                                 <span className="text-[10px] font-bold text-emerald-800 bg-emerald-100 px-2 py-0.5 rounded-full border border-emerald-300 flex items-center gap-1">

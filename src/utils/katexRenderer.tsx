@@ -108,7 +108,7 @@ export const MathText: React.FC<MathTextProps> = ({
     const flushQuote = () => {
       if (inQuote) {
         parsedLines.push(
-          `<blockquote class="my-2 pl-3 py-1.5 border-l-4 border-indigo-400 bg-indigo-50/70 text-slate-700 rounded-r-lg text-xs italic space-y-1">${quoteLines.join("<br />")}</blockquote>`
+          `<blockquote class="my-2 pl-3 py-1.5 border-l-4 border-indigo-400 bg-indigo-50/70 rounded-r-lg text-[0.92em] italic space-y-1">${quoteLines.join("<br />")}</blockquote>`
         );
         quoteLines.length = 0;
         inQuote = false;
@@ -125,6 +125,44 @@ export const MathText: React.FC<MathTextProps> = ({
     for (let i = 0; i < lines.length; i++) {
       const line = lines[i];
       const trimmed = line.trim();
+
+      // Markdown table block
+      if (trimmed.startsWith("|") && trimmed.endsWith("|")) {
+        flushQuote();
+        flushList();
+        const tableLines: string[] = [];
+        while (i < lines.length && lines[i].trim().startsWith("|") && lines[i].trim().endsWith("|")) {
+          tableLines.push(lines[i].trim());
+          i++;
+        }
+        i--;
+        const rows = tableLines
+          .filter((l) => !/^\|[\s:\-|]+\|$/.test(l))
+          .map((l) =>
+            l
+              .replace(/^\||\|$/g, "")
+              .split("|")
+              .map((c) => c.trim())
+          );
+        if (rows.length > 0) {
+          const headCells = rows[0]
+            .map((cell) => `<th class="border border-slate-200 px-3 py-2 text-left font-bold bg-slate-100/90 text-slate-800">${cell}</th>`)
+            .join("");
+          const bodyRows = rows
+            .slice(1)
+            .map(
+              (row) =>
+                `<tr class="even:bg-slate-50/60">${row
+                  .map((cell) => `<td class="border border-slate-200 px-3 py-2 align-top leading-relaxed">${cell}</td>`)
+                  .join("")}</tr>`
+            )
+            .join("");
+          parsedLines.push(
+            `<div class="my-3 overflow-x-auto"><table class="w-full text-[0.9em] border-collapse border border-slate-200 rounded-xl overflow-hidden"><thead><tr>${headCells}</tr></thead><tbody>${bodyRows}</tbody></table></div>`
+          );
+        }
+        continue;
+      }
 
       // Horizontal rule
       if (/^---{2,}$/.test(trimmed)) {
@@ -150,7 +188,7 @@ export const MathText: React.FC<MathTextProps> = ({
         flushList();
         const headingText = trimmed.replace(/^####\s+/, "");
         parsedLines.push(
-          `<h4 class="font-bold text-indigo-950 text-xs sm:text-sm mt-3 mb-1 flex items-center gap-1.5 text-slate-800">📌 ${headingText}</h4>`
+          `<h4 class="font-bold text-[0.95em] mt-3 mb-1 flex items-center gap-1.5">📌 ${headingText}</h4>`
         );
         continue;
       }
@@ -158,7 +196,7 @@ export const MathText: React.FC<MathTextProps> = ({
         flushList();
         const headingText = trimmed.replace(/^###\s+/, "");
         parsedLines.push(
-          `<h3 class="font-bold text-indigo-900 text-sm sm:text-base mt-4 mb-2 pb-1 border-b border-indigo-100 flex items-center gap-2">💡 ${headingText}</h3>`
+          `<h3 class="font-bold text-[1.05em] mt-4 mb-2 pb-1 border-b border-indigo-100 flex items-center gap-2">💡 ${headingText}</h3>`
         );
         continue;
       }
@@ -166,7 +204,7 @@ export const MathText: React.FC<MathTextProps> = ({
         flushList();
         const headingText = trimmed.replace(/^##\s+/, "");
         parsedLines.push(
-          `<h2 class="font-bold text-slate-900 text-base mt-4 mb-2 pb-1 border-b border-slate-200">🔍 ${headingText}</h2>`
+          `<h2 class="font-bold text-[1.1em] mt-4 mb-2 pb-1 border-b border-slate-200">🔍 ${headingText}</h2>`
         );
         continue;
       }
@@ -176,12 +214,12 @@ export const MathText: React.FC<MathTextProps> = ({
       if (ulMatch) {
         if (!inList || listType !== "ul") {
           flushList();
-          parsedLines.push('<ul class="my-2 space-y-1">');
+          parsedLines.push('<ul class="my-2 space-y-1.5">');
           inList = true;
           listType = "ul";
         }
         parsedLines.push(
-          `<li class="flex items-start gap-2 text-xs leading-relaxed text-slate-700"><span class="w-1.5 h-1.5 rounded-full bg-indigo-500 mt-1.5 flex-shrink-0"></span><span>${ulMatch[1]}</span></li>`
+          `<li class="flex items-start gap-2 text-[0.95em] leading-relaxed"><span class="w-1.5 h-1.5 rounded-full bg-indigo-500 mt-2 flex-shrink-0"></span><span class="flex-1">${ulMatch[1]}</span></li>`
         );
         continue;
       }
@@ -191,12 +229,12 @@ export const MathText: React.FC<MathTextProps> = ({
       if (olMatch) {
         if (!inList || listType !== "ol") {
           flushList();
-          parsedLines.push('<ol class="my-2 space-y-1 list-none">');
+          parsedLines.push('<ol class="my-2 space-y-1.5 list-none">');
           inList = true;
           listType = "ol";
         }
         parsedLines.push(
-          `<li class="flex items-start gap-2 text-xs leading-relaxed text-slate-700"><span class="inline-flex items-center justify-center w-4 h-4 rounded bg-indigo-100 text-indigo-800 font-bold font-mono text-[10px] mt-0.5 flex-shrink-0">${olMatch[1]}</span><span>${olMatch[2]}</span></li>`
+          `<li class="flex items-start gap-2 text-[0.95em] leading-relaxed"><span class="inline-flex items-center justify-center min-w-[1.25rem] h-5 px-1 rounded bg-indigo-100 text-indigo-800 font-bold font-mono text-[0.78em] mt-0.5 flex-shrink-0">${olMatch[1]}</span><span class="flex-1">${olMatch[2]}</span></li>`
         );
         continue;
       }
@@ -215,9 +253,9 @@ export const MathText: React.FC<MathTextProps> = ({
 
     let processed = parsedLines.join("");
 
-    // Inline elements: Bold **text**
-    processed = processed.replace(/\*\*([^*]+?)\*\*/g, '<strong class="font-bold text-slate-900">$1</strong>');
-    processed = processed.replace(/__([^_]+?)__/g, '<strong class="font-bold text-slate-900">$1</strong>');
+    // Inline elements: Bold **text** (protect long fill-in-the-blank underscores from being treated as __bold__)
+    processed = processed.replace(/\*\*([^*]+?)\*\*/g, '<strong class="font-bold">$1</strong>');
+    processed = processed.replace(/(?<!_)__([^_\s][^_]*?[^_\s]|[^_\s])__(?!_)/g, '<strong class="font-bold">$1</strong>');
 
     // Inline elements: Code `code`
     processed = processed.replace(

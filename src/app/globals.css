@@ -22,9 +22,14 @@
   -webkit-overflow-scrolling: touch;
 }
 
-.math-rendered {
+span.math-rendered {
   display: inline-block;
   vertical-align: middle;
+}
+
+div.math-rendered {
+  display: block;
+  width: 100%;
 }
 
 .math-rendered .katex-display {

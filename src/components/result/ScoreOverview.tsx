@@ -80,7 +80,7 @@ export const ScoreOverview: React.FC<ScoreOverviewProps> = ({ result }) => {
               </span>
               {estimatedIeltsBand && (
                 <span className="px-2 py-0.5 rounded-full bg-rose-600 text-white font-bold text-[10px] shadow-2xs">
-                  预估 Band {estimatedIeltsBand}
+                  预估雅思 {estimatedIeltsBand} 分
                 </span>
               )}
             </div>

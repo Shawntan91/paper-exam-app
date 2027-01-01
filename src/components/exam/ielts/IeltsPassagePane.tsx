@@ -399,7 +399,7 @@ export const IeltsPassagePane: React.FC<IeltsPassagePaneProps> = ({
         <div className="flex items-center flex-wrap gap-2 min-w-0 flex-1">
           <BookOpen className="w-4 h-4 text-red-600 flex-shrink-0" />
           <h2 className="font-bold text-sm min-w-0 break-words leading-snug">
-            {passageTitle || "Reading Passage"}
+            {passageTitle || "阅读原文"}
           </h2>
           {isClozePassage && (
             <span className="px-2 py-0.5 bg-amber-100 text-amber-800 text-[10px] font-bold rounded-full border border-amber-200 whitespace-normal leading-tight max-w-full">
@@ -454,7 +454,7 @@ export const IeltsPassagePane: React.FC<IeltsPassagePaneProps> = ({
                         ? "bg-rose-50 text-rose-700 border-rose-200 font-extrabold"
                         : "bg-indigo-50/95 text-indigo-700 border-indigo-200 group-hover:bg-indigo-100"
                     }`}
-                    title={para.sectionLabel ? `Section ${para.sectionLabel}` : `段落 ${pIdx + 1} (${badgeLetter})`}
+                    title={para.sectionLabel ? `第 ${para.sectionLabel} 段` : `段落 ${pIdx + 1} (${badgeLetter})`}
                   >
                     {para.sectionLabel ? para.sectionLabel : `[${badgeLetter}]`}
                   </span>
@@ -537,7 +537,7 @@ export const IeltsPassagePane: React.FC<IeltsPassagePaneProps> = ({
             <div className="flex items-center justify-between mb-3">
               <div className="flex items-center gap-2 text-sm font-bold text-slate-900">
                 <StickyNote className="w-4 h-4 text-amber-600" />
-                <span>做题便签笔记（Note）</span>
+                <span>做题便签笔记</span>
               </div>
               <button
                 type="button"

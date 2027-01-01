@@ -1334,12 +1334,12 @@ export default function MistakesBankPage() {
                         return (
                           <div
                             key={key}
-                            className={`flex items-start gap-2.5 p-2.5 rounded-xl border text-xs transition ${borderClass}`}
+                            className={`flex items-center gap-2.5 p-2.5 min-h-[44px] rounded-xl border text-xs transition ${borderClass}`}
                           >
-                            <span className="font-bold font-mono px-1.5 py-0.5 rounded bg-black/5 flex-shrink-0">
+                            <span className="w-6 h-6 inline-flex items-center justify-center font-bold font-mono rounded-full bg-black/5 flex-shrink-0">
                               {key}
                             </span>
-                            <div className="flex-1">
+                            <div className="flex-1 min-w-0 leading-relaxed">
                               {/^Paragraph\s*\/\s*Subheading\s*[A-G]$/i.test(String(value || "").trim()) ? (
                                 <span className="text-slate-400 italic">
                                   选项 {key} 原文段落文本待补充（请展开上方阅读材料对照 [A-G] 段落核对）
@@ -1349,12 +1349,12 @@ export default function MistakesBankPage() {
                               )}
                             </div>
                             {isCorrectAnswer && (
-                              <span className="text-[10px] font-bold text-emerald-600 px-1.5 py-0.5 rounded bg-emerald-100 flex-shrink-0">
+                              <span className="text-[10px] font-bold text-emerald-600 px-1.5 py-0.5 rounded bg-emerald-100 flex-shrink-0 whitespace-nowrap">
                                 正确答案
                               </span>
                             )}
                             {isUserAnswer && !isCorrectAnswer && (
-                              <span className="text-[10px] font-bold text-red-600 px-1.5 py-0.5 rounded bg-red-100 flex-shrink-0">
+                              <span className="text-[10px] font-bold text-red-600 px-1.5 py-0.5 rounded bg-red-100 flex-shrink-0 whitespace-nowrap">
                                 你的选择
                               </span>
                             )}
