@@ -1891,7 +1891,11 @@ export default function MistakesBankPage() {
               </button>
               <button
                 type="button"
-                onClick={confirmModal.onConfirm}
+                onClick={() => {
+                  const fn = confirmModal.onConfirm;
+                  setConfirmModal(null);
+                  fn();
+                }}
                 className={`px-4 py-2 rounded-xl text-xs font-bold text-white transition shadow-sm cursor-pointer ${
                   confirmModal.isDanger
                     ? "bg-red-600 hover:bg-red-700"

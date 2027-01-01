@@ -107,7 +107,13 @@ export const IeltsHeader: React.FC<IeltsHeaderProps> = ({
         {/* Left: Brand & Candidate Info */}
         <div className="flex items-center gap-2 sm:gap-3 min-w-0 flex-1 mr-1 sm:mr-2">
           <span className="px-2 py-0.5 bg-red-600 text-white font-extrabold text-[11px] sm:text-[12px] tracking-wider rounded font-mono shadow-sm flex-shrink-0 whitespace-nowrap">
-            {title.includes("雅思") || title.includes("IELTS")
+            {title.includes("雅思听力") ||
+            title.includes("（听力）") ||
+            title.includes("(听力)") ||
+            ((title.includes("雅思") || title.includes("IELTS")) &&
+              (title.includes("听力") || /listening/i.test(title)))
+              ? "雅思听力"
+              : title.includes("雅思") || title.includes("IELTS")
               ? "雅思阅读"
               : title.includes("GMAT")
               ? "GMAT 英语"
