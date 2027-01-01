@@ -580,6 +580,8 @@ export default function ResultPage() {
             if (name.includes("完形填空") || name.includes("Use of English")) return "完形填空";
             const textMatch = name.match(/Text\s*(\d+)/i);
             if (textMatch) return `阅读 Text ${textMatch[1]}`;
+            const passageMatch = name.match(/^Passage\s*(\d+)/i);
+            if (passageMatch) return `第 ${passageMatch[1]} 篇`;
             if (name.includes("新题型") || name.includes("Part B")) return "新题型";
             return name.replace(/^Section\s+[IVX]+\s+Part\s+[AB]\s*·\s*/, "");
           };
@@ -777,7 +779,7 @@ export default function ResultPage() {
                     {weakDims.length > 0 && (
                       <li>
                         <strong>优先提分靶向：</strong>失分主要集中在「{weakDims.slice(0, 2).map(([n]) => n).join("、")}」，错题题号：
-                        {wrongNumbers.slice(0, 10).map((n) => `Q${n}`).join("、")}
+                        {wrongNumbers.slice(0, 10).map((n) => `第${n}题`).join("、")}
                         {wrongNumbers.length > 10 ? ` 等共 ${wrongNumbers.length} 题` : ""}。建议优先复盘这些题目的选项排除逻辑。
                       </li>
                     )}

@@ -372,17 +372,17 @@ export const QuestionEditCard: React.FC<QuestionEditCardProps> = ({
               0
             );
             const editCompactTriple = optionKeys.length === 3 && editMaxLen <= 16;
-            const editCompactGrid = !editCompactTriple && optionKeys.length >= 4 && editMaxLen <= 28;
+            const editCompactGrid = !editCompactTriple && optionKeys.length >= 6 && editMaxLen <= 22;
             const editGridCls = editCompactTriple
-              ? "grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-1"
+              ? "grid grid-cols-1 sm:grid-cols-3 auto-rows-fr gap-2.5 pt-1"
               : editCompactGrid
-              ? "grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 pt-1"
-              : "grid grid-cols-1 gap-2.5 pt-1";
+              ? "grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 auto-rows-fr gap-2.5 pt-1"
+              : "grid grid-cols-1 auto-rows-fr gap-2.5 pt-1";
             const editHeightCls = editCompactTriple || editCompactGrid
               ? "min-h-[48px] h-full items-center"
               : editMaxLen > 52
-              ? "min-h-[56px] items-center"
-              : "min-h-[48px] items-center";
+              ? "min-h-[56px] h-full items-center"
+              : "min-h-[48px] h-full items-center";
 
             return (
           <div className={editGridCls}>

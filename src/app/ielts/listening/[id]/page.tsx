@@ -75,6 +75,22 @@ function formatTime(sec: number): string {
 }
 
 function renderInlineMarkdown(text: string): React.ReactNode {
+  const trimmed = text.trim();
+  // Support whole-span italic lines containing nested **bold** (e.g. *Write **ONE WORD ONLY** for each answer.*)
+  if (
+    trimmed.length > 2 &&
+    trimmed.startsWith("*") &&
+    !trimmed.startsWith("**") &&
+    trimmed.endsWith("*") &&
+    !trimmed.endsWith("**")
+  ) {
+    const inner = trimmed.slice(1, -1);
+    const nonBold = inner.replace(/\*\*[^*]+\*\*/g, "");
+    if (!nonBold.includes("*")) {
+      return <em className="italic text-slate-600">{renderInlineMarkdown(inner)}</em>;
+    }
+  }
+
   const parts = text.split(/(\*\*[^*]+\*\*|\*[^*\n]+\*|`[^`]+`)/g);
   return parts.map((part, idx) => {
     if (part.startsWith("**") && part.endsWith("**") && part.length > 4) {
@@ -886,15 +902,15 @@ export default function IeltsListeningPage() {
                 (mx, k) => Math.max(mx, (q.options[k] || "").trim().length),
                 0
               );
-              const pairUseTwoCol = optionKeys.length >= 4 && pairMaxLen <= 28;
+              const pairUseTwoCol = optionKeys.length >= 6 && optionKeys.length % 2 === 0 && pairMaxLen <= 24;
               const pairGridCls = pairUseTwoCol
-                ? "grid grid-cols-1 sm:grid-cols-2 gap-2.5"
-                : "grid grid-cols-1 gap-2.5";
+                ? "grid grid-cols-1 sm:grid-cols-2 auto-rows-fr gap-2.5"
+                : "grid grid-cols-1 auto-rows-fr gap-2.5";
               const pairBtnHeightCls = pairUseTwoCol
                 ? "min-h-[50px] h-full px-4 py-3 items-center"
                 : pairMaxLen > 56
-                ? "min-h-[60px] px-4 py-3 items-center"
-                : "min-h-[52px] px-4 py-3 items-center";
+                ? "min-h-[60px] h-full px-4 py-3 items-center"
+                : "min-h-[52px] h-full px-4 py-3 items-center";
               const pickedLetters = Array.from(
                 new Set(
                   groupQs
@@ -1037,17 +1053,27 @@ export default function IeltsListeningPage() {
               (q.questionType === "地图标注" ||
                 optionKeys.every((k) => /^Location\s+[A-K]$/i.test((q.options[k] || "").trim())));
             const isShortTriple = !isMapOptions && optionKeys.length === 3 && optMaxLen <= 16;
-            const isShortWordsGrid = !isMapOptions && optionKeys.length >= 4 && optMaxLen <= 22;
-            const isMediumGrid = !isMapOptions && !isShortWordsGrid && optionKeys.length >= 4 && optMaxLen <= 34;
+            const isShortWordsGrid = !isMapOptions && optionKeys.length >= 6 && optMaxLen <= 18;
+            const isMediumGrid = !isMapOptions && !isShortWordsGrid && optionKeys.length >= 6 && optionKeys.length % 2 === 0 && optMaxLen <= 28;
+            const mapGridCls =
+              optionKeys.length === 9
+                ? "grid grid-cols-3 auto-rows-fr gap-2"
+                : optionKeys.length === 10
+                ? "grid grid-cols-2 sm:grid-cols-5 auto-rows-fr gap-2"
+                : "grid grid-cols-2 sm:grid-cols-4 auto-rows-fr gap-2";
+            const shortWordsGridCls =
+              optionKeys.length % 4 === 0
+                ? "grid grid-cols-2 sm:grid-cols-4 auto-rows-fr gap-2.5"
+                : "grid grid-cols-2 sm:grid-cols-3 auto-rows-fr gap-2.5";
             const singleGridCls = isMapOptions
-              ? "grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-2"
+              ? mapGridCls
               : isShortTriple
-              ? "grid grid-cols-3 gap-2.5"
+              ? "grid grid-cols-3 auto-rows-fr gap-2.5"
               : isShortWordsGrid
-              ? "grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2.5"
+              ? shortWordsGridCls
               : isMediumGrid
-              ? "grid grid-cols-1 sm:grid-cols-2 gap-2.5"
-              : "grid grid-cols-1 gap-2.5";
+              ? "grid grid-cols-1 sm:grid-cols-2 auto-rows-fr gap-2.5"
+              : "grid grid-cols-1 auto-rows-fr gap-2.5";
             const singleBtnHeightCls = isMapOptions
               ? "min-h-[46px] h-full px-3 py-2.5 items-center justify-center"
               : isShortTriple || isShortWordsGrid
@@ -1055,8 +1081,8 @@ export default function IeltsListeningPage() {
               : isMediumGrid
               ? "min-h-[52px] h-full px-4 py-3 items-center"
               : optMaxLen > 56
-              ? "min-h-[60px] px-4 py-3 items-center"
-              : "min-h-[52px] px-4 py-3 items-center";
+              ? "min-h-[60px] h-full px-4 py-3 items-center"
+              : "min-h-[52px] h-full px-4 py-3 items-center";
 
             return (
               <div

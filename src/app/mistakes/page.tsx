@@ -1318,8 +1318,8 @@ export default function MistakesBankPage() {
                   </div>
 
                   {/* Options List */}
-                  {q.options && (
-                    <div className="space-y-1.5 mb-4">
+                  {q.options && Object.keys(q.options).length > 0 && (
+                    <div className="grid grid-cols-1 auto-rows-fr gap-1.5 mb-4">
                       {Object.entries(q.options).map(([key, value]) => {
                         const isUserAnswer = item.userAnswer?.includes(key);
                         const isCorrectAnswer = item.correctAnswer?.includes(key);
@@ -1334,7 +1334,7 @@ export default function MistakesBankPage() {
                         return (
                           <div
                             key={key}
-                            className={`flex items-center gap-2.5 p-2.5 min-h-[44px] rounded-xl border text-xs transition ${borderClass}`}
+                            className={`flex items-center gap-2.5 p-2.5 min-h-[44px] h-full rounded-xl border text-xs transition ${borderClass}`}
                           >
                             <span className="w-6 h-6 inline-flex items-center justify-center font-bold font-mono rounded-full bg-black/5 flex-shrink-0">
                               {key}

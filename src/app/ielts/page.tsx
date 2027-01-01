@@ -348,7 +348,7 @@ export default function IeltsCenterPage() {
                 <div className="text-2xl font-black">
                   {stats.bestScore !== null ? `${stats.bestScore}` : "—"}
                 </div>
-                <div className="text-[11px] text-rose-100 mt-0.5">最高分 /40</div>
+                <div className="text-[11px] text-rose-100 mt-0.5">阅读最高分</div>
               </div>
             </div>
           </div>
@@ -454,7 +454,7 @@ export default function IeltsCenterPage() {
                   type="text"
                   value={searchText}
                   onChange={(e) => setSearchText(e.target.value)}
-                  placeholder="搜索篇名 / 主题，如 polar bears..."
+                  placeholder="搜索篇名或主题关键词..."
                   className="w-full pl-9 pr-3 py-2 text-xs sm:text-sm bg-slate-50 border border-slate-200 rounded-xl outline-none focus:bg-white focus:border-rose-400 focus:ring-2 focus:ring-rose-100 transition"
                 />
               </div>
@@ -523,8 +523,8 @@ export default function IeltsCenterPage() {
                               key={idx}
                               className="text-[11px] text-slate-600 flex items-start gap-1.5 leading-snug"
                             >
-                              <span className="text-[10px] font-bold text-rose-500 shrink-0 mt-0.5">
-                                篇{idx + 1}
+                              <span className="inline-flex items-center justify-center w-4 h-4 rounded bg-rose-50 text-[10px] font-bold text-rose-600 shrink-0 mt-0.5">
+                                {idx + 1}
                               </span>
                               <span className="line-clamp-1">{pName}</span>
                             </li>
@@ -653,7 +653,7 @@ export default function IeltsCenterPage() {
                     type="text"
                     value={listeningSearchText}
                     onChange={(e) => setListeningSearchText(e.target.value)}
-                    placeholder="搜索听力主题，如 pottery / museum..."
+                    placeholder="搜索听力主题或关键词..."
                     className="w-full pl-9 pr-3 py-2 text-xs sm:text-sm bg-slate-50 border border-slate-200 rounded-xl outline-none focus:bg-white focus:border-amber-400 focus:ring-2 focus:ring-amber-100 transition"
                   />
                 </div>
@@ -700,7 +700,7 @@ export default function IeltsCenterPage() {
                       <h4 className="text-sm font-bold text-slate-900 mb-1.5 group-hover:text-amber-700 transition">
                         {item.title}
                       </h4>
-                      <p className="text-[11px] text-slate-500 leading-relaxed line-clamp-2 mb-4">
+                      <p className="text-[11px] text-slate-500 leading-relaxed line-clamp-2 min-h-[2.75rem] mb-4">
                         {item.subtitle}
                       </p>
                     </div>

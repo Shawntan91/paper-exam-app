@@ -556,17 +556,17 @@ export const QuestionResultItem: React.FC<QuestionResultItemProps> = ({
           0
         );
         const resCompactTriple = optionKeys.length === 3 && resOptMaxLen <= 16;
-        const resCompactGrid = !resCompactTriple && optionKeys.length >= 4 && resOptMaxLen <= 28;
+        const resCompactGrid = !resCompactTriple && optionKeys.length >= 6 && resOptMaxLen <= 22;
         const resGridCls = resCompactTriple
-          ? "grid grid-cols-1 sm:grid-cols-3 gap-2.5 mb-5"
+          ? "grid grid-cols-1 sm:grid-cols-3 auto-rows-fr gap-2.5 mb-5"
           : resCompactGrid
-          ? "grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 mb-5"
-          : "grid grid-cols-1 gap-2.5 mb-5";
+          ? "grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 auto-rows-fr gap-2.5 mb-5"
+          : "grid grid-cols-1 auto-rows-fr gap-2.5 mb-5";
         const resItemHeightCls = resCompactTriple || resCompactGrid
           ? "min-h-[48px] h-full items-center"
           : resOptMaxLen > 52
-          ? "min-h-[58px] items-center"
-          : "min-h-[50px] items-center";
+          ? "min-h-[58px] h-full items-center"
+          : "min-h-[50px] h-full items-center";
 
         return (
         <div className={resGridCls}>

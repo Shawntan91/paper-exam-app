@@ -118,18 +118,20 @@ export const IeltsQuestionPane: React.FC<IeltsQuestionPaneProps> = ({
 
   const optionValues = optionKeys.map((k) => (question.options[k] || "").trim());
   const maxOptionLen = optionValues.reduce((mx, v) => Math.max(mx, v.length), 0);
-  const isCompactTriple = optionKeys.length === 3 && maxOptionLen <= 16;
-  const isCompactGrid = !isCompactTriple && optionKeys.length >= 4 && maxOptionLen <= 28;
+  const isCompactTriple = optionKeys.length === 3 && maxOptionLen <= 16 && fontSize !== "xlarge";
+  const isCompactGrid = !isCompactTriple && optionKeys.length >= 6 && maxOptionLen <= 22;
   const optionContainerClass = isCompactTriple
-    ? "grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-2"
+    ? "grid grid-cols-1 lg:grid-cols-3 auto-rows-fr gap-2.5 pt-2"
     : isCompactGrid
-    ? "grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-2"
-    : "grid grid-cols-1 gap-3 pt-2";
-  const optionHeightClass = isCompactTriple || isCompactGrid
+    ? "grid grid-cols-1 sm:grid-cols-2 auto-rows-fr gap-2.5 pt-2"
+    : "grid grid-cols-1 auto-rows-fr gap-3 pt-2";
+  const optionHeightClass = isCompactTriple
+    ? "min-h-[54px] h-full px-3 py-3 items-center"
+    : isCompactGrid
     ? "min-h-[52px] h-full px-3.5 py-3 items-center"
     : maxOptionLen > 52
-    ? "min-h-[68px] px-4 py-3.5 items-center"
-    : "min-h-[56px] px-4 py-3 items-center";
+    ? "min-h-[64px] h-full px-4 py-3.5 items-center"
+    : "min-h-[56px] h-full px-4 py-3 items-center";
 
   return (
     <div className={`h-full min-h-0 flex flex-col overflow-hidden select-text transition-colors duration-200 ${themeClasses}`}>
@@ -291,7 +293,7 @@ export const IeltsQuestionPane: React.FC<IeltsQuestionPaneProps> = ({
                     {isSelected && isMulti ? <Check className="w-3.5 h-3.5 stroke-[3]" /> : key}
                   </div>
 
-                  <div className={`flex-1 min-w-0 leading-relaxed ${optionFontSize}`}>
+                  <div className={`flex-1 min-w-0 leading-relaxed ${optionFontSize} ${isCompactTriple ? "whitespace-nowrap" : ""}`}>
                     <MathText content={optText || "(暂无选项内容)"} />
                   </div>
                 </button>

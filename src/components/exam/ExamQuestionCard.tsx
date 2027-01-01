@@ -280,17 +280,17 @@ export const ExamQuestionCard: React.FC<ExamQuestionCardProps> = ({
           const optVals = optionKeys.map((k) => (question.options[k] || "").trim());
           const maxOptLen = optVals.reduce((mx, v) => Math.max(mx, v.length), 0);
           const isCompactTriple = optionKeys.length === 3 && maxOptLen <= 16;
-          const isCompactGrid = !isCompactTriple && optionKeys.length >= 4 && maxOptLen <= 28;
+          const isCompactGrid = !isCompactTriple && optionKeys.length >= 6 && maxOptLen <= 22;
           const containerCls = isCompactTriple
-            ? "grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-1"
+            ? "grid grid-cols-1 sm:grid-cols-3 auto-rows-fr gap-2.5 pt-1"
             : isCompactGrid
-            ? "grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1"
-            : "grid grid-cols-1 gap-2.5 sm:gap-3 pt-1";
+            ? "grid grid-cols-1 sm:grid-cols-2 auto-rows-fr gap-2.5 pt-1"
+            : "grid grid-cols-1 auto-rows-fr gap-2.5 sm:gap-3 pt-1";
           const btnHeightCls = isCompactTriple || isCompactGrid
             ? "min-h-[52px] h-full px-3.5 py-3 items-center"
             : maxOptLen > 52
-            ? "min-h-[64px] px-3.5 sm:px-4 py-3 sm:py-3.5 items-center"
-            : "min-h-[54px] px-3.5 sm:px-4 py-3 items-center";
+            ? "min-h-[64px] h-full px-3.5 sm:px-4 py-3 sm:py-3.5 items-center"
+            : "min-h-[54px] h-full px-3.5 sm:px-4 py-3 items-center";
 
           return (
           <div className={containerCls}>

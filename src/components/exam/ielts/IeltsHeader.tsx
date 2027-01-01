@@ -127,7 +127,9 @@ export const IeltsHeader: React.FC<IeltsHeaderProps> = ({
             {activePassageTitle && (
               <>
                 <span className="text-slate-600 flex-shrink-0">|</span>
-                <span className="text-amber-400 font-medium truncate max-w-[140px]">{activePassageTitle}</span>
+                <span className="text-amber-400 font-medium truncate max-w-[160px]">
+                  {activePassageTitle.replace(/^Passage\s+(\d+)\s*[:：]\s*/i, "第 $1 篇 · ")}
+                </span>
               </>
             )}
             <span className="text-slate-600 hidden 2xl:inline flex-shrink-0">|</span>

@@ -201,6 +201,65 @@ export default function ExamRoomPage() {
     const loaded = loadExam(examId);
     if (loaded && loaded.questions && loaded.questions.length > 0) {
       initExamState(loaded);
+
+      // For built-in IELTS Reading exams, silently refresh title & questions from the latest authoritative API
+      // so users with older cached sessions immediately receive cleaned stems/options without losing their answers.
+      const baseId = examId.replace(/-retake-.*$/, "");
+      if (baseId.startsWith("ielts-reading-")) {
+        const apiUrl = getBuiltinExamApiUrl(baseId);
+        if (apiUrl) {
+          let active = true;
+          fetch(apiUrl)
+            .then((res) => (res.ok ? res.json() : null))
+            .then((freshData) => {
+              if (!active || !freshData || !Array.isArray(freshData.questions) || freshData.questions.length === 0) return;
+              const freshMap = new Map<string, Question>();
+              const freshNumMap = new Map<number, Question>();
+              freshData.questions.forEach((fq: Question) => {
+                freshMap.set(fq.id, fq);
+                freshNumMap.set(fq.number, fq);
+              });
+              setExam((prev) => {
+                if (!prev) return prev;
+                let changed = Boolean(freshData.title && prev.title !== freshData.title);
+                const mergedQs = prev.questions.map((pq) => {
+                  const fq = freshMap.get(pq.id) || freshNumMap.get(pq.originalNumber || pq.number);
+                  if (!fq) return pq;
+                  const keepShuffled = Boolean(pq.optionsShuffled);
+                  const nextOpts = keepShuffled ? pq.options : fq.options;
+                  if (
+                    pq.content !== fq.content ||
+                    pq.questionType !== fq.questionType ||
+                    pq.explanation !== fq.explanation ||
+                    JSON.stringify(pq.options) !== JSON.stringify(nextOpts)
+                  ) {
+                    changed = true;
+                  }
+                  return {
+                    ...pq,
+                    ...fq,
+                    number: pq.number,
+                    originalNumber: pq.originalNumber ?? fq.number,
+                    options: nextOpts,
+                    optionsShuffled: keepShuffled || undefined,
+                  };
+                });
+                if (!changed) return prev;
+                const updated: Exam = {
+                  ...prev,
+                  title: freshData.title || prev.title,
+                  questions: mergedQs,
+                };
+                saveActiveExam(updated, { skipServerSync: true });
+                return updated;
+              });
+            })
+            .catch(() => {});
+          return () => {
+            active = false;
+          };
+        }
+      }
       return;
     }
 
@@ -242,7 +301,8 @@ export default function ExamRoomPage() {
           if (!isMounted) return;
           if (srv?.exam) {
             serverExam = srv.exam;
-            if (Array.isArray(srv.exam.questions) && srv.exam.questions.length > 0) {
+            const isIeltsReadingId = examId.replace(/-retake-.*$/, "").startsWith("ielts-reading-");
+            if (!isIeltsReadingId && Array.isArray(srv.exam.questions) && srv.exam.questions.length > 0) {
               initExamState(srv.exam);
               return;
             }
@@ -297,7 +357,9 @@ export default function ExamRoomPage() {
             id: examId,
             subject: serverExam?.subject || classifyExamSubject(examId, fetchedData.title),
             source: inferExamSource(examId, serverExam?.source),
-            title: serverExam?.title || fetchedData.title,
+            title: baseBuiltinId.startsWith("ielts-reading-")
+              ? fetchedData.title || serverExam?.title
+              : serverExam?.title || fetchedData.title,
             originalFileName: serverExam?.originalFileName || `${fetchedData.title}.docx`,
             questions: hydratedQuestions,
             duration: serverExam?.duration || defaultDuration,
